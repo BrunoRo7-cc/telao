@@ -21,7 +21,7 @@ function stopAudio() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 900, minHeight: 600,
-    backgroundColor: '#0e1a17', title: 'Telão', icon: path.join(__dirname, 'icon.png'),
+    backgroundColor: '#2e0410', title: 'Telão', icon: path.join(__dirname, 'icon.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, backgroundThrottling: false }
   });
@@ -104,7 +104,9 @@ async function checkUpdate() {
     if (A('update.json') && A('app.asar')) {
       info = await getJson(A('update.json').browser_download_url);
       const helper = path.join(process.resourcesPath, 'telao-audio.exe');
-      fast = info.electron === process.versions.electron && fs.existsSync(helper) && info.helper === await sha256File(helper) && canWriteResources();
+      // o ícone do .exe só muda com o instalador completo; helper2 e icon substituem o antigo campo helper
+      let myIcon = ''; try { myIcon = require('./package.json').iconSha || ''; } catch (e) {}
+      fast = info.electron === process.versions.electron && fs.existsSync(helper) && !!info.helper2 && info.helper2 === await sha256File(helper) && info.icon === myIcon && canWriteResources();
     }
     const dir = path.join(os.tmpdir(), 'telao-update'); fs.mkdirSync(dir, { recursive: true });
     if (fast) {

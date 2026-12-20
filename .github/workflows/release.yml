@@ -38,6 +38,7 @@ jobs:
         run: |
           cp ../docs/telao.html telao.html
           npm pkg set version="$VERSION"
+          npm pkg set iconSha="$(sha256sum telao.ico | cut -d" " -f1)"
           npm install --no-audit --no-fund
           x86_64-w64-mingw32-g++-posix -O2 -static -Wl,--no-insert-timestamp -o native/telao-audio.exe native/telao-audio.cpp -lole32 -lmmdevapi -luuid
           WINEDEBUG=-all npx electron-builder --win --x64 --dir
@@ -45,7 +46,7 @@ jobs:
           (cd dist && sha256sum Telao-Setup.exe > Telao-Setup.exe.sha256 && cat Telao-Setup.exe.sha256)
           # atualização leve: só o app.asar, quando o Electron e o ajudante de áudio não mudam
           cp dist/win-unpacked/resources/app.asar dist/app.asar
-          node -e "const c=require('crypto'),f=require('fs'),h=p=>c.createHash('sha256').update(f.readFileSync(p)).digest('hex');f.writeFileSync('dist/update.json',JSON.stringify({version:process.env.VERSION,electron:require('./node_modules/electron/package.json').version,asar:h('dist/app.asar'),helper:h('native/telao-audio.exe')},null,1))"
+          node -e "const c=require('crypto'),f=require('fs'),h=p=>c.createHash('sha256').update(f.readFileSync(p)).digest('hex');f.writeFileSync('dist/update.json',JSON.stringify({version:process.env.VERSION,electron:require('./node_modules/electron/package.json').version,asar:h('dist/app.asar'),helper:'',helper2:h('native/telao-audio.exe'),icon:h('telao.ico')},null,1))"
           cat dist/update.json
       - name: Publicar
         if: steps.v.outputs.new == 'true'
