@@ -33,11 +33,17 @@ Section "Telão"
   SetOutPath "$INSTDIR"
   File /r "dist\win-unpacked\*.*"
   WriteUninstaller "$INSTDIR\Desinstalar Telão.exe"
-  CreateShortCut "$DESKTOP\Telão.lnk" "$INSTDIR\Telao.exe"
-  CreateShortCut "$SMPROGRAMS\Telão.lnk" "$INSTDIR\Telao.exe"
+  ; ícone com nome por versão, para o Windows não reaproveitar o ícone antigo guardado em cache
+  Delete "$INSTDIR\telao*.ico"
+  File "/oname=$INSTDIR\telao-${VERSION}.ico" "telao.ico"
+  Delete "$DESKTOP\Telão.lnk"
+  Delete "$SMPROGRAMS\Telão.lnk"
+  CreateShortCut "$DESKTOP\Telão.lnk" "$INSTDIR\Telao.exe" "" "$INSTDIR\telao-${VERSION}.ico" 0
+  CreateShortCut "$SMPROGRAMS\Telão.lnk" "$INSTDIR\Telao.exe" "" "$INSTDIR\telao-${VERSION}.ico" 0
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
   WriteRegStr HKCU "Software\Telao" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "DisplayName" "Telão"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "DisplayIcon" "$INSTDIR\Telao.exe"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "DisplayIcon" "$INSTDIR\telao-${VERSION}.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "Publisher" "Telão"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "UninstallString" '"$INSTDIR\Desinstalar Telão.exe"'

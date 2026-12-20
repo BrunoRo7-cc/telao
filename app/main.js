@@ -151,6 +151,15 @@ ipcMain.handle('telao:update-install', async () => {
 app.on('will-quit', () => { if (ready && ready.fast && !applying) { applying = true; try { applyFast(false); } catch {} } });
 ipcMain.handle('telao:update-check', async () => { await checkUpdate(); return ready ? { version: ready.version } : null; });
 ipcMain.handle('telao:version', () => app.getVersion());
+// busca de avatares: feita aqui, sem as travas de origem do navegador (a página é file://)
+const API_HOSTS = new Set(['graphql.anilist.co', 'api.jikan.moe', 'api.tvmaze.com', 'api.themoviedb.org']);
+ipcMain.handle('telao:get-json', async (e, url, opts) => {
+  const u = new URL(String(url));
+  if (u.protocol !== 'https:' || !API_HOSTS.has(u.hostname)) throw new Error('endereço não permitido');
+  const post = opts && opts.method === 'POST';
+  const r = await net.fetch(u.href, { method: post ? 'POST' : 'GET', headers: { ...UA, 'Accept': 'application/json', ...(post ? { 'Content-Type': 'application/json' } : {}) }, body: post ? String(opts.body || '') : undefined });
+  return { status: r.status, body: await r.text() };
+});
 let lastCheck = 0;
 const checkSoon = () => { if (Date.now() - lastCheck < 10 * 60 * 1000) return; lastCheck = Date.now(); checkUpdate(); };
 app.whenReady().then(() => {

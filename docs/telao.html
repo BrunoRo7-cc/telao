@@ -1182,9 +1182,22 @@ const Profile=(()=>{
   const K=()=>document.querySelector('input[name=avk]:checked').value;
   function kind(){ $('tmdbBox').classList.toggle('hidden',K()!=='filme'); $('avQ').placeholder=K()==='char'?'Ex.: pikachu, sailor moon, light yagami, ichigo':K()==='serie'?'Ex.: stranger things, friends, the office':K()==='filme'?'Ex.: harry potter, star wars, toy story':'Ex.: pokemon, sailor moon, death note, bleach, digimon' }
   document.querySelectorAll('input[name=avk]').forEach(x=>x.onchange=()=>{ kind(); $('avRes').textContent=''; $('avCrumb').textContent='' });
-  async function getJSON(url,tries=2){
-    for(let i=0;i<tries;i++){ const r=await fetch(url); if(r.status===429&&i<tries-1){ await new Promise(z=>setTimeout(z,1200)); continue } if(!r.ok) throw new Error('http '+r.status); return r.json() }
+  async function getJSON(url,tries=2,opts){
+    const N=window.telaoNative&&window.telaoNative.getJSON;
+    for(let i=0;i<tries;i++){
+      let status,body;
+      if(N){ const r=await N(url,opts); status=r.status; body=r.body }
+      else { const r=await fetch(url,opts?{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:opts.body}:undefined); status=r.status; body=await r.text() }
+      if(status===429&&i<tries-1){ await new Promise(z=>setTimeout(z,1200)); continue }
+      if(status<200||status>=300) throw new Error('http '+status);
+      return JSON.parse(body)
+    }
   }
+  const ani=(query,variables)=>getJSON('https://graphql.anilist.co',2,{method:'POST',body:JSON.stringify({query,variables})}).then(j=>{ if(!j||!j.data) throw new Error('anilist'); return j.data });
+  const aniWorks=async q=>{ const d=await ani('query($s:String){Page(perPage:18){media(search:$s,type:ANIME,sort:POPULARITY_DESC,isAdult:false){id title{romaji english} coverImage{medium} characters(sort:[ROLE,FAVOURITES_DESC],perPage:60){nodes{name{full} image{medium}}}}}}',{s:q});
+    return (d.Page.media||[]).map(m=>({id:m.id|0,name:String(m.title.english||m.title.romaji||''),img:m.coverImage&&m.coverImage.medium,chars:((m.characters&&m.characters.nodes)||[]).map(c=>({name:String(c.name&&c.name.full||''),img:c.image&&c.image.medium}))})) };
+  const aniChars=async q=>{ const d=await ani('query($s:String){Page(perPage:24){characters(search:$s,sort:FAVOURITES_DESC){name{full} image{medium}}}}',{s:q});
+    return (d.Page.characters||[]).map(c=>({name:String(c.name&&c.name.full||''),img:c.image&&c.image.medium})) };
   const msg=t=>{ const g=$('avRes'); g.textContent=''; g.append(mk('div','avmsg',t)) };
   const okImg=u=>typeof u==='string'&&/^https:\/\//.test(u)&&!/questionmark|apple-touch|no_image/.test(u);
   function grid(items,chars,onPick){
@@ -1199,16 +1212,25 @@ const Profile=(()=>{
     msg('Buscando…'); crumb('');
     try{
       if(k==='anime'){
-        const j=await getJSON('https://api.jikan.moe/v4/anime?q='+E+'&limit=18&sfw=true&order_by=members&sort=desc');
-        const works=(j.data||[]).map(a=>({id:a.mal_id|0,name:String(a.title_english||a.title||''),img:a.images&&a.images.jpg&&a.images.jpg.image_url})).filter(w=>okImg(w.img));
-        const show=()=>{ crumb('Escolha o anime'); grid(works,false,async w=>{ crumb(w.name,show); msg('Carregando personagens…');
+        let works;
+        try{ works=(await aniWorks(q)).filter(w=>okImg(w.img)) }catch(e){ works=null }
+        if(!works||!works.length){ const j=await getJSON('https://api.jikan.moe/v4/anime?q='+E+'&limit=18&sfw=true&order_by=members&sort=desc');
+          works=(j.data||[]).map(a=>({id:a.mal_id|0,name:String(a.title_english||a.title||''),img:a.images&&a.images.jpg&&a.images.jpg.image_url})).filter(w=>okImg(w.img)) }
+        if(!works.length){ msg('Nada encontrado. Tente outro nome.'); return }
+        const show=()=>{ crumb('Escolha o anime'); grid(works,false,async w=>{ crumb(w.name,show);
+          if(w.chars){ const list=w.chars.filter(x=>okImg(x.img)); if(list.length){ grid(list,true,pickChar); return } }
+          msg('Carregando personagens…');
           try{ const c=await getJSON('https://api.jikan.moe/v4/anime/'+w.id+'/characters');
             const list=(c.data||[]).sort((a,b)=>(a.role==='Main'?0:1)-(b.role==='Main'?0:1)).slice(0,80).map(x=>({name:String(x.character&&x.character.name||''),img:x.character&&x.character.images&&x.character.images.jpg&&x.character.images.jpg.image_url})).filter(x=>okImg(x.img));
             grid(list,true,pickChar) }catch{ msg('Não consegui carregar os personagens agora. Tente de novo.') } }) };
         show();
       } else if(k==='char'){
-        const j=await getJSON('https://api.jikan.moe/v4/characters?q='+E+'&limit=24&order_by=favorites&sort=desc');
-        crumb('Personagens'); grid((j.data||[]).map(x=>({name:String(x.name||''),img:x.images&&x.images.jpg&&x.images.jpg.image_url})).filter(x=>okImg(x.img)),true,pickChar);
+        let list;
+        try{ list=(await aniChars(q)).filter(x=>okImg(x.img)) }catch(e){ list=null }
+        if(!list||!list.length){ const j=await getJSON('https://api.jikan.moe/v4/characters?q='+E+'&limit=24&order_by=favorites&sort=desc');
+          list=(j.data||[]).map(x=>({name:String(x.name||''),img:x.images&&x.images.jpg&&x.images.jpg.image_url})).filter(x=>okImg(x.img)) }
+        if(!list.length){ msg('Nada encontrado. Tente outro nome.'); return }
+        crumb('Personagens'); grid(list,true,pickChar);
       } else if(k==='serie'){
         const j=await getJSON('https://api.tvmaze.com/search/shows?q='+E);
         const works=(j||[]).map(x=>x.show).filter(Boolean).map(sh=>({id:sh.id|0,name:String(sh.name||''),img:sh.image&&(sh.image.medium||sh.image.original)})).filter(w=>okImg(w.img));
@@ -1226,7 +1248,7 @@ const Profile=(()=>{
             grid((c.cast||[]).filter(x=>x.profile_path).slice(0,60).map(x=>({name:String(x.character||x.name||''),img:'https://image.tmdb.org/t/p/w185'+x.profile_path})),true,pickChar) }catch{ msg('Não consegui carregar o elenco agora.') } }) };
         show();
       }
-    }catch(e){ msg('Não consegui buscar agora. Confira a internet e tente de novo.') }
+    }catch(e){ msg('Não consegui buscar agora ('+(e&&e.message||'erro')+'). Confira a internet e tente de novo.') }
   }
   $('avForm').onsubmit=e=>{ e.preventDefault(); search() };
   $('profBtn').onclick=open; $('profBtn2').onclick=open; $('meAv').onclick=open; $('meAv').title='Editar perfil';
@@ -3128,7 +3150,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.7.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.7.2', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));

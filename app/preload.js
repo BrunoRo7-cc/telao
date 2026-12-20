@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('telaoNative', {
   stopAudio: () => ipcRenderer.invoke('telao:audio-stop'),
   onPcm: fn => { ipcRenderer.removeAllListeners('telao:pcm'); ipcRenderer.on('telao:pcm', (e, b) => fn(b)); },
   version: () => ipcRenderer.invoke('telao:version'),
+  getJSON: (url, opts) => ipcRenderer.invoke('telao:get-json', url, opts),
   checkUpdate: () => ipcRenderer.invoke('telao:update-check'),
   installUpdate: () => ipcRenderer.invoke('telao:update-install'),
   onUpdate: fn => { ipcRenderer.removeAllListeners('telao:update'); ipcRenderer.on('telao:update', (e, u) => fn(u)); },
