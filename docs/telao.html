@@ -154,13 +154,19 @@ button.stop{background:#b3263a}
 .av.pic{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 /* personagens vêm em retrato (2:3): aproxima e sobe o recorte para o rosto ficar no meio da bola */
 .av.pic.url{background-size:140% auto!important;background-position:50% 12%!important}
+.av.pic.crop{background-size:var(--bs)!important;background-position:var(--bp)!important}
 .nickrow{display:flex;gap:10px;align-items:center}.nickrow input{flex:1}
 .profbtn{padding:0;min-height:0;width:48px;height:48px;border-radius:50%;background:none;border:2px dashed var(--edge);flex:none;display:grid;place-items:center}
 .profbtn .av{width:40px;height:40px;font-size:18px}
 .linkbtn{background:none;border:0;color:var(--acc);padding:4px 0;min-height:0;font-weight:600;font-size:14px;text-decoration:underline;margin-top:6px}
 #meAv{cursor:pointer}
 .proftop{display:flex;gap:16px;align-items:center;margin-top:10px}
-#profAv{width:96px;height:96px;font-size:40px;flex:none}
+#profAv{width:120px;height:120px;font-size:44px;flex:none;touch-action:none;user-select:none}
+#profAv.pic{cursor:grab;box-shadow:0 0 0 3px var(--acc)}
+#profAv.pic:active{cursor:grabbing}
+#cropBox{display:flex;gap:8px;align-items:center;margin-top:8px}
+#cropBox input{flex:1}
+#cropBox small{color:var(--mute)}
 .profside{flex:1}.profside .row{margin-top:10px}
 .avcrumb{display:flex;gap:8px;align-items:center;margin:10px 0 6px;font-size:14px;color:var(--mute);flex-wrap:wrap}
 .avcrumb button{min-height:32px;padding:4px 12px;font-size:13px}
@@ -553,6 +559,8 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
     <input type="file" id="profIn" accept="image/*" hidden>
    </div>
   </div>
+  <div id="cropWrap" class="hidden"><small class="mute">Arraste a foto na bolinha para centralizar o rosto e use o zoom.</small>
+   <div id="cropBox"><span aria-hidden="true">−</span><input id="cropZoom" type="range" min="1" max="4" step="0.01" aria-label="Zoom da foto"><span aria-hidden="true">+</span><button id="cropReset" class="ghost" type="button">Centralizar</button></div></div>
   <h3>Avatar de personagem</h3>
   <div class="seg" id="avKind">
    <label><input type="radio" name="avk" value="anime" checked>Anime</label>
@@ -689,7 +697,7 @@ const PIC_HOSTS=['cdn.myanimelist.net','static.tvmaze.com','image.tmdb.org','s4.
 function validPic(v){
   if(typeof v!=='string'||!v) return '';
   if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=60000) return v;
-  if(v.length<400&&/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9\-._~%/+]*$/.test(v)){ try{ if(PIC_HOSTS.includes(new URL(v).hostname)) return v }catch{} }
+  if(v.length<400&&/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9\-._~%/+]*(#c=[0-9.]+,[0-9.]+,[0-9.]+,[0-9.]+)?$/.test(v)){ try{ if(PIC_HOSTS.includes(new URL(v).hostname)) return v }catch{} }
   return '';
 }
 let T = null, localStream = null, sendStream = null, roster = [];
@@ -1066,7 +1074,10 @@ function rosterChanged(){
   render();
 }
 function picOf(p){ return validPic(p.id===me.id?me.pic:p.pic) }
-function setAvPic(a,pic,letter){ if(pic){ a.style.backgroundImage='url("'+pic+'")'; a.classList.add('pic'); a.classList.toggle('url',/^https:/.test(pic)); a.textContent='' } else { a.style.backgroundImage=''; a.classList.remove('pic','url'); a.textContent=letter } }
+/* enquadramento escolhido pela pessoa: z = zoom sobre "cobrir", x/y = posição em %, a = largura/altura da imagem */
+function cropCss(c){ const sw=c.a>=1?c.z*c.a:c.z, sh=c.a>=1?c.z:c.z/c.a; return {size:(sw*100).toFixed(2)+'% '+(sh*100).toFixed(2)+'%', pos:c.x.toFixed(1)+'% '+c.y.toFixed(1)+'%', sw, sh} }
+function parseCrop(pic){ const m=/#c=([0-9.]+),([0-9.]+),([0-9.]+),([0-9.]+)$/.exec(pic||''); if(!m) return null; const c={z:Math.min(4,Math.max(1,+m[1])),x:Math.min(100,Math.max(0,+m[2])),y:Math.min(100,Math.max(0,+m[3])),a:Math.min(5,Math.max(.2,+m[4]))}; return c }
+function setAvPic(a,pic,letter){ if(pic){ const base=pic.replace(/#.*$/,''), c=parseCrop(pic); a.style.backgroundImage='url("'+base+'")'; a.classList.add('pic'); a.classList.toggle('crop',!!c); a.classList.toggle('url',!c&&/^https:/.test(pic)); if(c){ const k=cropCss(c); a.style.setProperty('--bs',k.size); a.style.setProperty('--bp',k.pos) } a.textContent='' } else { a.style.backgroundImage=''; a.classList.remove('pic','url','crop'); a.textContent=letter } }
 function avatar(p, big){
   const a=document.createElement('span');a.className='av';a.dataset.av=p.id;a.style.background=color(p.id);
   setAvPic(a,picOf(p),(p.name[0]||'?').toUpperCase());
@@ -1163,9 +1174,46 @@ const Profile=(()=>{
   let prof={}; try{ prof=JSON.parse(store.get('telao-prof')||'{}')||{} }catch{}
   me.pic=validPic(prof.pic);
   let tmp='';
+  /* editor de enquadramento: src = endereço (personagem) ou bitmap (foto do computador) */
+  let ed=null;
+  const clampC=c=>{ c.z=Math.min(4,Math.max(1,c.z)); c.x=Math.min(100,Math.max(0,c.x)); c.y=Math.min(100,Math.max(0,c.y)); return c };
+  function applyEd(){
+    if(!ed) return; clampC(ed.c);
+    if(ed.url){ const c=ed.c; tmp=ed.url+'#c='+[c.z.toFixed(2),c.x.toFixed(1),c.y.toFixed(1),c.a.toFixed(3)].join(',') }
+    else { const S=128, cv=document.createElement('canvas'); cv.width=cv.height=S; const k=cropCss(ed.c);
+      const ox=(1-k.sw)*ed.c.x/100, oy=(1-k.sh)*ed.c.y/100; cv.getContext('2d').drawImage(ed.bmp,ox*S,oy*S,k.sw*S,k.sh*S);
+      let q=.85, d=cv.toDataURL('image/jpeg',q); while(d.length>40000&&q>.4){ q-=.15; d=cv.toDataURL('image/jpeg',q) } tmp=d }
+    $('cropZoom').value=ed.c.z; prev();
+  }
+  function startEd(o){ ed=o; $('cropWrap').classList.remove('hidden'); applyEd() }
+  function stopEd(){ ed=null; $('cropWrap').classList.add('hidden') }
+  const defCrop=(a,face)=>face&&a<1?{z:1.4,x:50,y:12,a}:{z:1,x:50,y:50,a};
+  {
+    const av=$('profAv'); let drag=null;
+    av.addEventListener('pointerdown',e=>{ if(!ed) return; av.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,c:{...ed.c}} });
+    av.addEventListener('pointermove',e=>{ if(!drag||!ed) return; const box=av.getBoundingClientRect().width, k=cropCss(drag.c);
+      if(k.sw>1) ed.c.x=drag.c.x-(e.clientX-drag.x)/(box*(k.sw-1))*100;
+      if(k.sh>1) ed.c.y=drag.c.y-(e.clientY-drag.y)/(box*(k.sh-1))*100;
+      applyEd() });
+    const end=()=>{ drag=null }; av.addEventListener('pointerup',end); av.addEventListener('pointercancel',end);
+    av.addEventListener('wheel',e=>{ if(!ed) return; e.preventDefault(); ed.c.z*=e.deltaY<0?1.08:1/1.08; applyEd() },{passive:false});
+    $('cropZoom').oninput=()=>{ if(!ed) return; ed.c.z=+$('cropZoom').value; applyEd() };
+    $('cropReset').onclick=()=>{ if(!ed) return; ed.c=defCrop(ed.c.a,!!ed.url); applyEd() };
+  }
+  const loadSize=u=>new Promise((ok,no)=>{ const im=new Image(); im.referrerPolicy='no-referrer'; im.onload=()=>ok(im); im.onerror=no; im.src=u });
+  /* troca a miniatura pela versão maior do mesmo site, quando existe */
+  const bigger=u=>u.replace('/character/medium/','/character/large/').replace('/media/anime/cover/medium/','/media/anime/cover/large/').replace(/\/t\/p\/w185\//,'/t/p/w500/').replace(/\/(medium|large)_portrait\//,'/original_untouched/');
+  async function editUrl(u,face){
+    let url=u, im;
+    const big=bigger(u); if(big!==u&&validPic(big)){ try{ im=await loadSize(big); url=big }catch{} }
+    if(!im){ try{ im=await loadSize(u) }catch{ im=null } }
+    const a=im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:2/3;
+    const c=parseCrop(u)||defCrop(a,face); c.a=a;
+    startEd({url:url.replace(/#.*$/,''),c});
+  }
   const lobAv=()=>{ const a=$('lobAv'); a.style.background=color($('nick').value||'?'); setAvPic(a,validPic(me.pic),(($('nick').value||'?')[0]||'?').toUpperCase()) };
   const prev=()=>{ const a=$('profAv'); const n=$('profName').value||'?'; a.style.background=color(me.id||n); setAvPic(a,validPic(tmp),(n[0]||'?').toUpperCase()) };
-  function open(){ tmp=me.pic; $('profName').value=me.name||$('nick').value||''; $('tmdbKey').value=store.get('telao-tmdb'); kind(); prev(); $('profDlg').showModal() }
+  function open(){ tmp=me.pic; stopEd(); if(/^https:/.test(me.pic||'')) editUrl(me.pic,true); $('profName').value=me.name||$('nick').value||''; $('tmdbKey').value=store.get('telao-tmdb'); kind(); prev(); $('profDlg').showModal() }
   function save(){
     const n=$('profName').value.trim().slice(0,24);
     if(n){ me.name=n; store.set('telao-nick',n); $('nick').value=n }
@@ -1177,10 +1225,8 @@ const Profile=(()=>{
   async function fromFile(f){
     if(!f||!/^image\//.test(f.type)){ toast('Escolha um arquivo de imagem'); return }
     try{
-      const bmp=await createImageBitmap(f); const S=96, c=document.createElement('canvas'); c.width=c.height=S;
-      const side=Math.min(bmp.width,bmp.height); c.getContext('2d').drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,S,S);
-      let q=.85, d=c.toDataURL('image/jpeg',q); while(d.length>40000&&q>.4){ q-=.15; d=c.toDataURL('image/jpeg',q) }
-      tmp=d; prev();
+      const bmp=await createImageBitmap(f);
+      startEd({bmp,c:defCrop(bmp.width/bmp.height,false)});
     }catch{ toast('Não consegui abrir essa imagem') }
   }
   const K=()=>document.querySelector('input[name=avk]:checked').value;
@@ -1209,7 +1255,7 @@ const Profile=(()=>{
     if(!items.length){ msg('Nada encontrado. Tente outro nome.'); return }
     for(const it of items){ const b=mk('button'); b.type='button'; const im=document.createElement('img'); im.loading='lazy'; im.alt=''; im.referrerPolicy='no-referrer'; im.src=it.img; b.append(im,mk('span',null,it.name)); b.title=it.name; b.onclick=()=>{ g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); onPick(it) }; g.append(b) }
   }
-  const pickChar=it=>{ const v=validPic(it.img); if(!v){ toast('Essa imagem não pode ser usada'); return } tmp=v; prev() };
+  const pickChar=it=>{ const v=validPic(it.img); if(!v){ toast('Essa imagem não pode ser usada'); return } tmp=v; prev(); editUrl(v,true) };
   function crumb(title,back){ const c=$('avCrumb'); c.textContent=''; if(back){ const b=mk('button','ghost','← Voltar aos resultados'); b.type='button'; b.onclick=back; c.append(b) } if(title) c.append(mk('span',null,title)) }
   async function search(){
     const q=$('avQ').value.trim(); if(!q) return; const k=K(); const E=encodeURIComponent(q);
@@ -1258,7 +1304,7 @@ const Profile=(()=>{
   $('profBtn').onclick=open; $('profBtn2').onclick=open; $('meAv').onclick=open; $('meAv').title='Editar perfil'; $('setProf').onclick=()=>{ $('setDlg').close(); open() };
   $('profClose').onclick=()=>$('profDlg').close(); $('profSave').onclick=save;
   $('profFile').onclick=()=>$('profIn').click(); $('profIn').onchange=()=>{ fromFile($('profIn').files[0]); $('profIn').value='' };
-  $('profClear').onclick=()=>{ tmp=''; prev() };
+  $('profClear').onclick=()=>{ tmp=''; stopEd(); prev() };
   $('profName').oninput=prev; $('nick').addEventListener('input',lobAv);
   setTimeout(lobAv,0);
   return {open};
@@ -3154,7 +3200,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.7.4', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.7.5', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
