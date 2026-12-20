@@ -699,7 +699,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
   <label for="uVol">Volume desta pessoa para você: <span id="uVolV"></span></label><input id="uVol" type="range" min="0" max="200">
   <label class="chk"><input id="uMute" type="checkbox">Silenciar esta pessoa só para mim</label>
   <p id="uPing" class="mute" style="font-size:13px"></p>
-  <div id="uHost" class="hidden"><h3>Moderação</h3><button id="uKick" class="stop">Remover da sala</button></div>
+  <div id="uHost" class="hidden"><h3>Moderação</h3><button id="uHand" class="ghost" type="button">Passar o comando da sala</button> <button id="uKick" class="stop">Remover da sala</button></div>
  </div>
 </dialog>
 
@@ -1374,6 +1374,18 @@ function enterRoom(codeText){
   $('code').dataset.v=codeText||'';showCode();$('codeWrap').classList.toggle('hidden',!codeText);$('copyCode').classList.toggle('hidden',!codeText);
   updateMe();render();
 }
+/* quem comandava saiu: esta pessoa assume o mesmo código de sala */
+function takeOverRoom(code){
+  const old=T; T=null; try{ old&&old.close() }catch{}
+  clearScreens(true); setNet('Assumindo a sala…'); sys('Quem comandava a sala saiu. Você vai comandar a sala agora…');
+  let tries=0;
+  const attempt=()=>{
+    if(T&&T.isHost) return;
+    if(++tries>12){ sys('Outra pessoa já está comandando a sala. Entrando nela…'); T=roomTransport(code,false,{rejoin:true}); return }
+    T=roomTransport(code,true,{takeover:true,onTaken:()=>{ T=null; setTimeout(attempt,2000) }});
+  };
+  setTimeout(attempt,800);
+}
 function leave(){stopShare();if(T){try{T.bye&&T.bye()}catch{}setTimeout(()=>{T&&T.close();T=null;location.hash='';location.reload()},150)}else location.reload()}
 addEventListener('pagehide',()=>{try{T&&T.bye&&T.bye()}catch{}});
 $('leave').onclick=leave;
@@ -1411,6 +1423,7 @@ function openUser(p){
 function saveUser(){ if(!uTarget)return; PV[uTarget.name]={vol:+$('uVol').value,mute:$('uMute').checked}; $('uVolV').textContent=$('uVol').value+'%'; store.set('telao-pv',JSON.stringify(PV)); for(const id of voices.keys())applyPeerVol(id) }
 $('uVol').oninput=saveUser; $('uMute').onchange=()=>{saveUser();render()};
 $('uClose').onclick=()=>$('userDlg').close();
+$('uHand').onclick=()=>{ if(uTarget&&T&&T.isHost&&T.handOver){ T.handOver(uTarget.id); $('userDlg').close() } };
 $('uKick').onclick=()=>{ if(uTarget&&T&&T.isHost){ T.kick(uTarget.id,false); $('userDlg').close() } };
 
 /* ---- configurações ---- */
@@ -1536,14 +1549,22 @@ function clientReceive(m){
 function binReceive(buf, from){ Files.chunk(buf); T.relayBin(buf, from) }
 
 /* ================= transporte 1: sala com código (PeerJS) ================= */
-function roomTransport(code,isHost){
+function roomTransport(code,isHost,opts){
+  opts=opts||{};
   const hostId=PREFIX+code;
   let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{} // servidor de sinalização próprio (opcional)
   const peer=new Peer(isHost?hostId:undefined,{...(po&&typeof po==='object'?po:{}),config:{iceServers:iceServers()},debug:1});
   const conns=new Map(), info=new Map(), qs=new Map(), lastSeen=new Map(), banned=new Set();
   const screenCalls=new Map(), voiceCalls=new Map();
-  let hostConn=null, lastHost=Date.now(), reconnecting=false, ended=false, kicked=false, wasConnected=false, tries=0;
-  const api={isHost};
+  let hostConn=null, lastHost=Date.now(), reconnecting=false, ended=false, kicked=false, wasConnected=!!opts.rejoin, tries=0, handing=false, closing=false, heir=null;
+  const api={isHost,code};
+  /* quem herda a sala: o primeiro convidado da lista (ordem de chegada) */
+  const successor=()=>{ if(heir) return heir; const r=roster.filter(p=>p.id!==hostId); return r.length?r[0]:null };
+  function hostGone(toId,name){
+    if(handing||ended||kicked) return true; handing=true;
+    if(toId===me.id){ setTimeout(()=>takeOverRoom(code),300); return true }
+    handing=false; if(name) sys('Quem comandava a sala saiu. '+name+' passa a comandar a sala.'); return false;
+  }
   const clean = p => ({id:String(p.id),name:String(p.name||'?').slice(0,24),muted:!!p.muted,deaf:!!p.deaf,sharing:!!p.sharing,pic:validPic(p.pic)});
   const q = c => { let f=qs.get(c); if(!f){ f=makeQ(()=>c.open?c.dataChannel:null, d=>c.send(d)); qs.set(c,f) } return f };
   const sendC = (c,m) => c ? q(c)(m) : Promise.resolve(false);
@@ -1562,7 +1583,7 @@ function roomTransport(code,isHost){
     if(c){ qs.delete(c); try{c.close()}catch{} }
     removeScreen(id);
     if(reason&&had) sys(n+' '+reason);
-    broadcast(); Game.onLeave(id);
+    if(!closing){ broadcast(); Game.onLeave(id) }
   }
   function handle(m,fromId,c){
     if(m instanceof ArrayBuffer||ArrayBuffer.isView(m)){
@@ -1607,6 +1628,7 @@ function roomTransport(code,isHost){
           afterRoster(); return;
         }
         case 'kicked': kicked=true; reconnecting=false; showKicked(!!m.ban); try{peer.destroy()}catch{} return;
+        case 'migrate': { const to=String(m.to||''), n=String(m.name||'Outra pessoa').slice(0,24); heir={id:to,name:n}; hostGone(to,to===me.id?'':n); return }
         case 'end': ended=true; setNet('Sala encerrada','bad'); sys('Quem criou a sala encerrou a sala.'); clearScreens(true); roster=roster.filter(p=>p.id===me.id); afterRoster(); return;
         default: clientReceive(m);
       }
@@ -1663,7 +1685,7 @@ function roomTransport(code,isHost){
     const c=peer.connect(hostId,{reliable:true}); hostConn=c; wire(c);
     c.on('open',()=>{
       if(c!==hostConn) return;
-      reconnecting=false; tries=0; lastHost=Date.now(); setNet('Conectado','ok');
+      reconnecting=false; tries=0; heir=null; handing=false; lastHost=Date.now(); setNet('Conectado','ok');
       sendC(c,{t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,pic:me.pic,key:CLIENT_KEY});
       if(!wasConnected){ sys('Você entrou na sala'); beep('join') } else sys('Você voltou para a sala');
       wasConnected=true;
@@ -1671,11 +1693,13 @@ function roomTransport(code,isHost){
   }
   function reconnect(){
     if(reconnecting||ended||kicked||peer.destroyed) return;
+    if(!handing){ const sc=successor(); if(sc&&sc.id===me.id&&hostGone(me.id)) return }
+    if(handing) return;
     reconnecting=true; tries=0; setNet('Reconectando…'); sys('A conexão com a sala caiu. Tentando voltar…');
     clearScreens(true);
     const attempt=()=>{
       if(!reconnecting||peer.destroyed) return;
-      if(++tries>15){ reconnecting=false; setNet('Sem conexão','bad'); sys('Não consegui voltar para a sala. Saia e entre de novo.'); return }
+      if(++tries>30){ reconnecting=false; setNet('Sem conexão','bad'); sys('Não consegui voltar para a sala. Saia e entre de novo.'); return }
       if(peer.disconnected){ try{peer.reconnect()}catch{} }
       else { const old=hostConn; hostConn=null; try{old&&old.close()}catch{} connectHost() }
       setTimeout(attempt,4000);
@@ -1684,7 +1708,7 @@ function roomTransport(code,isHost){
   }
   peer.on('open',id=>{
     me.id=id; updateMe();
-    if(isHost){ setNet('Conectado','ok'); broadcast(); sys('Sala criada. Mande o código para seus amigos.') }
+    if(isHost){ setNet('Conectado','ok'); broadcast(); sys(opts.takeover?'Agora você comanda a sala. O código continua o mesmo.':'Sala criada. Mande o código para seus amigos.') }
     else if(!hostConn) connectHost();
   });
   peer.on('connection',c=>{
@@ -1699,9 +1723,10 @@ function roomTransport(code,isHost){
     call.on('stream',s=>addScreen(call.peer,s,call.peerConnection));
     call.on('close',()=>{ const s=screens.get(call.peer); if(s&&s.pc===call.peerConnection) removeScreen(call.peer) });
   });
-  peer.on('disconnected',()=>{ if(!peer.destroyed){ setNet('Reconectando…'); try{peer.reconnect()}catch{} } });
+  peer.on('disconnected',()=>{ if(!peer.destroyed&&!closing){ setNet('Reconectando…'); try{peer.reconnect()}catch{} } });
   peer.on('error',e=>{
-    if(e.type==='unavailable-id'){ toast('Esse código já está em uso, tente de novo'); setTimeout(leave,1500) }
+    if(e.type==='unavailable-id'){ if(opts.takeover){ api.close(); opts.onTaken&&opts.onTaken() } else { toast('Esse código já está em uso, tente de novo'); setTimeout(leave,1500) } }
+    else if(e.type==='peer-unavailable'&&opts.rejoin&&!reconnecting){ reconnect() }
     else if(e.type==='peer-unavailable'){ if(String(e.message||'').includes(PREFIX)&&!reconnecting){ setNet('Sala não encontrada','bad'); sys('Não achei essa sala. Confira o código ou peça para quem criou deixar a sala aberta.') } }
     else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){ if(!reconnecting){ setNet('Sem servidor','bad'); sys('Não consegui falar com o servidor de salas. Tente a aba Conexão direta.') } }
     else console.warn(e);
@@ -1735,13 +1760,19 @@ function roomTransport(code,isHost){
     const txt=n+' foi removido da sala'+(ban?' e não pode voltar.':'.');
     sys(txt); api.toAll({t:'sys',text:txt},me.id);
   };
-  api.bye=()=>{ try{ if(isHost) conns.forEach(c=>{ try{c.send({t:'end'})}catch{} }); else if(hostConn&&hostConn.open) hostConn.send({t:'bye'}) }catch{} };
+  api.handOver=id=>{
+    if(!isHost) return; const i=info.get(id); if(!i) return;
+    closing=true; conns.forEach(c=>{ try{c.send({t:'migrate',to:id,name:i.name})}catch{} });
+    sys('Você passou o comando da sala para '+i.name+'.');
+    setTimeout(()=>{ api.close(); if(T===api){ T=null; clearScreens(true); setNet('Trocando…'); setTimeout(()=>{ T=roomTransport(code,false,{rejoin:true}) },1500) } },400);
+  };
+  api.bye=()=>{ try{ if(isHost){ const sc=successor(); conns.forEach(c=>{ try{c.send(sc?{t:'migrate',to:sc.id,name:sc.name}:{t:'end'})}catch{} }) } else if(hostConn&&hostConn.open) hostConn.send({t:'bye'}) }catch{} };
   api.state=()=>{ if(isHost) broadcast(); else sendC(hostConn,{t:'state',muted:me.muted,deaf:me.deaf,pic:me.pic,name:me.name}) };
   api.startShare=()=>{ if(isHost) broadcast(); else { sendC(hostConn,{t:'share',on:true}); syncScreen() } };
   api.stopShare=()=>{ screenCalls.forEach(c=>c.close()); screenCalls.clear(); if(isHost) broadcast(); else sendC(hostConn,{t:'share',on:false}) };
   api.retune=()=>{ screenCalls.forEach(c=>tuneSender(c.peerConnection)); voiceCalls.forEach(c=>tuneSender(c.peerConnection)) };
   api.pings=()=>voiceCalls.forEach((c,id)=>readPing(id,c.peerConnection));
-  api.close=()=>{ clearInterval(hb); peer.destroy() };
+  api.close=()=>{ closing=true; clearInterval(hb); peer.destroy() };
   return api;
 }
 
@@ -2038,7 +2069,7 @@ const Game = (()=>{
     if(ids().length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
     if(!G.settings.cats.length){ toast('Escolha pelo menos uma categoria'); return }
     G.scores={}; G.names={}; for(const p of roster){ G.scores[p.id]=0; G.names[p.id]=p.name }
-    G.round=1; G.order=ids(); G.turn=-1; G.used.clear();
+    G.round=1; G.order=shuffle(ids()); G.turn=-1; G.used.clear(); // ordem sorteada: o anfitrião não começa sempre
     clearInterval(G.timer); G.timer=setInterval(tick,400);
     T.toAll({t:'sys',text:'O jogo Rabisco começou! Quem desenha não pode escrever a palavra no chat.'});
     nextTurn();
@@ -2049,7 +2080,7 @@ const Game = (()=>{
     if(G.turn>=G.order.length){
       G.round++;
       if(G.round>G.settings.rounds){ G.phase='over'; G.endsAt=0; G.drawer=null; sendState(); clearInterval(G.timer); return }
-      G.order=ids(); G.turn=0;
+      G.order=[...G.order.filter(id=>ids().includes(id)),...shuffle(ids().filter(id=>!G.order.includes(id)))]; G.turn=0;
     }
     for(const p of roster){ if(!(p.id in G.scores)) G.scores[p.id]=0; G.names[p.id]=p.name }
     G.drawer=G.order[G.turn]; G.word=''; G.choices=pickWords(3); G.guessed=new Map(); G.revealed=new Set(); G.strokes=[]; G.turnPts={};
@@ -2853,7 +2884,7 @@ const Poker=(()=>{
   function startGame(){
     const busy=hostBusyOther('poker'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return }
     if(roster.length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
-    P.order=roster.map(p=>p.id); P.chips={}; P.names={}; P.rebuys={}; P.pending=new Set();
+    P.order=shuffle(roster.map(p=>p.id)); P.chips={}; P.names={}; P.rebuys={}; P.pending=new Set();
     for(const p of roster){ P.chips[p.id]=P.settings.stack; P.names[p.id]=p.name }
     P.dealer=-1; P.handNo=0; P.sbNow=P.settings.sb; P.nextUp=P.settings.up?Date.now()+P.settings.up*60000:0; P.log=[];
     clearInterval(P.timer); P.timer=setInterval(tick,400);
@@ -3315,7 +3346,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.8.2', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.9.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
