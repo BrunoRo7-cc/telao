@@ -183,6 +183,35 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 .stw{overflow:auto}.stab{border-collapse:collapse;font-size:14px;min-width:100%}
 .stab th,.stab td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}.stab th{background:#0b1512;font-size:13px}
 .stab td span{display:block}.stab td small{font-weight:800}.stab td.p10 small{color:var(--ok)}.stab td.p5 small{color:var(--acc)}.stab td.p0 small{color:var(--bad)}.stab td.tot{font-weight:800;font-size:17px}
+.pkbody{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto;padding:10px;background:radial-gradient(ellipse at 50% 30%,#163a2c,#0c1a14 75%)}
+.pklobby{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.pkopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pkopts label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+.pkrank{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}.pkrank li span{margin-left:10px;color:#f5d36b}
+.pktable{position:relative;flex:1;min-height:380px}
+.pkfelt{position:absolute;left:9%;right:9%;top:12%;bottom:18%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,var(--felt,#1f7a50),#0f3d2a 75%);box-shadow:0 0 0 14px #5b3a22,0 0 0 16px #3a2414,0 30px 70px #000a,inset 0 0 50px #0008}
+.pkmid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
+.pkpot{background:#0007;border-radius:99px;padding:5px 16px;font-weight:800;color:#f5d36b}
+.pkboard{display:flex;gap:8px}.pkstreet{font-size:13px;color:#cfe3d7}
+.pkc{width:56px;height:80px;border-radius:8px;background:#fbf8f1;color:#1b1b1b;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;box-sizing:border-box;box-shadow:0 3px 8px #0006;font-weight:800;flex:none;user-select:none}
+.pkc b{font-size:20px;line-height:1}.pkc span{font-size:22px;align-self:flex-end;line-height:1}.pkc.red{color:#c0283c}
+.pkc.back{background:repeating-linear-gradient(45deg,#7a2232 0 6px,#8e2a3c 6px 12px);box-shadow:0 0 0 2px #fbf8f1,0 3px 8px #0006}
+.pkc.slot{background:transparent;border:2px dashed #ffffff33;box-shadow:none}
+.pkc.sm{width:34px;height:48px;padding:2px 4px}.pkc.sm b{font-size:13px}.pkc.sm span{font-size:14px}
+.pkc.big{width:74px;height:104px}.pkc.big b{font-size:26px}.pkc.big span{font-size:30px}
+.pkseat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px;width:130px;transition:opacity .2s}
+.pkseat.fold{opacity:.45}.pkav{width:48px;height:48px;border-radius:50%;background:#cfe3d7;color:#10201a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;box-shadow:0 6px 16px #0007}
+.pkseat.turn .pkav{box-shadow:0 0 0 4px #10201a,0 0 0 8px var(--acc),0 0 24px var(--acc)}
+.pkdealer{position:absolute;top:0;right:30px;width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pktag{background:#0a1611;border-radius:10px;padding:3px 10px;text-align:center;display:flex;flex-direction:column;min-width:90px}.pktag b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}.pktag small{color:#f5d36b;font-size:12px}
+.pkhole{display:flex;gap:3px}.pkact{font-size:12px;background:#cfe3d7;color:#10201a;border-radius:99px;padding:1px 8px;font-weight:700}
+.pkbet{font-size:12px;color:#f5d36b;font-weight:800}
+.pkres{margin-left:auto;background:#0a1611;border:1px solid #f5d36b66;border-radius:12px;padding:10px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-weight:700;max-width:520px}.pkres button{align-self:flex-end}
+.pkme{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#0007;border-radius:14px;padding:10px 14px}
+.pkmine{display:flex;gap:8px}.pkinfo{display:flex;flex-direction:column;gap:6px;min-width:150px}.pkyour{color:var(--acc);font-weight:800}
+.pkacts{display:flex;flex-direction:column;gap:8px;margin-left:auto}.pkacts .row{display:flex;gap:8px;flex-wrap:wrap}
+.pkslide{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pkslide input{width:200px}.pkslide .sm{min-height:34px;padding:4px 10px;font-size:13px}
+.pkfold{background:#3a1f24;color:#ffd6dc;border:0}.pkallin{background:#f5d36b;color:#10201a;border:0;font-weight:800}
+.pklog{font-size:13px}
 .kbody{flex:1;position:relative}
 .krules{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
 .kopp{display:flex;flex-wrap:wrap;gap:8px}
@@ -293,7 +322,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
   <span id="codeWrap"><span class="mute" style="font-size:14px">Sala</span> <span id="code" class="code"></span><button id="codeEye" class="icon ghost" type="button"></button></span>
   <button id="copyCode" class="ghost">Copiar convite</button>
   <span class="sp"></span>
-  <button id="gameBtn" class="ghost" title="Jogos em grupo: Rabisco, Stop e Cartada">Jogos</button>
+  <button id="gameBtn" class="ghost" title="Jogos em grupo: Rabisco, Stop, Cartada e Poker">Jogos</button>
   <span id="net" class="pill">Conectando…</span>
   <button id="leave" class="stop">Sair</button>
  </header>
@@ -317,6 +346,10 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
   <div id="cardView" class="gview hidden">
    <div class="gtop"><b id="kTitle">Cartada</b><span id="kTimer" class="gtimer"></span><span class="sp"></span><button id="kEnd" class="ghost hidden">Encerrar jogo</button><button class="ghost gback">Voltar às telas</button></div>
    <div id="kBody" class="gpanel kbody"></div>
+  </div>
+  <div id="pokerView" class="gview hidden">
+   <div class="gtop"><b id="pkTitle">Poker</b><span id="pkTimer" class="gtimer"></span><span class="sp"></span><button id="pkEnd" class="ghost hidden">Encerrar jogo</button><button class="ghost gback">Voltar às telas</button></div>
+   <div id="pkBody" class="pkbody"></div>
   </div>
   </div>
   <div id="bar">
@@ -413,6 +446,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
  <button data-game="gameView"><b>Rabisco</b><span>Um desenha, os outros adivinham pelo chat. Lápis, balde de tinta e formas.</span></button>
  <button data-game="stopView"><b>Stop</b><span>Letra sorteada, categorias, quem completar primeiro grita STOP. Com conferência e votação.</span></button>
  <button data-game="cardView"><b>Cartada</b><span>Jogo de cartas de descartar por cor ou símbolo, com Pula, Inverte, +2, curingas e "Última!".</span></button>
+ <button data-game="pokerView"><b>Poker</b><span>Texas Hold'em com fichas de brincadeira: blinds, apostas, all-in, potes paralelos e recompra.</span></button>
  <p class="mute">Qualquer um pode abrir um jogo para ver as regras. Quem criou a sala escolhe as opções e começa. Um jogo de cada vez.</p>
 </div></dialog>
 <dialog id="kickDlg"><div class="dh"><h2>Você saiu da sala</h2></div><div class="db"><p id="kickMsg"></p><div class="row"><button id="kickOk" class="main">Voltar ao início</button></div></div></dialog>
@@ -1049,6 +1083,7 @@ function hostReceive(m, from){
   if(typeof m.t==='string'&&m.t.startsWith('g-')){ Game.onHost(m, from); return }
   if(typeof m.t==='string'&&m.t.startsWith('s-')){ Stop.onHost(m, from); return }
   if(typeof m.t==='string'&&m.t.startsWith('k-')){ Cards.onHost(m, from); return }
+  if(typeof m.t==='string'&&m.t.startsWith('pk-')){ Poker.onHost(m, from); return }
 }
 function clientReceive(m){
   if(!m||typeof m.t!=='string') return;
@@ -1061,6 +1096,7 @@ function clientReceive(m){
   else if(m.t.startsWith('g-')) Game.onClient(m);
   else if(m.t.startsWith('s-')) Stop.onClient(m);
   else if(m.t.startsWith('k-')) Cards.onClient(m);
+  else if(m.t.startsWith('pk-')) Poker.onClient(m);
 }
 function binReceive(buf, from){ Files.chunk(buf); T.relayBin(buf, from) }
 
@@ -1814,12 +1850,12 @@ const Game = (()=>{
   return {onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostBusy:()=>!['lobby','over'].includes(G.phase)};
 })();
 /* ================= central de jogos ================= */
-const VIEWS=['gameView','stopView','cardView'];
+const VIEWS=['gameView','stopView','cardView','pokerView'];
 function showView(id){ for(const v of VIEWS) $(v).classList.toggle('hidden',v!==id); $('gameBtn').classList.add('on') }
 function hideViews(){ for(const v of VIEWS) $(v).classList.add('hidden'); $('gameBtn').classList.remove('on') }
 function mk(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a }
-const hostBusyOther=name=>{ const b=[]; if(name!=='rabisco'&&Game.hostBusy()) b.push('Rabisco'); if(name!=='stop'&&Stop.hostBusy()) b.push('Stop'); if(name!=='cartada'&&Cards.hostBusy()) b.push('Cartada'); return b[0]||'' };
+const hostBusyOther=name=>{ const b=[]; if(name!=='rabisco'&&Game.hostBusy()) b.push('Rabisco'); if(name!=='stop'&&Stop.hostBusy()) b.push('Stop'); if(name!=='cartada'&&Cards.hostBusy()) b.push('Cartada'); if(name!=='poker'&&typeof Poker!=='undefined'&&Poker.hostBusy()) b.push('Poker'); return b[0]||'' };
 function podium(scores,names){
   const top=Object.keys(scores).sort((a,b)=>(scores[b]||0)-(scores[a]||0));
   const pod=mk('ol','podium'); top.slice(0,3).forEach((id,i)=>{ const li=mk('li','p'+(i+1)); li.append(mk('b',null,names[id]||nameOf(id)||'?'),mk('span',null,(scores[id]||0)+' pontos')); pod.append(li) });
@@ -2250,13 +2286,348 @@ const Cards=(()=>{
   return {onHost,onClient,onJoin,onLeave,hostBusy,render};
 })();
 
+/* ================= POKER (Texas Hold'em, fichas de brincadeira) ================= */
+const PK_SUIT={s:{n:'espadas',g:'♠',red:0},h:{n:'copas',g:'♥',red:1},d:{n:'ouros',g:'♦',red:1},c:{n:'paus',g:'♣',red:0}};
+const PK_RANK=r=>({11:'J',12:'Q',13:'K',14:'A'}[r]||String(r));
+const PK_HANDS=['Carta alta','Par','Dois pares','Trinca','Sequência','Flush','Full house','Quadra','Straight flush','Royal flush'];
+function pkEval5(cs){
+  const rs=cs.map(c=>c.r).sort((a,b)=>b-a);
+  const flush=cs.every(c=>c.s===cs[0].s);
+  const uniq=[...new Set(rs)];
+  let straight=0;
+  if(uniq.length===5){ if(rs[0]-rs[4]===4) straight=rs[0]; else if(rs[0]===14&&rs[1]===5) straight=5 }
+  const cnt={}; for(const r of rs) cnt[r]=(cnt[r]||0)+1;
+  const groups=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a);
+  const shape=groups.map(g=>cnt[g]).join('');
+  if(straight&&flush) return [straight===14?9:8,straight];
+  if(shape==='41') return [7,...groups];
+  if(shape==='32') return [6,...groups];
+  if(flush) return [5,...rs];
+  if(straight) return [4,straight];
+  if(shape==='311') return [3,...groups];
+  if(shape==='221') return [2,...groups];
+  if(shape==='2111') return [1,...groups];
+  return [0,...rs];
+}
+const pkCmp=(a,b)=>{ for(let i=0;i<Math.max(a.length,b.length);i++){ const d=(a[i]||0)-(b[i]||0); if(d) return d } return 0 };
+function pkBest(cards){
+  let best=null, bestCards=null; const n=cards.length;
+  for(let a=0;a<n;a++) for(let b=a+1;b<n;b++) for(let c=b+1;c<n;c++) for(let d=c+1;d<n;d++) for(let e=d+1;e<n;e++){
+    const h=[cards[a],cards[b],cards[c],cards[d],cards[e]], s=pkEval5(h);
+    if(!best||pkCmp(s,best)>0){ best=s; bestCards=h }
+  }
+  return {score:best,cards:bestCards,name:best?PK_HANDS[best[0]]:''};
+}
+const Poker=(()=>{
+  const P={phase:'lobby',settings:{stack:1000,sb:10,up:10,turn:30,rebuy:true},order:[],chips:{},names:{},hole:{},bet:{},total:{},folded:new Set(),allin:new Set(),acted:new Set(),
+    deck:[],board:[],street:0,dealer:-1,cur:-1,curBet:0,minRaise:0,sbNow:10,nextUp:0,endsAt:0,log:[],results:null,shown:{},timer:null,nextAt:0,handNo:0,lastAct:{},rebuys:{},pending:new Set()};
+  let V={phase:'lobby',settings:P.settings,order:[],chips:{},names:{},bet:{},folded:[],allin:[],board:[],log:[],shown:{}}, hole=[], localEnds=0, raiseTo=0;
+  const isHost=()=>!!(T&&T.isHost);
+  const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
+  const hostBusy=()=>P.phase==='hand'||P.phase==='showdown';
+  const L=t=>{ P.log.push(t); if(P.log.length>10) P.log.shift() };
+  const nm=id=>P.names[id]||nameOf(id)||'?';
+  const fmt=n=>Number(n||0).toLocaleString('pt-BR');
+  const STREETS=['Pré-flop','Flop','Turn','River'];
+
+  /* ---- anfitrião ---- */
+  function deckNew(){ const d=[]; for(const s of 'shdc') for(let r=2;r<=14;r++) d.push({r,s}); return shuffle(d) }
+  const inHand=id=>P.hole[id]&&!P.folded.has(id);
+  const canAct=id=>inHand(id)&&!P.allin.has(id);
+  const live=()=>P.order.filter(inHand);
+  const potTotal=()=>Object.values(P.total).reduce((s,v)=>s+v,0);
+  function pub(){
+    const shown={}; for(const id in P.shown) shown[id]=P.shown[id];
+    return {t:'pk-state',phase:P.phase,settings:P.settings,order:P.order,chips:P.chips,names:P.names,bet:P.bet,total:P.total,folded:[...P.folded],allin:[...P.allin],
+      seated:P.order.filter(id=>P.hole[id]),board:P.board,street:P.street,dealer:P.order[P.dealer]||null,cur:P.cur>=0?P.order[P.cur]:null,curBet:P.curBet,minRaise:P.minRaise,
+      sb:P.sbNow,pot:potTotal(),left:P.endsAt?Math.max(0,P.endsAt-Date.now()):0,log:P.log,results:P.results,shown,handNo:P.handNo,lastAct:P.lastAct,next:P.nextAt?Math.max(0,P.nextAt-Date.now()):0,pending:[...P.pending]};
+  }
+  function send(){ T.toAll(pub()); for(const id of P.order) T.toPeer(id,{t:'pk-hole',hole:P.hole[id]||[]}) }
+  function post(id,amt){ const a=Math.min(amt,P.chips[id]); P.chips[id]-=a; P.bet[id]=(P.bet[id]||0)+a; P.total[id]=(P.total[id]||0)+a; if(P.chips[id]===0) P.allin.add(id); return a }
+  const nextIdx=(i,pred)=>{ const n=P.order.length; for(let k=1;k<=n;k++){ const j=(i+k)%n; if(pred(P.order[j])) return j } return -1 };
+  function startGame(){
+    const busy=hostBusyOther('poker'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return }
+    if(roster.length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
+    P.order=roster.map(p=>p.id); P.chips={}; P.names={}; P.rebuys={}; P.pending=new Set();
+    for(const p of roster){ P.chips[p.id]=P.settings.stack; P.names[p.id]=p.name }
+    P.dealer=-1; P.handNo=0; P.sbNow=P.settings.sb; P.nextUp=P.settings.up?Date.now()+P.settings.up*60000:0; P.log=[];
+    clearInterval(P.timer); P.timer=setInterval(tick,400);
+    T.toAll({t:'sys',text:'Poker começou! Texas Hold\'em, '+fmt(P.settings.stack)+' fichas para cada um, blinds '+P.sbNow+'/'+P.sbNow*2+'. Fichas de brincadeira.'});
+    newHand();
+  }
+  function newHand(){
+    for(const id of P.pending){ if(P.order.includes(id)&&!P.chips[id]){ P.chips[id]=P.settings.stack; P.rebuys[id]=(P.rebuys[id]||0)+1; L(nm(id)+' recomprou '+fmt(P.settings.stack)+' fichas.') } }
+    P.pending.clear();
+    P.order=P.order.filter(id=>roster.some(p=>p.id===id));
+    const withChips=P.order.filter(id=>P.chips[id]>0);
+    if(withChips.length<2){ if(P.settings.rebuy&&P.handNo>0){ P.phase='showdown'; P.nextAt=0; P.cur=-1; P.endsAt=0; L('Só uma pessoa tem fichas. Quem quiser continuar pode recomprar.'); send(); return } finish(); return }
+    if(P.nextUp&&Date.now()>=P.nextUp){ P.sbNow*=2; P.nextUp=Date.now()+P.settings.up*60000; L('Blinds subiram para '+P.sbNow+'/'+P.sbNow*2+'.') }
+    P.handNo++; P.deck=deckNew(); P.board=[]; P.street=0; P.hole={}; P.bet={}; P.total={}; P.folded=new Set(); P.allin=new Set(); P.acted=new Set(); P.results=null; P.shown={}; P.lastAct={}; P.nextAt=0;
+    const has=id=>P.chips[id]>0;
+    P.dealer=nextIdx(P.dealer<0?P.order.length-1:P.dealer,has);
+    for(const id of P.order) if(has(id)) P.hole[id]=[P.deck.pop(),P.deck.pop()];
+    const heads=withChips.length===2;
+    const sbI=heads?P.dealer:nextIdx(P.dealer,has), bbI=nextIdx(sbI,has);
+    post(P.order[sbI],P.sbNow); post(P.order[bbI],P.sbNow*2);
+    P.lastAct[P.order[sbI]]='Small blind '+P.sbNow; P.lastAct[P.order[bbI]]='Big blind '+P.sbNow*2;
+    P.curBet=P.sbNow*2; P.minRaise=P.sbNow*2; P.phase='hand';
+    L('Mão '+P.handNo+': dealer '+nm(P.order[P.dealer])+'.');
+    P.cur=bbI; advance(true);
+  }
+  function roundDone(){
+    const act=P.order.filter(canAct);
+    if(act.length===0) return true;
+    if(act.length===1&&(P.bet[act[0]]||0)>=P.curBet) return true;
+    return act.every(id=>P.acted.has(id)&&(P.bet[id]||0)===P.curBet);
+  }
+  function advance(first){
+    if(live().length===1){ winAlone(live()[0]); return }
+    if(!first&&roundDone()){ nextStreet(); return }
+    const j=nextIdx(P.cur,id=>canAct(id)&&(!P.acted.has(id)||(P.bet[id]||0)<P.curBet));
+    if(j<0){ nextStreet(); return }
+    P.cur=j; P.endsAt=Date.now()+P.settings.turn*1000; send();
+  }
+  function nextStreet(){
+    P.bet={}; P.curBet=0; P.minRaise=P.sbNow*2; P.acted=new Set();
+    for(const id in P.lastAct) if(!P.folded.has(id)&&!P.allin.has(id)) P.lastAct[id]='';
+    if(P.street>=3){ showdown(); return }
+    P.street++; P.deck.pop();
+    if(P.street===1) P.board.push(P.deck.pop(),P.deck.pop(),P.deck.pop()); else P.board.push(P.deck.pop());
+    L(STREETS[P.street]+': '+P.board.map(c=>PK_RANK(c.r)+PK_SUIT[c.s].g).join(' '));
+    if(P.order.filter(canAct).length<2){ for(const id of live()) P.shown[id]=P.hole[id]; P.cur=-1; P.endsAt=0; send(); setTimeout(()=>{ if(P.phase==='hand') nextStreet() },1400); return }
+    P.cur=P.dealer; advance(true);
+  }
+  function winAlone(id){
+    const pot=potTotal(); P.chips[id]+=pot;
+    P.results=[{amount:pot,winners:[id],hand:'Todos desistiram'}]; L(nm(id)+' levou '+fmt(pot)+' (todos desistiram).');
+    endHand();
+  }
+  function showdown(){
+    const ids=Object.keys(P.total); const lv=live();
+    const best={}; for(const id of lv){ best[id]=pkBest([...P.hole[id],...P.board]); P.shown[id]=P.hole[id] }
+    const levels=[...new Set(ids.map(id=>P.total[id]).filter(v=>v>0))].sort((a,b)=>a-b);
+    const pots=[]; let prev=0;
+    for(const lvl of levels){
+      let amt=0; for(const id of ids) amt+=Math.max(0,Math.min(P.total[id],lvl)-prev);
+      const elig=lv.filter(id=>P.total[id]>=lvl);
+      if(amt>0){ const last=pots[pots.length-1]; if(last&&last.elig.join()===elig.join()) last.amount+=amt; else if(elig.length) pots.push({amount:amt,elig}); else if(last) last.amount+=amt }
+      prev=lvl;
+    }
+    P.results=[];
+    pots.forEach((pt,k)=>{
+      let top=null, win=[];
+      for(const id of pt.elig){ const c=top?pkCmp(best[id].score,top):1; if(c>0){ top=best[id].score; win=[id] } else if(c===0) win.push(id) }
+      const share=Math.floor(pt.amount/win.length); let rest=pt.amount-share*win.length;
+      const seatOrder=[]; for(let k2=1;k2<=P.order.length;k2++){ const id=P.order[(P.dealer+k2)%P.order.length]; if(win.includes(id)) seatOrder.push(id) }
+      for(const id of seatOrder){ P.chips[id]+=share+(rest>0?1:0); if(rest>0) rest-- }
+      const back=pt.elig.length===1&&k>0;
+      const label=back?'Devolvido':pots.length>1?(k===0?'Pote principal':'Pote paralelo '+k):'Pote';
+      P.results.push({label,amount:pt.amount,winners:win,hand:back?'aposta sem cobertura':best[win[0]].name,cards:best[win[0]].cards});
+      if(back){ L(nm(win[0])+' recebeu de volta '+fmt(pt.amount)+' que ninguém cobriu.'); return }
+      L(label+' ('+fmt(pt.amount)+'): '+win.map(nm).join(' e ')+' com '+best[win[0]].name+'.');
+    });
+    P.handsShown=best;
+    endHand();
+  }
+  function endHand(){
+    P.phase='showdown'; P.cur=-1; P.endsAt=0;
+    const alive=P.order.filter(id=>P.chips[id]>0||P.pending.has(id));
+    if(alive.length<2&&!P.settings.rebuy){ send(); setTimeout(finish,3500); return }
+    P.nextAt=Date.now()+7000; send();
+  }
+  function finish(){
+    clearInterval(P.timer); P.phase='over'; P.cur=-1; P.endsAt=0; P.nextAt=0; send();
+    const rank=[...P.order].sort((a,b)=>P.chips[b]-P.chips[a]);
+    T.toAll({t:'sys',text:'Poker terminou! Vencedor: '+nm(rank[0])+' com '+fmt(P.chips[rank[0]])+' fichas.'});
+  }
+  function tick(){
+    if(P.phase==='hand'&&P.cur>=0&&P.endsAt&&Date.now()>P.endsAt){ const id=P.order[P.cur]; act(id,{a:(P.bet[id]||0)>=P.curBet?'check':'fold',auto:true}) }
+    if(P.phase==='showdown'&&P.nextAt&&Date.now()>P.nextAt){ P.nextAt=0; newHand() }
+  }
+  function act(id,m){
+    if(P.phase!=='hand'||P.order[P.cur]!==id||!canAct(id)) return;
+    const owe=P.curBet-(P.bet[id]||0), a=m.a;
+    if(a==='fold'){ P.folded.add(id); P.lastAct[id]=m.auto?'Desistiu (tempo)':'Desistiu'; L(nm(id)+(m.auto?' desistiu (acabou o tempo).':' desistiu.')) }
+    else if(a==='check'){ if(owe>0) return; P.lastAct[id]=m.auto?'Passou (tempo)':'Passou' }
+    else if(a==='call'){ if(owe<=0) return; const p=post(id,owe); P.lastAct[id]=P.allin.has(id)?'All-in '+fmt(P.bet[id]):'Pagou '+fmt(p) }
+    else if(a==='raise'||a==='allin'){
+      const max=(P.bet[id]||0)+P.chips[id];
+      let to=a==='allin'?max:Math.floor(+m.to||0);
+      if(to>max) to=max;
+      if(to<=P.curBet){ if(a==='allin'&&owe>0){ post(id,P.chips[id]); P.lastAct[id]='All-in '+fmt(P.bet[id]) } else return }
+      else{
+        const inc=to-P.curBet, opened=P.curBet===0;
+        if(inc<P.minRaise&&to<max) return;
+        post(id,to-(P.bet[id]||0));
+        if(inc>=P.minRaise){ P.minRaise=inc; P.acted=new Set() }
+        P.curBet=to; P.lastAct[id]=(P.allin.has(id)?'All-in ':opened?'Apostou ':'Aumentou para ')+fmt(to);
+      }
+    } else return;
+    P.acted.add(id);
+    advance(false);
+  }
+  function onHost(m,from){
+    switch(m.t){
+      case 'pk-settings': if(from!==me.id||hostBusy()) return;
+        { const s=P.settings, ok=(v,arr,d)=>arr.includes(+v)?+v:d;
+          P.settings={stack:ok(m.stack,[500,1000,2000,5000],s.stack),sb:ok(m.sb,[5,10,25,50],s.sb),up:ok(m.up,[0,5,10,15,20],s.up),turn:ok(m.turn,[20,30,45,60],s.turn),rebuy:!!m.rebuy} }
+        if(P.phase==='over') P.phase='lobby'; send(); return;
+      case 'pk-start': if(from===me.id) startGame(); return;
+      case 'pk-end': if(from===me.id&&hostBusy()){ T.toAll({t:'sys',text:'O anfitrião encerrou o poker.'}); finish() } return;
+      case 'pk-next': if(from===me.id&&P.phase==='showdown'){ P.nextAt=0; newHand() } return;
+      case 'pk-act': act(from,m); return;
+      case 'pk-rebuy': if(!P.settings.rebuy||!P.order.includes(from)||P.chips[from]>0) return; P.pending.add(from); L(nm(from)+' vai recomprar na próxima mão.'); if(P.phase==='showdown'&&!P.nextAt){ newHand(); return } send(); return;
+      case 'pk-show': if(P.phase==='showdown'&&P.hole[from]&&!P.shown[from]){ P.shown[from]=P.hole[from]; L(nm(from)+' mostrou as cartas.'); send() } return;
+    }
+  }
+  function onJoin(id){ if(T&&isHost()){ T.toPeer(id,pub()); if(P.hole[id]) T.toPeer(id,{t:'pk-hole',hole:P.hole[id]}) } }
+  function onLeave(id){
+    if(!isHost()||!P.order.includes(id)) return;
+    if(P.phase!=='hand'&&P.phase!=='showdown'){ P.order=P.order.filter(x=>x!==id); send(); return }
+    L(nm(id)+' saiu da mesa.');
+    if(P.phase==='hand'&&P.hole[id]&&!P.folded.has(id)){
+      P.folded.add(id); P.lastAct[id]='Saiu';
+      if(P.order[P.cur]===id){ advance(false); return }
+      if(live().length===1){ winAlone(live()[0]); return }
+    }
+    send();
+  }
+
+  /* ---- cliente ---- */
+  function cardEl(c,cls){
+    const e=mk('div','pkc'+(cls?' '+cls:''));
+    if(!c){ e.classList.add('back'); return e }
+    const su=PK_SUIT[c.s]; if(su.red) e.classList.add('red');
+    e.append(mk('b',null,PK_RANK(c.r)),mk('span',null,su.g));
+    e.setAttribute('aria-label',PK_RANK(c.r)+' de '+su.n); e.title=PK_RANK(c.r)+' de '+su.n;
+    return e;
+  }
+  const myTurn=()=>V.phase==='hand'&&V.cur===me.id;
+  function seatPos(k,n){ const a=Math.PI/2+(k)*2*Math.PI/n; return {x:50+43*Math.cos(a),y:47+37*Math.sin(a)} }
+  function render(){
+    const nmv=id=>V.names[id]||nameOf(id)||'?';
+    const host=isHost();
+    $('pkTitle').textContent=V.phase==='lobby'?'Poker':V.phase==='over'?'Fim do poker':'Poker · blinds '+V.sb+'/'+V.sb*2+' · mão '+V.handNo;
+    $('pkEnd').classList.toggle('hidden',!(host&&(V.phase==='hand'||V.phase==='showdown')));
+    const b=$('pkBody'); b.textContent='';
+    if(V.phase==='lobby'||V.phase==='over'){
+      const box=mk('div','pklobby');
+      if(V.phase==='over'){
+        box.append(mk('h2',null,'Resultado'));
+        const ol=mk('ol','pkrank'); for(const id of [...V.order].sort((a,c)=>(V.chips[c]||0)-(V.chips[a]||0))){ const li=mk('li'); li.append(mk('b',null,nmv(id)),mk('span',null,fmt(V.chips[id])+' fichas')); ol.append(li) } box.append(ol);
+      }
+      box.append(mk('h2',null,'Poker Texas Hold\'em'));
+      const ul=mk('ul','krules');
+      for(const t of ['Cada um recebe 2 cartas fechadas. Na mesa saem 5 cartas abertas: flop (3), turn (1) e river (1).','Monte a melhor mão de 5 cartas com as suas 2 e as 5 da mesa.','Em cada rodada de apostas: passar, pagar, aumentar, desistir ou all-in. Quem fica sozinho leva o pote.','All-in com menos fichas cria potes paralelos automaticamente.','Fichas de brincadeira, sem dinheiro de verdade.']) ul.append(mk('li',null,t));
+      box.append(ul);
+      const grid=mk('div','pkopts');
+      const sel=(lbl,key,opts,f)=>{ const w=mk('label'); w.append(mk('span',null,lbl)); const s=mk('select'); s.disabled=!host; for(const o of opts){ const op=mk('option',null,f(o)); op.value=o; s.append(op) } s.value=V.settings[key]; s.onchange=()=>toHost({t:'pk-settings',...V.settings,[key]:+s.value}); w.append(s); return w };
+      grid.append(sel('Fichas iniciais','stack',[500,1000,2000,5000],o=>fmt(o)),sel('Blinds','sb',[5,10,25,50],o=>o+' / '+o*2),sel('Subir blinds','up',[0,5,10,15,20],o=>o?'a cada '+o+' min':'nunca'),sel('Tempo por jogada','turn',[20,30,45,60],o=>o+' s'));
+      box.append(grid);
+      const rl=mk('label','chk'); const rc=mk('input'); rc.type='checkbox'; rc.checked=!!V.settings.rebuy; rc.disabled=!host; rc.onchange=()=>toHost({t:'pk-settings',...V.settings,rebuy:rc.checked}); rl.append(rc,' Permitir recompra quando as fichas acabarem'); box.append(rl);
+      if(host){ const go=mk('button','main','Sentar e distribuir'); go.type='button'; go.onclick=()=>toHost({t:'pk-start'}); box.append(go) } else box.append(mk('p','mute','Só quem criou a sala muda as opções e começa. De 2 a 10 jogadores.'));
+      b.append(box); return;
+    }
+    /* mesa */
+    const table=mk('div','pktable');
+    const felt=mk('div','pkfelt'); table.append(felt);
+    const mid=mk('div','pkmid');
+    const pot=mk('div','pkpot','Pote '+fmt(V.pot)); mid.append(pot);
+    const brd=mk('div','pkboard'); for(let i=0;i<5;i++){ const c=V.board[i]; if(c) brd.append(cardEl(c)); else brd.append(mk('div','pkc slot')) } mid.append(brd);
+    mid.append(mk('div','pkstreet',V.phase==='showdown'?'Fim da mão':STREETS[V.street]||''));
+    table.append(mid);
+    const seats=V.order, n=Math.max(seats.length,2), mine=seats.indexOf(me.id), rot=mine>=0?mine:0;
+    seats.forEach((id,k)=>{
+      const pos=seatPos((k-rot+n)%n,n);
+      const s=mk('div','pkseat'); s.style.left=pos.x+'%'; s.style.top=pos.y+'%';
+      const folded=V.folded.includes(id), out=!V.seated.includes(id);
+      if(folded||out) s.classList.add('fold'); if(V.cur===id) s.classList.add('turn');
+      const av=mk('div','pkav',nmv(id).slice(0,1).toUpperCase()); s.append(av);
+      if(V.dealer===id) s.append(mk('span','pkdealer','D'));
+      const tag=mk('div','pktag'); tag.append(mk('b',null,id===me.id?'Você':nmv(id)),mk('small',null,'● '+fmt(V.chips[id]))); s.append(tag);
+      const cs=mk('div','pkhole'); const sh=V.shown[id];
+      if(id===me.id){} else if(sh) for(const c of sh) cs.append(cardEl(c,'sm')); else if(!out&&!folded&&id!==me.id){ cs.append(cardEl(null,'sm'),cardEl(null,'sm')) }
+      if(cs.childNodes.length) s.append(cs);
+      const la=V.lastAct&&V.lastAct[id]; if(la) s.append(mk('div','pkact',la));
+      if(V.bet[id]) s.append(mk('div','pkbet','● '+fmt(V.bet[id])));
+      if(V.pending.includes(id)) s.append(mk('div','pkact','Recompra na próxima'));
+      table.append(s);
+    });
+    b.append(table);
+    /* minha área */
+    const bar=mk('div','pkme');
+    const hc=mk('div','pkmine'); for(const c of hole) hc.append(cardEl(c,'big')); bar.append(hc);
+    const info=mk('div','pkinfo');
+    if(hole.length&&V.folded.includes(me.id)) info.append(mk('b',null,'Desistiu desta mão'));
+    else if(hole.length&&V.board.length>=3){ const h=pkBest([...hole,...V.board]); info.append(mk('b',null,'Você tem '+h.name.toLowerCase())) }
+    else if(hole.length===2) info.append(mk('b',null,hole[0].r===hole[1].r?'Par na mão':'Suas cartas'));
+    else if(V.seated.includes(me.id)) info.append(mk('b',null,'Desistiu desta mão'));
+    else info.append(mk('b',null,V.order.includes(me.id)?'Sem fichas':'Assistindo'));
+    if(myTurn()) info.append(mk('small','pkyour','Sua vez'));
+    if(V.phase==='showdown'&&hole.length&&!V.shown[me.id]&&V.seated.includes(me.id)){ const sb=mk('button','ghost','Mostrar minhas cartas'); sb.type='button'; sb.onclick=()=>toHost({t:'pk-show'}); info.append(sb) }
+    if(V.order.includes(me.id)&&!(V.chips[me.id]>0)&&V.settings.rebuy&&!V.pending.includes(me.id)&&!(V.phase==='hand'&&V.seated.includes(me.id)&&!V.folded.includes(me.id))){ const rb=mk('button','main','Recomprar '+fmt(V.settings.stack)); rb.type='button'; rb.onclick=()=>toHost({t:'pk-rebuy'}); info.append(rb) }
+    bar.append(info);
+    if(V.results&&V.phase==='showdown'){
+      const r=mk('div','pkres');
+      for(const x of V.results) r.append(mk('div',null,(x.label?x.label+': ':'')+x.winners.map(id=>id===me.id?'Você':nmv(id)).join(' e ')+' leva '+fmt(x.amount)+(x.hand?' · '+x.hand:'')));
+      if(host){ const nb=mk('button','main','Próxima mão'); nb.type='button'; nb.onclick=()=>toHost({t:'pk-next'}); r.append(nb) }
+      else r.append(mk('small',null,'Próxima mão em instantes'));
+      bar.append(r);
+    }
+    if(myTurn()){
+      const mybet=V.bet[me.id]||0, chips=V.chips[me.id]||0, owe=Math.max(0,V.curBet-mybet), max=mybet+chips;
+      const minTo=Math.min(max,V.curBet+V.minRaise);
+      if(raiseTo<minTo||raiseTo>max) raiseTo=minTo;
+      const acts=mk('div','pkacts');
+      const btn=(t,cls,fn)=>{ const x=mk('button',cls,t); x.type='button'; x.onclick=fn; return x };
+      const row=mk('div','row');
+      row.append(btn('Desistir','pkfold',()=>toHost({t:'pk-act',a:'fold'})));
+      if(owe===0) row.append(btn('Passar','ghost',()=>toHost({t:'pk-act',a:'check'})));
+      else row.append(btn(owe>=chips?'Pagar all-in '+fmt(chips):'Pagar '+fmt(owe),'ghost',()=>toHost({t:'pk-act',a:'call'})));
+      if(max>V.curBet&&chips>owe){
+        const word=V.curBet>0?'Aumentar para ':'Apostar ';
+        const rb=btn(word+fmt(raiseTo),'main',()=>toHost(raiseTo>=max?{t:'pk-act',a:'allin'}:{t:'pk-act',a:'raise',to:raiseTo}));
+        row.append(rb);
+        const sl=mk('div','pkslide');
+        const rng=mk('input'); rng.type='range'; rng.min=minTo; rng.max=max; rng.step=Math.max(1,Math.floor(V.sb/2)); rng.value=raiseTo; rng.setAttribute('aria-label','Valor do aumento');
+        rng.oninput=()=>{ raiseTo=+rng.value; rb.textContent=(raiseTo>=max?'All-in ':word)+fmt(raiseTo) };
+        const q=(t,v)=>btn(t,'ghost sm',()=>{ raiseTo=Math.max(minTo,Math.min(max,Math.floor(v))); rng.value=raiseTo; rb.textContent=(raiseTo>=max?'All-in ':word)+fmt(raiseTo) });
+        const pt=V.pot+owe;
+        sl.append(rng,q('½ pote',V.curBet+pt/2),q('Pote',V.curBet+pt),q('All-in',max));
+        acts.append(sl);
+      }
+      row.append(btn('All-in','pkallin',()=>toHost({t:'pk-act',a:'allin'})));
+      acts.prepend(row);
+      bar.append(acts);
+    }
+    b.append(bar);
+    const lg=mk('ul','klog pklog'); for(const t of V.log.slice(-3)) lg.append(mk('li',null,t)); b.append(lg);
+  }
+  setInterval(()=>{ if($('pokerView').classList.contains('hidden')) return; const s=localEnds?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; $('pkTimer').textContent=V.phase==='hand'&&localEnds?s+'s':''; $('pkTimer').classList.toggle('low',V.phase==='hand'&&s<=8&&V.cur===me.id) },250);
+  function onClient(m){
+    if(m.t==='pk-hole'){ hole=(m.hole||[]).filter(c=>c&&PK_SUIT[c.s]&&c.r>=2&&c.r<=14).map(c=>({r:c.r|0,s:c.s})); render(); return }
+    if(m.t!=='pk-state') return;
+    const was=V.phase, wasCur=V.cur;
+    V={...V,...m,order:(m.order||[]).map(String),seated:(m.seated||[]).map(String),chips:m.chips||{},names:m.names||{},bet:m.bet||{},folded:m.folded||[],allin:m.allin||[],board:(m.board||[]).filter(c=>c&&PK_SUIT[c.s]),log:(m.log||[]).map(String),shown:m.shown||{},lastAct:m.lastAct||{},pending:m.pending||[]};
+    localEnds=m.left?Date.now()+m.left:0;
+    if(V.phase==='hand'&&was!=='hand'&&was!=='showdown') showView('pokerView');
+    if(V.phase==='hand'&&V.cur===me.id&&wasCur!==me.id){ beep('join'); raiseTo=0 }
+    if(V.phase==='lobby') hole=[];
+    render();
+  }
+  $('pkEnd').onclick=()=>toHost({t:'pk-end'});
+  render();
+  return {onHost,onClient,onJoin,onLeave,hostBusy,render,_P:P};
+})();
+window.__poker=Poker;
+
 /* ---- ligação com a sala ---- */
 {
   const gj=Game.onJoin, gl=Game.onLeave;
-  Game.onJoin=id=>{ gj(id); Stop.onJoin(id); Cards.onJoin(id) };
-  Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id) };
+  Game.onJoin=id=>{ gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id) };
+  Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id) };
   $('gameBtn').onclick=()=>$('gamesDlg').showModal();
-  document.querySelectorAll('#gamesDlg [data-game]').forEach(b=>b.onclick=()=>{ $('gamesDlg').close(); const v=b.dataset.game; showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else Cards.render() });
+  document.querySelectorAll('#gamesDlg [data-game]').forEach(b=>b.onclick=()=>{ $('gamesDlg').close(); const v=b.dataset.game; showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else Cards.render() });
   $('gamesClose').onclick=()=>$('gamesDlg').close();
   document.querySelectorAll('.gback').forEach(b=>b.onclick=hideViews);
 }
@@ -2436,7 +2807,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.2.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.3.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
