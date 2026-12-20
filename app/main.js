@@ -118,4 +118,10 @@ ipcMain.handle('telao:update-install', async (event) => {
 });
 ipcMain.handle('telao:update-check', async () => { await checkUpdate(); return pendingUpdate ? { version: pendingUpdate.version } : null; });
 ipcMain.handle('telao:version', () => app.getVersion());
-app.whenReady().then(() => { setTimeout(checkUpdate, 8000); setInterval(checkUpdate, 3 * 60 * 60 * 1000); });
+let lastCheck = 0;
+const checkSoon = () => { if (Date.now() - lastCheck < 10 * 60 * 1000) return; lastCheck = Date.now(); checkUpdate(); };
+app.whenReady().then(() => {
+  setTimeout(() => { lastCheck = Date.now(); checkUpdate(); }, 3000);   // logo ao abrir
+  setInterval(() => { lastCheck = Date.now(); checkUpdate(); }, 30 * 60 * 1000); // a cada 30 minutos
+  app.on('browser-window-focus', checkSoon);                             // e ao voltar para a janela
+});
