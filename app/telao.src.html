@@ -150,6 +150,23 @@ button.stop{background:#b3263a}
 #shareOpts select{max-width:none;width:100%}
 #shareOpts .vol input{width:150px}
 .vol input{width:80px}
+.av.pic{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.nickrow{display:flex;gap:10px;align-items:center}.nickrow input{flex:1}
+.profbtn{padding:0;min-height:0;width:48px;height:48px;border-radius:50%;background:none;border:2px dashed var(--edge);flex:none;display:grid;place-items:center}
+.profbtn .av{width:40px;height:40px;font-size:18px}
+.linkbtn{background:none;border:0;color:var(--acc);padding:4px 0;min-height:0;font-weight:600;font-size:14px;text-decoration:underline;margin-top:6px}
+#meAv{cursor:pointer}
+.proftop{display:flex;gap:16px;align-items:center;margin-top:10px}
+#profAv{width:96px;height:96px;font-size:40px;flex:none}
+.profside{flex:1}.profside .row{margin-top:10px}
+.avcrumb{display:flex;gap:8px;align-items:center;margin:10px 0 6px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.avcrumb button{min-height:32px;padding:4px 12px;font-size:13px}
+.avgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;max-height:44vh;overflow:auto;padding:2px}
+.avgrid button{display:flex;flex-direction:column;gap:4px;padding:4px;min-height:0;background:var(--seat);border:2px solid transparent;border-radius:10px;font-weight:500;font-size:12px;text-align:center;line-height:1.2}
+.avgrid button:hover,.avgrid button.sel{border-color:var(--acc);filter:none}
+.avgrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;background:#000;display:block}
+.avgrid.chars img{aspect-ratio:1;border-radius:50%}
+.avmsg{grid-column:1/-1;color:var(--mute);font-size:14px;padding:8px 0}
 #rail{display:none}
 #asideHead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0 14px}
 #asideHead button{min-height:34px;padding:4px 12px;font-size:13px}
@@ -364,7 +381,8 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
     <button id="tabDirect" role="tab">Conexão direta</button>
    </div>
    <label for="nick">Seu nome</label>
-   <input id="nick" maxlength="24" placeholder="Como os outros vão te ver" autocomplete="nickname">
+   <div class="nickrow"><button id="profBtn" type="button" class="profbtn" title="Foto do perfil e avatar de personagem" aria-label="Foto do perfil"><span id="lobAv" class="av"></span></button><input id="nick" maxlength="24" placeholder="Como os outros vão te ver" autocomplete="nickname"></div>
+   <button id="profBtn2" type="button" class="linkbtn">Escolher foto ou personagem para o perfil</button>
 
    <div id="paneRoom">
     <div class="row" style="margin-top:16px"><button id="create" class="main">Criar sala</button></div>
@@ -474,6 +492,29 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
  </aside>
 </div>
 
+<dialog id="profDlg">
+ <div class="dh"><h2>Seu perfil</h2><button id="profClose" class="ghost" type="button">Fechar</button></div>
+ <div class="db">
+  <div class="proftop"><span id="profAv" class="av"></span>
+   <div class="profside"><label for="profName">Nome</label><input id="profName" maxlength="24" autocomplete="nickname">
+    <div class="row"><button id="profFile" class="ghost" type="button">Foto do computador</button><button id="profClear" class="ghost" type="button">Tirar foto</button></div>
+    <input type="file" id="profIn" accept="image/*" hidden>
+   </div>
+  </div>
+  <h3>Avatar de personagem</h3>
+  <div class="seg" id="avKind">
+   <label><input type="radio" name="avk" value="anime" checked>Anime</label>
+   <label><input type="radio" name="avk" value="char">Personagem pelo nome</label>
+   <label><input type="radio" name="avk" value="serie">Série</label>
+   <label><input type="radio" name="avk" value="filme">Filme</label>
+  </div>
+  <form id="avForm" class="row" style="margin-top:10px"><input id="avQ" placeholder="Ex.: pokemon, sailor moon, death note, bleach, digimon" autocomplete="off"><button id="avGo" class="main" style="flex:none">Buscar</button></form>
+  <div id="tmdbBox" class="hidden"><label for="tmdbKey">Chave gratuita do TMDB (necessária só para filmes)</label><input id="tmdbKey" placeholder="Cole aqui a chave da API (v3)" autocomplete="off"><small>Crie de graça em themoviedb.org, em Configurações, API. Fica salva só neste computador.</small></div>
+  <div id="avCrumb" class="avcrumb"></div>
+  <div id="avRes" class="avgrid"></div>
+  <div class="row" style="margin-top:14px"><button id="profSave" class="main" type="button">Salvar perfil</button></div>
+ </div>
+</dialog>
 <dialog id="setDlg">
  <div class="dh"><h2>Voz e áudio</h2><button id="setClose" class="ghost">Fechar</button></div>
  <div class="db">
@@ -582,7 +623,14 @@ let S = Object.assign({}, DEF); try{Object.assign(S, JSON.parse(store.get('telao
 const saveS = () => store.set('telao-set', JSON.stringify(S));
 let PV = {}; try{PV = JSON.parse(store.get('telao-pv')||'{}')}catch{}   // volumes por nome
 
-let me = {id:'', name:'', muted:false, deaf:false};
+let me = {id:'', name:'', muted:false, deaf:false, pic:''};
+const PIC_HOSTS=['cdn.myanimelist.net','static.tvmaze.com','image.tmdb.org','s4.anilist.co'];
+function validPic(v){
+  if(typeof v!=='string'||!v) return '';
+  if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)&&v.length<=60000) return v;
+  if(v.length<400&&/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9\-._~%/+]*$/.test(v)){ try{ if(PIC_HOSTS.includes(new URL(v).hostname)) return v }catch{} }
+  return '';
+}
 let T = null, localStream = null, sendStream = null, roster = [];
 const screens = new Map(); // id -> {el,wrap,lb,pc,own}
 let mainId = null, streamMuted = false;
@@ -941,7 +989,8 @@ setInterval(async()=>{
     $('stats').textContent=txt;
   }catch{}
 },1000);
-setInterval(()=>{document.querySelectorAll('[data-ping]').forEach(e=>{const v=pings.get(e.dataset.ping);e.textContent=v!=null?v+' ms':''})},1000);
+function myPing(){ const v=roster.filter(p=>p.id!==me.id).map(p=>pings.get(p.id)).filter(x=>x!=null); return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null }
+setInterval(()=>{document.querySelectorAll('[data-ping]').forEach(e=>{const v=e.dataset.ping==='__me'?myPing():pings.get(e.dataset.ping);e.textContent=v!=null?v+' ms':''})},1000);
 
 /* ================= interface da sala ================= */
 let prevIds = null;
@@ -955,8 +1004,11 @@ function rosterChanged(){
   for(const id of voices.keys()) applyPeerVol(id);
   render();
 }
+function picOf(p){ return validPic(p.id===me.id?me.pic:p.pic) }
+function setAvPic(a,pic,letter){ if(pic){ a.style.backgroundImage='url("'+pic+'")'; a.classList.add('pic'); a.textContent='' } else { a.style.backgroundImage=''; a.classList.remove('pic'); a.textContent=letter } }
 function avatar(p, big){
-  const a=document.createElement('span');a.className='av';a.dataset.av=p.id;a.style.background=color(p.id);a.textContent=(p.name[0]||'?').toUpperCase();
+  const a=document.createElement('span');a.className='av';a.dataset.av=p.id;a.style.background=color(p.id);
+  setAvPic(a,picOf(p),(p.name[0]||'?').toUpperCase());
   return a;
 }
 function render(){
@@ -971,7 +1023,8 @@ function render(){
     if(p.id===me.id?!!localStream:p.sharing){const l=document.createElement('span');l.className='live';l.textContent='AO VIVO';r.append(l)}
     if(p.deaf) r.insertAdjacentHTML('beforeend',ICON.headOff); else if(p.muted) r.insertAdjacentHTML('beforeend',ICON.micOff);
     const pv=PV[p.name]; if(p.id!==me.id&&pv&&pv.mute) r.insertAdjacentHTML('beforeend',ICON.spkOff);
-    if(p.id!==me.id){const pg=document.createElement('span');pg.className='ping';pg.dataset.ping=p.id;r.append(pg);r.onclick=()=>openUser(p)}
+    {const pg=document.createElement('span');pg.className='ping';pg.dataset.ping=p.id===me.id?'__me':p.id;if(p.id===me.id)pg.title='Sua latência média até as outras pessoas';r.append(pg)}
+    if(p.id!==me.id) r.onclick=()=>openUser(p)
     else r.onclick=()=>openSettings();
     box.append(r);
     const t=document.createElement('div');t.className='tile';t.append(avatar(p));const tn=document.createElement('div');tn.textContent=p.name;t.append(tn);$('tiles').append(t);
@@ -979,7 +1032,7 @@ function render(){
   for(const [id,s] of screens) s.lb.textContent=s.own?'Você (sua tela)':(nameOf(id)||'Alguém');
 }
 function updateMe(){
-  $('meAv').textContent=(me.name[0]||'?').toUpperCase();$('meAv').style.background=color(me.id||me.name);$('meAv').dataset.av=me.id;
+  $('meAv').style.background=color(me.id||me.name);setAvPic($('meAv'),validPic(me.pic),(me.name[0]||'?').toUpperCase());$('meAv').dataset.av=me.id;
   $('meName').textContent=me.name;
   $('meMode').textContent = !hasMic?'Sem microfone: só ouvindo':me.deaf?'Ensurdecido':me.muted?'Microfone desligado':S.mode==='ptt'?'Aperte '+S.pttName+' para falar':S.mode==='open'?'Microfone sempre aberto':'Detecção de voz';
   if(hasMic&&(S.vfx||'normal')!=='normal'){ const v=VOICES_FX.find(x=>x[0]===S.vfx); if(v) $('meMode').textContent+=' · voz: '+v[1] }
@@ -1042,6 +1095,90 @@ function renderFila(){
   st.addEventListener('mousemove',e=>{ if(document.fullscreenElement!==st) return; const r=st.getBoundingClientRect(); st.classList.toggle('peek',e.clientY>r.bottom-90||!!st.querySelector('#bar:hover')) });
   document.addEventListener('fullscreenchange',()=>st.classList.remove('peek'));
 }
+
+/* ===== perfil: nome, foto e avatar de personagem ===== */
+const Profile=(()=>{
+  let prof={}; try{ prof=JSON.parse(store.get('telao-prof')||'{}')||{} }catch{}
+  me.pic=validPic(prof.pic);
+  let tmp='';
+  const lobAv=()=>{ const a=$('lobAv'); a.style.background=color($('nick').value||'?'); setAvPic(a,validPic(me.pic),(($('nick').value||'?')[0]||'?').toUpperCase()) };
+  const prev=()=>{ const a=$('profAv'); const n=$('profName').value||'?'; a.style.background=color(me.id||n); setAvPic(a,validPic(tmp),(n[0]||'?').toUpperCase()) };
+  function open(){ tmp=me.pic; $('profName').value=me.name||$('nick').value||''; $('tmdbKey').value=store.get('telao-tmdb'); kind(); prev(); $('profDlg').showModal() }
+  function save(){
+    const n=$('profName').value.trim().slice(0,24);
+    if(n){ me.name=n; store.set('telao-nick',n); $('nick').value=n }
+    me.pic=validPic(tmp); store.set('telao-prof',JSON.stringify({pic:me.pic}));
+    lobAv(); $('profDlg').close();
+    if(!$('room').classList.contains('hidden')){ updateMe(); render(); T&&T.state() }
+    toast('Perfil salvo');
+  }
+  async function fromFile(f){
+    if(!f||!/^image\//.test(f.type)){ toast('Escolha um arquivo de imagem'); return }
+    try{
+      const bmp=await createImageBitmap(f); const S=96, c=document.createElement('canvas'); c.width=c.height=S;
+      const side=Math.min(bmp.width,bmp.height); c.getContext('2d').drawImage(bmp,(bmp.width-side)/2,(bmp.height-side)/2,side,side,0,0,S,S);
+      let q=.85, d=c.toDataURL('image/jpeg',q); while(d.length>40000&&q>.4){ q-=.15; d=c.toDataURL('image/jpeg',q) }
+      tmp=d; prev();
+    }catch{ toast('Não consegui abrir essa imagem') }
+  }
+  const K=()=>document.querySelector('input[name=avk]:checked').value;
+  function kind(){ $('tmdbBox').classList.toggle('hidden',K()!=='filme'); $('avQ').placeholder=K()==='char'?'Ex.: pikachu, sailor moon, light yagami, ichigo':K()==='serie'?'Ex.: stranger things, friends, the office':K()==='filme'?'Ex.: harry potter, star wars, toy story':'Ex.: pokemon, sailor moon, death note, bleach, digimon' }
+  document.querySelectorAll('input[name=avk]').forEach(x=>x.onchange=()=>{ kind(); $('avRes').textContent=''; $('avCrumb').textContent='' });
+  async function getJSON(url,tries=2){
+    for(let i=0;i<tries;i++){ const r=await fetch(url); if(r.status===429&&i<tries-1){ await new Promise(z=>setTimeout(z,1200)); continue } if(!r.ok) throw new Error('http '+r.status); return r.json() }
+  }
+  const msg=t=>{ const g=$('avRes'); g.textContent=''; g.append(mk('div','avmsg',t)) };
+  const okImg=u=>typeof u==='string'&&/^https:\/\//.test(u)&&!/questionmark|apple-touch|no_image/.test(u);
+  function grid(items,chars,onPick){
+    const g=$('avRes'); g.textContent=''; g.classList.toggle('chars',!!chars);
+    if(!items.length){ msg('Nada encontrado. Tente outro nome.'); return }
+    for(const it of items){ const b=mk('button'); b.type='button'; const im=document.createElement('img'); im.loading='lazy'; im.alt=''; im.referrerPolicy='no-referrer'; im.src=it.img; b.append(im,mk('span',null,it.name)); b.title=it.name; b.onclick=()=>{ g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); onPick(it) }; g.append(b) }
+  }
+  const pickChar=it=>{ const v=validPic(it.img); if(!v){ toast('Essa imagem não pode ser usada'); return } tmp=v; prev() };
+  function crumb(title,back){ const c=$('avCrumb'); c.textContent=''; if(back){ const b=mk('button','ghost','← Voltar aos resultados'); b.type='button'; b.onclick=back; c.append(b) } if(title) c.append(mk('span',null,title)) }
+  async function search(){
+    const q=$('avQ').value.trim(); if(!q) return; const k=K(); const E=encodeURIComponent(q);
+    msg('Buscando…'); crumb('');
+    try{
+      if(k==='anime'){
+        const j=await getJSON('https://api.jikan.moe/v4/anime?q='+E+'&limit=18&sfw=true&order_by=members&sort=desc');
+        const works=(j.data||[]).map(a=>({id:a.mal_id|0,name:String(a.title_english||a.title||''),img:a.images&&a.images.jpg&&a.images.jpg.image_url})).filter(w=>okImg(w.img));
+        const show=()=>{ crumb('Escolha o anime'); grid(works,false,async w=>{ crumb(w.name,show); msg('Carregando personagens…');
+          try{ const c=await getJSON('https://api.jikan.moe/v4/anime/'+w.id+'/characters');
+            const list=(c.data||[]).sort((a,b)=>(a.role==='Main'?0:1)-(b.role==='Main'?0:1)).slice(0,80).map(x=>({name:String(x.character&&x.character.name||''),img:x.character&&x.character.images&&x.character.images.jpg&&x.character.images.jpg.image_url})).filter(x=>okImg(x.img));
+            grid(list,true,pickChar) }catch{ msg('Não consegui carregar os personagens agora. Tente de novo.') } }) };
+        show();
+      } else if(k==='char'){
+        const j=await getJSON('https://api.jikan.moe/v4/characters?q='+E+'&limit=24&order_by=favorites&sort=desc');
+        crumb('Personagens'); grid((j.data||[]).map(x=>({name:String(x.name||''),img:x.images&&x.images.jpg&&x.images.jpg.image_url})).filter(x=>okImg(x.img)),true,pickChar);
+      } else if(k==='serie'){
+        const j=await getJSON('https://api.tvmaze.com/search/shows?q='+E);
+        const works=(j||[]).map(x=>x.show).filter(Boolean).map(sh=>({id:sh.id|0,name:String(sh.name||''),img:sh.image&&(sh.image.medium||sh.image.original)})).filter(w=>okImg(w.img));
+        const show=()=>{ crumb('Escolha a série'); grid(works,false,async w=>{ crumb(w.name,show); msg('Carregando personagens…');
+          try{ const c=await getJSON('https://api.tvmaze.com/shows/'+w.id+'/cast');
+            grid((c||[]).map(x=>({name:String(x.character&&x.character.name||x.person&&x.person.name||''),img:(x.character&&x.character.image&&x.character.image.medium)||(x.person&&x.person.image&&x.person.image.medium)})).filter(x=>okImg(x.img)),true,pickChar) }catch{ msg('Não consegui carregar o elenco agora. Tente de novo.') } }) };
+        show();
+      } else {
+        const key=$('tmdbKey').value.trim(); store.set('telao-tmdb',key);
+        if(!/^[A-Za-z0-9]{16,64}$/.test(key)){ msg('Para filmes, cole a chave gratuita do TMDB acima. Animes e séries funcionam sem chave.'); return }
+        const j=await getJSON('https://api.themoviedb.org/3/search/movie?api_key='+key+'&language=pt-BR&query='+E);
+        const works=(j.results||[]).filter(m=>m.poster_path).slice(0,18).map(m=>({id:m.id|0,name:String(m.title||''),img:'https://image.tmdb.org/t/p/w185'+m.poster_path}));
+        const show=()=>{ crumb('Escolha o filme'); grid(works,false,async w=>{ crumb(w.name,show); msg('Carregando personagens…');
+          try{ const c=await getJSON('https://api.themoviedb.org/3/movie/'+w.id+'/credits?api_key='+key);
+            grid((c.cast||[]).filter(x=>x.profile_path).slice(0,60).map(x=>({name:String(x.character||x.name||''),img:'https://image.tmdb.org/t/p/w185'+x.profile_path})),true,pickChar) }catch{ msg('Não consegui carregar o elenco agora.') } }) };
+        show();
+      }
+    }catch(e){ msg('Não consegui buscar agora. Confira a internet e tente de novo.') }
+  }
+  $('avForm').onsubmit=e=>{ e.preventDefault(); search() };
+  $('profBtn').onclick=open; $('profBtn2').onclick=open; $('meAv').onclick=open; $('meAv').title='Editar perfil';
+  $('profClose').onclick=()=>$('profDlg').close(); $('profSave').onclick=save;
+  $('profFile').onclick=()=>$('profIn').click(); $('profIn').onchange=()=>{ fromFile($('profIn').files[0]); $('profIn').value='' };
+  $('profClear').onclick=()=>{ tmp=''; prev() };
+  $('profName').oninput=prev; $('nick').addEventListener('input',lobAv);
+  setTimeout(lobAv,0);
+  return {open};
+})();
 function setNet(t,cls){const e=$('net');e.textContent=t;e.className='pill '+(cls||'')}
 function enterRoom(codeText){
   $('lobby').classList.add('hidden');$('room').classList.remove('hidden');
@@ -1218,13 +1355,13 @@ function roomTransport(code,isHost){
   const screenCalls=new Map(), voiceCalls=new Map();
   let hostConn=null, lastHost=Date.now(), reconnecting=false, ended=false, kicked=false, wasConnected=false, tries=0;
   const api={isHost};
-  const clean = p => ({id:String(p.id),name:String(p.name||'?').slice(0,24),muted:!!p.muted,deaf:!!p.deaf,sharing:!!p.sharing});
+  const clean = p => ({id:String(p.id),name:String(p.name||'?').slice(0,24),muted:!!p.muted,deaf:!!p.deaf,sharing:!!p.sharing,pic:validPic(p.pic)});
   const q = c => { let f=qs.get(c); if(!f){ f=makeQ(()=>c.open?c.dataChannel:null, d=>c.send(d)); qs.set(c,f) } return f };
   const sendC = (c,m) => c ? q(c)(m) : Promise.resolve(false);
 
   function broadcast(){
-    roster=[{id:me.id,name:me.name,muted:me.muted,deaf:me.deaf,sharing:!!localStream},
-      ...[...info.keys()].filter(id=>conns.has(id)).map(id=>{const i=info.get(id);return {id,name:i.name,muted:i.muted,deaf:i.deaf,sharing:i.sharing}})];
+    roster=[{id:me.id,name:me.name,muted:me.muted,deaf:me.deaf,sharing:!!localStream,pic:me.pic},
+      ...[...info.keys()].filter(id=>conns.has(id)).map(id=>{const i=info.get(id);return {id,name:i.name,muted:i.muted,deaf:i.deaf,sharing:i.sharing,pic:i.pic||''}})];
     const msg={t:'roster',roster};
     conns.forEach((c,id)=>{ if(info.has(id)) sendC(c,msg) });
     afterRoster();
@@ -1260,7 +1397,7 @@ function roomTransport(code,isHost){
           sys(info.get(fromId).name+(back?' voltou':' entrou'));
           broadcast(); Game.onJoin(fromId); return;
         }
-        case 'state': { const i=info.get(fromId); if(i){ i.muted=!!m.muted; i.deaf=!!m.deaf; broadcast() } return }
+        case 'state': { const i=info.get(fromId); if(i){ i.muted=!!m.muted; i.deaf=!!m.deaf; if('pic' in m) i.pic=validPic(m.pic); if(m.name) i.name=String(m.name).slice(0,24); broadcast() } return }
         case 'share': {
           const i=info.get(fromId); if(!i) return; i.sharing=!!m.on; if(!m.on) removeScreen(fromId);
           sys(i.name+(m.on?' começou a compartilhar':' parou de compartilhar')); broadcast(); return;
@@ -1338,7 +1475,7 @@ function roomTransport(code,isHost){
     c.on('open',()=>{
       if(c!==hostConn) return;
       reconnecting=false; tries=0; lastHost=Date.now(); setNet('Conectado','ok');
-      sendC(c,{t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,key:CLIENT_KEY});
+      sendC(c,{t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,pic:me.pic,key:CLIENT_KEY});
       if(!wasConnected){ sys('Você entrou na sala'); beep('join') } else sys('Você voltou para a sala');
       wasConnected=true;
     });
@@ -1410,7 +1547,7 @@ function roomTransport(code,isHost){
     sys(txt); api.toAll({t:'sys',text:txt},me.id);
   };
   api.bye=()=>{ try{ if(isHost) conns.forEach(c=>{ try{c.send({t:'end'})}catch{} }); else if(hostConn&&hostConn.open) hostConn.send({t:'bye'}) }catch{} };
-  api.state=()=>{ if(isHost) broadcast(); else sendC(hostConn,{t:'state',muted:me.muted,deaf:me.deaf}) };
+  api.state=()=>{ if(isHost) broadcast(); else sendC(hostConn,{t:'state',muted:me.muted,deaf:me.deaf,pic:me.pic,name:me.name}) };
   api.startShare=()=>{ if(isHost) broadcast(); else { sendC(hostConn,{t:'share',on:true}); syncScreen() } };
   api.stopShare=()=>{ screenCalls.forEach(c=>c.close()); screenCalls.clear(); if(isHost) broadcast(); else sendC(hostConn,{t:'share',on:false}) };
   api.retune=()=>{ screenCalls.forEach(c=>tuneSender(c.peerConnection)); voiceCalls.forEach(c=>tuneSender(c.peerConnection)) };
@@ -1460,8 +1597,9 @@ function newDirectPc(){
 }
 function directRoster(m){
   const o=otherId(), prev=roster.find(p=>p.id===o)||{};
-  roster=[{id:me.id,name:me.name,muted:me.muted,deaf:me.deaf,sharing:!!localStream}];
-  if(!direct.gone) roster.push({id:o,name:direct.peerName||'?',muted:m?!!m.muted:!!prev.muted,deaf:m?!!m.deaf:!!prev.deaf,sharing:!!direct.peerSharing});
+  if(m&&'pic' in m) direct.peerPic=validPic(m.pic);
+  roster=[{id:me.id,name:me.name,muted:me.muted,deaf:me.deaf,sharing:!!localStream,pic:me.pic}];
+  if(!direct.gone) roster.push({id:o,name:direct.peerName||'?',muted:m?!!m.muted:!!prev.muted,deaf:m?!!m.deaf:!!prev.deaf,sharing:!!direct.peerSharing,pic:direct.peerPic||''});
   rosterChanged();
 }
 function peerGone(reason){
@@ -1474,7 +1612,7 @@ function wireDc(dc){
   dc.onopen=()=>{
     me.id=direct.role; direct.lastSeen=Date.now(); enterRoom('');
     directRoster();
-    dc.send(JSON.stringify({t:'hello',name:me.name,muted:me.muted,deaf:me.deaf}));
+    dc.send(JSON.stringify({t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,pic:me.pic}));
     sys('Conectado direto com a outra pessoa');
     direct.hb=setInterval(()=>{
       if(dc.readyState!=='open'){ clearInterval(direct.hb); return }
@@ -1518,7 +1656,7 @@ function directApi(){
     relayBin:(buf,except)=>except===otherId()||direct.gone?Promise.resolve(true):Q(buf),
     kick:()=>{},
     bye:()=>{ try{ direct.dc.send(JSON.stringify({t:'bye'})) }catch{} },
-    state:()=>{const mine=roster.find(p=>p.id===me.id);if(mine){mine.muted=me.muted;mine.deaf=me.deaf}sendM({t:'state',muted:me.muted,deaf:me.deaf})},
+    state:()=>{const mine=roster.find(p=>p.id===me.id);if(mine){mine.muted=me.muted;mine.deaf=me.deaf;mine.pic=me.pic;mine.name=me.name}sendM({t:'state',muted:me.muted,deaf:me.deaf,pic:me.pic})},
     startShare:async s=>{
       const t=txs(direct.pc);
       await t.video.sender.replaceTrack(s.getVideoTracks()[0]);
@@ -2931,7 +3069,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.4.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.5.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
