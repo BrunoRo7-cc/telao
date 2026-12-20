@@ -63,6 +63,12 @@ header .brand{font-weight:800;font-size:20px;margin-right:6px}
 .scr{position:relative;flex:1;background:#000;border-radius:8px;overflow:hidden;min-height:0}
 .scr video{width:100%;height:100%;object-fit:contain;display:block}
 .scr .lbl{position:absolute;left:8px;bottom:8px;background:#000b;padding:2px 8px;border-radius:6px;font-size:13px;pointer-events:none}
+.scr .scrfs{position:absolute;top:8px;right:8px;display:flex;gap:6px;align-items:center;min-height:0;padding:6px 12px;border-radius:99px;background:#000c;color:#fff;border:1px solid #fff4;font-size:13px;opacity:0;transition:opacity .15s;z-index:2}
+.scr .scrfs svg{width:16px;height:16px}
+.scr:hover .scrfs,.scr .scrfs:focus-visible{opacity:1}
+#grid .scr .scrfs span{display:none}
+.scr:fullscreen{border-radius:0}
+.scr:fullscreen .scrfs span{display:inline}
 #grid .scr{cursor:pointer;border:2px solid transparent}#grid .scr:hover{border-color:var(--acc)}
 #grid .scr::after{content:"Clique para ver grande";position:absolute;right:8px;top:6px;font-size:12px;background:#000b;padding:1px 6px;border-radius:6px;opacity:0;transition:opacity .2s}
 #grid .scr:hover::after{opacity:1}
@@ -1053,7 +1059,11 @@ function addScreen(id,stream,pc,own){
     const wrap=document.createElement('div');wrap.className='scr';
     const el=document.createElement('video');el.autoplay=true;el.playsInline=true;el.muted=true;
     const lb=document.createElement('span');lb.className='lbl';
-    wrap.append(el,lb);wrap.onclick=()=>setMain(id);
+    const fs=document.createElement('button');fs.type='button';fs.className='scrfs';fs.title='Deixar só esta tela, em tela cheia (Esc para sair)';fs.setAttribute('aria-label','Tela cheia só desta transmissão');
+    fs.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tela cheia</span>';
+    const solo=()=>{ setMain(id); if(document.fullscreenElement===wrap) document.exitFullscreen().catch(()=>{}); else (document.fullscreenElement?document.exitFullscreen():Promise.resolve()).then(()=>wrap.requestFullscreen()).catch(()=>{}) };
+    fs.onclick=e=>{ e.stopPropagation(); solo() };
+    wrap.append(el,lb,fs);wrap.onclick=()=>setMain(id);wrap.ondblclick=e=>{ e.preventDefault(); solo() };
     if(el.setSinkId&&S.outDev)el.setSinkId(S.outDev).catch(()=>{});
     s={el,wrap,lb};screens.set(id,s);
   }
@@ -1383,6 +1393,7 @@ addEventListener('pagehide',()=>{try{T&&T.bye&&T.bye()}catch{}});
 $('leave').onclick=leave;
 $('share').onclick=startShare;$('stop').onclick=stopShare;
 $('quality').onchange=applyQualityLive;
+document.addEventListener('fullscreenchange',()=>{ for(const s of screens.values()){ const t=s.wrap.querySelector('.scrfs span'); if(t) t.textContent=document.fullscreenElement===s.wrap?'Sair da tela cheia':'Tela cheia' } });
 $('full').onclick=()=>{$('full').blur();const s=$('stage');(document.fullscreenElement?document.exitFullscreen():s.requestFullscreen()).catch(()=>{})};
 $('pip').onclick=()=>{const m=screens.get(mainId);if(!m){toast('Ninguém está transmitindo agora');return}const v=m.el;(document.pictureInPictureElement?document.exitPictureInPicture():v.requestPictureInPicture()).catch(()=>toast('Seu navegador não abriu a janela flutuante'))};
 function showCode(){
@@ -3338,7 +3349,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.9.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.9.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
