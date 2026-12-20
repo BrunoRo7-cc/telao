@@ -73,55 +73,87 @@ ipcMain.handle('telao:audio-start', (event, sourceId) => new Promise(resolve => 
 ipcMain.handle('telao:audio-stop', () => { stopAudio(); });
 
 // ---------- atualização automática (pelas versões publicadas no GitHub) ----------
+// Rápida: se só os arquivos do app mudaram, baixa o app.asar (pequeno) em segundo plano e troca ao reiniciar.
+// Completa: se mudou o Electron ou o ajudante de áudio, baixa o instalador e instala em silêncio.
 const REPO = 'BrunoRo7-cc/telao';
-let pendingUpdate = null, updating = false;
+let ready = null, busy = false, applying = false;
+const UA = { 'User-Agent': 'Telao-App' };
 const newer = (a, b) => { const x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; };
-function getJson(url) { return net.fetch(url, { headers: { 'User-Agent': 'Telao-App', 'Accept': 'application/vnd.github+json' } }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
-async function checkUpdate() {
-  if (!app.isPackaged || updating) return;
-  try {
-    const rel = await getJson('https://api.github.com/repos/' + REPO + '/releases/latest');
-    if (!rel || rel.draft || rel.prerelease || !newer(rel.tag_name, app.getVersion())) return;
-    const exe = (rel.assets || []).find(a => /^Telao-Setup.*\.exe$/i.test(a.name));
-    if (!exe) return;
-    const sum = (rel.assets || []).find(a => a.name === exe.name + '.sha256');
-    pendingUpdate = { version: String(rel.tag_name).replace(/^v/, ''), notes: String(rel.body || '').slice(0, 1500), url: exe.browser_download_url, size: exe.size, sumUrl: sum ? sum.browser_download_url : null };
-    if (win && !win.isDestroyed()) win.webContents.send('telao:update', { version: pendingUpdate.version, notes: pendingUpdate.notes, size: pendingUpdate.size });
-  } catch (e) { /* sem internet ou sem versões: tenta de novo mais tarde */ }
-}
-async function download(url, file, onProgress) {
-  const r = await net.fetch(url, { headers: { 'User-Agent': 'Telao-App' } });
+const getJson = url => net.fetch(url, { headers: { ...UA, 'Accept': 'application/vnd.github+json' } }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+const sha256File = f => new Promise((res, rej) => { const h = crypto.createHash('sha256'); require('original-fs').createReadStream(f).on('data', d => h.update(d)).on('end', () => res(h.digest('hex'))).on('error', rej); });
+async function download(url, file) {
+  const r = await net.fetch(url, { headers: UA });
   if (!r.ok) throw new Error('HTTP ' + r.status);
-  const total = +r.headers.get('content-length') || 0; let got = 0;
-  const out = fs.createWriteStream(file); const hash = crypto.createHash('sha256');
+  const ofs = require('original-fs'); const out = ofs.createWriteStream(file); const hash = crypto.createHash('sha256'); let got = 0;
   const reader = r.body.getReader();
-  for (;;) { const { done, value } = await reader.read(); if (done) break; got += value.length; hash.update(value); if (!out.write(Buffer.from(value))) await new Promise(res => out.once('drain', res)); onProgress(total ? got / total : 0); }
+  for (;;) { const { done, value } = await reader.read(); if (done) break; got += value.length; hash.update(value); if (!out.write(Buffer.from(value))) await new Promise(res => out.once('drain', res)); }
   await new Promise((res, rej) => out.end(err => err ? rej(err) : res()));
   return { size: got, sha: hash.digest('hex') };
 }
-ipcMain.handle('telao:update-install', async (event) => {
-  if (!pendingUpdate || updating) return { ok: false, error: 'nenhuma atualização pendente' };
-  updating = true;
+function canWriteResources() { try { const t = path.join(process.resourcesPath, '.telao-w'); fs.writeFileSync(t, '1'); fs.unlinkSync(t); return true; } catch { return false; } }
+async function checkUpdate() {
+  if (!app.isPackaged || busy || applying) return;
+  busy = true;
   try {
-    const file = path.join(os.tmpdir(), 'Telao-Setup-' + pendingUpdate.version + '.exe');
-    const res = await download(pendingUpdate.url, file, p => { if (!event.sender.isDestroyed()) event.sender.send('telao:update-progress', p); });
-    if (pendingUpdate.size && res.size !== pendingUpdate.size) throw new Error('download incompleto');
-    if (pendingUpdate.sumUrl) {
-      const want = (await (await net.fetch(pendingUpdate.sumUrl, { headers: { 'User-Agent': 'Telao-App' } })).text()).trim().split(/\s+/)[0].toLowerCase();
-      if (want && want !== res.sha) throw new Error('o arquivo baixado não confere');
+    const rel = await getJson('https://api.github.com/repos/' + REPO + '/releases/latest');
+    if (!rel || rel.draft || rel.prerelease || !newer(rel.tag_name, app.getVersion())) return;
+    const version = String(rel.tag_name).replace(/^v/, '');
+    if (ready && ready.version === version) { notify(); return; }
+    const A = n => (rel.assets || []).find(a => a.name === n);
+    let fast = false, info = null;
+    if (A('update.json') && A('app.asar')) {
+      info = await getJson(A('update.json').browser_download_url);
+      const helper = path.join(process.resourcesPath, 'telao-audio.exe');
+      fast = info.electron === process.versions.electron && fs.existsSync(helper) && info.helper === await sha256File(helper) && canWriteResources();
     }
-    // instala em silêncio na mesma pasta; o instalador reabre o Telão no fim
-    spawn(file, ['/S', '/UPDATE'], { detached: true, stdio: 'ignore' }).unref();
-    setTimeout(() => app.quit(), 400);
-    return { ok: true };
-  } catch (e) { updating = false; return { ok: false, error: String(e.message || e) }; }
+    const dir = path.join(os.tmpdir(), 'telao-update'); fs.mkdirSync(dir, { recursive: true });
+    if (fast) {
+      const file = path.join(dir, 'app-' + version + '.asar.new');
+      const r = await download(A('app.asar').browser_download_url, file);
+      if (r.sha !== String(info.asar).toLowerCase()) throw new Error('arquivo do app não confere');
+      ready = { version, fast: true, file };
+    } else {
+      const exe = A('Telao-Setup.exe'), sum = A('Telao-Setup.exe.sha256'); if (!exe) return;
+      const file = path.join(dir, 'Telao-Setup-' + version + '.exe');
+      const r = await download(exe.browser_download_url, file);
+      if (exe.size && r.size !== exe.size) throw new Error('download incompleto');
+      if (sum) { const want = (await (await net.fetch(sum.browser_download_url, { headers: UA })).text()).trim().split(/\s+/)[0].toLowerCase(); if (want && want !== r.sha) throw new Error('instalador não confere'); }
+      ready = { version, fast: false, file };
+    }
+    notify();
+  } catch (e) { /* sem internet ou falha: tenta de novo mais tarde */ }
+  finally { busy = false; }
+}
+function notify() { if (ready && win && !win.isDestroyed()) win.webContents.send('telao:update', { version: ready.version, ready: true, fast: ready.fast }); }
+// troca o app.asar assim que este processo fechar e (se pedido) reabre na hora
+function applyFast(relaunch) {
+  const res = process.resourcesPath, bat = path.join(os.tmpdir(), 'telao-update', 'aplicar.cmd');
+  const lines = ['@echo off', ':w', `tasklist /FI "PID eq ${process.pid}" 2>nul | find "${process.pid}" >nul && (ping -n 1 -w 150 10.255.255.1 >nul & goto w)`,
+    `move /y "${ready.file}" "${path.join(res, 'app.asar')}" >nul`];
+  if (relaunch) lines.push(`start "" "${process.execPath}"`);
+  lines.push('del "%~f0"');
+  fs.writeFileSync(bat, lines.join('\r\n'));
+  spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+}
+ipcMain.handle('telao:update-install', async () => {
+  if (!ready) return { ok: false, error: 'a atualização ainda está sendo baixada' };
+  applying = true;
+  try {
+    if (ready.fast) applyFast(true);
+    else spawn(ready.file, ['/S', '/UPDATE'], { detached: true, stdio: 'ignore' }).unref();
+    setTimeout(() => app.exit(0), 150);
+    return { ok: true, fast: ready.fast };
+  } catch (e) { applying = false; return { ok: false, error: String(e.message || e) }; }
 });
-ipcMain.handle('telao:update-check', async () => { await checkUpdate(); return pendingUpdate ? { version: pendingUpdate.version } : null; });
+// clicou em "Depois": a atualização leve entra sozinha quando o app for fechado
+app.on('will-quit', () => { if (ready && ready.fast && !applying) { applying = true; try { applyFast(false); } catch {} } });
+ipcMain.handle('telao:update-check', async () => { await checkUpdate(); return ready ? { version: ready.version } : null; });
 ipcMain.handle('telao:version', () => app.getVersion());
 let lastCheck = 0;
 const checkSoon = () => { if (Date.now() - lastCheck < 10 * 60 * 1000) return; lastCheck = Date.now(); checkUpdate(); };
 app.whenReady().then(() => {
-  setTimeout(() => { lastCheck = Date.now(); checkUpdate(); }, 3000);   // logo ao abrir
-  setInterval(() => { lastCheck = Date.now(); checkUpdate(); }, 30 * 60 * 1000); // a cada 30 minutos
-  app.on('browser-window-focus', checkSoon);                             // e ao voltar para a janela
+  setTimeout(() => { lastCheck = Date.now(); checkUpdate(); }, 3000);
+  setInterval(() => { lastCheck = Date.now(); checkUpdate(); }, 30 * 60 * 1000);
+  app.on('browser-window-focus', checkSoon);
+  if (win) win.webContents.on('did-finish-load', notify);
 });

@@ -2428,7 +2428,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.1.2', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.2.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
@@ -2438,15 +2438,13 @@ function updBar(text,btns){
 if(window.telaoNative&&telaoNative.onUpdate){
   telaoNative.onUpdate(u=>{
     if(sessionStorage.getItem('telao-upd-later')===u.version) return;
-    updBar('Nova versão do Telão: '+u.version+'.',[
-      ['Atualizar agora','main',async()=>{
-        telaoNative.onUpdateProgress(p=>updBar('Baixando a atualização… '+Math.round(p*100)+'%'));
-        updBar('Baixando a atualização…');
+    updBar('Nova versão do Telão pronta: '+u.version+'.',[
+      ['Reiniciar e atualizar','main',async()=>{
+        updBar(u.fast?'Atualizando… volta em 2 segundos.':'Instalando a atualização. O Telão abre de novo sozinho.');
         const r=await telaoNative.installUpdate();
-        if(r&&r.ok) updBar('Instalando. O Telão vai fechar e abrir de novo sozinho.');
-        else updBar('Não deu para atualizar: '+((r&&r.error)||'erro')+'.',[['Tentar de novo','ghost',()=>telaoNative.checkUpdate()],['Fechar','ghost',()=>$('updBar').classList.add('hidden')]]);
+        if(!(r&&r.ok)) updBar('Não deu para atualizar: '+((r&&r.error)||'erro')+'.',[['Fechar','ghost',()=>$('updBar').classList.add('hidden')]]);
       }],
-      ['Depois','ghost',()=>{ sessionStorage.setItem('telao-upd-later',u.version); $('updBar').classList.add('hidden') }]]);
+      [u.fast?'Depois (atualiza ao fechar)':'Depois','ghost',()=>{ sessionStorage.setItem('telao-upd-later',u.version); $('updBar').classList.add('hidden') }]]);
   });
 } else if(location.protocol==='file:'){
   // versão HTML baixada: avisa quando há uma nova para baixar

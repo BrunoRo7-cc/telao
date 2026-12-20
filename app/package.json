@@ -1,7 +1,7 @@
 {
   "name": "telao",
   "productName": "Telão",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Sala de voz e compartilhamento de tela",
   "main": "main.js",
   "author": "Telão",
@@ -46,7 +46,7 @@
     "executableName": "Telao"
   },
   "devDependencies": {
-    "electron": "^45.8.2",
+    "electron": "45.8.2",
     "electron-builder": "^26.18.0"
   }
 }

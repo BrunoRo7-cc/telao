@@ -29,7 +29,7 @@ VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "Telão"
 
 Section "Telão"
   nsExec::Exec 'taskkill /IM Telao.exe /F'
-  Sleep 1500
+  Sleep 400
   SetOutPath "$INSTDIR"
   File /r "dist\win-unpacked\*.*"
   WriteUninstaller "$INSTDIR\Desinstalar Telão.exe"
