@@ -260,7 +260,8 @@ button.stop{background:#b3263a}
 
 /* Rabisco 6A Lousa */
 #gameView{background:radial-gradient(ellipse at 50% 0%,#4a3524,#2b1d13 80%)}
-#gameView .gtop b{font:700 30px/1 'Caveat',cursive;color:#f2efe6}
+#gameView .ghead b{font:700 30px/1 'Caveat',cursive;color:#f2efe6}
+.ghead{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;width:100%;text-align:center}
 #gameView .ghint{font:700 34px/1 'Caveat',cursive;letter-spacing:.18em;color:#f2efe6}
 #gameView .ghint.known{color:#9be38f}
 #gameView .gtimer{font:700 26px/1 'Caveat',cursive;background:#1f2a24;border:2px solid #6b4a2f;color:#f2efe6}
@@ -545,10 +546,10 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
   <div id="stats" class="hidden"></div>
   <button id="showBar" title="Mostrar controles (tecla H)">Mostrar controles</button>
   <div id="gameView" class="hidden">
-   <div class="gtop"><b id="gRound"></b><span id="gHint" class="ghint"></span><span id="gTimer" class="gtimer"></span><span class="sp"></span><button id="gStop" class="ghost hidden">Encerrar jogo</button><button id="gClose" class="ghost gback">Voltar às telas</button></div>
+   <div class="gtop"><span class="sp"></span><button id="gStop" class="ghost hidden">Encerrar jogo</button><button id="gClose" class="ghost gback">Voltar às telas</button></div>
    <div class="gmain">
     <ol id="gScores" class="gscores"></ol>
-    <div class="gboard"><div class="gwrap"><canvas id="gCanvas" width="1600" height="1000"></canvas><div id="gOverlay" class="gover"></div></div><div id="gTools" class="gtools hidden"></div></div>
+    <div class="gboard"><div class="ghead"><b id="gRound"></b><span id="gHint" class="ghint"></span><span id="gTimer" class="gtimer"></span></div><div class="gwrap"><canvas id="gCanvas" width="1600" height="1000"></canvas><div id="gOverlay" class="gover"></div></div><div id="gTools" class="gtools hidden"></div></div>
    </div>
   </div>
   <div id="stopView" class="gview hidden">
@@ -3409,7 +3410,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.10.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.10.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
