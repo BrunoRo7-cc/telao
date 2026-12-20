@@ -568,6 +568,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 <dialog id="setDlg">
  <div class="dh"><h2>Voz e áudio</h2><button id="setClose" class="ghost">Fechar</button></div>
  <div class="db">
+  <button id="setProf" type="button" class="linkbtn" style="margin-bottom:8px">Editar meu perfil (nome e foto)</button>
   <h3>Microfone (quem fala)</h3>
   <label for="inDev">Dispositivo de entrada</label><select id="inDev"></select>
   <label for="inVol">Volume do seu microfone: <span id="inVolV"></span></label><input id="inVol" type="range" min="0" max="200">
@@ -1138,7 +1139,8 @@ function renderFila(){
     b.setAttribute('aria-label',b.title);
     b.append(avatar(p));
     if(p.id===me.id?!!localStream:p.sharing){ const l=document.createElement('span'); l.className='lv'; l.textContent='AO VIVO'; b.append(l) }
-    b.onclick=()=>p.id===me.id?openSettings():openUser(p);
+    b.onclick=()=>p.id===me.id?$('meAv').onclick():openUser(p);
+    if(p.id===me.id) b.title+=' · clique para editar seu perfil';
     f.append(b);
   }
 }
@@ -1251,7 +1253,7 @@ const Profile=(()=>{
     }catch(e){ msg('Não consegui buscar agora ('+(e&&e.message||'erro')+'). Confira a internet e tente de novo.') }
   }
   $('avForm').onsubmit=e=>{ e.preventDefault(); search() };
-  $('profBtn').onclick=open; $('profBtn2').onclick=open; $('meAv').onclick=open; $('meAv').title='Editar perfil';
+  $('profBtn').onclick=open; $('profBtn2').onclick=open; $('meAv').onclick=open; $('meAv').title='Editar perfil'; $('setProf').onclick=()=>{ $('setDlg').close(); open() };
   $('profClose').onclick=()=>$('profDlg').close(); $('profSave').onclick=save;
   $('profFile').onclick=()=>$('profIn').click(); $('profIn').onchange=()=>{ fromFile($('profIn').files[0]); $('profIn').value='' };
   $('profClear').onclick=()=>{ tmp=''; prev() };
@@ -3150,7 +3152,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.7.2', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.7.3', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
