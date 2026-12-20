@@ -152,6 +152,8 @@ button.stop{background:#b3263a}
 #shareOpts .vol input{width:150px}
 .vol input{width:80px}
 .av.pic{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+/* personagens vêm em retrato (2:3): aproxima e sobe o recorte para o rosto ficar no meio da bola */
+.av.pic.url{background-size:140% auto!important;background-position:50% 12%!important}
 .nickrow{display:flex;gap:10px;align-items:center}.nickrow input{flex:1}
 .profbtn{padding:0;min-height:0;width:48px;height:48px;border-radius:50%;background:none;border:2px dashed var(--edge);flex:none;display:grid;place-items:center}
 .profbtn .av{width:40px;height:40px;font-size:18px}
@@ -1064,7 +1066,7 @@ function rosterChanged(){
   render();
 }
 function picOf(p){ return validPic(p.id===me.id?me.pic:p.pic) }
-function setAvPic(a,pic,letter){ if(pic){ a.style.backgroundImage='url("'+pic+'")'; a.classList.add('pic'); a.textContent='' } else { a.style.backgroundImage=''; a.classList.remove('pic'); a.textContent=letter } }
+function setAvPic(a,pic,letter){ if(pic){ a.style.backgroundImage='url("'+pic+'")'; a.classList.add('pic'); a.classList.toggle('url',/^https:/.test(pic)); a.textContent='' } else { a.style.backgroundImage=''; a.classList.remove('pic','url'); a.textContent=letter } }
 function avatar(p, big){
   const a=document.createElement('span');a.className='av';a.dataset.av=p.id;a.style.background=color(p.id);
   setAvPic(a,picOf(p),(p.name[0]||'?').toUpperCase());
@@ -3152,7 +3154,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.7.3', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.7.4', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
