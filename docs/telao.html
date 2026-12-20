@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Telão</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&family=VT323&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0b0607;--panel:#170d10;--panel2:#120a0c;--line:#3a2226;--ink:#f4e9dc;--mute:#a99078;--acc:#f5b041;--ok:#6be3a5;--bad:#e23d4f;--seat:#2a1518;--edge:#5a3a2a}
 *{box-sizing:border-box;min-width:0}
@@ -214,6 +214,44 @@ button.stop{background:#b3263a}
 .kside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:170px;text-align:right}.kside small{color:#b9b0d6;font-size:12px}
 .kcall{border-radius:999px;font-family:"Fraunces",Georgia,serif;padding:12px 24px}
 #cardView .klog{font-size:12px}
+
+/* Rabisco 6A Lousa */
+#gameView{background:radial-gradient(ellipse at 50% 0%,#4a3524,#2b1d13 80%)}
+#gameView .gtop b{font:700 30px/1 'Caveat',cursive;color:#f2efe6}
+#gameView .ghint{font:700 34px/1 'Caveat',cursive;letter-spacing:.18em;color:#f2efe6}
+#gameView .ghint.known{color:#9be38f}
+#gameView .gtimer{font:700 26px/1 'Caveat',cursive;background:#1f2a24;border:2px solid #6b4a2f;color:#f2efe6}
+#gameView .gtimer.low{color:#ff8a8a;border-color:#ff8a8a}
+#gameView .gscores{background:#1f2a24;border:0;box-shadow:0 0 0 6px #6b4a2f,0 0 0 8px #2a1c10;font:600 22px/1.2 'Caveat',cursive;color:#f2efe6;margin:8px}
+#gameView .gscores li.dr{background:#2f4a3c}#gameView .gscores li.ok{background:#2c3f1f}#gameView .gscores li.ok .sn{color:#9be38f}
+#gameView .gscores small{font:500 18px 'Caveat',cursive}
+#gameView .gwrap{background:radial-gradient(ellipse at 50% 40%,#2f4a3c,#1b2c23);border-radius:6px;box-shadow:0 0 0 14px #6b4a2f,0 0 0 16px #2a1c10,0 24px 60px #0009;max-width:calc((100vh - 330px)*1.6);margin:16px}
+#gameView .gover{background:#1b2c23f2;color:#f2efe6}#gameView .gover h2{font:700 36px 'Caveat',cursive}
+#gameView .gtools{background:#2a1c10;border-radius:14px;padding:8px 12px}
+#gameView .gtools .sw{border:2px solid #f2efe655}#gameView .gtools .sw.on{outline-color:#ffd166}
+#gameView .gtools .tb{background:#3b2a1e;border:1px solid #6b4a2f;color:#f2efe6;border-radius:99px}
+#gameView .gtools .tb.on{background:#f2efe6;color:#2a1c10}
+/* Stop 5C Placar LED */
+#stopView{background:#07080b}
+#stopView .gtop b{font:400 34px/1 'VT323',monospace;color:#8a93a3;letter-spacing:.08em}
+#stopView .sletter{font:400 64px/1 'VT323',monospace;background:#000;color:var(--led,#38e07b);text-shadow:0 0 14px var(--led,#38e07b);box-shadow:inset 0 0 0 3px #1a1d24;padding:6px 22px;border-radius:12px}
+#stopView .gtimer{font:400 40px/1 'VT323',monospace;background:#000;border:0;box-shadow:inset 0 0 0 3px #1a1d24;color:#ff4d4d;text-shadow:0 0 12px #ff4d4d;padding:8px 16px}
+#stopView .gscores{background:#000;border:0;box-shadow:inset 0 0 0 3px #1a1d24;font:400 24px/1.1 'VT323',monospace;color:#cfd6e2}
+#stopView .gscores small{font-size:17px;color:#8a93a3}
+#stopView .gscores .sp2{color:var(--led,#38e07b)}
+#stopView .gpanel{background:#07080b;border:0;padding:6px}
+#stopView .gpanel h2{font:400 34px 'VT323',monospace;color:var(--led,#38e07b)}
+#stopView .sform{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#stopView .sfield{background:#10131a;border:1px solid #1d222c;border-radius:14px;padding:12px 14px;text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:#8a93a3}
+#stopView .sfield input{background:transparent;border:0;border-bottom:2px solid #262c38;border-radius:0;padding:6px 0;font:700 22px 'Inter',system-ui;color:#fff;text-transform:none;letter-spacing:0}
+#stopView .sfield input:focus{outline:none;border-bottom-color:var(--led,#38e07b)}
+#stopView .sfield.bad{border-color:#ff4d4d77}#stopView .sfield.bad input{color:#ff6b6b;border-bottom-color:#ff4d4d}
+#stopView .sfield:has(input:placeholder-shown):not(:has(input:disabled)){border-color:#ff4d4d33}
+#stopView .stopbig{align-self:stretch;font:400 54px/1 'VT323',monospace;letter-spacing:.4em;background:var(--led,#38e07b);color:#04150b;box-shadow:0 0 30px #38e07b66;border-radius:14px;padding:12px}
+#stopView .stopbig:disabled{opacity:.25;box-shadow:none}
+#stopView .sbanner{background:#ff4d4d;font:400 30px 'VT323',monospace;text-align:center;letter-spacing:.1em}
+#stopView .srev li,#stopView .stab th{background:#10131a;border-color:#1d222c}
+#stopView .stab th,#stopView .stab td{border-color:#1d222c}
 /* anexos */
 #chatf .icon{flex:none}
 .att{margin-top:4px;background:#0d0708;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;max-width:280px}
@@ -1790,7 +1828,8 @@ const CATS = Object.keys(WORDS);
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 function lev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>1) return 9; const d=Array.from({length:m+1},(_,i)=>[i]); for(let j=1;j<=n;j++) d[0][j]=j;
   for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n] }
-const PALETTE=['#111111','#ffffff','#7a7a7a','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#3949ab','#8e24aa','#d81b60','#6d4c41','#ffccbc','#00acc1'];
+const BOARD='#22382d';
+const PALETTE=['#f2efe6','#ffd166','#ff9fb2','#8fd3ff','#9be38f','#ff8a5b','#c9a7ff','#ff5c5c','#5ce1e6','#b8b2a3','#1a1a1a','#8b5a2b'];
 
 const SHAPES=['fill','ln','rect','ell','tri'];
 function cleanObj(m){
@@ -1832,7 +1871,7 @@ const Game = (()=>{
   const G={phase:'lobby',settings:{cats:['Animais','Comidas','Objetos','Lugares','Transportes'],rounds:3,time:80},round:0,order:[],turn:-1,drawer:null,word:'',choices:[],guessed:new Map(),scores:{},names:{},endsAt:0,strokes:[],revealed:new Set(),used:new Set(),turnPts:{},timer:null};
   // ---- visão do cliente ----
   let V={phase:'lobby',settings:G.settings,scores:{},names:{},guessed:[],drawer:null,hint:'',round:0,rounds:3,word:''};
-  let localEnds=0, myWord='', myChoices=null, strokes=[], tool={c:'#111111',s:6,mode:'pen',fillShape:false}, snap=null, shape=null, cur=null, sid=0, pendingPts=[], flushT=null;
+  let localEnds=0, myWord='', myChoices=null, strokes=[], tool={c:'#f2efe6',s:6,mode:'pen',fillShape:false}, snap=null, shape=null, cur=null, sid=0, pendingPts=[], flushT=null;
   const isHost=()=>!!(T&&T.isHost);
   const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
   const ids=()=>roster.map(p=>p.id);
@@ -1944,7 +1983,7 @@ const Game = (()=>{
 
   /* ---------- cliente: tela do jogo ---------- */
   const cv=$('gCanvas'), cx=cv.getContext('2d'), K=2;
-  function redraw(){ cx.fillStyle='#ffffff'; cx.fillRect(0,0,cv.width,cv.height); for(const s of strokes) drawPts(s,0) }
+  function redraw(){ cx.fillStyle=BOARD; cx.fillRect(0,0,cv.width,cv.height); for(const s of strokes) drawPts(s,0) }
   function drawObj(o){
     if(o.k==='fill'){ floodFill(cx,o.p[0]*K,o.p[1]*K,o.c); return }
     const [x1,y1,x2,y2]=o.p.map(v=>v*K);
@@ -1976,7 +2015,7 @@ const Game = (()=>{
     if(tool.mode==='fill'){ const o={id:me.id+'-'+(++sid),k:'fill',c:tool.c,s:1,f:true,p:[x,y]}; strokes.push(o); drawObj(o); toHost({t:'g-obj',...o}); return }
     if(['ln','rect','ell','tri'].includes(tool.mode)){ snap=cx.getImageData(0,0,cv.width,cv.height); shape={id:me.id+'-'+(++sid),k:tool.mode,c:tool.c,s:tool.s,f:tool.fillShape&&tool.mode!=='ln',p:[x,y,x,y]}; return }
     const er=tool.mode==='erase';
-    cur={id:me.id+'-'+(++sid),c:er?'#ffffff':tool.c,s:er?Math.max(18,tool.s*3):tool.s,p:[x,y]}; strokes.push(cur); drawPts(cur,0);
+    cur={id:me.id+'-'+(++sid),c:er?BOARD:tool.c,s:er?Math.max(18,tool.s*3):tool.s,p:[x,y]}; strokes.push(cur); drawPts(cur,0);
     pendingPts=[x,y]; flush();
   });
   cv.addEventListener('pointermove',e=>{
@@ -3077,7 +3116,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.5.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.6.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
