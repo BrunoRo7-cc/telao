@@ -843,6 +843,11 @@ function gateTick(){
 setInterval(gateTick, 50);
 function beep(kind){
   if(!ctx || !S.sounds || me.deaf) return;
+  if(kind==='draw'){ // deslizar suave de carta saindo do monte
+    const n=Math.floor(ctx.sampleRate*0.12), buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/n)*.6;
+    const src=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain(); src.buffer=buf; f.type='highpass'; f.frequency.value=2500; g.gain.value=.25;
+    src.connect(f); f.connect(g); g.connect(master); src.start(); return }
   if(kind==='card'){ // estalo curto de carta batendo na mesa
     const n=Math.floor(ctx.sampleRate*0.08), buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0);
     for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
@@ -2701,10 +2706,30 @@ const Cards=(()=>{
     const lg=mk('ul','klog'); for(const t of V.log.slice(-3)) lg.append(mk('li',null,t)); b.append(lg);
   }
   setInterval(()=>{ if($('cardView').classList.contains('hidden')) return; const s=localEnds?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; $('kTimer').textContent=V.phase==='play'&&localEnds?s+'s':''; $('kTimer').classList.toggle('low',V.phase==='play'&&s<=8&&V.cur===me.id) },250);
+  /* animação de compra: a carta sai do monte e vai até a mão ou o assento */
+  const rectOf=sel=>{ const e=document.querySelector(sel); return e?e.getBoundingClientRect():null };
+  function flyIn(el,from,delay,flip){
+    if(!el.animate) return; const to=el.getBoundingClientRect(); const dx=from.left+from.width/2-(to.left+to.width/2), dy=from.top+from.height/2-(to.top+to.height/2);
+    setTimeout(()=>beep('draw'),delay);
+    el.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate(-14deg) scale(.85)'+(flip?' rotateY(180deg)':''),filter:'brightness(.4)'},{offset:.6,transform:'translate(0,-30px) rotate(4deg) scale(1.1)',filter:'brightness(1)'},{transform:'none'}],{duration:560,delay,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'});
+  }
+  function flyBack(from,to,delay){
+    const c=cardEl(null); c.style.cssText='position:fixed;z-index:50;pointer-events:none;left:'+from.left+'px;top:'+from.top+'px;margin:0';
+    document.getElementById('cardView').append(c);
+    const dx=to.left+to.width/2-(from.left+from.width/2), dy=to.top+to.height/2-(from.top+from.height/2);
+    setTimeout(()=>beep('draw'),delay);
+    const a=c.animate([{transform:'none',opacity:1},{offset:.7,transform:'translate('+dx*.8+'px,'+(dy*.8-40)+'px) rotate(20deg) scale(.7)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate(30deg) scale(.35)',opacity:0}],{duration:600,delay,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
+    a.onfinish=()=>c.remove(); setTimeout(()=>c.remove(),delay+900);
+  }
   function onClient(m){
-    if(m.t==='k-hand'){ hand=(m.hand||[]).filter(c=>c&&('rgbyw').includes(c.c)).map(c=>({id:c.id|0,c:c.c,v:String(c.v)})); if(wildPick&&!hand.some(c=>c.id===wildPick.id)) wildPick=null; render(); return }
+    if(m.t==='k-hand'){ const old=new Set(hand.map(c=>c.id)), had=hand.length;
+      hand=(m.hand||[]).filter(c=>c&&('rgbyw').includes(c.c)).map(c=>({id:c.id|0,c:c.c,v:String(c.v)})); if(wildPick&&!hand.some(c=>c.id===wildPick.id)) wildPick=null;
+      const deckR=rectOf('.kcenter .deck'); render();
+      const fresh=hand.filter(c=>!old.has(c.id));
+      if(had&&fresh.length&&fresh.length<=8&&deckR) fresh.forEach((c,i)=>{ const e=document.querySelector('.khand [data-cid="'+c.id+'"]'); if(e) flyIn(e,deckR,i*110,true) });
+      return }
     if(m.t!=='k-state') return;
-    const was=V.phase, wasCur=V.cur, wasTop=V.top&&V.top.id;
+    const was=V.phase, wasCur=V.cur, wasTop=V.top&&V.top.id, wasCounts={...(V.counts||{})}, deckR0=rectOf('.kcenter .deck');
     V={...V,...m,order:(m.order||[]).map(String),counts:m.counts||{},scores:m.scores||{},names:m.names||{},log:(m.log||[]).map(String),called:m.called||[],roundPts:m.roundPts||{}};
     localEnds=m.left?Date.now()+m.left:0;
     if(V.phase==='play'&&was!=='play') showView('cardView');
@@ -2719,6 +2744,7 @@ const Cards=(()=>{
     let from=null;
     if(newTop&&was==='play'){ if(lastPlay&&lastPlay.id===V.top.id) from=lastPlay.rect; else { const se=document.querySelector('.kseat[data-kid="'+CSS.escape(String(wasCur||''))+'"] .kav'); if(se) from=se.getBoundingClientRect() } }
     render();
+    if(was==='play'&&V.phase==='play'&&deckR0){ for(const id of V.order){ if(id===me.id) continue; const d=Math.min(6,(V.counts[id]||0)-(wasCounts[id]||0)); if(d>0){ const seat=rectOf('.kseat[data-kid="'+CSS.escape(id)+'"] .kav'); if(seat) for(let i=0;i<d;i++) flyBack(deckR0,seat,i*110) } } }
     if(newTop&&was==='play'){ beep('card'); const tc=document.querySelector('.kpile .kc.topc'); if(tc&&from&&tc.animate){ const to=tc.getBoundingClientRect(); const dx=from.left+from.width/2-(to.left+to.width/2), dy=from.top+from.height/2-(to.top+to.height/2); const rr=pileHist[pileHist.length-1].r;
       tc.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate('+(rr-180)+'deg) scale(.8)',boxShadow:'0 30px 40px #0009'},{offset:.8,transform:'translate(0,0) rotate('+(rr+4)+'deg) scale(1.08)'},{transform:'rotate('+rr+'deg) scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.25,1)'}) } }
   }
@@ -3248,7 +3274,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.8.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.8.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
