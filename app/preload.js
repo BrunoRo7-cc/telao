@@ -1,0 +1,14 @@
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('telaoNative', {
+  platform: process.platform,
+  sources: () => ipcRenderer.invoke('telao:sources'),
+  startAudio: id => ipcRenderer.invoke('telao:audio-start', id),
+  stopAudio: () => ipcRenderer.invoke('telao:audio-stop'),
+  onPcm: fn => { ipcRenderer.removeAllListeners('telao:pcm'); ipcRenderer.on('telao:pcm', (e, b) => fn(b)); },
+  version: () => ipcRenderer.invoke('telao:version'),
+  checkUpdate: () => ipcRenderer.invoke('telao:update-check'),
+  installUpdate: () => ipcRenderer.invoke('telao:update-install'),
+  onUpdate: fn => { ipcRenderer.removeAllListeners('telao:update'); ipcRenderer.on('telao:update', (e, u) => fn(u)); },
+  onUpdateProgress: fn => { ipcRenderer.removeAllListeners('telao:update-progress'); ipcRenderer.on('telao:update-progress', (e, p) => fn(p)); },
+  onAudioEnded: fn => { ipcRenderer.removeAllListeners('telao:audio-ended'); ipcRenderer.on('telao:audio-ended', () => fn()); }
+});

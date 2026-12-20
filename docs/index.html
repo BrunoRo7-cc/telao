@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telão: voz, tela e jogos com os amigos</title>
+<meta name="description" content="Chamada de voz, compartilhamento de tela sem limite de tempo e jogos em grupo. Grátis, direto entre os computadores.">
+<style>
+:root{color-scheme:dark;--bg:#0e1a17;--panel:#15261f;--line:#24392f;--ink:#eef4ef;--mute:#9fb3a8;--acc:#ff7a45;--ok:#5fd39a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:22px;letter-spacing:-.01em}
+.ver{font:600 13px ui-monospace,monospace;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:center;margin:48px 0 40px}
+h1{font-size:46px;line-height:1.05;margin:0 0 14px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--acc)}
+.lead{color:var(--mute);font-size:18px;margin:0 0 24px;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;flex-direction:column;gap:2px;text-decoration:none;border-radius:14px;padding:14px 20px;font-weight:700;font-size:17px;border:2px solid var(--acc)}
+.btn small{font-weight:500;font-size:13px;opacity:.85}
+.btn.main{background:var(--acc);color:#1b0d05}
+.btn.alt{color:var(--ink)}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.screen{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;aspect-ratio:4/3;display:grid;grid-template-rows:auto 1fr auto;gap:10px}
+.sbar{display:flex;gap:6px}.sbar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.sview{border-radius:10px;background:linear-gradient(135deg,#1d3a30,#0b1512);display:grid;grid-template-columns:2fr 1fr;gap:8px;padding:8px}
+.sview div{border-radius:8px;background:#0e1a17;border:1px solid var(--line)}
+.sview div:first-child{grid-row:span 2;background:repeating-linear-gradient(135deg,#ff7a4522 0 10px,transparent 10px 22px),#0e1a17}
+.people{display:flex;gap:8px}.people b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#10201a}
+.people b.s{box-shadow:0 0 0 3px var(--ok)}
+h2{font-size:24px;margin:44px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card b{display:block;font-size:17px;margin-bottom:4px}
+.card span{color:var(--mute);font-size:15px}
+ol.steps{padding-left:22px;margin:0}ol.steps li{margin:6px 0}
+.note{background:var(--panel);border-left:4px solid var(--acc);border-radius:10px;padding:12px 16px;color:var(--mute)}
+.note b{color:var(--ink)}
+kbd{background:#0b1512;border:1px solid var(--line);border-radius:6px;padding:1px 7px;font:13px ui-monospace,monospace}
+footer{margin-top:50px;color:var(--mute);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}h1{font-size:36px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><span class="brand">Telão</span><span class="ver" id="ver">grátis</span></header>
+
+ <section class="hero">
+  <div>
+   <h1>Voz, tela e jogos<br>com os amigos, <em>sem limite</em>.</h1>
+   <p class="lead">Chamada de voz, compartilhamento de tela em até 4K e 60 fps sem limite de tempo, chat com arquivos, soundboard e jogos em grupo. Tudo vai direto de um computador para o outro.</p>
+   <div class="cta">
+    <a class="btn main" id="dl" href="https://github.com/BrunoRo7-cc/telao/releases/latest/download/Telao-Setup.exe">Baixar para Windows<small>Instalador, com atualização automática</small></a>
+    <a class="btn alt" href="telao.html">Abrir no navegador<small>Sem instalar nada (Chrome ou Edge)</small></a>
+   </div>
+  </div>
+  <div class="screen" aria-hidden="true">
+   <div class="sbar"><i></i><i></i><i></i></div>
+   <div class="sview"><div></div><div></div><div></div></div>
+   <div class="people"><b style="background:#5fd39a" class="s">B</b><b style="background:#ffb38a">A</b><b style="background:#8ac7ff">C</b><b style="background:#e3c06b">D</b></div>
+  </div>
+ </section>
+
+ <h2>O que tem</h2>
+ <div class="grid">
+  <div class="card"><b>Tela sem limite</b><span>Várias pessoas compartilham ao mesmo tempo, em qualidade máxima, por quanto tempo quiserem.</span></div>
+  <div class="card"><b>Voz completa</b><span>Detecção de voz ou apertar para falar, redução de ruído e volume separado para cada pessoa.</span></div>
+  <div class="card"><b>Som só do app</b><span>Na versão para Windows, compartilhe uma janela e vá só o som dela, sem o resto do PC.</span></div>
+  <div class="card"><b>Chat com anexos</b><span>Fotos, vídeos, documentos e links, de até 100 MB.</span></div>
+  <div class="card"><b>Soundboard e voz</b><span>16 sons prontos, os seus próprios e efeitos de voz como robô, monstro e eco.</span></div>
+  <div class="card"><b>Jogos em grupo</b><span>Rabisco (desenhe e adivinhe), Stop e Cartada, um jogo de cartas de descarte.</span></div>
+ </div>
+
+ <h2>Como instalar no Windows</h2>
+ <ol class="steps">
+  <li>Clique em <b>Baixar para Windows</b> e abra o arquivo <kbd>Telao-Setup.exe</kbd>.</li>
+  <li>Se aparecer o aviso azul "O Windows protegeu o computador", clique em <b>Mais informações</b> e depois em <b>Executar assim mesmo</b>. O aviso aparece porque o app não tem assinatura digital paga.</li>
+  <li>Escolha a pasta e clique em <b>Instalar</b>. Não precisa de administrador.</li>
+  <li>Pronto. Quando sair uma versão nova, o próprio Telão avisa e se atualiza sozinho.</li>
+ </ol>
+
+ <h2>Como chamar os amigos</h2>
+ <div class="note">Um cria a sala e manda o <b>código de 6 letras</b>. Os outros entram com o código, pelo app instalado ou pelo navegador. Quem criou a sala precisa ficar nela enquanto a call acontece.</div>
+
+ <footer>Telão é um projeto independente e gratuito. As chamadas vão direto entre os participantes. <a href="https://github.com/BrunoRo7-cc/telao/releases">Todas as versões</a></footer>
+</div>
+<script>
+fetch('https://api.github.com/repos/BrunoRo7-cc/telao/releases/latest').then(r=>r.ok?r.json():null).then(r=>{ if(r&&r.tag_name) document.getElementById('ver').textContent='versão '+String(r.tag_name).replace(/^v/,'') }).catch(()=>{});
+</script>
+</body>
+</html>
