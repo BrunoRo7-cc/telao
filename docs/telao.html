@@ -167,6 +167,14 @@ button.stop{background:#b3263a}
 .linkbtn{background:none;border:0;color:var(--acc);padding:4px 0;min-height:0;font-weight:600;font-size:14px;text-decoration:underline;margin-top:6px}
 #meAv{cursor:pointer}
 .proftop{display:flex;gap:16px;align-items:center;margin-top:10px}
+
+.avmore{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.avmoret{font-size:13px;color:var(--mute);margin-bottom:6px}
+.avmorerow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.avmorerow button{flex:none;width:72px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#000;position:relative;min-height:0}
+.avmorerow button.sel{border-color:var(--acc)}
+.avmorerow img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.avnew{position:absolute;left:0;right:0;bottom:0;background:var(--acc);color:#1a0d10;font-size:10px;font-weight:800;text-align:center}
 #profAv{width:120px;height:120px;font-size:44px;flex:none;touch-action:none;user-select:none}
 #profAv.pic{cursor:grab;box-shadow:0 0 0 3px var(--acc)}
 #profAv.pic:active{cursor:grabbing}
@@ -687,6 +695,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
   <form id="avForm" class="row" style="margin-top:10px"><input id="avQ" placeholder="Ex.: pokemon, sailor moon, death note, bleach, digimon" autocomplete="off"><button id="avGo" class="main" style="flex:none">Buscar</button></form>
   <div id="tmdbBox" class="hidden"><label for="tmdbKey">Chave gratuita do TMDB (necessária só para filmes)</label><input id="tmdbKey" placeholder="Cole aqui a chave da API (v3)" autocomplete="off"><small>Crie de graça em themoviedb.org, em Configurações, API. Fica salva só neste computador.</small></div>
   <div id="avCrumb" class="avcrumb"></div>
+  <div id="avMore" class="avmore hidden"></div>
   <div id="avRes" class="avgrid"></div>
   <div class="row" style="margin-top:14px"><button id="profSave" class="main" type="button">Salvar perfil</button></div>
  </div>
@@ -1362,7 +1371,7 @@ const Profile=(()=>{
   }
   const K=()=>document.querySelector('input[name=avk]:checked').value;
   function kind(){ $('tmdbBox').classList.toggle('hidden',K()!=='filme'); $('avQ').placeholder=K()==='char'?'Ex.: pikachu, sailor moon, light yagami, ichigo':K()==='serie'?'Ex.: stranger things, friends, the office':K()==='filme'?'Ex.: harry potter, star wars, toy story':'Ex.: pokemon, sailor moon, death note, bleach, digimon' }
-  document.querySelectorAll('input[name=avk]').forEach(x=>x.onchange=()=>{ kind(); $('avRes').textContent=''; $('avCrumb').textContent='' });
+  document.querySelectorAll('input[name=avk]').forEach(x=>x.onchange=()=>{ kind(); $('avRes').textContent=''; $('avCrumb').textContent=''; $('avMore').classList.add('hidden') });
   async function getJSON(url,tries=2,opts){
     const N=window.telaoNative&&window.telaoNative.getJSON;
     for(let i=0;i<tries;i++){
@@ -1375,8 +1384,8 @@ const Profile=(()=>{
     }
   }
   const ani=(query,variables)=>getJSON('https://graphql.anilist.co',2,{method:'POST',body:JSON.stringify({query,variables})}).then(j=>{ if(!j||!j.data) throw new Error('anilist'); return j.data });
-  const aniWorks=async q=>{ const d=await ani('query($s:String){Page(perPage:18){media(search:$s,type:ANIME,sort:POPULARITY_DESC,isAdult:false){id title{romaji english} coverImage{medium} characters(sort:[ROLE,FAVOURITES_DESC],perPage:60){nodes{name{full} image{medium}}}}}}',{s:q});
-    return (d.Page.media||[]).map(m=>({id:m.id|0,name:String(m.title.english||m.title.romaji||''),img:m.coverImage&&m.coverImage.medium,chars:((m.characters&&m.characters.nodes)||[]).map(c=>({name:String(c.name&&c.name.full||''),img:c.image&&c.image.medium}))})) };
+  const aniWorks=async q=>{ const d=await ani('query($s:String){Page(perPage:18){media(search:$s,type:ANIME,sort:POPULARITY_DESC,isAdult:false){id idMal startDate{year} title{romaji english} coverImage{medium} characters(sort:[ROLE,FAVOURITES_DESC],perPage:60){nodes{name{full} image{medium}}}}}}',{s:q});
+    return (d.Page.media||[]).map(m=>({id:m.id|0,name:String(m.title.english||m.title.romaji||'')+(m.startDate&&m.startDate.year?' ('+m.startDate.year+')':''),img:m.coverImage&&m.coverImage.medium,chars:((m.characters&&m.characters.nodes)||[]).map(c=>({name:String(c.name&&c.name.full||''),img:c.image&&c.image.medium}))})) };
   const aniChars=async q=>{ const d=await ani('query($s:String){Page(perPage:24){characters(search:$s,sort:FAVOURITES_DESC){name{full} image{medium}}}}',{s:q});
     return (d.Page.characters||[]).map(c=>({name:String(c.name&&c.name.full||''),img:c.image&&c.image.medium})) };
   const msg=t=>{ const g=$('avRes'); g.textContent=''; g.append(mk('div','avmsg',t)) };
@@ -1386,7 +1395,31 @@ const Profile=(()=>{
     if(!items.length){ msg('Nada encontrado. Tente outro nome.'); return }
     for(const it of items){ const b=mk('button'); b.type='button'; const im=document.createElement('img'); im.loading='lazy'; im.alt=''; im.referrerPolicy='no-referrer'; im.src=it.img; b.append(im,mk('span',null,it.name)); b.title=it.name; b.onclick=()=>{ g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); onPick(it) }; g.append(b) }
   }
-  const pickChar=it=>{ const v=validPic(it.img); if(!v){ toast('Essa imagem não pode ser usada'); return } tmp=v; prev(); editUrl(v,true) };
+  const pickChar=it=>{ const v=validPic(it.img); if(!v){ toast('Essa imagem não pode ser usada'); return } tmp=v; prev(); editUrl(v,true); if(K()==='anime'||K()==='char') gallery(it,v); else $('avMore').classList.add('hidden') };
+  /* galeria do personagem: todas as imagens que o MyAnimeList tem dele (fases e idades diferentes), as mais novas primeiro */
+  let galTok=0;
+  const picNum=u=>{ const m=/\/(\d+)(?:[^/\d][^/]*)?\.(?:jpe?g|png|webp)/i.exec(u||''); return m?+m[1]:0 };
+  async function gallery(it,cur){
+    const box=$('avMore'), tok=++galTok; box.textContent=''; box.classList.remove('hidden');
+    box.append(mk('div','avmoret','Procurando mais imagens de '+it.name+'…'));
+    try{
+      let id=it.mal|0;
+      if(!id){ const j=await getJSON('https://api.jikan.moe/v4/characters?q='+encodeURIComponent(it.name)+'&limit=8&order_by=favorites&sort=desc');
+        const want=norm(it.name), L=(j.data||[]); const hit=L.find(x=>norm(x.name)===want)||L.find(x=>norm(x.name).split(' ').some(w=>want.includes(w)&&w.length>2))||L[0]; id=hit?hit.mal_id|0:0 }
+      if(!id) throw new Error('sem id');
+      const j=await getJSON('https://api.jikan.moe/v4/characters/'+id+'/pictures');
+      if(tok!==galTok) return;
+      let urls=[...new Set((j.data||[]).map(p=>p&&p.jpg&&p.jpg.image_url).filter(okImg))].sort((a,b)=>picNum(b)-picNum(a));
+      urls=[cur.replace(/#.*$/,''),...urls.filter(u=>u!==cur.replace(/#.*$/,''))].filter(u=>validPic(u));
+      box.textContent='';
+      if(urls.length<2){ box.append(mk('div','avmoret','Esse personagem só tem uma imagem.')); return }
+      box.append(mk('div','avmoret','Mais imagens de '+it.name+' (as mais novas primeiro). Clique para usar:'));
+      const row=mk('div','avmorerow');
+      urls.slice(0,40).forEach((u,i)=>{ const b=mk('button'); b.type='button'; if(i===0) b.classList.add('sel'); const im=document.createElement('img'); im.loading='lazy'; im.alt=''; im.referrerPolicy='no-referrer'; im.src=u; b.append(im); if(i===1) b.append(mk('span','avnew','mais nova'));
+        b.onclick=()=>{ row.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); tmp=u; prev(); editUrl(u,true) }; row.append(b) });
+      box.append(row);
+    }catch{ if(tok===galTok){ box.textContent=''; box.append(mk('div','avmoret','Não achei outras imagens desse personagem agora.')) } }
+  }
   function crumb(title,back){ const c=$('avCrumb'); c.textContent=''; if(back){ const b=mk('button','ghost','← Voltar aos resultados'); b.type='button'; b.onclick=back; c.append(b) } if(title) c.append(mk('span',null,title)) }
   async function search(){
     const q=$('avQ').value.trim(); if(!q) return; const k=K(); const E=encodeURIComponent(q);
@@ -1402,14 +1435,14 @@ const Profile=(()=>{
           if(w.chars){ const list=w.chars.filter(x=>okImg(x.img)); if(list.length){ grid(list,true,pickChar); return } }
           msg('Carregando personagens…');
           try{ const c=await getJSON('https://api.jikan.moe/v4/anime/'+w.id+'/characters');
-            const list=(c.data||[]).sort((a,b)=>(a.role==='Main'?0:1)-(b.role==='Main'?0:1)).slice(0,80).map(x=>({name:String(x.character&&x.character.name||''),img:x.character&&x.character.images&&x.character.images.jpg&&x.character.images.jpg.image_url})).filter(x=>okImg(x.img));
+            const list=(c.data||[]).sort((a,b)=>(a.role==='Main'?0:1)-(b.role==='Main'?0:1)).slice(0,80).map(x=>({name:String(x.character&&x.character.name||''),mal:x.character&&x.character.mal_id|0,img:x.character&&x.character.images&&x.character.images.jpg&&x.character.images.jpg.image_url})).filter(x=>okImg(x.img));
             grid(list,true,pickChar) }catch{ msg('Não consegui carregar os personagens agora. Tente de novo.') } }) };
         show();
       } else if(k==='char'){
         let list;
         try{ list=(await aniChars(q)).filter(x=>okImg(x.img)) }catch(e){ list=null }
         if(!list||!list.length){ const j=await getJSON('https://api.jikan.moe/v4/characters?q='+E+'&limit=24&order_by=favorites&sort=desc');
-          list=(j.data||[]).map(x=>({name:String(x.name||''),img:x.images&&x.images.jpg&&x.images.jpg.image_url})).filter(x=>okImg(x.img)) }
+          list=(j.data||[]).map(x=>({name:String(x.name||''),mal:x.mal_id|0,img:x.images&&x.images.jpg&&x.images.jpg.image_url})).filter(x=>okImg(x.img)) }
         if(!list.length){ msg('Nada encontrado. Tente outro nome.'); return }
         crumb('Personagens'); grid(list,true,pickChar);
       } else if(k==='serie'){
@@ -4320,7 +4353,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.11.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.11.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
