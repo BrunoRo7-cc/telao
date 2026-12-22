@@ -321,6 +321,22 @@ button.stop{background:#b3263a}
 @media (max-width:900px){.seal{display:none}#lobby .marq h1{font-size:96px;padding-top:24px}.bulbs i:nth-child(n+19){display:none}}
 /* anexos */
 #chatf .icon{flex:none}
+#recBar{flex:1;display:flex;align-items:center;gap:8px;color:#ff8a8a;font-weight:700;min-width:0}
+#recBar.hidden{display:none}
+#recBar i{width:10px;height:10px;border-radius:50%;background:#ff3b3b;animation:recblink 1s infinite}
+@keyframes recblink{50%{opacity:.25}}
+#recBar button{min-height:30px;padding:2px 10px;font-size:12px;margin-left:auto}
+#chatf.rec #chatIn,#chatf.rec #dictBtn{display:none}
+#chatf.rec #recBtn{color:#ff5b5b}
+#dictBtn.on{color:#ff5b5b;animation:recblink 1s infinite}
+#dictBtn.busy{opacity:.5}
+#chatf .icon{width:36px;height:36px;min-height:36px;padding:0}
+#chatf{gap:6px}
+#chatIn{flex:1;min-width:0}
+#chatf #sendBtn{background:var(--acc);color:#2a0710;border-color:var(--acc)}
+.att.voice{display:flex;flex-direction:column;gap:4px}
+.att.voice audio{width:100%;max-width:260px;height:36px}
+
 .att{margin-top:4px;background:#24030c;border:1px solid var(--line);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;max-width:280px}
 .att .an{font-size:13px;overflow-wrap:anywhere}
 .amedia{max-width:100%;max-height:220px;border-radius:8px;display:block;background:#000}
@@ -664,7 +680,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
   <div id="asideHead"><span class="filaT">BILHETERIA · CHAT</span><button id="chatClose" class="ghost" type="button" title="Recolher o chat para a tela ficar maior">Recolher</button></div>
   <div id="people"></div>
   <div id="msgs" aria-live="polite"></div>
-  <form id="chatf"><button type="button" id="attachBtn" class="icon ghost" aria-label="Anexar foto, vídeo ou arquivo" title="Anexar (ou cole/arraste no chat)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button><input type="file" id="fileIn" multiple hidden><input id="chatIn" maxlength="500" placeholder="Mensagem" autocomplete="off"><button class="main" style="flex:none">Enviar</button></form>
+  <form id="chatf"><button type="button" id="attachBtn" class="icon ghost" aria-label="Anexar foto, vídeo ou arquivo" title="Anexar (ou cole/arraste no chat)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg></button><input type="file" id="fileIn" multiple hidden><input id="chatIn" maxlength="500" placeholder="Mensagem" autocomplete="off"><span id="recBar" class="hidden"><i></i><span id="recTime">0:00</span><button type="button" id="recCancel" class="ghost">Cancelar</button></span><button type="button" id="dictBtn" class="icon ghost" aria-label="Ditar: falar e virar texto" title="Ditar: fale e o texto aparece na mensagem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5h10v2M9 5v13M7 18h4"/><rect x="15" y="9" width="4" height="7" rx="2"/><path d="M13.5 14a3.5 3.5 0 0 0 7 0M17 17.5V20"/></svg></button><button type="button" id="recBtn" class="icon ghost" aria-label="Gravar mensagem de voz" title="Gravar mensagem de voz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="main icon" id="sendBtn" aria-label="Enviar" title="Enviar" style="flex:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2.5-6.5z"/><path d="M11.5 13.5L20 4"/></svg></button></form>
   <div id="me">
    <span id="meAv" class="av"></span>
    <span class="who"><b id="meName"></b><small id="meMode" class="mute"></small></span>
@@ -2065,12 +2081,12 @@ function fileKind(mime,name){
 }
 const Files = {
   rx: new Map(),
-  async send(file){
+  async send(file,extra){
     if(!T){ toast('Entre numa sala primeiro'); return }
     if(file.size>MAX_FILE){ toast('Arquivo grande demais: o limite é 100 MB'); return }
     const fid=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>x.toString(16).padStart(2,'0')).join('');
-    const meta={t:'file-start',fid,fname:file.name||'arquivo',mime:file.type||'',size:file.size};
-    const box=fileBubble({from:me.id,name:me.name,fname:meta.fname,mime:meta.mime,size:file.size,ts:Date.now()}, true);
+    const meta={t:'file-start',fid,fname:file.name||'arquivo',mime:file.type||'',size:file.size,...(extra&&extra.dur?{dur:Math.min(600,+extra.dur|0)}:{})};
+    const box=fileBubble({from:me.id,name:me.name,fname:meta.fname,mime:meta.mime,size:file.size,dur:meta.dur,ts:Date.now()}, true);
     box.setProgress('Enviando 0%');
     await T.toHost(meta);
     const prefix=enc.encode(fid);
@@ -2107,7 +2123,8 @@ function fileBubble(m, mine){
   const b=document.createElement('b'); b.textContent=String(m.name).slice(0,24); b.style.color=color(String(m.from||m.name));
   const t=document.createElement('time'); t.textContent=new Date(m.ts||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
   const card=document.createElement('div'); card.className='att';
-  const nm=document.createElement('span'); nm.className='an'; nm.textContent=String(m.fname||'arquivo')+' · '+fmtSize(+m.size||0);
+  const isVoice=/^Mensagem de voz/.test(String(m.fname||'')); if(isVoice) card.classList.add('voice');
+  const nm=document.createElement('span'); nm.className='an'; nm.textContent=isVoice?'🎤 Mensagem de voz'+(m.dur?' · '+fmtDur(+m.dur):''):String(m.fname||'arquivo')+' · '+fmtSize(+m.size||0);
   const st=document.createElement('small'); st.className='mute';
   card.append(nm,st); d.append(b,t,card); $('msgs').append(d); $('msgs').scrollTop=1e9;
   return {
@@ -2120,12 +2137,112 @@ function fileBubble(m, mine){
       else if(k==='video'){ media=document.createElement('video'); media.controls=true; media.preload='metadata'; media.src=url }
       else if(k==='audio'){ media=document.createElement('audio'); media.controls=true; media.src=url }
       if(media){ media.className='amedia'; card.insertBefore(media,nm) }
-      const a=document.createElement('a'); a.href=url; a.download=String(m.fname||'arquivo'); a.textContent=mine?'Abrir':'Baixar'; a.className='adl';
-      card.append(a);
+      if(!isVoice){ const a=document.createElement('a'); a.href=url; a.download=String(m.fname||'arquivo'); a.textContent=mine?'Abrir':'Baixar'; a.className='adl'; card.append(a) }
       $('msgs').scrollTop=1e9;
     }
   };
 }
+
+/* ================= mensagem de voz e ditado ================= */
+function fmtDur(n){ n=Math.max(0,n|0); return Math.floor(n/60)+':'+String(n%60).padStart(2,'0') }
+const micOpts={audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}};
+function recMime(){ return ['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/webm','audio/mp4'].find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'' }
+const Voice={rec:null,stream:null,parts:[],t0:0,tick:0,cancel:false,
+  async start(){
+    if(!T){ toast('Entre numa sala primeiro'); return }
+    if(!window.MediaRecorder){ toast('Este navegador não grava áudio'); return }
+    try{ this.stream=await navigator.mediaDevices.getUserMedia(micOpts) }catch{ toast('Não consegui usar o microfone. Confira a permissão.'); return }
+    const mime=recMime(); this.parts=[]; this.cancel=false;
+    this.rec=new MediaRecorder(this.stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});
+    this.rec.ondataavailable=e=>{ if(e.data&&e.data.size) this.parts.push(e.data) };
+    this.rec.onstop=()=>this.finish();
+    this.rec.start(250); this.t0=Date.now();
+    $('chatf').classList.add('rec'); $('recBar').classList.remove('hidden'); $('recTime').textContent='0:00';
+    $('recBtn').title='Enviar mensagem de voz'; $('recBtn').setAttribute('aria-label','Enviar mensagem de voz');
+    this.tick=setInterval(()=>{ const s=(Date.now()-this.t0)/1000; $('recTime').textContent=fmtDur(s); if(s>=180) this.stop(false) },250);
+  },
+  stop(cancel){ if(!this.rec) return; this.cancel=!!cancel; try{ this.rec.stop() }catch{ this.finish() } },
+  finish(){
+    clearInterval(this.tick); const dur=(Date.now()-this.t0)/1000;
+    if(this.stream) this.stream.getTracks().forEach(t=>t.stop());
+    const type=(this.rec&&this.rec.mimeType||'audio/webm').split(';')[0];
+    this.rec=null; this.stream=null;
+    $('chatf').classList.remove('rec'); $('recBar').classList.add('hidden');
+    $('recBtn').title='Gravar mensagem de voz'; $('recBtn').setAttribute('aria-label','Gravar mensagem de voz');
+    if(this.cancel||!this.parts.length) return;
+    if(dur<0.7){ toast('Áudio curto demais'); return }
+    const ext=type.includes('ogg')?'ogg':type.includes('mp4')?'m4a':'webm';
+    Files.send(new File(this.parts,'Mensagem de voz.'+ext,{type}),{dur});
+  }
+};
+$('recBtn').onclick=()=>{ if(Voice.rec) Voice.stop(false); else Voice.start() };
+$('recCancel').onclick=()=>Voice.stop(true);
+
+/* ditado: no Chrome/Edge usa o reconhecimento do navegador; no app do Windows (e se o do navegador falhar)
+   usa o Whisper rodando no próprio computador (baixado uma vez, uns 80 MB) */
+const Dict={on:false,sr:null,useWhisper:!!window.telaoNative||!(window.SpeechRecognition||window.webkitSpeechRecognition),rec:null,stream:null,parts:[],base:'',timer:0,
+  setUi(on,busy){ $('dictBtn').classList.toggle('on',!!on); $('dictBtn').classList.toggle('busy',!!busy); $('chatIn').placeholder=on?'Fale agora… (clique de novo para parar)':busy?'Escrevendo o que você falou…':'Mensagem' },
+  toggle(){ if(this.on) this.stop(); else this.start() },
+  start(){ if(this.useWhisper) this.startWhisper(); else this.startNative() },
+  stop(){ if(this.sr){ try{ this.sr.stop() }catch{} } if(this.rec){ try{ this.rec.stop() }catch{} } },
+  startNative(){
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition; const sr=new SR(); this.sr=sr;
+    sr.lang='pt-BR'; sr.interimResults=true; sr.continuous=true;
+    this.base=$('chatIn').value; if(this.base&&!/\s$/.test(this.base)) this.base+=' ';
+    let finals='';
+    sr.onresult=e=>{ let interim=''; for(let i=e.resultIndex;i<e.results.length;i++){ const t=e.results[i][0].transcript; if(e.results[i].isFinal) finals+=t; else interim+=t }
+      $('chatIn').value=(this.base+finals+interim).slice(0,500) };
+    sr.onerror=e=>{ if(e.error==='network'||e.error==='service-not-allowed'||e.error==='language-not-supported'){ this.useWhisper=true; this.sr=null; this.on=false; this.setUi(false); this.startWhisper() }
+      else if(e.error==='not-allowed') toast('Permita o uso do microfone para ditar') };
+    sr.onend=()=>{ if(this.sr===sr){ this.sr=null; this.on=false; this.setUi(false); $('chatIn').focus() } };
+    try{ sr.start(); this.on=true; this.setUi(true) }catch{ this.useWhisper=true; this.startWhisper() }
+  },
+  async startWhisper(){
+    if(!window.MediaRecorder){ toast('Este navegador não grava áudio'); return }
+    try{ this.stream=await navigator.mediaDevices.getUserMedia(micOpts) }catch{ toast('Permita o uso do microfone para ditar'); return }
+    loadAsr(()=>{}).catch(()=>{}); // começa a baixar enquanto a pessoa fala
+    const mime=recMime(); this.parts=[];
+    const rec=new MediaRecorder(this.stream,mime?{mimeType:mime}:undefined); this.rec=rec;
+    rec.ondataavailable=e=>{ if(e.data&&e.data.size) this.parts.push(e.data) };
+    rec.onstop=()=>this.transcribe(rec.mimeType);
+    rec.start(250); this.on=true; this.setUi(true);
+    this.timer=setTimeout(()=>this.stop(),30000);
+  },
+  async transcribe(type){
+    clearTimeout(this.timer); this.on=false; this.rec=null;
+    if(this.stream){ this.stream.getTracks().forEach(t=>t.stop()); this.stream=null }
+    if(!this.parts.length){ this.setUi(false); return }
+    this.setUi(false,true);
+    try{
+      const blob=new Blob(this.parts,{type:(type||'audio/webm').split(';')[0]});
+      const ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
+      const buf=await ac.decodeAudioData(await blob.arrayBuffer()); ac.close();
+      const pcm=buf.getChannelData(0);
+      const asr=await loadAsr(pct=>{ $('chatIn').placeholder='Baixando o reconhecimento de voz ('+pct+'%), só na primeira vez…' });
+      $('chatIn').placeholder='Escrevendo o que você falou…';
+      const out=await asr(pcm,{language:'portuguese',task:'transcribe',chunk_length_s:30});
+      const text=String(out&&out.text||'').trim();
+      if(text){ const cur=$('chatIn').value; $('chatIn').value=((cur&&!/\s$/.test(cur)?cur+' ':cur)+text).slice(0,500) }
+      else toast('Não entendi. Tente falar mais perto do microfone.');
+    }catch(e){ console.warn('ditado',e); toast('Não consegui transformar a fala em texto agora. Confira a internet na primeira vez.') }
+    this.setUi(false); $('chatIn').focus();
+  }
+};
+let asrP=null;
+function loadAsr(onPct){
+  if(!asrP){
+    const files={};
+    asrP=(async()=>{
+      const TF=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+      TF.env.allowLocalModels=false;
+      return TF.pipeline('automatic-speech-recognition','onnx-community/whisper-base',{dtype:'q8',device:'wasm',
+        progress_callback:p=>{ if(p&&p.file&&p.total){ files[p.file]=[p.loaded||0,p.total]; let a=0,b=0; for(const k in files){ a+=files[k][0]; b+=files[k][1] } Dict.pct=Math.floor(a*100/b) } if(loadAsr.cb) loadAsr.cb(Dict.pct|0) }})
+    })().catch(e=>{ asrP=null; throw e });
+  }
+  if(onPct) loadAsr.cb=onPct;
+  return asrP;
+}
+$('dictBtn').onclick=()=>Dict.toggle();
 $('attachBtn').onclick=()=>$('fileIn').click();
 $('fileIn').onchange=e=>{ for(const f of e.target.files) Files.send(f); e.target.value='' };
 $('chatIn').addEventListener('paste',e=>{ const fs=[...(e.clipboardData?.files||[])]; if(fs.length){ e.preventDefault(); fs.forEach(f=>Files.send(f)) } });
@@ -4392,7 +4509,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.11.2', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.12.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
