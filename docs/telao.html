@@ -235,7 +235,20 @@ button.stop{background:#b3263a}
 .kbottom{display:flex;align-items:flex-end;gap:14px}
 .kme{display:flex;flex-direction:column;gap:6px;min-width:130px}.kme small{color:#b9b0d6}
 .kbottom .khand{flex:1;padding-top:20px}
-.khand .kc.ok{transform:translateY(-14px)}.khand .kc.dim{filter:none;opacity:.6}
+#cardView .khand .kc{transform:translateY(calc(var(--arc,0px) + var(--y,0px))) rotate(var(--rot,0deg));transform-origin:50% 120%;transition:transform .16s cubic-bezier(.2,.8,.3,1),box-shadow .16s}
+#cardView .khand .kc.ok{--y:-14px;box-shadow:0 0 0 2px #fff,0 0 18px color-mix(in srgb,var(--k) 70%,#fff),0 10px 18px #0008}
+#cardView .khand .kc.ok:hover,#cardView .khand .kc.ok:focus{--y:-30px;z-index:3;box-shadow:0 0 0 2px #fff,0 0 26px var(--acc),0 18px 26px #0009}
+#cardView .khand .kc.dim{filter:none;opacity:.6}
+.kghost{position:fixed;z-index:60;pointer-events:none;transform-style:preserve-3d;border-radius:12px}
+.kghost .kc{position:absolute;inset:0;width:100%;height:100%;margin:0;box-shadow:none}
+.kghost .kgf,.kghost .kgb{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.kghost .kgb{transform:rotateY(180deg)}
+.kring2{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:3px solid var(--kc,#fff);pointer-events:none;animation:kripple .65s ease-out forwards;z-index:-1}
+@keyframes kripple{from{transform:scale(.6);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.kfelt{background:radial-gradient(ellipse at 50% 30%,#4a4180 0,#2c2652 55%,#1f1a3d 100%);box-shadow:0 0 0 10px #2a1d12,0 0 0 13px #c9a25a55,0 0 0 16px #1a110a,0 40px 80px #000a,inset 0 0 60px #0008,inset 0 2px 0 #ffffff18}
+.kfelt::after{content:'';position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#ffffff05 0 2px,transparent 2px 5px);pointer-events:none}
+#cardView .deck{box-shadow:2px 2px 0 #2a1f55,4px 4px 0 #3b2a7a,6px 6px 0 #241a4c,8px 10px 18px #000a}
+#cardView .deck.can:hover{transform:translate(-2px,-4px)}
 .kside{display:flex;flex-direction:column;align-items:flex-end;gap:6px;max-width:170px;text-align:right}.kside small{color:#b9b0d6;font-size:12px}
 .kcall{border-radius:999px;font-family:"Fraunces",Georgia,serif;padding:12px 24px}
 #cardView .klog{font-size:12px}
@@ -259,6 +272,18 @@ button.stop{background:#b3263a}
 .kpile .kc{position:absolute;left:0;top:0}
 .kpile .kc.under{box-shadow:0 4px 10px #0008;filter:brightness(.8)}
 .kpile .kc.topc{transform:rotate(var(--r,-6deg))}
+.kfx{position:absolute;left:50%;top:48%;z-index:40;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px;--fxc:var(--acc);color:var(--fxc);animation:kfxin 1.5s cubic-bezier(.2,.9,.3,1.2) forwards;text-shadow:0 4px 0 #120f22,0 0 30px #000}
+.kfxt{font:900 96px/1 "Arial Black","DM Sans",Impact,sans-serif;letter-spacing:1px;-webkit-text-stroke:4px #120f22;paint-order:stroke fill;white-space:nowrap}
+.kfxs{font:700 18px "DM Sans",sans-serif;color:#fff;background:#120f22d0;padding:4px 14px;border-radius:99px;text-shadow:none}
+.kfxi{width:140px;height:140px;filter:drop-shadow(0 4px 0 #120f22) drop-shadow(0 0 18px #000)}.kfxi svg{width:100%;height:100%}
+.kfx.skip{--fxc:#ff4d6d}.kfx.rev{--fxc:#5ce1e6}.kfx.plus{--fxc:#ffd166}.kfx.plus .kfxt{font-size:170px}.kfx.swap{--fxc:#c39bff}.kfx.call{--fxc:#ff8a3d}.kfx.color .kfxt{font-size:100px}
+.kfx.rev .kfxi{animation:kfxspin 1s ease-out}.kfx.swap .kfxi{animation:kfxspin 1s ease-out}.kfx.skip .kfxi{animation:kfxshake .5s .2s}
+.kfx::before{content:'';position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;background:radial-gradient(circle,#120f22e0 0 38%,color-mix(in srgb,var(--fxc) 40%,transparent) 39%,transparent 68%);z-index:-1;animation:kfxglow 1.5s ease-out forwards}
+@keyframes kfxin{0%{transform:translate(-50%,-50%) scale(.2) rotate(-8deg);opacity:0}18%{transform:translate(-50%,-50%) scale(1.15) rotate(2deg);opacity:1}30%{transform:translate(-50%,-50%) scale(1)}80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{transform:translate(-50%,-60%) scale(.9);opacity:0}}
+@keyframes kfxspin{from{transform:rotate(-200deg)}to{transform:none}}
+@keyframes kfxshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes kfxglow{0%{transform:scale(.3);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1.3);opacity:0}}
+.kbuy{font-size:18px;padding:10px 20px;animation:kcallp .9s ease-in-out infinite}
 /* Última! e Pegar! */
 .kcall:not(:disabled){background:#ff4d6d;color:#fff;border:2px solid #fff;animation:kcallp .9s ease-in-out infinite;font-size:20px}
 .kcall:disabled{opacity:.35;filter:grayscale(1);cursor:not-allowed}
@@ -2926,8 +2951,8 @@ const Cards=(()=>{
     else if(c.v==='rev'){ C.dir*=-1; step(C.order.length===2?2:1) }
     else if(c.v==='d2'||c.v==='w4'){
       const n=c.v==='d2'?2:4;
-      if(C.settings.stack){ C.pending+=n; step(1); const nx=C.order[C.cur]; if(!C.hands[nx].some(playable)){ draw(nx,C.pending); L(nm(nx)+' comprou '+C.pending+' e perdeu a vez.'); C.pending=0; step(1) } }
-      else { step(1); draw(C.order[C.cur],n); L(nm(C.order[C.cur])+' comprou '+n+' e perdeu a vez.'); step(1) }
+      // sempre espera a pessoa clicar em Comprar (antes, quem não tinha carta para empilhar comprava na hora, e isso entregava a mão)
+      C.pending+=n; step(1);
     }
     else step(1);
     send();
@@ -3064,10 +3089,11 @@ const Cards=(()=>{
       const bot=mk('div','kbottom'+(myTurn()?' mine':''));
       const mine=mk('div','kme'); mine.append(mk('b',null,'Você · '+hand.length+(hand.length===1?' carta':' cartas')),mk('small',null,(V.scores[me.id]||0)+' pts'+(myTurn()?' · sua vez':'')));
       if(myTurn()&&V.drew!=null){ const ps=mk('button','ghost','Passar a vez'); ps.type='button'; ps.onclick=()=>toHost({t:'k-draw'}); mine.append(ps) }
-      if(myTurn()&&V.pending>0){ const pd=mk('button','stop','Comprar '+V.pending); pd.type='button'; pd.onclick=()=>toHost({t:'k-draw'}); mine.append(pd) }
+      if(myTurn()&&V.pending>0){ const pd=mk('button','stop kbuy','Comprar '+V.pending); pd.type='button'; pd.onclick=()=>toHost({t:'k-draw'}); mine.append(pd) }
       const h=mk('div','khand');
       const sorted=hand.slice().sort((a,b)=>('rgbyw'.indexOf(a.c)-'rgbyw'.indexOf(b.c))||(a.v<b.v?-1:a.v>b.v?1:0));
-      for(const c of sorted){ const e=cardEl(c); e.dataset.cid=c.id; const ok=canPlay(c); e.classList.toggle('ok',ok); e.classList.toggle('dim',myTurn()&&!ok); if(ok){ e.tabIndex=0; const go=()=>{ lastPlay={id:c.id,rect:e.getBoundingClientRect()}; if(c.c==='w'){ wildPick=c; render() } else if(V.settings.seven0&&c.v==='7'&&hand.length>1&&V.order.length>1){ swapPick=c; render() } else toHost({t:'k-play',id:c.id}) }; e.onclick=go; e.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go() } } } h.append(e) }
+      const nH=sorted.length, step=Math.min(4,36/Math.max(1,nH));
+      for(const [hi,c] of sorted.entries()){ const e=cardEl(c); e.dataset.cid=c.id; const off=hi-(nH-1)/2; e.style.setProperty('--rot',(off*step).toFixed(1)+'deg'); e.style.setProperty('--arc',(Math.abs(off)*Math.abs(off)*step*.35).toFixed(1)+'px'); const ok=canPlay(c); e.classList.toggle('ok',ok); e.classList.toggle('dim',myTurn()&&!ok); if(ok){ e.tabIndex=0; const go=()=>{ lastPlay={id:c.id,rect:e.getBoundingClientRect()}; if(c.c==='w'){ wildPick=c; render() } else if(V.settings.seven0&&c.v==='7'&&hand.length>1&&V.order.length>1){ swapPick=c; render() } else toHost({t:'k-play',id:c.id}) }; e.onclick=go; e.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go() } } } h.append(e) }
       const side=mk('div','kside');
       side.append(mk('small',null,myTurn()?'As cartas que dá para jogar ficam levantadas':''));
       const call=mk('button','kcall','Última!'); call.type='button'; call.disabled=!(hand.length<=2&&!V.called.includes(me.id)); call.title='Aperte quando for ficar com 1 carta'; call.onclick=()=>toHost({t:'k-call'});
@@ -3094,28 +3120,85 @@ const Cards=(()=>{
   setInterval(()=>{ if($('cardView').classList.contains('hidden')) return; const s=localEnds?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; $('kTimer').textContent=V.phase==='play'&&localEnds?s+'s':''; $('kTimer').classList.toggle('low',V.phase==='play'&&s<=8&&V.cur===me.id) },250);
   /* animação de compra: a carta sai do monte e vai até a mão ou o assento */
   const rectOf=sel=>{ const e=document.querySelector(sel); return e?e.getBoundingClientRect():null };
-  function flyIn(el,from,delay,flip){
-    if(!el.animate) return; const to=el.getBoundingClientRect(); const dx=from.left+from.width/2-(to.left+to.width/2), dy=from.top+from.height/2-(to.top+to.height/2);
-    setTimeout(()=>beep('draw'),delay);
-    el.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate(-14deg) scale(.85)'+(flip?' rotateY(180deg)':''),filter:'brightness(.4)'},{offset:.6,transform:'translate(0,-30px) rotate(4deg) scale(1.1)',filter:'brightness(1)'},{transform:'none'}],{duration:560,delay,easing:'cubic-bezier(.2,.8,.25,1)',fill:'backwards'});
+  /* carta "fantasma" que voa num arco por cima de tudo (posição fixa), com sombra que cresce no alto */
+  function arcFrames(from,to,o){
+    const fx=from.left+from.width/2, fy=from.top+from.height/2, tx=to.left+to.width/2, ty=to.top+to.height/2;
+    const lift=o.lift==null?Math.min(160,40+Math.hypot(tx-fx,ty-fy)*.35):o.lift, cx=(fx+tx)/2, cy=Math.min(fy,ty)-lift;
+    const s0=o.s0==null?.9:o.s0, s1=o.s1==null?1:o.s1, r0=o.r0||0, r1=o.r1||0, f0=o.flip?180:0, N=9, out=[];
+    for(let i=0;i<=N;i++){ const t=i/N, e=1-Math.pow(1-t,2.2); // começa rápido e freia no pouso
+      const x=(1-e)*(1-e)*fx+2*(1-e)*e*cx+e*e*tx, y=(1-e)*(1-e)*fy+2*(1-e)*e*cy+e*e*ty;
+      const sc=s0+(s1-s0)*e+Math.sin(Math.PI*e)*.22, rot=r0+(r1-r0)*e, ry=f0*(1-Math.min(1,e*1.6)), sh=Math.sin(Math.PI*e);
+      out.push({offset:t,transform:'translate('+(x-tx)+'px,'+(y-ty)+'px) perspective(900px) rotateY('+ry+'deg) rotate('+rot+'deg) scale('+sc+')',
+        boxShadow:'0 '+(6+sh*34)+'px '+(10+sh*36)+'px rgba(0,0,0,'+(.45-sh*.15)+')',opacity:o.fadeOut&&t>.75?1-(t-.75)*4:1}) }
+    return out;
   }
-  function flyBack(from,to,delay){
-    const c=cardEl(null); c.style.cssText='position:fixed;z-index:50;pointer-events:none;left:'+from.left+'px;top:'+from.top+'px;margin:0';
-    document.getElementById('cardView').append(c);
-    const dx=to.left+to.width/2-(from.left+from.width/2), dy=to.top+to.height/2-(from.top+from.height/2);
+  function ghost(card,to,flipFace){
+    const w=document.createElement('div'); w.className='kghost'; w.style.cssText='left:'+to.left+'px;top:'+to.top+'px;width:'+to.width+'px;height:'+to.height+'px';
+    const front=cardEl(card); front.classList.add('kgf');
+    if(flipFace){ const back=cardEl(null); back.classList.add('kgb'); w.append(front,back) } else w.append(front);
+    document.getElementById('cardView').append(w); return w;
+  }
+  function flyCard(card,from,to,o){ // devolve uma promessa que termina no pouso
+    return new Promise(res=>{
+      if(!from||!to||!document.body.animate){ res(); return }
+      const w=ghost(card,to,!!o.flip&&!!card);
+      const a=w.animate(arcFrames(from,to,o),{duration:o.dur||620,delay:o.delay||0,easing:'linear',fill:'both'});
+      const done=()=>{ w.remove(); res() }; a.onfinish=done; setTimeout(done,(o.delay||0)+(o.dur||620)+400);
+    });
+  }
+  /* compra: um verso sai do monte e vai até o lugar da carta na mão, que vira de frente ao chegar */
+  function flyIn(el,from,delay){
+    if(!el.animate) return; const to=el.getBoundingClientRect(); el.style.visibility='hidden';
     setTimeout(()=>beep('draw'),delay);
-    const a=c.animate([{transform:'none',opacity:1},{offset:.7,transform:'translate('+dx*.8+'px,'+(dy*.8-40)+'px) rotate(20deg) scale(.7)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate(30deg) scale(.35)',opacity:0}],{duration:600,delay,easing:'cubic-bezier(.3,.7,.3,1)',fill:'both'});
-    a.onfinish=()=>c.remove(); setTimeout(()=>c.remove(),delay+900);
+    flyCard(null,from,to,{delay,dur:560,r0:-20,r1:0,s0:.85,s1:1,lift:70}).then(()=>{ el.style.visibility='';
+      el.animate([{transform:'perspective(700px) rotateY(90deg) translateY(-10px)',filter:'brightness(1.6)'},{offset:.6,transform:'perspective(700px) rotateY(-12deg) translateY(-16px)',filter:'brightness(1.2)'},{transform:'none',filter:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.3,1)'}) });
+  }
+  /* compra dos outros: o verso voa do monte até o assento e encolhe ali */
+  function flyBack(from,to,delay){
+    setTimeout(()=>beep('draw'),delay);
+    const t={left:to.left+to.width/2-42,top:to.top+to.height/2-62,width:84,height:124};
+    flyCard(null,from,t,{delay,dur:600,r0:0,r1:28,s0:1,s1:.4,lift:60,fadeOut:true}).then(()=>{ const s=document.querySelector('.kseat .kav[data-k="'+CSS.escape(String(to.kid||''))+'"]'); if(s&&s.animate) s.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:260}) });
+  }
+  /* efeitos grandes no meio da mesa: bloqueio, inverter, +2, +4, cor, troca de mão... */
+  const FX_ICON={skip:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="12"/><path d="M23 77L77 23" stroke="currentColor" stroke-width="12" stroke-linecap="round"/></svg>',
+    rev:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M22 40a30 30 0 0 1 52-14l6 7"/><path d="M82 18v16H66"/><path d="M78 60a30 30 0 0 1-52 14l-6-7"/><path d="M18 82V66h16"/></svg>',
+    swap:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M18 34h60M62 18l16 16-16 16"/><path d="M82 66H22M38 50L22 66l16 16"/></svg>',
+    spin:'<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"><path d="M50 14a36 36 0 1 1-34 24"/><path d="M8 30l8 10 11-7"/></svg>'};
+  function fx(o){
+    const v=document.getElementById('cardView'); if(!v||v.classList.contains('hidden')) return;
+    const box=mk('div','kfx '+(o.kind||'')); if(o.color) box.style.setProperty('--fxc',o.color);
+    if(o.icon){ const i=mk('div','kfxi'); i.innerHTML=FX_ICON[o.icon]; box.append(i) }
+    box.append(mk('div','kfxt',o.text)); if(o.sub) box.append(mk('div','kfxs',o.sub));
+    const host=document.querySelector('#cardView .kround')||v; host.append(box); setTimeout(()=>box.remove(),1500);
+  }
+  const nameOf=id=>String((V.names&&V.names[id])||'Alguém').slice(0,24);
+  function cardFx(c,who,next){
+    const col=c.c==='w'&&V.color&&CCOL[V.color]?CCOL[V.color]:null;
+    if(c.v==='skip') fx({kind:'skip',icon:'skip',text:'BLOQUEADO!',sub:next?nameOf(next)+' perdeu a vez':''});
+    else if(c.v==='rev') fx({kind:'rev',icon:'rev',text:'INVERTEU!',sub:V.dir===1?'sentido horário':'sentido anti-horário'});
+    else if(c.v==='d2') fx({kind:'plus',text:'+2',sub:V.pending>2?'acumulado: +'+V.pending:(next?nameOf(next)+' compra 2':'')});
+    else if(c.v==='w4') fx({kind:'plus four',text:'+4',color:col&&col.h,sub:(V.pending>4?'acumulado: +'+V.pending+' · ':'')+(col?'cor: '+col.n:'')});
+    else if(c.c==='w') fx({kind:'color',text:col?col.n.toUpperCase()+'!':'TROCA DE COR',color:col&&col.h,sub:'nova cor'});
+    else if(V.settings.seven0&&c.v==='7') fx({kind:'swap',icon:'swap',text:'TROCA DE MÃO!',sub:nameOf(who)});
+    else if(V.settings.seven0&&c.v==='0') fx({kind:'swap',icon:'spin',text:'GIROU AS MÃOS!',sub:'todas passaram para o próximo'});
+  }
+  /* pouso na mesa: a carta assenta, as de baixo tremem e sai um anel no feltro */
+  function landing(tc,rr){
+    beep('card');
+    tc.animate([{transform:'rotate('+rr+'deg) scale(1.14)'},{offset:.45,transform:'rotate('+rr+'deg) scale(.95)'},{transform:'rotate('+rr+'deg) scale(1)'}],{duration:300,easing:'cubic-bezier(.3,1.4,.5,1)'});
+    document.querySelectorAll('.kpile .kc.under').forEach((u,i)=>u.animate([{translate:'0 0'},{translate:(i%2?3:-3)+'px 2px'},{translate:'0 0'}],{duration:220,delay:30}));
+    const pile=tc.parentElement; if(pile){ const ring=mk('i','kring2'); ring.style.setProperty('--kc',getComputedStyle(tc).getPropertyValue('--k')||'#fff'); pile.append(ring); setTimeout(()=>ring.remove(),700) }
   }
   function onClient(m){
     if(m.t==='k-hand'){ const old=new Set(hand.map(c=>c.id)), had=hand.length;
       hand=(m.hand||[]).filter(c=>c&&('rgbyw').includes(c.c)).map(c=>({id:c.id|0,c:c.c,v:String(c.v)})); if(wildPick&&!hand.some(c=>c.id===wildPick.id)) wildPick=null;
-      const deckR=rectOf('.kcenter .deck'); render();
+      const deckR=rectOf('.kcenter .deck'); const before={}; document.querySelectorAll('.khand [data-cid]').forEach(e=>before[e.dataset.cid]=e.getBoundingClientRect()); render();
+      document.querySelectorAll('.khand [data-cid]').forEach(e=>{ const o=before[e.dataset.cid]; if(!o||!e.animate) return; const n=e.getBoundingClientRect(); const dx=o.left-n.left; if(Math.abs(dx)>1) e.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'}) });
       const fresh=hand.filter(c=>!old.has(c.id));
-      if(had&&fresh.length&&fresh.length<=8&&deckR) fresh.forEach((c,i)=>{ const e=document.querySelector('.khand [data-cid="'+c.id+'"]'); if(e) flyIn(e,deckR,i*110,true) });
+      if(had&&fresh.length&&fresh.length<=8&&deckR) fresh.forEach((c,i)=>{ const e=document.querySelector('.khand [data-cid="'+c.id+'"]'); if(e) flyIn(e,deckR,i*120) });
       return }
     if(m.t!=='k-state') return;
-    const was=V.phase, wasCur=V.cur, wasTop=V.top&&V.top.id, wasCounts={...(V.counts||{})}, deckR0=rectOf('.kcenter .deck');
+    const was=V.phase, wasCur=V.cur, wasTop=V.top&&V.top.id, wasCounts={...(V.counts||{})}, deckR0=rectOf('.kcenter .deck'), wasCalled=[...(V.called||[])], wasLog=(V.log||[])[(V.log||[]).length-1]||'';
     V={...V,...m,order:(m.order||[]).map(String),counts:m.counts||{},scores:m.scores||{},names:m.names||{},log:(m.log||[]).map(String),called:m.called||[],roundPts:m.roundPts||{}};
     localEnds=m.left?Date.now()+m.left:0;
     if(V.phase==='play'&&was!=='play') showView('cardView');
@@ -3124,15 +3207,24 @@ const Cards=(()=>{
     if(V.cur!==me.id){ wildPick=null; swapPick=null }
     if(V.phase!=='play') hand=V.phase==='lobby'?[]:hand;
     const newTop=!!(V.top&&V.top.id!==wasTop);
+    if(was==='play'&&V.phase==='play'){
+      if(newTop) setTimeout(()=>cardFx(V.top,wasCur,V.top.v==='skip'?V.order[((V.order.indexOf(V.cur)-V.dir)%V.order.length+V.order.length)%V.order.length]:V.cur),560);
+      const newCalls=(V.called||[]).filter(id=>!(wasCalled||[]).includes(id)); if(newCalls.length) fx({kind:'call',text:'ÚLTIMA!',sub:nameOf(newCalls[0])});
+      const lg=V.log[V.log.length-1]||''; if(lg!==wasLog&&/ pegou /.test(lg)) fx({kind:'skip',text:'PEGO!',sub:lg.replace(/, que esqueceu.*/,'')});
+    }
     if(V.phase==='lobby') pileHist=[];
     if(newTop){ if(was!=='play'&&V.phase==='play') pileHist=[]; pileHist.push({c:V.top,r:Math.round(Math.random()*40-20)}); if(pileHist.length>6) pileHist.shift() }
     // de onde a carta saiu: da minha mão ou do assento de quem jogou
     let from=null;
     if(newTop&&was==='play'){ if(lastPlay&&lastPlay.id===V.top.id) from=lastPlay.rect; else { const se=document.querySelector('.kseat[data-kid="'+CSS.escape(String(wasCur||''))+'"] .kav'); if(se) from=se.getBoundingClientRect() } }
     render();
-    if(was==='play'&&V.phase==='play'&&deckR0){ for(const id of V.order){ if(id===me.id) continue; const d=Math.min(6,(V.counts[id]||0)-(wasCounts[id]||0)); if(d>0){ const seat=rectOf('.kseat[data-kid="'+CSS.escape(id)+'"] .kav'); if(seat) for(let i=0;i<d;i++) flyBack(deckR0,seat,i*110) } } }
-    if(newTop&&was==='play'){ beep('card'); const tc=document.querySelector('.kpile .kc.topc'); if(tc&&from&&tc.animate){ const to=tc.getBoundingClientRect(); const dx=from.left+from.width/2-(to.left+to.width/2), dy=from.top+from.height/2-(to.top+to.height/2); const rr=pileHist[pileHist.length-1].r;
-      tc.animate([{transform:'translate('+dx+'px,'+dy+'px) rotate('+(rr-180)+'deg) scale(.8)',boxShadow:'0 30px 40px #0009'},{offset:.8,transform:'translate(0,0) rotate('+(rr+4)+'deg) scale(1.08)'},{transform:'rotate('+rr+'deg) scale(1)'}],{duration:520,easing:'cubic-bezier(.2,.8,.25,1)'}) } }
+    if(was==='play'&&V.phase==='play'&&deckR0){ for(const id of V.order){ if(id===me.id) continue; const d=Math.min(6,(V.counts[id]||0)-(wasCounts[id]||0)); if(d>0){ const seat=rectOf('.kseat[data-kid="'+CSS.escape(id)+'"] .kav'); if(seat){ seat.kid=id; for(let i=0;i<d;i++) flyBack(deckR0,seat,i*120) } } } }
+    if(newTop&&was==='play'){ const tc=document.querySelector('.kpile .kc.topc'); const rr=pileHist[pileHist.length-1].r;
+      if(tc&&from&&tc.animate){ const mineCard=!!(lastPlay&&lastPlay.id===V.top.id); lastPlay=null; const to=tc.getBoundingClientRect(); tc.style.visibility='hidden';
+        setTimeout(()=>beep('draw'),0);
+        flyCard(V.top,from,{left:to.left,top:to.top,width:to.width,height:to.height},{dur:mineCard?560:680,r0:mineCard?0:-25,r1:rr+(Math.random()*16-8),s0:mineCard?1.05:.55,s1:1,flip:!mineCard,lift:mineCard?120:90})
+          .then(()=>{ if(!tc.isConnected){ const n=document.querySelector('.kpile .kc.topc'); if(n){ n.style.visibility=''; landing(n,rr) } return } tc.style.visibility=''; landing(tc,rr) });
+      } else if(tc) landing(tc,rr) }
   }
   $('kEnd').onclick=()=>toHost({t:'k-end'});
   render();
@@ -4522,7 +4614,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.12.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.13.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
