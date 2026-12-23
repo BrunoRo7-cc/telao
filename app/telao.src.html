@@ -1696,8 +1696,9 @@ const CLIENT_KEY=(()=>{ let k=store.get('telao-key'); if(!k){ k=[...crypto.getRa
 // só o anfitrião roda esta função: ela decide para quem cada mensagem vai
 /* quem saiu do jogo em andamento (continua na sala, só assiste até a próxima partida) */
 let gameOut=new Set();
-function setGameOut(ids){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&gameOut.has(me.id)) toast('Você saiu do jogo. Dá para assistir e entrar na próxima partida.'); window.updateQuitBtns&&updateQuitBtns() }
+function setGameOut(ids){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&gameOut.has(me.id)) toast('Você saiu do jogo. Para voltar, clique em "Entrar no jogo".'); window.updateQuitBtns&&updateQuitBtns() }
 function resetGameOut(){ if(!gameOut.size) return; gameOut.clear(); T&&T.toAll({t:'gout',ids:[]}) }
+function activeGameMod(){ const m={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio}; for(const v in m){ if(m[v].hostBusy&&m[v].hostBusy()) return m[v] } return null }
 function anyGameActive(){ return ['gameView','stopView','cardView','pokerView','pavioView'].some(v=>{ const b=document.querySelector('#'+v+' .gquit'); return b&&b.dataset.active==='1' }) }
 function hostReceive(m, from){
   const fromName = nameOf(from) || 'Alguém';
@@ -1708,6 +1709,14 @@ function hostReceive(m, from){
     T.toAll({t:'gout',ids:[...gameOut]});
     T.toAll({t:'sys',text:target===from?n+' saiu do jogo (continua na sala).':n+' foi tirado do jogo por quem comanda a sala.'});
     Game.onLeave(target); return;
+  }
+  if(m.t==='gjoin'){
+    const target=from; const mod=activeGameMod(); const n=nameOf(target)||'Alguém';
+    const was=gameOut.has(target); gameOut.delete(target); if(was) T.toAll({t:'gout',ids:[...gameOut]});
+    const res=mod&&mod.hostJoin?mod.hostJoin(target):(was?'ok':'');
+    if(res==='full'){ T.toPeer(target,{t:'sys',text:'Esse jogo está cheio agora. Você entra na próxima partida.'}); return }
+    if(res||was) T.toAll({t:'sys',text:n+' entrou no jogo'+(res==='next'?' (começa na próxima mão).':res==='nextround'?' (começa na próxima rodada).':'.')});
+    return;
   }
   if(m.t==='chat'){
     const msg={t:'chat',from,name:fromName,text:String(m.text||'').slice(0,500),ts:Date.now()};
@@ -2376,7 +2385,6 @@ const Game = (()=>{
   }
   function start(){
     { const busy=hostBusyOther('rabisco'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return } }
-    resetGameOut();
     if(ids().length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
     if(!G.settings.cats.length){ toast('Escolha pelo menos uma categoria'); return }
     G.scores={}; G.names={}; for(const p of roster){ G.scores[p.id]=0; G.names[p.id]=p.name }
@@ -2627,7 +2635,8 @@ const Game = (()=>{
   $('gClose').onclick=()=>{ $('gameView').classList.add('hidden'); $('gameBtn').classList.remove('on') };
   $('gStop').onclick=()=>toHost({t:'g-stop'});
   redraw();
-  return {onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostBusy:()=>!['lobby','over'].includes(G.phase),active:()=>!['lobby','over'].includes(V.phase)};
+  function hostJoin(id){ if(!G.order.includes(id)&&!['lobby','over'].includes(G.phase)){ G.order.push(id); if(!(id in G.scores)) G.scores[id]=0; sendState() } return 'ok' }
+  return {onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostJoin,isPlayer:id=>!gameOut.has(id),hostBusy:()=>!['lobby','over'].includes(G.phase),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 /* ================= central de jogos ================= */
 const VIEWS=['gameView','stopView','cardView','pokerView','pavioView'];
@@ -2670,7 +2679,6 @@ const Stop=(()=>{
   const send=()=>T.toAll(pub());
   function start(){
     const busy=hostBusyOther('stop'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return }
-    resetGameOut();
     if(ids().length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
     if(S.settings.cats.length<3){ toast('Escolha pelo menos 3 categorias'); return }
     S.scores={}; S.names={}; for(const p of roster){ S.scores[p.id]=0; S.names[p.id]=p.name }
@@ -2838,7 +2846,8 @@ const Stop=(()=>{
   }
   $('sEnd').onclick=()=>toHost({t:'s-end'});
   render();
-  return {onHost,onClient,onJoin,onLeave,hostBusy,render,active:()=>!['lobby','over'].includes(V.phase)};
+  function hostJoin(id){ if(S.players.includes(id)) return ''; if(S.phase==='play'){ S.players.push(id); S.answers[id]={}; if(!(id in S.scores)) S.scores[id]=0; S.names[id]=nameOf(id); send(); return 'ok' } return S.phase==='lobby'||S.phase==='over'?'ok':'nextround' }
+  return {onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.players||[]).includes(id)||(!['play','stopping','review'].includes(V.phase)&&!gameOut.has(id)),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 
 /* ================= CARTADA (jogo de cartas) ================= */
@@ -2884,7 +2893,6 @@ const Cards=(()=>{
   function step(n){ const len=C.order.length; C.cur=((C.cur+C.dir*n)%len+len)%len; C.drew=null; C.endsAt=Date.now()+C.settings.turn*1000 }
   function startGame(){
     const busy=hostBusyOther('cartada'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return }
-    resetGameOut();
     if(ids().length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
     C.scores={}; C.names={}; for(const p of roster){ C.scores[p.id]=0; C.names[p.id]=p.name }
     clearInterval(C.timer); C.timer=setInterval(tick,400);
@@ -3220,7 +3228,14 @@ const Cards=(()=>{
   }
   $('kEnd').onclick=()=>toHost({t:'k-end'});
   render();
-  return {onHost,onClient,onJoin,onLeave,hostBusy,render,_C:C,_send:()=>send(),active:()=>!['lobby','over'].includes(V.phase)};
+  function hostJoin(id){
+    if(C.order.includes(id)) return '';
+    if(C.phase!=='play') return 'ok';
+    if(C.order.length>=10) return 'full';
+    C.hands[id]=[]; draw(id,7); C.order.push(id); if(!(id in C.scores)) C.scores[id]=0; C.names[id]=(roster.find(p=>p.id===id)||{}).name||'Alguém';
+    L(nm(id)+' entrou na partida com 7 cartas.'); send(); return 'ok';
+  }
+  return {onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.phase!=='play'&&!gameOut.has(id)),_C:C,_send:()=>send(),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 
 /* ================= POKER (Texas Hold'em, fichas de brincadeira) ================= */
@@ -3256,7 +3271,7 @@ function pkBest(cards){
   return {score:best,cards:bestCards,name:best?PK_HANDS[best[0]]:''};
 }
 const Poker=(()=>{
-  const P={phase:'lobby',settings:{stack:1000,sb:10,up:10,turn:30,rebuy:true},order:[],chips:{},names:{},hole:{},bet:{},total:{},folded:new Set(),allin:new Set(),acted:new Set(),
+  const P={joining:new Set(),phase:'lobby',settings:{stack:1000,sb:10,up:10,turn:30,rebuy:true},order:[],chips:{},names:{},hole:{},bet:{},total:{},folded:new Set(),allin:new Set(),acted:new Set(),
     deck:[],board:[],street:0,dealer:-1,cur:-1,curBet:0,minRaise:0,sbNow:10,nextUp:0,endsAt:0,log:[],results:null,shown:{},timer:null,nextAt:0,handNo:0,lastAct:{},rebuys:{},pending:new Set()};
   let V={phase:'lobby',settings:P.settings,order:[],chips:{},names:{},bet:{},folded:[],allin:[],board:[],log:[],shown:{}}, hole=[], localEnds=0, raiseTo=0;
   const isHost=()=>!!(T&&T.isHost);
@@ -3277,16 +3292,15 @@ const Poker=(()=>{
     const shown={}; for(const id in P.shown) shown[id]=P.shown[id];
     return {t:'pk-state',phase:P.phase,settings:P.settings,order:P.order,chips:P.chips,names:P.names,bet:P.bet,total:P.total,folded:[...P.folded],allin:[...P.allin],
       seated:P.order.filter(id=>P.hole[id]),board:P.board,street:P.street,dealer:P.order[P.dealer]||null,cur:P.cur>=0?P.order[P.cur]:null,curBet:P.curBet,minRaise:P.minRaise,
-      sb:P.sbNow,pot:potTotal(),left:P.endsAt?Math.max(0,P.endsAt-Date.now()):0,log:P.log,results:P.results,shown,handNo:P.handNo,lastAct:P.lastAct,next:P.nextAt?Math.max(0,P.nextAt-Date.now()):0,pending:[...P.pending]};
+      sb:P.sbNow,pot:potTotal(),left:P.endsAt?Math.max(0,P.endsAt-Date.now()):0,log:P.log,results:P.results,shown,handNo:P.handNo,lastAct:P.lastAct,next:P.nextAt?Math.max(0,P.nextAt-Date.now()):0,pending:[...P.pending],joining:[...P.joining]};
   }
   function send(){ T.toAll(pub()); for(const id of P.order) T.toPeer(id,{t:'pk-hole',hole:P.hole[id]||[]}) }
   function post(id,amt){ const a=Math.min(amt,P.chips[id]); P.chips[id]-=a; P.bet[id]=(P.bet[id]||0)+a; P.total[id]=(P.total[id]||0)+a; if(P.chips[id]===0) P.allin.add(id); return a }
   const nextIdx=(i,pred)=>{ const n=P.order.length; for(let k=1;k<=n;k++){ const j=(i+k)%n; if(pred(P.order[j])) return j } return -1 };
   function startGame(){
     const busy=hostBusyOther('poker'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return }
-    resetGameOut();
     if(roster.length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
-    P.order=shuffle(roster.map(p=>p.id)); P.chips={}; P.names={}; P.rebuys={}; P.pending=new Set();
+    P.order=shuffle(roster.map(p=>p.id).filter(id=>!gameOut.has(id))); P.chips={}; P.names={}; P.rebuys={}; P.pending=new Set(); P.joining=new Set();
     for(const p of roster){ P.chips[p.id]=P.settings.stack; P.names[p.id]=p.name }
     P.dealer=-1; P.handNo=0; P.sbNow=P.settings.sb; P.nextUp=P.settings.up?Date.now()+P.settings.up*60000:0; P.log=[];
     clearInterval(P.timer); P.timer=setInterval(tick,400);
@@ -3296,6 +3310,7 @@ const Poker=(()=>{
   function newHand(){
     for(const id of P.pending){ if(P.order.includes(id)&&!P.chips[id]){ P.chips[id]=P.settings.stack; P.rebuys[id]=(P.rebuys[id]||0)+1; L(nm(id)+' recomprou '+fmt(P.settings.stack)+' fichas.') } }
     P.pending.clear();
+    for(const id of P.joining){ if(roster.some(p=>p.id===id)&&!gameOut.has(id)&&!P.order.includes(id)){ P.order.push(id); L(nm(id)+' sentou na mesa com '+fmt(P.chips[id])+' fichas.') } } P.joining.clear();
     P.order=P.order.filter(id=>roster.some(p=>p.id===id)&&!gameOut.has(id));
     const withChips=P.order.filter(id=>P.chips[id]>0);
     if(withChips.length<2){ if(P.settings.rebuy&&P.handNo>0){ P.phase='showdown'; P.nextAt=0; P.cur=-1; P.endsAt=0; L('Só uma pessoa tem fichas. Quem quiser continuar pode recomprar.'); send(); return } finish(); return }
@@ -3558,7 +3573,12 @@ const Poker=(()=>{
   }
   $('pkEnd').onclick=()=>toHost({t:'pk-end'});
   render();
-  return {onHost,onClient,onJoin,onLeave,hostBusy,render,_P:P,active:()=>!['lobby','over'].includes(V.phase)};
+  function hostJoin(id){
+    if(['lobby','over'].includes(P.phase)) return 'ok';
+    if(P.order.includes(id)||P.joining.has(id)) return '';
+    P.joining.add(id); P.names[id]=nameOf(id); if(!(P.chips[id]>0)) P.chips[id]=P.settings.stack; send(); return 'next';
+  }
+  return {onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.joining||[]).includes(id)||(['lobby','over'].includes(V.phase)&&!gameOut.has(id)),_P:P,active:()=>!['lobby','over'].includes(V.phase)};
 })();
 window.__poker=Poker; window.__cards=Cards;
 /* ================= Pavio Curto: bombas no labirinto, tema de guerra (prefixo b-) =================
@@ -4033,7 +4053,6 @@ function updateBot(p, dt) {
   }
   function startMatch() {
     const busy = hostBusyOther('pavio'); if (busy) { note('Termine o jogo ' + busy + ' primeiro'); return; }
-    resetGameOut();
     if (!seatPlayers()) return;
     diff = settings.diff; wins = [0, 0, 0, 0]; roundNo = 0; lastMap = -1; running = true;
     T.toAll({ t: 'sys', text: 'Pavio Curto começou! ' + ROSTER.map(r => r.name + (r.pid ? '' : ' (bot)')).join(', ') + '. Quem vencer ' + WIN + ' rodadas leva.' });
@@ -4085,6 +4104,15 @@ function updateBot(p, dt) {
     }
   }
   function onJoin(id) { if (T && isHost() && !running) T.toPeer(id, lobbyMsg()); }
+  function hostJoin(id) {
+    if (!running) return 'ok';
+    if (ROSTER.some(r => r.pid === id)) return '';
+    const k = ROSTER.findIndex(r => !r.pid); if (k < 0) return 'full';
+    ROSTER[k].pid = id; ROSTER[k].name = (nameOf(id) || 'Soldado').slice(0, 18);
+    if (S && S.players[k]) { S.players[k].human = true; S.players[k].pid = id; }
+    T.toAll({ t: 'sys', text: 'Pavio Curto: ' + ROSTER[k].name + ' assumiu o soldado ' + (k + 1) + ' no lugar do bot.' });
+    return 'ok';
+  }
   function onLeave(id) { if (!isHost() || !running) return; if (gameOut.has(id)) toBot(id, 'saiu do jogo'); else if (!roster.some(p => p.id === id)) toBot(id, 'saiu da sala'); }
 
   /* ---- quem não é anfitrião: monta a cena com o que chega ---- */
@@ -4404,7 +4432,7 @@ function draw(tm) {
     hud(); if (!raf && viewOn()) { lastF = 0; raf = requestAnimationFrame(frame); }
   }
   $('bvEnd').onclick = () => toHost({ t: 'b-end' });
-  return { onHost, onClient, onJoin, onLeave, render, hostBusy: () => running && isHost(), active: () => running,
+  return { onHost, onClient, onJoin, onLeave, render, hostJoin, isPlayer: id => running ? ROSTER.some(r => r.pid === id) : !gameOut.has(id), hostBusy: () => running && isHost(), active: () => running,
     _test: { get S() { return S; }, get ROSTER() { return ROSTER; }, INP, hostStep, get running() { return running; }, open: () => { showView('pavioView'); render(); }, people: () => roster.map(p => p.name), meId: () => me.id } };
 })();
 window.__pavio = Pavio;
@@ -4420,11 +4448,15 @@ window.__pavio = Pavio;
   for(const v of ['gameView','stopView','cardView','pokerView','pavioView']){
     const top=document.querySelector('#'+v+' .gtop'); if(!top) continue;
     const q=mk('button','ghost gquit hidden','Sair do jogo'); q.type='button'; q.title='Sai só do jogo: você continua na sala e assiste até a próxima partida';
-    q.onclick=()=>{ if(!T) return; if(T.isHost) hostReceive({t:'gquit',id:me.id},me.id); else T.toHost({t:'gquit',id:me.id}) };
+    q.onclick=()=>{ if(!T) return; const msg=q.dataset.mode==='join'?{t:'gjoin'}:{t:'gquit',id:me.id}; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
     const sp=top.querySelector('.sp'); sp?sp.after(q):top.append(q);
   }
   window.updateQuitBtns=()=>{ const mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio};
-    for(const [v,mod] of Object.entries(mods)){ const q=document.querySelector('#'+v+' .gquit'); if(!q) continue; const act=!!(mod.active&&mod.active()); q.dataset.active=act?'1':'0'; q.classList.toggle('hidden',!act||gameOut.has(me.id)) } };
+    for(const [v,mod] of Object.entries(mods)){ const q=document.querySelector('#'+v+' .gquit'); if(!q) continue; const act=!!(mod.active&&mod.active()); q.dataset.active=act?'1':'0';
+      const playing=!gameOut.has(me.id)&&(!mod.isPlayer||mod.isPlayer(me.id));
+      const mode=playing?'quit':'join'; if(q.dataset.mode!==mode){ q.dataset.mode=mode; q.textContent=mode==='join'?'Entrar no jogo':'Sair do jogo'; q.classList.toggle('main',mode==='join'); q.classList.toggle('ghost',mode!=='join');
+        q.title=mode==='join'?'Entra neste jogo; se a partida já começou, você entra do jeito que o jogo permite':'Sai só do jogo: você continua na sala e assiste' }
+      q.classList.toggle('hidden',!T) } };
   setInterval(updateQuitBtns,700);
   document.querySelectorAll('#gamesDlg [data-game]').forEach(b=>b.onclick=()=>{ $('gamesDlg').close(); const v=b.dataset.game; showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else Cards.render() });
   $('gamesClose').onclick=()=>$('gamesDlg').close();
@@ -4606,7 +4638,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.13.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.14.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
