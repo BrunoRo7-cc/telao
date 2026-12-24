@@ -344,6 +344,11 @@ button.stop{background:#b3263a}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .seal{position:absolute;right:40px;bottom:34px;width:150px;height:150px;transform:rotate(-12deg);pointer-events:none;filter:drop-shadow(0 8px 10px #000b)}
 @media (max-width:900px){.seal{display:none}#lobby .marq h1{font-size:96px;padding-top:24px}.bulbs i:nth-child(n+19){display:none}}
+.ginv{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:14px 18px;box-shadow:0 18px 50px #000a;min-width:280px;text-align:center;animation:ginvIn .3s cubic-bezier(.2,.9,.3,1.3)}
+.ginv.out{opacity:0;transform:translate(-50%,-14px);transition:.25s}
+.ginvt{font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.ginvav{width:34px;height:34px;font-size:15px;margin-right:4px}.ginvt b{color:var(--acc)}.ginvs{color:var(--mute);font-size:13px;margin:4px 0 10px}
+.ginvr{display:flex;gap:8px;justify-content:center}
+@keyframes ginvIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}}
 /* anexos */
 #chatf .icon{flex:none}
 #recBar{flex:1;display:flex;align-items:center;gap:8px;color:#ff8a8a;font-weight:700;min-width:0}
@@ -1708,7 +1713,35 @@ function setGameOut(ids){ const was=gameOut.has(me.id); gameOut=new Set(ids); if
 function resetGameOut(){ if(!gameOut.size) return; gameOut.clear(); T&&T.toAll({t:'gout',ids:[]}) }
 function activeGameMod(){ const m={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio}; for(const v in m){ if(m[v].hostBusy&&m[v].hostBusy()) return m[v] } return null }
 function anyGameActive(){ return ['gameView','stopView','cardView','pokerView','pavioView'].some(v=>{ const b=document.querySelector('#'+v+' .gquit'); return b&&b.dataset.active==='1' }) }
+const GAME_CTL={'g-settings':['gameView','set'],'g-start':['gameView','start'],'g-stop':['gameView','end'],
+  's-settings':['stopView','set'],'s-start':['stopView','start'],'s-end':['stopView','end'],'s-nav':['stopView','set'],
+  'k-settings':['cardView','set'],'k-start':['cardView','start'],'k-next':['cardView','set'],'k-end':['cardView','end'],
+  'pk-settings':['pokerView','set'],'pk-start':['pokerView','start'],'pk-next':['pokerView','set'],'pk-end':['pokerView','end'],
+  'b-set':['pavioView','set'],'b-start':['pavioView','start'],'b-next':['pavioView','set'],'b-end':['pavioView','end']};
+const GAME_NAMES={gameView:'Rabisco',stopView:'Stop',cardView:'Cartada',pokerView:'Poker',pavioView:'Pavio Curto'};
+let gameOpener=null;
+function showGameInvite(m){
+  const old=document.querySelector('.ginv'); if(old) old.remove();
+  const who=roster.find(p=>p.id===m.by)||{id:m.by,name:m.name};
+  const nm=String(who.name||m.name||'Alguém').slice(0,24), game=GAME_NAMES[m.v]||'um jogo'; // o nome que a pessoa escolheu no perfil
+  const box=document.createElement('div'); box.className='ginv';
+  const t=document.createElement('div'); t.className='ginvt'; const av=avatar(who); av.classList.add('ginvav');
+  const b=document.createElement('b'); b.textContent=nm; t.append(av,b,' abriu uma partida de ',Object.assign(document.createElement('b'),{textContent:game}));
+  const sub=document.createElement('div'); sub.className='ginvs'; sub.textContent='Quer participar?';
+  const row=document.createElement('div'); row.className='ginvr';
+  const yes=document.createElement('button'); yes.type='button'; yes.className='main'; yes.textContent='Participar';
+  const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='Negar';
+  const send=msg=>{ if(!T) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
+  const close=()=>{ clearTimeout(tm); box.classList.add('out'); setTimeout(()=>box.remove(),250) };
+  yes.onclick=()=>{ close(); if(gameOut.has(me.id)) send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick(); };
+  no.onclick=()=>{ close(); if(!gameOut.has(me.id)) send({t:'gquit',id:me.id}) };
+  row.append(yes,no); box.append(t,sub,row); document.body.append(box);
+  try{ beep('turn') }catch(e){}
+  const tm=setTimeout(close,30000);
+}
+function canEndGame(){ return !!(T&&T.isHost)||gameOpener===me.id }
 function hostReceive(m, from){
+  const ctlOk=!!(m&&m.__ok); if(ctlOk){ m={...m}; delete m.__ok }
   const fromName = nameOf(from) || 'Alguém';
   if(m.t==='gquit'){
     const target=String(m.id||from); if(target!==from&&from!==me.id) return; // só a própria pessoa ou quem comanda a sala
@@ -1724,6 +1757,21 @@ function hostReceive(m, from){
     const res=mod&&mod.hostJoin?mod.hostJoin(target):(was?'ok':'');
     if(res==='full'){ T.toPeer(target,{t:'sys',text:'Esse jogo está cheio agora. Você entra na próxima partida.'}); return }
     if(res||was) T.toAll({t:'sys',text:n+' entrou no jogo'+(res==='next'?' (começa na próxima mão).':res==='nextround'?' (começa na próxima rodada).':'.')});
+    return;
+  }
+  if(!ctlOk&&typeof m.t==='string'&&GAME_CTL[m.t]){
+    // qualquer pessoa da sala pode abrir, configurar e começar um jogo; encerrar fica com quem abriu e com quem comanda a sala
+    const [v,kind]=GAME_CTL[m.t], mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio}, mod=mods[v];
+    if(!roster.some(p=>p.id===from)&&from!==me.id) return;
+    if(kind==='end'&&from!==me.id&&from!==gameOpener) return;
+    const busy=activeGameMod();
+    if(kind==='start'){
+      if(busy&&busy!==mod){ T.toPeer(from,{t:'sys',text:'Já tem um jogo rolando. Espere ele acabar para abrir outro.'}); return }
+      if(busy===mod) return;
+    }
+    const wasBusy=!!(mod.hostBusy&&mod.hostBusy());
+    hostReceive({...m,__ok:1},me.id);
+    if(kind==='start'&&!wasBusy&&mod.hostBusy&&mod.hostBusy()){ gameOpener=from; T.toAll({t:'ginvite',v,by:from,name:fromName}) }
     return;
   }
   if(m.t==='chat'){
@@ -1746,6 +1794,7 @@ function hostReceive(m, from){
 }
 function clientReceive(m){
   if(!m||typeof m.t!=='string') return;
+  if(m.t==='ginvite'){ gameOpener=m.by; if(m.by!==me.id) showGameInvite(m); return }
   if(m.t==='chat') chatLine(m);
   else if(m.t==='gout') setGameOut((Array.isArray(m.ids)?m.ids:[]).map(String));
   else if(m.t==='sys') sys(String(m.text||''));
@@ -2446,7 +2495,7 @@ const Game = (()=>{
         G.settings={cats:(m.cats||[]).filter(c=>CATS.includes(c)),rounds:Math.max(1,Math.min(10,m.rounds|0||3)),time:Math.max(30,Math.min(180,m.time|0||80))};
         if(G.phase==='over'){ G.phase='lobby' } sendState(); return;
       case 'g-start': if(from===me.id) start(); return;
-      case 'g-stop': if(from===me.id){ clearInterval(G.timer); G.phase='lobby'; G.drawer=null; G.word=''; sendState(); T.toAll({t:'g-clear'}); T.toAll({t:'sys',text:'O anfitrião encerrou o jogo.'}) } return;
+      case 'g-stop': if(from===me.id){ clearInterval(G.timer); G.phase='lobby'; G.drawer=null; G.word=''; sendState(); T.toAll({t:'g-clear'}); T.toAll({t:'sys',text:'O Rabisco foi encerrado.'}) } return;
       case 'g-pick': if(from===G.drawer) pick(m.i); return;
       case 'g-seg': if(from!==G.drawer||G.phase!=='draw') return; {
         const id=String(m.id).slice(0,40), p=(Array.isArray(m.p)?m.p:[]).slice(0,400).map(x=>Math.max(-5,Math.min(805,+x||0)));
@@ -2575,7 +2624,7 @@ const Game = (()=>{
     // camada por cima do quadro
     const ov=$('gOverlay'); ov.textContent=''; ov.classList.remove('hidden');
     if(V.phase==='lobby'){
-      const host=isHost();
+      const host=true /* qualquer pessoa da sala controla o jogo */;
       ov.append(el('h2',null,'Rabisco: desenhe e adivinhe'));
       ov.append(el('p','mute','Cada um desenha uma palavra na sua vez. Os outros escrevem no chat o que acham que é. Quem acerta ganha pontos e a palavra fica escondida para quem ainda não acertou.'));
       const chips=el('div','chips');
@@ -2606,9 +2655,9 @@ const Game = (()=>{
       ov.append(el('h2',null,'Fim de jogo!'));
       const top=Object.keys(V.scores).sort((a,b)=>(V.scores[b]||0)-(V.scores[a]||0));
       const pod=el('ol','podium'); top.slice(0,3).forEach((id,i)=>{ const li=el('li','p'+(i+1)); li.append(el('b',null,nm(id)),el('span',null,(V.scores[id]||0)+' pontos')); pod.append(li) }); ov.append(pod);
-      if(isHost()){ const b=el('button','main','Jogar de novo'); b.type='button'; b.onclick=()=>toHost({t:'g-settings',...V.settings}); ov.append(b) }
+      if(true){ const b=el('button','main','Jogar de novo'); b.type='button'; b.onclick=()=>toHost({t:'g-settings',...V.settings}); ov.append(b) }
     }
-    $('gStop').classList.toggle('hidden',!(isHost()&&V.phase!=='lobby'&&V.phase!=='over'));
+    $('gStop').classList.toggle('hidden',!(canEndGame()&&V.phase!=='lobby'&&V.phase!=='over'));
     $('chatIn').placeholder = V.phase==='draw' ? (V.drawer===me.id?'Você está desenhando: não diga a palavra':V.guessed.includes(me.id)?'Você acertou! Só quem já sabe vê suas mensagens':'Escreva seu palpite') : 'Mensagem';
   }
   setInterval(()=>{ if($('gameView').classList.contains('hidden')||!localEnds){ return } const s=Math.max(0,Math.ceil((localEnds-Date.now())/1000)); $('gTimer').textContent=(V.phase==='draw'||V.phase==='choose')?s+'s':''; $('gTimer').classList.toggle('low',s<=10&&V.phase==='draw') },250);
@@ -2734,7 +2783,7 @@ const Stop=(()=>{
         S.settings={cats:(m.cats||[]).filter(c=>STOP_CATS.includes(c)).slice(0,16),rounds:Math.max(1,Math.min(15,m.rounds|0||5)),time:[0,60,90,120,180,240].includes(m.time|0)?m.time|0:120,hard:!!m.hard};
         if(S.phase==='over') S.phase='lobby'; send(); return;
       case 's-start': if(from===me.id) start(); return;
-      case 's-end': if(from===me.id){ clearInterval(S.timer); S.phase='lobby'; S.endsAt=0; send(); T.toAll({t:'sys',text:'O anfitrião encerrou o Stop.'}) } return;
+      case 's-end': if(from===me.id){ clearInterval(S.timer); S.phase='lobby'; S.endsAt=0; send(); T.toAll({t:'sys',text:'O Stop foi encerrado.'}) } return;
       case 's-ans': if((S.phase!=='play'&&S.phase!=='stopping')||!S.players.includes(from)) return; {
         const a={}; for(const c of S.settings.cats){ const v=m.a&&m.a[c]; if(typeof v==='string'&&v.trim()) a[c]=v.trim().slice(0,40) }
         const before=S.settings.cats.filter(c=>(S.answers[from]||{})[c]).length; S.answers[from]=a;
@@ -2760,10 +2809,10 @@ const Stop=(()=>{
     const nm=id=>V.names[id]||nameOf(id)||'?';
     $('sTitle').textContent=V.phase==='lobby'?'Stop':V.phase==='over'?'Fim do Stop':'Rodada '+V.round+' de '+V.rounds;
     $('sLetter').textContent=(V.phase!=='lobby'&&V.phase!=='over')?V.letter:'';
-    $('sEnd').classList.toggle('hidden',!(isHost()&&V.phase!=='lobby'&&V.phase!=='over'));
+    $('sEnd').classList.toggle('hidden',!(canEndGame()&&V.phase!=='lobby'&&V.phase!=='over'));
     scoreList($('sScores'),V.scores,V.names,id=>V.phase==='play'?{note:(V.filled&&V.filled[id]||0)+' de '+V.settings.cats.length+' preenchidas'}:V.phase==='result'?{note:'+'+(V.roundPts[id]||0)+' nesta rodada',ncls:'okt'}:{});
     const b=$('sBody'); b.textContent='';
-    const host=isHost();
+    const host=true /* qualquer pessoa da sala controla o jogo */;
     if(V.phase==='lobby'||V.phase==='over'){
       if(V.phase==='over'){ b.append(mk('h2',null,'Fim de jogo!'),podium(V.scores,V.names)) }
       b.append(mk('h2',null,V.phase==='over'?'Jogar de novo':'Stop: o jogo das categorias'));
@@ -2983,7 +3032,7 @@ const Cards=(()=>{
         C.settings={stack:!!m.stack,seven0:!!m.seven0,goal:[0,200,300,500].includes(m.goal|0)?m.goal|0:0,turn:[20,30,45,60].includes(m.turn|0)?m.turn|0:30}; if(C.phase==='over') C.phase='lobby'; send(); return;
       case 'k-start': if(from===me.id) startGame(); return;
       case 'k-next': if(from===me.id&&C.phase==='roundover') deal(); return;
-      case 'k-end': if(from===me.id){ clearInterval(C.timer); C.phase='lobby'; C.order=[]; C.endsAt=0; send(); T.toAll({t:'sys',text:'O anfitrião encerrou a Cartada.'}) } return;
+      case 'k-end': if(from===me.id){ clearInterval(C.timer); C.phase='lobby'; C.order=[]; C.endsAt=0; send(); T.toAll({t:'sys',text:'A Cartada foi encerrada.'}) } return;
       case 'k-play': play(from,m); return;
       case 'k-draw': doDraw(from,false); return;
       case 'k-call': if(C.phase!=='play'||!C.hands[from]||C.hands[from].length>2) return; C.called.add(from); if(C.vuln===from) C.vuln=null; L(nm(from)+' avisou: Última!'); send(); return;
@@ -3024,9 +3073,9 @@ const Cards=(()=>{
   function render(){
     const nmv=id=>V.names[id]||nameOf(id)||'?';
     $('kTitle').textContent=V.phase==='lobby'?'Cartada':V.phase==='over'?'Fim da Cartada':V.settings.goal?'Cartada · até '+V.settings.goal+' pontos':'Cartada';
-    $('kEnd').classList.toggle('hidden',!(isHost()&&(V.phase==='play'||V.phase==='roundover')));
+    $('kEnd').classList.toggle('hidden',!(canEndGame()&&(V.phase==='play'||V.phase==='roundover')));
     const b=$('kBody'); b.textContent='';
-    const host=isHost();
+    const host=true /* qualquer pessoa da sala controla o jogo */;
     if(V.phase==='lobby'){
       b.append(mk('h2',null,'Cartada: o jogo de descartar'));
       const ul=mk('ul','krules');
@@ -3434,7 +3483,7 @@ const Poker=(()=>{
           P.settings={stack:ok(m.stack,[500,1000,2000,5000],s.stack),sb:ok(m.sb,[5,10,25,50],s.sb),up:ok(m.up,[0,5,10,15,20],s.up),turn:ok(m.turn,[20,30,45,60],s.turn),rebuy:!!m.rebuy} }
         if(P.phase==='over') P.phase='lobby'; send(); return;
       case 'pk-start': if(from===me.id) startGame(); return;
-      case 'pk-end': if(from===me.id&&hostBusy()){ T.toAll({t:'sys',text:'O anfitrião encerrou o poker.'}); finish() } return;
+      case 'pk-end': if(from===me.id&&hostBusy()){ T.toAll({t:'sys',text:'O poker foi encerrado.'}); finish() } return;
       case 'pk-next': if(from===me.id&&P.phase==='showdown'){ P.nextAt=0; newHand() } return;
       case 'pk-act': act(from,m); return;
       case 'pk-rebuy': if(!P.settings.rebuy||!P.order.includes(from)||P.chips[from]>0) return; P.pending.add(from); L(nm(from)+' vai recomprar na próxima mão.'); if(P.phase==='showdown'&&!P.nextAt){ newHand(); return } send(); return;
@@ -3467,9 +3516,9 @@ const Poker=(()=>{
   function seatPos(k,n){ const a=Math.PI/2+(k)*2*Math.PI/n; return {x:50+43*Math.cos(a),y:47+37*Math.sin(a)} }
   function render(){
     const nmv=id=>V.names[id]||nameOf(id)||'?';
-    const host=isHost();
+    const host=true /* qualquer pessoa da sala controla o jogo */;
     $('pkTitle').textContent=V.phase==='lobby'?'Poker':V.phase==='over'?'Fim do poker':'Poker · blinds '+V.sb+'/'+V.sb*2+' · mão '+V.handNo;
-    $('pkEnd').classList.toggle('hidden',!(host&&(V.phase==='hand'||V.phase==='showdown')));
+    $('pkEnd').classList.toggle('hidden',!(canEndGame()&&(V.phase==='hand'||V.phase==='showdown')));
     const b=$('pkBody'); b.textContent='';
     if(V.phase==='lobby'||V.phase==='over'){
       const box=mk('div','pklobby');
@@ -4108,7 +4157,7 @@ function updateBot(p, dt) {
       case 'b-next': if (from !== me.id || !running || !S) return;
         if (S.phase === 'round') newRound(); else if (S.phase === 'match') { wins = [0, 0, 0, 0]; roundNo = 0; seatPlayers() ? newRound() : finish(); }
         return;
-      case 'b-end': if (from === me.id && running) finish('O anfitrião encerrou o Pavio Curto.'); return;
+      case 'b-end': if (from === me.id && running) finish('O Pavio Curto foi encerrado.'); return;
     }
   }
   function onJoin(id) { if (T && isHost() && !running) T.toPeer(id, lobbyMsg()); }
@@ -4396,7 +4445,7 @@ function draw(tm) {
   }
   function lobby() {
     const b = $('bvLobby'); b.textContent = '';
-    const host = isHost();
+    const host = true; // qualquer pessoa da sala controla o jogo
     b.append(mk('h2', 'bvh', 'PAVIO CURTO'), mk('p', null, 'Solte dinamite, abra caminho entre os sacos de areia e seja o último soldado de pé. São 6 arenas sorteadas, artilharia para quem cai e um cerco que fecha o mapa aos 2 minutos. Quem vencer ' + WIN + ' rodadas leva.'));
     const ids = roster.map(p => p.id).filter(id => !gameOut.has(id));
     const seats = mk('div', 'bvseats');
@@ -4434,7 +4483,7 @@ function draw(tm) {
     if (!cv) { cv = $('bvCv'); ctx = cv.getContext('2d'); }
     $('bvLobby').classList.toggle('hidden', running);
     $('bvGame').classList.toggle('hidden', !running);
-    $('bvEnd').classList.toggle('hidden', !(running && isHost()));
+    $('bvEnd').classList.toggle('hidden', !(running && canEndGame()));
     if (!running) { lobby(); ovKey = ''; return; }
     if (document.activeElement && document.activeElement.blur && viewOn()) document.activeElement.blur();
     hud(); if (!raf && viewOn()) { lastF = 0; raf = requestAnimationFrame(frame); }
@@ -4646,7 +4695,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.14.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.15.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
