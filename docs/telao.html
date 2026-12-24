@@ -349,6 +349,150 @@ button.stop{background:#b3263a}
 .ginvt{font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.ginvav{width:34px;height:34px;font-size:15px;margin-right:4px}.ginvt b{color:var(--acc)}.ginvs{color:var(--mute);font-size:13px;margin:4px 0 10px}
 .ginvr{display:flex;gap:8px;justify-content:center}
 @keyframes ginvIn{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}}
+
+/* ===== telas de configuração dos jogos ===== */
+.setup{--su-ink:#f4eadf;--su-mute:#c9b8a8;--su-acc:#f5b041;--su-line:#ffffff2a;--su-on-ink:#1a0d10;
+  width:100%;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px;color:var(--su-ink);padding:22px 26px;border-radius:18px;position:relative}
+.su-head{display:flex;flex-direction:column;gap:4px}
+.su-title{margin:0;line-height:1}
+.su-pitch{margin:0;color:var(--su-mute);font-size:15px;max-width:62ch}
+.su-body{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(220px,1fr);gap:22px;align-items:start}
+.su-opts{display:flex;flex-direction:column;gap:16px;min-width:0}
+.su-group{border:0;margin:0;padding:0;min-width:0;display:flow-root}.su-label{float:left;width:100%}.su-label+*{clear:both}
+.su-label{padding:0;margin:0 0 8px;font-weight:700;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.su-extra{font-weight:400;color:var(--su-mute);font-size:13px}
+.su-seg{display:flex;flex-wrap:wrap;gap:6px}
+.su-opt,.su-chip{min-height:38px;padding:6px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--su-ink);background:transparent;border:1.5px solid var(--su-line);border-radius:10px;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .15s}
+.su-opt:hover,.su-chip:hover{border-color:var(--su-acc)}
+.su-opt.on,.su-chip.on{background:var(--su-acc);border-color:var(--su-acc);color:var(--su-on-ink)}
+.su-opt:focus-visible,.su-chip:focus-visible,.su-go:focus-visible,.su-sw input:focus-visible+.su-knob{outline:3px solid var(--su-acc);outline-offset:2px}
+.su-chips{display:flex;flex-wrap:wrap;gap:6px}
+.su-chip{min-height:34px;padding:5px 12px;font-weight:500;font-size:13.5px}
+.su-sw{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:0}
+.su-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.su-knob{flex:none;width:44px;height:26px;border-radius:99px;background:#0006;border:1.5px solid var(--su-line);position:relative;transition:background .2s;margin-top:1px}
+.su-knob::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--su-mute);transition:transform .2s,background .2s}
+.su-sw input:checked+.su-knob{background:var(--su-acc);border-color:var(--su-acc)}
+.su-sw input:checked+.su-knob::after{transform:translateX(18px);background:var(--su-on-ink)}
+.su-swt{display:flex;flex-direction:column;gap:2px;font-size:14.5px}.su-swt small{color:var(--su-mute);font-size:13px;line-height:1.35}
+.su-rules{border-radius:14px;padding:14px 16px;background:#0000002e;border:1px solid var(--su-line)}
+.su-rules h3{margin:0 0 8px;font-size:15px}
+.su-rules ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.45;color:var(--su-mute)}
+.su-foot{position:sticky;bottom:-22px;z-index:2;background:var(--su-foot-bg,transparent);margin:0 -26px -22px;padding:14px 26px 18px!important;border-radius:0 0 18px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--su-line)}
+.su-count{margin:0;color:var(--su-mute);font-size:14px}.su-count.low{color:#ff9a8a}
+.su-go{font:inherit;font-weight:800;font-size:18px;padding:13px 30px;border-radius:12px;border:0;background:var(--su-acc);color:var(--su-on-ink);cursor:pointer;transition:transform .12s,filter .12s}
+.su-go:hover{filter:brightness(1.08);transform:translateY(-1px)}.su-go:active{transform:translateY(1px)}
+@media(max-width:760px){.su-body{grid-template-columns:1fr}.setup{padding:16px}}
+@media(prefers-reduced-motion:reduce){.setup *{transition:none!important;animation:none!important}}
+
+.su-lobby .gmain{grid-template-columns:minmax(0,1fr)!important}.su-lobby .gscores{display:none!important}
+#gameView.su-lobby .ghead{display:none}
+#gameView.su-lobby .gwrap{max-width:none;aspect-ratio:auto;height:calc(100% - 32px)}
+#gameView.su-lobby .gboard{height:100%}
+/* Rabisco: lousa — giz, contornos tortos de mão */
+#gameView .gover.su-host{justify-content:safe center;padding:10px;background:#1b2c23}
+.setup-rab{--su-foot-bg:#1f3329;--su-ink:#f2efe6;--su-mute:#c8d1c4;--su-acc:#f3e08a;--su-line:#f2efe655;--su-on-ink:#f3e08a;padding:14px 20px;
+  background:radial-gradient(ellipse at 30% 20%,#ffffff0d,transparent 60%),radial-gradient(ellipse at 80% 90%,#ffffff08,transparent 55%)}
+.setup-rab .su-title{font:700 46px 'Caveat',cursive;transform:rotate(-1.5deg);transform-origin:left;text-shadow:0 0 1px #fff8}
+.setup-rab .su-pitch{font:500 21px/1.25 'Caveat',cursive}
+.setup-rab .su-label{font:700 22px 'Caveat',cursive;color:#f2efe6}
+.setup-rab .su-extra{font:500 18px 'Caveat',cursive}
+.setup-rab .su-opt,.setup-rab .su-chip{font:600 19px 'Caveat',cursive;background:transparent;border:2px solid transparent;border-radius:255px 15px 225px 15px/15px 225px 15px 255px;padding:2px 12px;min-height:34px}
+.setup-rab .su-chip:hover,.setup-rab .su-opt:hover{border-color:#f2efe655}
+.setup-rab .su-opt.on,.setup-rab .su-chip.on{background:transparent;color:#f3e08a;border-color:#f3e08a;text-shadow:0 0 6px #f3e08a66}
+.setup-rab .su-chip:nth-child(3n).on{border-radius:15px 225px 15px 255px/255px 15px 225px 15px}
+.setup-rab .su-chip:nth-child(3n+1).on{transform:rotate(-1.5deg)}.setup-rab .su-chip:nth-child(3n+2).on{transform:rotate(1.2deg)}
+.setup-rab .su-rules{background:transparent;border:2px dashed #f2efe640;border-radius:4px 20px 6px 18px}
+.setup-rab .su-rules h3{font:700 24px 'Caveat',cursive}.setup-rab .su-rules ul{font:500 18px/1.3 'Caveat',cursive;color:#dfe5da;list-style:'– '}
+.setup-rab .su-foot{border-top:2px dashed #f2efe640}
+.setup-rab .su-count{font:500 20px 'Caveat',cursive}
+.setup-rab .su-go{font:700 28px 'Caveat',cursive;background:transparent;color:#f3e08a;border:3px solid #f3e08a;border-radius:225px 12px 255px 14px/14px 255px 12px 225px;padding:4px 30px;text-shadow:0 0 8px #f3e08a55}
+.setup-rab .su-go:hover{background:#f3e08a1a}
+.setup-rab .su-knob{background:transparent;border:2px solid #f2efe680;border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+.setup-rab .su-sw input:checked+.su-knob{background:transparent;border-color:#f3e08a}.setup-rab .su-sw input:checked+.su-knob::after{background:#f3e08a}
+
+/* Stop: placar de LED — matriz de pontos, âmbar aceso */
+.setup-stop{--su-foot-bg:#07090c;--su-ink:#ffcf6a;--su-mute:#a88a4a;--su-acc:#ffb000;--su-line:#ffb00033;--su-on-ink:#140b00;
+  font-family:'VT323',monospace;background:#07090c radial-gradient(#1a1d24 1px,transparent 1.4px) 0 0/6px 6px;border:3px solid #1d222c;box-shadow:inset 0 0 0 2px #000,inset 0 0 40px #000,0 18px 50px #0008}
+.setup-stop .su-title{font:400 76px/0.8 'VT323',monospace;letter-spacing:6px;color:#ff3b2f;text-shadow:0 0 6px #ff3b2f,0 0 22px #ff3b2f88}
+.setup-stop .su-pitch{font-size:21px;color:#ffcf6a;text-shadow:0 0 6px #ffb00055}
+.setup-stop .su-label{font:400 22px 'VT323',monospace;color:#ffcf6a;letter-spacing:1px}
+.setup-stop .su-extra{font-size:20px;color:#6be3a5;text-shadow:0 0 6px #6be3a5}
+.setup-stop .su-opt,.setup-stop .su-chip{font:400 21px/1 'VT323',monospace;color:#5a4410;background:#100c04;border:1px solid #2a2008;border-radius:3px;letter-spacing:.5px}
+.setup-stop .su-opt.on,.setup-stop .su-chip.on{color:#ffcf6a;background:#2a1c00;border-color:#ffb000;text-shadow:0 0 5px #ffb000,0 0 12px #ffb00099;box-shadow:inset 0 0 10px #ffb00033}
+.setup-stop .su-opt:hover,.setup-stop .su-chip:hover{color:#c79a3a}
+.setup-stop .su-swt{font-size:21px}.setup-stop .su-swt small{font-size:18px}
+.setup-stop .su-knob{border-radius:3px;background:#100c04;border-color:#2a2008}.setup-stop .su-knob::after{border-radius:2px;background:#3a2c08}
+.setup-stop .su-sw input:checked+.su-knob{background:#2a1c00;border-color:#ffb000}.setup-stop .su-sw input:checked+.su-knob::after{background:#ffcf6a;box-shadow:0 0 8px #ffb000}
+.setup-stop .su-rules{background:#000;border:1px solid #1d222c;border-radius:4px}
+.setup-stop .su-rules h3{font:400 24px 'VT323',monospace;color:#6be3a5;text-shadow:0 0 6px #6be3a5}
+.setup-stop .su-rules ul{font-size:20px;line-height:1.15;color:#c8a456;list-style:'> '}
+.setup-stop .su-count{font-size:21px}
+.setup-stop .su-go{font:400 34px/1 'VT323',monospace;letter-spacing:3px;background:radial-gradient(circle at 40% 35%,#ff6b5a,#c4140a 70%);color:#fff;border-radius:999px;padding:16px 38px;box-shadow:0 6px 0 #6e0904,0 10px 24px #ff3b2f55;text-shadow:0 0 6px #fff8}
+.setup-stop .su-go:active{transform:translateY(5px);box-shadow:0 1px 0 #6e0904}
+#stopView .sbody:has(.setup-stop),#sBody:has(.setup-stop){background:transparent;border:0}
+
+/* Cartada: mesa roxa redonda, opções como cartas */
+.setup-card{--su-foot-bg:#24174d;--su-ink:#f3eeff;--su-mute:#c7bde6;--su-acc:#ffd23f;--su-line:#ffffff30;--su-on-ink:#2a1650;
+  background:radial-gradient(ellipse at 50% 35%,#5a3fa0,#2b1c5c 60%,#1a1038);border-radius:42px;box-shadow:inset 0 0 0 10px #3b2414,inset 0 0 0 13px #c9a24a66,inset 0 0 80px #0008,0 20px 50px #0009;padding:34px 42px}
+.setup-card .su-title{font:800 54px 'Fraunces',Georgia,serif;letter-spacing:-1px;display:inline-flex;align-items:center;gap:16px}
+.setup-card .su-title::before{content:"";width:40px;height:58px;border-radius:7px;background:linear-gradient(135deg,#ff5a5f 0 25%,#ffd23f 25% 50%,#2ec27e 50% 75%,#3584e4 75%);box-shadow:0 0 0 3px #fff,4px 6px 0 #0005;transform:rotate(-10deg)}
+.setup-card .su-group{background:#fff;color:#2a1650;border-radius:12px;padding:12px 14px;box-shadow:0 4px 0 #0003,0 10px 20px #0004}
+.setup-card .su-group:nth-child(odd){transform:rotate(-.6deg)}.setup-card .su-group:nth-child(even){transform:rotate(.5deg)}
+.setup-card .su-label{color:#5a3fa0;font:800 15px 'Fraunces',Georgia,serif}
+.setup-card .su-opt{color:#2a1650;border-color:#d6cdee;border-radius:8px}
+.setup-card .su-opt.on{background:#5a3fa0;border-color:#5a3fa0;color:#fff}
+.setup-card .su-sw{background:#ffffff14;border:1px solid #ffffff22;border-radius:12px;padding:12px 14px}
+.setup-card .su-rules{background:#0003;border-color:#ffffff1f}
+.setup-card .su-rules h3{font:800 18px 'Fraunces',Georgia,serif}
+.setup-card .su-go{background:#ffd23f;color:#2a1650;border-radius:14px;box-shadow:4px 4px 0 #fff,8px 8px 0 #ff5a5f,12px 12px 0 #2ec27e;margin-right:12px}
+.setup-card .su-go:active{box-shadow:2px 2px 0 #fff,4px 4px 0 #ff5a5f,6px 6px 0 #2ec27e;transform:translate(2px,2px)}
+#cardView .kbody:has(.setup-card){justify-content:safe center;padding:14px}
+
+/* Poker: feltro verde, aro dourado, opções como fichas */
+.setup-poker{--su-foot-bg:#0c2c1f;--su-ink:#f4efe0;--su-mute:#b9c9b8;--su-acc:#d9b25a;--su-line:#d9b25a40;--su-on-ink:#1b1406;
+  background:radial-gradient(ellipse at 50% 30%,#1f5a40,#0f3424 65%,#0a241a);border-radius:26px;box-shadow:inset 0 0 0 8px #4a2b14,inset 0 0 0 11px #d9b25a,inset 0 0 70px #000a,0 18px 50px #0009;padding:30px 38px}
+.setup-poker .su-title{font:800 46px 'Fraunces',Georgia,serif;color:#e9cf8a;text-shadow:0 2px 0 #0007}
+.setup-poker .su-label{color:#e9cf8a;font-family:'Fraunces',Georgia,serif;font-size:15px}
+.setup-poker .su-seg{gap:10px}
+.setup-poker .su-opt{--chip:#c0392b;min-width:64px;height:64px;padding:0 6px;border-radius:50%;border:0;font-size:13.5px;font-weight:800;color:#fff;
+  background:radial-gradient(circle,var(--chip) 0 52%,#fff 53% 57%,var(--chip) 58%),repeating-conic-gradient(#fff 0 12deg,var(--chip) 12deg 45deg);background-clip:padding-box;box-shadow:0 3px 0 #0006,inset 0 0 0 3px #0003;opacity:.55;text-shadow:0 1px 2px #000a}
+.setup-poker .su-opt:nth-child(4n+2){--chip:#2c3e8f}.setup-poker .su-opt:nth-child(4n+3){--chip:#1e7a46}.setup-poker .su-opt:nth-child(4n+4){--chip:#222}.setup-poker .su-opt:nth-child(5){--chip:#8e44ad}
+.setup-poker .su-opt:hover{opacity:.85;transform:translateY(-2px)}
+.setup-poker .su-opt.on{opacity:1;background:radial-gradient(circle,var(--chip) 0 52%,#fff 53% 57%,var(--chip) 58%),repeating-conic-gradient(#fff 0 12deg,var(--chip) 12deg 45deg);color:#fff;transform:translateY(-4px);box-shadow:0 7px 0 #0006,0 0 0 3px #e9cf8a}
+.setup-poker .su-rules{background:#0004;border-color:#d9b25a33}
+.setup-poker .su-rules h3{color:#e9cf8a;font-family:'Fraunces',Georgia,serif}
+.setup-poker .su-go{background:linear-gradient(#f0d58c,#c9a04a);color:#2a1d06;border-radius:10px;box-shadow:0 4px 0 #7a5a1c}
+#pokerView .pklobby:has(.setup-poker){max-width:none}
+
+/* Pavio Curto: trincheira — lona, estêncil, sacos de areia */
+.setup-pavio{--su-foot-bg:#3a3923;--su-ink:#efe6cc;--su-mute:#c2b48c;--su-acc:#e2b23a;--su-line:#efe6cc33;--su-on-ink:#241c08;
+  background:repeating-linear-gradient(45deg,#ffffff05 0 2px,transparent 2px 7px),linear-gradient(#4b4a2c,#363521);border-radius:10px;
+  box-shadow:inset 0 -18px 0 -6px #8a7550,0 18px 50px #0009;border:4px solid #6f5e3c;padding:24px 30px 32px}
+.setup-pavio::after{content:"";position:absolute;left:10px;right:10px;bottom:-12px;height:24px;border-radius:12px;background:radial-gradient(ellipse at 50% 30%,#b59b6a,#7d6844 70%) 0 0/70px 24px repeat-x;pointer-events:none}
+.setup-pavio .su-title{font:400 58px/0.9 'Black Ops One',sans-serif;color:#e2b23a;text-shadow:3px 3px 0 #1d1a0c}
+.setup-pavio .su-label{font:400 17px 'Black Ops One',sans-serif;color:#d9cfa8;letter-spacing:1px}
+.setup-pavio .su-extra{font-family:inherit;color:var(--su-mute)}
+.setup-pavio .su-opt{font:400 15px 'Black Ops One',sans-serif;border:2px solid #8a7550;border-radius:4px;background:#2a2917;color:#d9cfa8}
+.setup-pavio .su-opt.on{background:#e2b23a;border-color:#e2b23a;color:#241c08}
+.setup-pavio .bvseats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.setup-pavio .bvseat{flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;background:linear-gradient(#bfc3c4,#8e9496);color:#1e2224;border:0;border-radius:14px 14px 22px 22px;box-shadow:inset 0 0 0 2px #ffffff55,0 4px 0 #0006;position:relative}
+.setup-pavio .bvseat::before{content:"";position:absolute;top:6px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#3a3f41;box-shadow:inset 0 1px 2px #000}
+.setup-pavio .bvseat .bvtag{margin-top:10px;font:400 12px 'Black Ops One',sans-serif;color:var(--team)}
+.setup-pavio .bvseat .av{width:38px;height:38px;box-shadow:0 0 0 3px var(--team)}
+.setup-pavio .bvseat .bvname{font-weight:700;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setup-pavio .bvseat .bvname.mute{color:#3d4244}.setup-pavio .bvseat.empty{background:transparent;border:2px dashed #8a7550;color:#c2b48c;box-shadow:none}
+.setup-pavio .bvkeys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:14px}
+.setup-pavio .bvkeys div{display:flex;gap:8px;align-items:center}
+.setup-pavio kbd{font:700 12px 'DM Sans',sans-serif;background:#efe6cc;color:#241c08;border-radius:4px;padding:3px 7px;box-shadow:0 2px 0 #8a7550}
+.setup-pavio .su-rules.bvlegend{display:block}.setup-pavio .su-rules{background:#2a2917;border:2px solid #8a7550;border-radius:4px}
+.setup-pavio .su-rules h3{font:400 18px 'Black Ops One',sans-serif;color:#e2b23a}
+.setup-pavio .su-rules li.bad b{color:#ff8a6a}
+.setup-pavio .su-rules ul{list-style:square}
+.setup-pavio .su-go{font:400 24px 'Black Ops One',sans-serif;background:#b3261e;color:#fff;border-radius:8px;padding:12px 30px 12px 48px;position:relative;box-shadow:0 4px 0 #5e120d}
+.setup-pavio .su-go::before{content:"";position:absolute;left:18px;top:50%;width:14px;height:22px;margin-top:-11px;border-radius:3px;background:repeating-linear-gradient(#fff 0 2px,#e8d7a6 2px 6px)}
+.setup-pavio .su-go::after{content:"";position:absolute;left:24px;top:6px;width:10px;height:8px;border-top:2px solid #e2b23a;border-right:2px solid #e2b23a;border-radius:0 8px 0 0}
+#pavioView #bvLobby:has(.setup-pavio){max-width:1000px}
 /* anexos */
 #chatf .icon{flex:none}
 #recBar{flex:1;display:flex;align-items:center;gap:8px;color:#ff8a8a;font-weight:700;min-width:0}
@@ -1720,6 +1864,40 @@ const GAME_CTL={'g-settings':['gameView','set'],'g-start':['gameView','start'],'
   'b-set':['pavioView','set'],'b-start':['pavioView','start'],'b-next':['pavioView','set'],'b-end':['pavioView','end']};
 const GAME_NAMES={gameView:'Rabisco',stopView:'Stop',cardView:'Cartada',pokerView:'Poker',pavioView:'Pavio Curto'};
 let gameOpener=null;
+/* telas de configuração dos jogos: peças comuns, cada jogo dá o seu tema pelo CSS (.setup-rab, .setup-stop, .setup-card, .setup-poker, .setup-pavio) */
+const Setup={
+  el(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e },
+  sheet(theme,title,pitch){
+    const w=Setup.el('div','setup setup-'+theme); const head=Setup.el('div','su-head');
+    head.append(Setup.el('h2','su-title',title)); if(pitch) head.append(Setup.el('p','su-pitch',pitch));
+    const body=Setup.el('div','su-body'), opts=Setup.el('div','su-opts'), side=Setup.el('div','su-side');
+    body.append(opts,side); const foot=Setup.el('div','su-foot'); w.append(head,body,foot);
+    return {w,head,opts,side,foot};
+  },
+  group(label,extra){ const g=Setup.el('fieldset','su-group'); const l=Setup.el('legend','su-label',label); if(extra){ const x=Setup.el('span','su-extra',extra); l.append(x) } g.append(l); return g },
+  seg(label,opts,cur,pick){ // opções lado a lado, todas à vista (no lugar das listas)
+    const g=Setup.group(label), row=Setup.el('div','su-seg'); row.setAttribute('role','radiogroup'); row.setAttribute('aria-label',label);
+    for(const [v,txt] of opts){ const b=Setup.el('button','su-opt'+(String(v)===String(cur)?' on':''),txt); b.type='button'; b.setAttribute('role','radio'); b.setAttribute('aria-checked',String(v)===String(cur)?'true':'false'); b.onclick=()=>{ if(String(v)!==String(cur)) pick(v) }; row.append(b) }
+    g.append(row); return g;
+  },
+  chips(label,all,on,toggle,extra){
+    const g=Setup.group(label,extra), box=Setup.el('div','su-chips');
+    for(const c of all){ const sel=on.includes(c); const b=Setup.el('button','su-chip'+(sel?' on':''),c); b.type='button'; b.setAttribute('aria-pressed',sel?'true':'false'); b.onclick=()=>toggle(c,sel); box.append(b) }
+    g.append(box); return g;
+  },
+  sw(text,hint,checked,change){
+    const l=Setup.el('label','su-sw'); const i=Setup.el('input'); i.type='checkbox'; i.checked=!!checked; i.onchange=()=>change(i.checked);
+    const knob=Setup.el('span','su-knob'); const t=Setup.el('span','su-swt'); t.append(Setup.el('b',null,text)); if(hint) t.append(Setup.el('small',null,hint));
+    l.append(i,knob,t); return l;
+  },
+  rules(title,items){ const d=Setup.el('div','su-rules'); d.append(Setup.el('h3',null,title)); const ul=Setup.el('ul'); for(const t of items) ul.append(Setup.el('li',null,t)); d.append(ul); return d },
+  players(min,max){
+    const n=roster.filter(p=>!gameOut.has(p.id)).length; const ok=n>=min;
+    const p=Setup.el('p','su-count'+(ok?'':' low'),n+(n===1?' pessoa vai jogar':' pessoas vão jogar')+(ok?'':' · precisa de pelo menos '+min)+(max&&n>max?' · entram as primeiras '+max:''));
+    return p;
+  },
+  go(text,onclick){ const b=Setup.el('button','su-go',text); b.type='button'; b.onclick=onclick; return b },
+};
 function showGameInvite(m){
   const old=document.querySelector('.ginv'); if(old) old.remove();
   const who=roster.find(p=>p.id===m.by)||{id:m.by,name:m.name};
@@ -2622,20 +2800,16 @@ const Game = (()=>{
     $('gTools').classList.toggle('hidden',!amDrawer()); if(amDrawer()) tools();
     cv.classList.toggle('can',amDrawer());
     // camada por cima do quadro
-    const ov=$('gOverlay'); ov.textContent=''; ov.classList.remove('hidden');
+    const ov=$('gOverlay'); ov.textContent=''; ov.classList.remove('hidden'); ov.classList.remove('su-host'); $('gameView').classList.toggle('su-lobby',V.phase==='lobby');
     if(V.phase==='lobby'){
-      const host=true /* qualquer pessoa da sala controla o jogo */;
-      ov.append(el('h2',null,'Rabisco: desenhe e adivinhe'));
-      ov.append(el('p','mute','Cada um desenha uma palavra na sua vez. Os outros escrevem no chat o que acham que é. Quem acerta ganha pontos e a palavra fica escondida para quem ainda não acertou.'));
-      const chips=el('div','chips');
-      for(const c of CATS){ const b=el('button','chip'+(V.settings.cats.includes(c)?' on':''),c); b.type='button'; b.disabled=!host; b.onclick=()=>{ const cats=V.settings.cats.includes(c)?V.settings.cats.filter(x=>x!==c):[...V.settings.cats,c]; toHost({t:'g-settings',...V.settings,cats}) }; chips.append(b) }
-      ov.append(el('label',null,'Categorias'),chips);
-      const row=el('div','row');
-      const mk=(lbl,key,opts,fmt)=>{ const w=el('div'); w.append(el('label',null,lbl)); const s=el('select'); s.disabled=!host; for(const o of opts){ const op=el('option',null,fmt(o)); op.value=o; s.append(op) } s.value=V.settings[key]; s.onchange=()=>toHost({t:'g-settings',...V.settings,[key]:+s.value}); w.append(s); return w };
-      row.append(mk('Rodadas','rounds',[1,2,3,4,5,6],x=>x+(x>1?' rodadas':' rodada')), mk('Tempo para desenhar','time',[40,60,80,100,120,150],x=>x+' segundos'));
-      ov.append(row);
-      if(host){ const go=el('button','main','Começar jogo'); go.type='button'; go.onclick=()=>toHost({t:'g-start'}); const r2=el('div','row'); r2.style.marginTop='14px'; r2.append(go); ov.append(r2) }
-      else ov.append(el('p','mute','Só quem criou a sala pode mudar as opções e começar o jogo.'));
+      ov.classList.add('su-host');
+      const U=Setup.sheet('rab','Rabisco','Um desenha, os outros adivinham pelo chat. Quem acerta primeiro ganha mais pontos.');
+      U.opts.append(Setup.chips('Do que vamos desenhar',CATS,V.settings.cats,(c,on)=>{ const cats=on?V.settings.cats.filter(x=>x!==c):[...V.settings.cats,c]; if(cats.length) toHost({t:'g-settings',...V.settings,cats}) },V.settings.cats.length+' de '+CATS.length));
+      U.opts.append(Setup.seg('Rodadas',[1,2,3,4,5,6].map(x=>[x,String(x)]),V.settings.rounds,v=>toHost({t:'g-settings',...V.settings,rounds:+v})));
+      U.opts.append(Setup.seg('Tempo para desenhar',[40,60,80,100,120,150].map(x=>[x,x+'s']),V.settings.time,v=>toHost({t:'g-settings',...V.settings,time:+v})));
+      U.side.append(Setup.rules('Como funciona',['Na sua vez, escolha uma de três palavras e desenhe.','Os outros escrevem os palpites no chat. O palpite certo fica escondido para quem ainda não acertou.','Quanto mais rápido acertar, mais pontos. Quem desenha ganha pontos a cada acerto.','Não vale escrever a palavra no desenho.']));
+      U.foot.append(Setup.players(2),Setup.go('Começar jogo',()=>toHost({t:'g-start'})));
+      ov.append(U.w);
     } else if(V.phase==='choose'){
       if(V.drawer===me.id&&myChoices){
         ov.append(el('h2',null,'Sua vez! Escolha o que vai desenhar'));
@@ -2811,21 +2985,18 @@ const Stop=(()=>{
     $('sLetter').textContent=(V.phase!=='lobby'&&V.phase!=='over')?V.letter:'';
     $('sEnd').classList.toggle('hidden',!(canEndGame()&&V.phase!=='lobby'&&V.phase!=='over'));
     scoreList($('sScores'),V.scores,V.names,id=>V.phase==='play'?{note:(V.filled&&V.filled[id]||0)+' de '+V.settings.cats.length+' preenchidas'}:V.phase==='result'?{note:'+'+(V.roundPts[id]||0)+' nesta rodada',ncls:'okt'}:{});
-    const b=$('sBody'); b.textContent='';
+    const b=$('sBody'); b.textContent=''; $('stopView').classList.toggle('su-lobby',V.phase==='lobby');
     const host=true /* qualquer pessoa da sala controla o jogo */;
     if(V.phase==='lobby'||V.phase==='over'){
       if(V.phase==='over'){ b.append(mk('h2',null,'Fim de jogo!'),podium(V.scores,V.names)) }
-      b.append(mk('h2',null,V.phase==='over'?'Jogar de novo':'Stop: o jogo das categorias'));
-      b.append(mk('p','mute','Uma letra é sorteada e todos preenchem as categorias com palavras que começam com ela. Quem completar tudo aperta STOP e a rodada acaba para todos. Depois, cada categoria é conferida: dá para marcar respostas inválidas. Resposta única vale 10, repetida vale 5, inválida ou vazia vale 0.'));
-      const chips=mk('div','chips');
-      for(const c of STOP_CATS){ const on=V.settings.cats.includes(c); const x=mk('button','chip'+(on?' on':''),c); x.type='button'; x.disabled=!host; x.onclick=()=>toHost({t:'s-settings',...V.settings,cats:on?V.settings.cats.filter(y=>y!==c):[...V.settings.cats,c]}); chips.append(x) }
-      b.append(mk('label',null,'Categorias ('+V.settings.cats.length+' escolhidas, até 16)'),chips);
-      const row=mk('div','row');
-      const sel=(lbl,key,opts,fmt)=>{ const w=mk('div'); w.append(mk('label',null,lbl)); const s=mk('select'); s.disabled=!host; for(const o of opts){ const op=mk('option',null,fmt(o)); op.value=o; s.append(op) } s.value=V.settings[key]; s.onchange=()=>toHost({t:'s-settings',...V.settings,[key]:+s.value}); w.append(s); return w };
-      row.append(sel('Rodadas','rounds',[3,5,7,10,15],x=>x+' rodadas'),sel('Tempo máximo por rodada','time',[60,90,120,180,240,0],x=>x?x+' segundos':'Sem limite'));
-      b.append(row);
-      const hl=mk('label','chk'); const hc=mk('input'); hc.type='checkbox'; hc.checked=!!V.settings.hard; hc.disabled=!host; hc.onchange=()=>toHost({t:'s-settings',...V.settings,hard:hc.checked}); hl.append(hc,' Incluir letras difíceis (K, Q, W, X, Y, Z)'); b.append(hl);
-      if(host){ const go=mk('button','main','Começar Stop'); go.type='button'; go.onclick=()=>toHost({t:'s-start'}); b.append(go) } else b.append(mk('p','mute','Só quem criou a sala muda as opções e começa.'));
+      const U=Setup.sheet('stop',V.phase==='over'?'Jogar de novo':'Stop','Uma letra sai na roleta. Preencha as categorias com ela e aperte STOP quando completar.');
+      U.opts.append(Setup.chips('Categorias',STOP_CATS,V.settings.cats,(c,on)=>{ const cats=on?V.settings.cats.filter(y=>y!==c):[...V.settings.cats,c]; if(cats.length&&cats.length<=16) toHost({t:'s-settings',...V.settings,cats}) },V.settings.cats.length+' de 16'));
+      U.opts.append(Setup.seg('Rodadas',[3,5,7,10,15].map(x=>[x,String(x)]),V.settings.rounds,v=>toHost({t:'s-settings',...V.settings,rounds:+v})));
+      U.opts.append(Setup.seg('Tempo por rodada',[60,90,120,180,240,0].map(x=>[x,x?x+'s':'Livre']),V.settings.time,v=>toHost({t:'s-settings',...V.settings,time:+v})));
+      U.opts.append(Setup.sw('Letras difíceis','Inclui K, Q, W, X, Y e Z no sorteio',V.settings.hard,v=>toHost({t:'s-settings',...V.settings,hard:v})));
+      U.side.append(Setup.rules('Pontos',['Resposta única: 10 pontos.','Resposta repetida: 5 pontos.','Inválida ou em branco: 0.','No fim da rodada todos conferem as respostas e podem marcar as inválidas.']));
+      U.foot.append(Setup.players(2),Setup.go('Começar Stop',()=>toHost({t:'s-start'})));
+      b.append(U.w);
       return;
     }
     if(V.phase==='play'||V.phase==='stopping'){
@@ -3077,17 +3248,14 @@ const Cards=(()=>{
     const b=$('kBody'); b.textContent='';
     const host=true /* qualquer pessoa da sala controla o jogo */;
     if(V.phase==='lobby'){
-      b.append(mk('h2',null,'Cartada: o jogo de descartar'));
-      const ul=mk('ul','krules');
-      for(const t of ['Cada um recebe 7 cartas. Jogue uma carta da mesma cor ou do mesmo símbolo da carta da mesa.','Sem carta para jogar? Compre uma. Se ela servir, pode jogar na hora.','⊘ Pula: o próximo perde a vez. ⇄ Inverte: muda o sentido. +2: o próximo compra 2.','★ Curinga: você escolhe a cor. +4: escolhe a cor e o próximo compra 4.','Ficou com 1 carta? Aperte "Última!" antes que alguém te pegue, ou compra 2.','Quem acabar com as cartas primeiro ganha os pontos das cartas dos outros.']) ul.append(mk('li',null,t));
-      b.append(ul);
-      const row=mk('div','row');
-      const sel=(lbl,key,opts,fmt)=>{ const w=mk('div'); w.append(mk('label',null,lbl)); const s=mk('select'); s.disabled=!host; for(const o of opts){ const op=mk('option',null,fmt(o)); op.value=o; s.append(op) } s.value=V.settings[key]; s.onchange=()=>toHost({t:'k-settings',...V.settings,[key]:+s.value}); w.append(s); return w };
-      row.append(sel('Partida','goal',[0,200,300,500],x=>x?'Até '+x+' pontos':'Uma mão só'),sel('Tempo por vez','turn',[20,30,45,60],x=>x+' segundos'));
-      b.append(row);
-      const sl=mk('label','chk'); const sc=mk('input'); sc.type='checkbox'; sc.checked=!!V.settings.stack; sc.disabled=!host; sc.onchange=()=>toHost({t:'k-settings',...V.settings,stack:sc.checked}); sl.append(sc,' Acumular +2 e +4 (quem recebe pode passar para frente)'); b.append(sl);
-      const s7=mk('label','chk'); const c7=mk('input'); c7.type='checkbox'; c7.checked=!!V.settings.seven0; c7.disabled=!host; c7.onchange=()=>toHost({t:'k-settings',...V.settings,seven0:c7.checked}); s7.append(c7,' Modo 7-0: o 7 troca a sua mão com a de quem você escolher, e o 0 passa todas as mãos para o próximo no sentido do jogo'); b.append(s7);
-      if(host){ const go=mk('button','main','Distribuir cartas'); go.type='button'; go.onclick=()=>toHost({t:'k-start'}); b.append(go) } else b.append(mk('p','mute','Só quem criou a sala muda as opções e começa. De 2 a 10 jogadores.'));
+      const U=Setup.sheet('card','Cartada','Descarte por cor ou símbolo. Quem ficar sem cartas primeiro ganha a mão.');
+      U.opts.append(Setup.seg('Partida',[[0,'Uma mão só'],[200,'Até 200'],[300,'Até 300'],[500,'Até 500']],V.settings.goal,v=>toHost({t:'k-settings',...V.settings,goal:+v})));
+      U.opts.append(Setup.seg('Tempo por vez',[20,30,45,60].map(x=>[x,x+'s']),V.settings.turn,v=>toHost({t:'k-settings',...V.settings,turn:+v})));
+      U.opts.append(Setup.sw('Acumular +2 e +4','Quem recebe pode jogar outro em cima e passar a compra adiante',V.settings.stack,v=>toHost({t:'k-settings',...V.settings,stack:v})));
+      U.opts.append(Setup.sw('Modo 7-0','O 7 troca a sua mão com a de quem você escolher. O 0 gira todas as mãos no sentido do jogo.',V.settings.seven0,v=>toHost({t:'k-settings',...V.settings,seven0:v})));
+      U.side.append(Setup.rules('Como joga',['Cada um recebe 7 cartas. Jogue uma carta da mesma cor ou do mesmo símbolo da carta da mesa.','Sem carta para jogar? Compre uma. Se ela servir, pode jogar na hora.','⊘ Pula: o próximo perde a vez. ⇄ Inverte: muda o sentido. +2: o próximo compra 2.','★ Curinga: você escolhe a cor. +4: escolhe a cor e o próximo compra 4.','Ficou com 1 carta? Aperte "Última!" antes que alguém te pegue, ou compra 2.','Quem acabar com as cartas primeiro ganha os pontos das cartas dos outros.']));
+      U.foot.append(Setup.players(2,10),Setup.go('Distribuir cartas',()=>toHost({t:'k-start'})));
+      b.append(U.w);
       return;
     }
     // mesa redonda (3C)
@@ -3526,16 +3694,15 @@ const Poker=(()=>{
         box.append(mk('h2',null,'Resultado'));
         const ol=mk('ol','pkrank'); for(const id of [...V.order].sort((a,c)=>(V.chips[c]||0)-(V.chips[a]||0))){ const li=mk('li'); li.append(mk('b',null,nmv(id)),mk('span',null,fmt(V.chips[id])+' fichas')); ol.append(li) } box.append(ol);
       }
-      box.append(mk('h2',null,'Poker Texas Hold\'em'));
-      const ul=mk('ul','krules');
-      for(const t of ['Cada um recebe 2 cartas fechadas. Na mesa saem 5 cartas abertas: flop (3), turn (1) e river (1).','Monte a melhor mão de 5 cartas com as suas 2 e as 5 da mesa.','Em cada rodada de apostas: passar, pagar, aumentar, desistir ou all-in. Quem fica sozinho leva o pote.','All-in com menos fichas cria potes paralelos automaticamente.','Fichas de brincadeira, sem dinheiro de verdade.']) ul.append(mk('li',null,t));
-      box.append(ul);
-      const grid=mk('div','pkopts');
-      const sel=(lbl,key,opts,f)=>{ const w=mk('label'); w.append(mk('span',null,lbl)); const s=mk('select'); s.disabled=!host; for(const o of opts){ const op=mk('option',null,f(o)); op.value=o; s.append(op) } s.value=V.settings[key]; s.onchange=()=>toHost({t:'pk-settings',...V.settings,[key]:+s.value}); w.append(s); return w };
-      grid.append(sel('Fichas iniciais','stack',[500,1000,2000,5000],o=>fmt(o)),sel('Blinds','sb',[5,10,25,50],o=>o+' / '+o*2),sel('Subir blinds','up',[0,5,10,15,20],o=>o?'a cada '+o+' min':'nunca'),sel('Tempo por jogada','turn',[20,30,45,60],o=>o+' s'));
-      box.append(grid);
-      const rl=mk('label','chk'); const rc=mk('input'); rc.type='checkbox'; rc.checked=!!V.settings.rebuy; rc.disabled=!host; rc.onchange=()=>toHost({t:'pk-settings',...V.settings,rebuy:rc.checked}); rl.append(rc,' Permitir recompra quando as fichas acabarem'); box.append(rl);
-      if(host){ const go=mk('button','main','Sentar e distribuir'); go.type='button'; go.onclick=()=>toHost({t:'pk-start'}); box.append(go) } else box.append(mk('p','mute','Só quem criou a sala muda as opções e começa. De 2 a 10 jogadores.'));
+      const U=Setup.sheet('poker','Texas Hold\'em','Duas cartas suas, cinco na mesa. Fichas de brincadeira, sem dinheiro de verdade.');
+      U.opts.append(Setup.seg('Fichas iniciais',[500,1000,2000,5000].map(x=>[x,fmt(x)]),V.settings.stack,v=>toHost({t:'pk-settings',...V.settings,stack:+v})));
+      U.opts.append(Setup.seg('Blinds',[5,10,25,50].map(x=>[x,x+'/'+x*2]),V.settings.sb,v=>toHost({t:'pk-settings',...V.settings,sb:+v})));
+      U.opts.append(Setup.seg('Subir blinds',[[0,'Nunca'],[5,'5 min'],[10,'10 min'],[15,'15 min'],[20,'20 min']],V.settings.up,v=>toHost({t:'pk-settings',...V.settings,up:+v})));
+      U.opts.append(Setup.seg('Tempo por jogada',[20,30,45,60].map(x=>[x,x+'s']),V.settings.turn,v=>toHost({t:'pk-settings',...V.settings,turn:+v})));
+      U.opts.append(Setup.sw('Recompra','Quem ficar sem fichas pode comprar de novo',V.settings.rebuy,v=>toHost({t:'pk-settings',...V.settings,rebuy:v})));
+      U.side.append(Setup.rules('Como joga',['Cada um recebe 2 cartas fechadas. Na mesa saem 5 cartas abertas: flop (3), turn (1) e river (1).','Monte a melhor mão de 5 cartas com as suas 2 e as 5 da mesa.','Em cada rodada de apostas: passar, pagar, aumentar, desistir ou all-in. Quem fica sozinho leva o pote.','All-in com menos fichas cria potes paralelos automaticamente.','Fichas de brincadeira, sem dinheiro de verdade.']));
+      U.foot.append(Setup.players(2,10),Setup.go('Sentar e distribuir',()=>toHost({t:'pk-start'})));
+      box.append(U.w);
       b.append(box); return;
     }
     /* mesa */
@@ -4445,29 +4612,27 @@ function draw(tm) {
   }
   function lobby() {
     const b = $('bvLobby'); b.textContent = '';
-    const host = true; // qualquer pessoa da sala controla o jogo
-    b.append(mk('h2', 'bvh', 'PAVIO CURTO'), mk('p', null, 'Solte dinamite, abra caminho entre os sacos de areia e seja o último soldado de pé. São 6 arenas sorteadas, artilharia para quem cai e um cerco que fecha o mapa aos 2 minutos. Quem vencer ' + WIN + ' rodadas leva.'));
+    const U = Setup.sheet('pavio', 'Pavio Curto', 'Solte dinamite, abra caminho entre os sacos de areia e seja o último soldado de pé. Quem vencer ' + WIN + ' rodadas leva.');
     const ids = roster.map(p => p.id).filter(id => !gameOut.has(id));
-    const seats = mk('div', 'bvseats');
+    const g = Setup.group('Pelotão', ids.length > 4 ? 'entram 4 sorteados' : 'até 4 soldados'); const seats = mk('div', 'bvseats');
     for (let k = 0; k < 4; k++) {
-      const id = ids[k], s = mk('div', 'bvseat');
-      if (id) { s.append(avFor(id, nameOf(id)), mk('span', null, nameOf(id) || 'Soldado')); }
-      else if (settings.bots) { const a = mk('span', 'av'); a.textContent = 'B'; a.style.background = COLORS4[k]; s.append(a, mk('span', 'mute', 'Bot')); }
-      else { s.classList.add('empty'); s.append(mk('span', 'mute', 'Vaga livre')); }
+      const id = ids[k], s = mk('div', 'bvseat'); s.style.setProperty('--team', COLORS4[k]);
+      s.append(mk('span', 'bvtag', 'Nº ' + (k + 1)));
+      if (id) { s.append(avFor(id, nameOf(id)), mk('span', 'bvname', nameOf(id) || 'Soldado')); }
+      else if (settings.bots) { const a = mk('span', 'av'); a.textContent = 'B'; a.style.background = COLORS4[k]; s.append(a, mk('span', 'bvname mute', 'Bot ' + settings.diff.toLowerCase())); }
+      else { s.classList.add('empty'); s.append(mk('span', 'bvname mute', 'Vaga livre')); }
       seats.append(s);
     }
-    b.append(mk('p', 'mute', ids.length > 4 ? 'Até 4 soldados por partida: entram 4 sorteados e o resto assiste.' : 'Até 4 soldados por partida.'), seats);
-    const opts = mk('div', 'bvopts');
-    const lab = mk('label'); lab.append(mk('span', null, 'Bots')); const sel = mk('select'); sel.disabled = !host;
-    for (const d of Object.keys(DIFF)) { const o = mk('option', null, d); o.value = d; sel.append(o); } sel.value = settings.diff;
-    sel.onchange = () => toHost({ t: 'b-set', diff: sel.value, bots: settings.bots }); lab.append(sel); opts.append(lab);
-    const cl = mk('label', 'chk'); const cb = mk('input'); cb.type = 'checkbox'; cb.checked = settings.bots; cb.disabled = !host;
-    cb.onchange = () => toHost({ t: 'b-set', diff: settings.diff, bots: cb.checked }); cl.append(cb, ' Completar as vagas com bots'); opts.append(cl);
-    b.append(opts);
-    const leg = mk('div', 'bvlegend'); for (const it of Object.values(ITEMS)) { const d = mk('div'); d.append(mk('b', null, it.n), ' ' + it.d + (it.k === 'r' ? ' (ruim)' : '')); leg.append(d); } b.append(leg);
-    b.append(mk('p', 'mute', 'Setas ou WASD andam · Espaço solta bomba · E usa o item especial · M liga ou desliga o som do jogo'));
-    if (host) { const go = mk('button', 'main', 'Começar partida'); go.type = 'button'; go.onclick = () => { audio(); toHost({ t: 'b-start' }); }; b.append(go); }
-    else b.append(mk('p', 'mute', 'Só quem comanda a sala muda as opções e começa.'));
+    g.append(seats); U.opts.append(g);
+    U.opts.append(Setup.sw('Completar com bots', 'As vagas livres ganham soldados controlados pelo computador', settings.bots, v => toHost({ t: 'b-set', diff: settings.diff, bots: v })));
+    if (settings.bots) U.opts.append(Setup.seg('Dificuldade dos bots', Object.keys(DIFF).map(d => [d, d]), settings.diff, v => toHost({ t: 'b-set', diff: v, bots: settings.bots })));
+    const keys = mk('div', 'bvkeys'); for (const [k, t] of [['Setas / WASD', 'andar'], ['Espaço', 'bomba'], ['E', 'item especial'], ['M', 'som']]) { const d = mk('div'); d.append(mk('kbd', null, k), mk('span', null, t)); keys.append(d); }
+    const kg = Setup.group('Controles'); kg.append(keys); U.opts.append(kg);
+    const leg = mk('div', 'su-rules bvlegend'); leg.append(mk('h3', null, 'Itens do campo'));
+    const ul = mk('ul'); for (const it of Object.values(ITEMS)) { const li = mk('li', it.k === 'r' ? 'bad' : null); li.append(mk('b', null, it.n), ' ' + it.d); ul.append(li); } leg.append(ul);
+    U.side.append(leg);
+    U.foot.append(Setup.players(1, 4), Setup.go('Começar partida', () => { audio(); toHost({ t: 'b-start' }); }));
+    b.append(U.w);
   }
   let raf = 0, lastF = 0, hudAcc = 0;
   function frame(now) {
@@ -4695,7 +4860,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.15.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.16.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
