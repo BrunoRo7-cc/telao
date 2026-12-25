@@ -148,6 +148,15 @@ roda('jogos', {
     await p.click('#buracoView .gquit'); await ate(() => B('P.seats.some(s => s.p === eu && !s.f)'), 5000, 'voltar'); await ate(() => B('P.src === eu'), 60000, 'jogar de novo');
     await p.click('#bqEnd'); await ate(() => B('!P'), 3000, 'encerrar');
   },
+  'Tá Sabendo?: a roleta gira parada no centro, sem barra de rolagem, em qualquer tamanho de janela': async b => {
+    const [p] = await b.sala(['Ana']); await p.click('#gameBtn'); await p.click('[data-game=quizView]'); await p.click('.setup-quiz [aria-label="Adversários do computador"] button:nth-child(5)'); await p.click('.setup-quiz .su-go');
+    for (const [width, height] of [[1920, 1040], [1366, 700], [1024, 600], [900, 1000]]) {
+      await p.setViewportSize({ width, height });
+      await ate(() => p.evaluate(() => { const x = document.querySelector('.qzhub:not(:disabled), .qzpk button:not(:disabled), .qzop:not(:disabled)'); window.__quiz._test.speed = 12; if (x) x.click(); return window.__quiz._test.C.ph === 'roll' && !!document.querySelector('.qzgira .disc'); }), 40000, 'girar em ' + width);
+      const m = await p.evaluate(async () => { window.__quiz._test.speed = 1; const c = [], s = [], q = document.querySelector('.qzgira .qzw'), i = document.querySelector('.qzin'), t = performance.now(); let larg = 0, alt = 0; while (performance.now() - t < 1500 && q.isConnected) { await new Promise(requestAnimationFrame); const a = q.getBoundingClientRect(), g = document.querySelector('.qzst').getBoundingClientRect(); larg = a.width; alt = g.height; c.push(Math.abs(a.top + a.height / 2 - g.top - g.height / 2), Math.abs(a.left + a.width / 2 - g.left - g.width / 2)); s.push(i.scrollHeight - i.clientHeight, i.offsetWidth - i.clientWidth); } return { n: c.length, c: Math.max(...c), s: Math.max(...s), larg, alt }; });
+      assert(m.n > 10, 'não mediu o giro'); assert(m.c < 1, 'roleta fora do centro em ' + width + ': ' + m.c); assert.equal(m.s, 0, 'rolagem em ' + width); assert(m.larg > 200 && m.larg < m.alt, 'tamanho da roleta em ' + width + ': ' + m.larg);
+    }
+  },
   'Tá Sabendo?: banco sem erro de forma, e categoria esgotada volta pela metade mais antiga': async b => {
     const [p] = await b.sala(['Ana']); const B = await p.evaluate(() => window.__quiz._test.BANCO), todas = Object.values(B).flat();
     for (const x of todas) assert(x.q && x.a.length === 4 && new Set(x.a).size === 4 && x.a.every(Boolean), 'pergunta malformada: ' + x.q); assert.equal(new Set(todas.map(x => x.q)).size, todas.length, 'pergunta repetida');
