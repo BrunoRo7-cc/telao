@@ -2948,21 +2948,21 @@ $('kickOk').onclick=()=>leave();
 
 /* ================= Rabisco: desenhe e adivinhe ================= */
 const WORDS = {
-  'Animais':'cachorro,gato,elefante,girafa,leão,tigre,macaco,cobra,tartaruga,coelho,cavalo,vaca,porco,galinha,pato,pinguim,tubarão,baleia,polvo,caranguejo,borboleta,abelha,formiga,aranha,coruja,papagaio,jacaré,sapo,camelo,zebra,canguru,urso,lobo,raposa,esquilo,morcego,golfinho,caracol,peixe,flamingo,hipopótamo,rinoceronte,gorila,panda,coala,preguiça,tamanduá,tatu,capivara,onça,lhama,avestruz,pavão,cisne,gaivota,pelicano,tucano,arara,beija-flor,pica-pau,águia,falcão,urubu,galo,peru,ovelha,cabra,burro,rato,hamster,porquinho-da-índia,ouriço,gambá,castor,lontra,foca,morsa,leão-marinho,água-viva,estrela-do-mar,cavalo-marinho,lula,lagosta,camarão,ostra,minhoca,lesma,joaninha,grilo,gafanhoto,libélula,mosquito,mosca,barata,vaga-lume,escorpião,centopeia,camaleão,iguana,lagartixa,dinossauro,crocodilo,piranha,peixe-palhaço,arraia,bicho-preguiça,suricato,hiena,leopardo,guepardo,búfalo,alce,veado,esquilo voador,pombo,canário,pinto,coruja-buraqueira,quati,jabuti,mico-leão-dourado,boto-cor-de-rosa,sucuri,urso-polar,morcego-vampiro,dálmata,poodle,salsicha',
-  'Comidas':'pizza,hambúrguer,cachorro-quente,sorvete,bolo,pipoca,pão,queijo,ovo frito,macarrão,arroz,feijão,brigadeiro,coxinha,pastel,sushi,batata frita,salada,sanduíche,chocolate,biscoito,pudim,panqueca,churrasco,tapioca,açaí,sopa,taco,rosquinha,picolé,café,suco,leite,mel,pirulito,algodão-doce,omelete,lasanha,espetinho,torrada,pão de queijo,feijoada,moqueca,acarajé,cuscuz,farofa,mandioca frita,quindim,beijinho,cocada,paçoca,pé de moleque,canjica,pamonha,curau,bolo de cenoura,bolo de fubá,torta de limão,cheesecake,croissant,waffle,donut,crepe,churros,esfiha,quibe,empada,risoto,nhoque,ravióli,yakisoba,temaki,burrito,nachos,guacamole,misto-quente,bauru,x-tudo,salsicha,linguiça,frango assado,peixe frito,camarão empanado,ovo cozido,mingau,cereal,iogurte,manteiga,geleia,requeijão,presunto,salame,azeitona,maionese,ketchup,mostarda,pimenta-do-reino,sal,açúcar,chiclete,bala,jujuba,trufa,bombom,ovo de páscoa,panetone,rabanada,pavê,gelatina,milk-shake,vitamina,refrigerante,chá,chocolate quente,limonada,água de coco,caldo de cana,pipoca doce,marmita,lanche,cupcake,macaron,bolo de casamento',
-  'Frutas e legumes':'banana,maçã,uva,melancia,abacaxi,morango,laranja,limão,pera,manga,cereja,coco,kiwi,abacate,mamão,cenoura,tomate,milho,batata,cebola,alho,brócolis,pepino,abóbora,pimenta,berinjela,alface,ervilha,beterraba,goiaba,framboesa,mirtilo,amora,pêssego,ameixa,damasco,figo,romã,caqui,maracujá,acerola,caju,jabuticaba,pitanga,graviola,carambola,lichia,tangerina,mexerica,melão,pitaia,cupuaçu,jaca,uva-passa,nectarina,castanha,amendoim,noz,avelã,pistache,couve,repolho,couve-flor,espinafre,rúcula,agrião,salsinha,cebolinha,coentro,manjericão,hortelã,gengibre,rabanete,nabo,inhame,batata-doce,mandioca,chuchu,quiabo,jiló,vagem,pimentão,abobrinha,aspargo,alcachofra,palmito,azeitona,grão-de-bico,lentilha,soja,cogumelo,alho-poró,aipo,milho verde,ervilha-torta,maxixe,maçã verde,limão-siciliano,banana-da-terra,coco verde,cana-de-açúcar,açaí,tâmara',
-  'Objetos':'cadeira,mesa,relógio,óculos,guarda-chuva,chave,tesoura,lâmpada,vela,livro,caneta,lápis,mochila,escova de dentes,espelho,travesseiro,cama,sofá,televisão,geladeira,ventilador,martelo,vassoura,balde,garrafa,copo,garfo,colher,panela,bola,balão,presente,coroa,anel,carteira,controle remoto,cadeado,ímã,escada,régua,abajur,almofada,tapete,cortina,quadro,porta-retrato,vaso,regador,pá,ancinho,serrote,chave de fenda,alicate,parafuso,prego,fita adesiva,cola,grampeador,clipe,borracha,apontador,estojo,caderno,agenda,calculadora,globo,mapa,bússola,lanterna,binóculo,lupa,telescópio,microscópio,termômetro,balança,ampulheta,despertador,cofrinho,dado,peteca,pião,ioiô,bambolê,boneca,ursinho de pelúcia,carrinho,patins,corda,apito,sino,campainha,cabide,pregador,ferro de passar,máquina de lavar,secador de cabelo,pente,escova,toalha,sabonete,esponja,pasta de dente,papel higiênico,privada,chuveiro,banheira,pia,torneira,fogão,forno,micro-ondas,liquidificador,batedeira,torradeira,chaleira,frigideira,concha,faca,prato,tigela,xícara,canudo,abridor,saca-rolha,lixeira,cesta,caixa,envelope,carimbo,selo,mala,guarda-roupa,gaveta,estante,banquinho,rede,berço,mamadeira,chupeta,fralda',
-  'Profissões':'médico,bombeiro,policial,professor,cozinheiro,pintor,astronauta,pirata,palhaço,mágico,dentista,carteiro,jardineiro,pescador,piloto,mecânico,cientista,fotógrafo,cantor,dançarino,padeiro,enfermeiro,juiz,detetive,fazendeiro,motorista,eletricista,barbeiro,salva-vidas,goleiro,advogado,arquiteto,engenheiro,veterinário,farmacêutico,psicólogo,nutricionista,costureira,alfaiate,sapateiro,pedreiro,encanador,carpinteiro,marceneiro,pintor de parede,soldado,marinheiro,capitão,comissário de bordo,taxista,caminhoneiro,entregador,garçom,barman,chef,confeiteiro,açougueiro,feirante,vendedor,caixa de supermercado,porteiro,faxineiro,lixeiro,gari,segurança,guarda de trânsito,mergulhador,apicultor,agricultor,vaqueiro,jóquei,treinador,árbitro,jogador de futebol,tenista,lutador,ator,diretor de cinema,escritor,poeta,jornalista,repórter,apresentador de tv,locutor de rádio,youtuber,programador,designer,maquiador,cabeleireiro,manicure,tatuador,dj,maestro,baterista,violinista,bailarina,escultor,arqueólogo,paleontólogo,astrônomo,cirurgião,parteira,babá,bibliotecário,rei,rainha,presidente,prefeito,padre,freira',
-  'Lugares':'praia,escola,hospital,castelo,igreja,farol,aeroporto,biblioteca,cinema,fazenda,floresta,deserto,ilha,montanha,vulcão,caverna,zoológico,parque,circo,museu,estádio,piscina,supermercado,padaria,ponte,cachoeira,acampamento,shopping,prisão,cemitério,restaurante,lanchonete,sorveteria,pizzaria,açougue,farmácia,banco,correios,delegacia,quartel de bombeiros,prefeitura,tribunal,universidade,creche,academia,salão de beleza,barbearia,lavanderia,posto de gasolina,oficina,estacionamento,rodoviária,estação de trem,porto,marina,cais,shopping center,feira,mercado,loja de brinquedos,livraria,teatro,boate,parque de diversões,montanha-russa,roda-gigante,aquário,planetário,observatório,jardim botânico,horta,quintal,varanda,cozinha,banheiro,quarto,sala,sótão,porão,garagem,elevador,escadaria,telhado,chaminé,torre,arranha-céu,pirâmide,templo,mesquita,palácio,mansão,cabana,iglu,tenda,favela,fazenda de gado,celeiro,moinho,poço,lago,pântano,mangue,selva,savana,geleira,polo norte,espaço sideral,lua cheia,fundo do mar,naufrágio,labirinto,ponte suspensa,túnel,rodovia,cruzamento,semáforo,ponto de ônibus,calçada,praça,chafariz,estátua,monumento,cristo redentor,torre eiffel',
-  'Esportes e lazer':'futebol,basquete,vôlei,tênis,natação,surfe,skate,ciclismo,boxe,judô,golfe,xadrez,boliche,pescaria,corrida,esqui,patinação,ginástica,caratê,pingue-pongue,dardos,pipa,videogame,baralho,quebra-cabeça,ioga,mergulho,escalada,caiaque,hipismo,handebol,futsal,futebol americano,beisebol,rúgbi,hóquei,críquete,badminton,squash,polo aquático,remo,vela,windsurfe,kitesurfe,paraquedismo,asa-delta,parapente,bungee jump,rapel,trilha,acampamento,motocross,fórmula 1,kart,arco e flecha,tiro ao alvo,esgrima,levantamento de peso,arremesso de peso,salto com vara,salto em distância,maratona,triatlo,capoeira,jiu-jitsu,taekwondo,sumô,luta livre,mma,patins,patinete,bmx,frescobol,bocha,sinuca,pebolim,dominó,dama,uno,bingo,cartas,dados,amarelinha,pega-pega,esconde-esconde,cabra-cega,pular corda,bolinha de gude,peão,cinema em casa,karaokê,piquenique,churrasco com amigos,dança de salão,balé,zumba,pilates,musculação,spinning,hidroginástica,pesca submarina,observar pássaros,jardinagem,tricô,fotografia,colecionar figurinhas,montar lego,ler gibi,jogo de tabuleiro,banco imobiliário,cubo mágico,pique-bandeira,queimada',
-  'Transportes':'carro,ônibus,bicicleta,moto,avião,helicóptero,navio,barco,trem,metrô,foguete,submarino,caminhão,ambulância,trator,táxi,patinete,balão de ar quente,disco voador,canoa,carroça,teleférico,jet ski,van,lancha,limusine,conversível,jipe,quadriciclo,triciclo,monociclo,skate elétrico,hoverboard,segway,bonde,trem-bala,maria-fumaça,vagão,locomotiva,caminhão de bombeiros,viatura,caminhão de lixo,betoneira,guindaste,escavadeira,empilhadeira,rolo compressor,carro de corrida,kart,buggy,motorhome,trailer,carro-forte,ônibus escolar,ônibus de dois andares,micro-ônibus,riquixá,charrete,carruagem,trenó,trenó puxado por cães,elefante de carga,camelo de carga,jangada,veleiro,iate,transatlântico,cruzeiro,balsa,rebocador,petroleiro,porta-aviões,hidroavião,planador,dirigível,zepelim,jatinho,caça,avião de papel,ônibus espacial,estação espacial,nave espacial,módulo lunar,paraquedas,elevador,escada rolante,esteira rolante,patins,bicicleta tandem,bicicleta elétrica,motoneta,lambreta,mototáxi,carro elétrico,carro autônomo,tapete voador,vassoura voadora',
-  'Natureza e clima':'sol,lua,estrela,nuvem,chuva,arco-íris,raio,neve,tornado,árvore,flor,folha,cacto,cogumelo,grama,rio,mar,onda,pedra,fogo,terremoto,planeta,cometa,eclipse,palmeira,girassol,rosa,gelo,areia,vento,tempestade,trovão,relâmpago,granizo,garoa,neblina,orvalho,geada,furacão,tsunami,enchente,seca,avalanche,deslizamento,vulcão em erupção,lava,gêiser,fonte termal,aurora boreal,pôr do sol,nascer do sol,lua minguante,meia-lua,céu estrelado,via láctea,constelação,meteoro,galáxia,buraco negro,saturno,terra,marte,montanha nevada,colina,vale,planície,penhasco,praia deserta,duna,oásis,lagoa,riacho,cachoeira,correnteza,maré,coral,alga,musgo,samambaia,bambu,pinheiro,carvalho,ipê,bonsai,raiz,tronco,galho,semente,broto,espinho,pétala,tulipa,margarida,orquídea,lírio,vitória-régia,trevo de quatro folhas,dente-de-leão,folhas de outono,poça de lama,floco de neve,boneco de neve,termômetro,arco-íris duplo,nuvem de chuva,ventania,redemoinho,fogueira,fumaça,cinzas,cristal,diamante,ouro,carvão',
-  'Corpo humano':'olho,nariz,boca,orelha,mão,pé,dente,cabelo,coração,cérebro,osso,joelho,cotovelo,barba,bigode,umbigo,língua,unha,costas,ombro,dedo,sobrancelha,bochecha,queixo,pescoço,testa,cílios,pálpebra,pupila,narina,lábio,gengiva,dente de leite,garganta,nuca,peito,barriga,cintura,quadril,bumbum,coxa,canela,panturrilha,tornozelo,calcanhar,dedão,mindinho,polegar,palma da mão,punho,pulso,braço,antebraço,bíceps,músculo,pele,sarda,pinta,ruga,cicatriz,espinha,careca,trança,rabo de cavalo,franja,cachos,topete,pulmão,estômago,fígado,rim,intestino,veia,sangue,esqueleto,crânio,costela,coluna,impressão digital,lágrima,suor,soluço,arrepio,bocejo,piscadela,sorriso,careta,cócegas,ronco,espirro,tosse,febre,curativo,gesso,muleta,cadeira de rodas,óculos escuros,aparelho nos dentes,dentadura,tatuagem,piercing',
-  'Ações':'dormir,correr,pular,nadar,cantar,dançar,chorar,rir,comer,beber,ler,escrever,dirigir,voar,cozinhar,pescar,pintar,abraçar,beijar,espirrar,bocejar,tropeçar,cair,gritar,assobiar,varrer,fotografar,mergulhar,escalar,empurrar,andar,engatinhar,saltar,girar,rolar,deslizar,patinar,remar,surfar,esquiar,chutar,arremessar,pegar,agarrar,soltar,puxar,levantar,carregar,empurrar carrinho,abrir,fechar,trancar,bater na porta,tocar campainha,ligar,desligar,digitar,desenhar,recortar,colar,dobrar,costurar,tricotar,lavar,secar,passar roupa,arrumar a cama,limpar,esfregar,regar,plantar,colher,cavar,construir,consertar,martelar,serrar,pintar parede,tirar foto,gravar vídeo,assistir tv,jogar videogame,ouvir música,tocar violão,aplaudir,acenar,apontar,cumprimentar,piscar,sorrir,franzir a testa,coçar,tremer,suar,roncar,sonhar,acordar,espreguiçar,tomar banho,escovar os dentes,pentear,vestir,calçar,maquiar,barbear,mastigar,engolir,lamber,assoprar,soprar velas,cheirar,provar,cuspir,tossir,meditar,rezar,mentir,sussurrar,cochichar,brigar,fugir,esconder,procurar,perder,ganhar,comemorar,brindar,viajar,acampar,pedalar,dar a mão,ajoelhar,tropeçar na escada',
-  'Música':'violão,guitarra,piano,bateria,flauta,violino,trompete,saxofone,pandeiro,microfone,sanfona,harpa,tambor,ukulele,fone de ouvido,caixa de som,maracas,gaita,triângulo,cavaquinho,contrabaixo,baixo,teclado,órgão,acordeão,clarinete,oboé,fagote,tuba,trombone,trompa,corneta,berimbau,cuíca,agogô,surdo,tamborim,reco-reco,atabaque,xilofone,marimba,sino,castanholas,gongo,banjo,bandolim,viola caipira,violoncelo,cítara,didgeridoo,gaita de foles,flauta doce,apito,palheta,partitura,nota musical,clave de sol,metrônomo,amplificador,pedal de guitarra,mesa de som,toca-discos,disco de vinil,fita cassete,cd,rádio,walkman,karaokê,coral,orquestra,banda,show,palco,plateia,maestro,batuta,dj,rapper,rock,samba,forró,funk,sertanejo,ópera,balé,carnaval,escola de samba,trio elétrico,festival,ensaio,afinador,estúdio de gravação,videoclipe,dança,serenata,lira,harmônica',
-  'Roupas e acessórios':'camiseta,calça,vestido,saia,chapéu,boné,sapato,meia,luva,cachecol,gravata,cinto,biquíni,pijama,casaco,botas,chinelo,brinco,colar,pulseira,bolsa,máscara,capacete,avental,mochila,blusa,camisa,regata,moletom,jaqueta,blazer,terno,smoking,colete,suéter,cardigã,macacão,jardineira,shorts,bermuda,legging,jeans,saia longa,minissaia,vestido de noiva,roupão,camisola,cueca,calcinha,sutiã,maiô,sunga,uniforme,fantasia,capa,capa de chuva,poncho,quimono,sari,turbante,boina,cartola,chapéu de palha,chapéu de cowboy,touca,gorro,tiara,laço,presilha,elástico de cabelo,peruca,óculos de sol,relógio de pulso,anel de noivado,aliança,broche,abotoaduras,suspensório,gravata-borboleta,lenço,echarpe,meia-calça,tênis,sandália,salto alto,mocassim,galocha,pantufa,patins,chuteira,mochila escolar,pochete,mala de viagem,carteira,guarda-chuva,leque,luvas de boxe,joelheira,caneleira,máscara de mergulho,nadadeira,óculos de natação,coroa,colar de pérolas',
-  'Tecnologia':'computador,celular,teclado,mouse,robô,impressora,câmera,drone,satélite,carregador,pendrive,tablet,controle,antena,wi-fi,e-mail,senha,lixeira,bateria,fone,notebook,monitor,tela touch,smartwatch,fone sem fio,caixa de som bluetooth,microfone,webcam,videogame,console,joystick,óculos de realidade virtual,impressora 3d,scanner,roteador,cabo usb,tomada,extensão,pilha,power bank,placa de vídeo,processador,chip,memória ram,hd externo,nuvem,servidor,código,aplicativo,site,navegador,rede social,curtida,emoji,selfie,videochamada,mensagem de texto,notificação,bug,vírus de computador,hacker,senha forte,qr code,código de barras,gps,mapa no celular,radar,controle de tv,smart tv,assistente de voz,inteligência artificial,robô aspirador,carro elétrico,patinete elétrico,painel solar,turbina eólica,bateria de carro,lâmpada de led,laser,holograma,foguete,estação espacial,telescópio espacial,calculadora,máquina de escrever,telefone fixo,orelhão,pager,disquete,fita vhs,televisão de tubo,antena parabólica,controle de videogame,teclado gamer,cadeira gamer,live,streaming,podcast,download,upload,carregamento,wi-fi fraco,tela azul',
-  'Fantasia e festas':'dragão,fada,unicórnio,fantasma,bruxa,vampiro,zumbi,sereia,alienígena,monstro,mago,princesa,cavaleiro,ninja,super-herói,abóbora de halloween,papai noel,boneco de neve,coelho da páscoa,fogos de artifício,bolo de aniversário,árvore de natal,carnaval,tesouro,varinha mágica,elfo,anão,gigante,ogro,troll,gnomo,duende,saci,curupira,mula sem cabeça,boto,iara,lobisomem,múmia,frankenstein,esqueleto,caveira,abóbora,caldeirão,poção mágica,livro de feitiços,bola de cristal,chapéu de bruxa,vassoura de bruxa,gato preto,teia de aranha,castelo assombrado,pirata,navio pirata,mapa do tesouro,baú do tesouro,gênio da lâmpada,lâmpada mágica,tapete voador,fênix,grifo,pégaso,centauro,minotauro,hidra,kraken,cavalo alado,espada mágica,escudo,armadura,trono,rei,rainha,príncipe,bobo da corte,máscara de carnaval,confete,serpentina,fantasia de carnaval,festa junina,fogueira de são joão,quadrilha,bandeirinhas,balão de festa,chapéu de festa,língua de sogra,piñata,vela de aniversário,parabéns,brigadeiro de festa,docinhos,convite,presente embrulhado,amigo secreto,ceia de natal,peru de natal,renas,trenó do papai noel,duende do papai noel,meia de natal,guirlanda,pisca-pisca,estrela de natal,presépio,réveillon,contagem regressiva,champanhe,fogos no céu,ovo de páscoa,coelhinho,halloween,doces ou travessuras,casamento,bolo de três andares,buquê,noivos,formatura,diploma,chá de bebê'
+  'Animais':"cachorro,gato,elefante,girafa,leão,tigre,macaco,cobra,tartaruga,coelho,cavalo,vaca,porco,galinha,pato,pinguim,tubarão,baleia,polvo,caranguejo,borboleta,abelha,formiga,aranha,coruja,papagaio,jacaré,sapo,camelo,zebra,canguru,urso,lobo,raposa,esquilo,morcego,golfinho,caracol,peixe,flamingo,hipopótamo,rinoceronte,gorila,panda,coala,preguiça,tamanduá,tatu,capivara,onça,lhama,avestruz,pavão,cisne,gaivota,pelicano,tucano,arara,beija-flor,pica-pau,águia,falcão,urubu,galo,peru,ovelha,cabra,burro,rato,hamster,porquinho-da-índia,ouriço,gambá,castor,lontra,foca,morsa,leão-marinho,água-viva,estrela-do-mar,cavalo-marinho,lula,lagosta,camarão,ostra,minhoca,lesma,joaninha,grilo,gafanhoto,libélula,mosquito,mosca,barata,vaga-lume,escorpião,centopeia,camaleão,iguana,lagartixa,dinossauro,crocodilo,piranha,peixe-palhaço,arraia,suricato,hiena,leopardo,guepardo,búfalo,alce,veado,esquilo voador,pombo,canário,pinto,coruja-buraqueira,quati,jabuti,mico-leão-dourado,boto-cor-de-rosa,sucuri,urso-polar,morcego-vampiro,dálmata,poodle,salsicha,ganso,marreco,codorna,galinha-d'angola,garça,cegonha,andorinha,sabiá,bem-te-vi,joão-de-barro,quero-quero,gavião,harpia,corvo,pardal,periquito,calopsita,cacatua,maritaca,seriema,ema,faisão,carcará,rolinha,albatroz,bezerro,touro,bode,carneiro,cordeiro,potro,mula,pônei,leitão,javali,filhote de cachorro,gato siamês,buldogue,pug,vira-lata,labrador,pastor-alemão,chihuahua,husky,gatinho,porco-espinho,cutia,paca,anta,cateto,jaguatirica,lobo-guará,onça-pintada,puma,pantera,lince,leoa,texugo,doninha,furão,guaxinim,marmota,chinchila,toupeira,musaranho,camundongo,ratazana,lebre,cervo,rena,antílope,gazela,gnu,bisão,iaque,dromedário,alpaca,chimpanzé,orangotango,babuíno,mico,lêmure,ornitorrinco,diabo-da-tasmânia,urso-pardo,raposa-do-deserto,elefante-marinho,peixe-boi,orca,baleia-azul,narval,tubarão-martelo,peixe-espada,atum,sardinha,salmão,bagre,tilápia,pirarucu,tucunaré,baiacu,moreia,enguia,peixe-lua,peixe-voador,ouriço-do-mar,siri,lagostim,mexilhão,caramujo,sanguessuga,tatuzinho-de-jardim,carrapato,pulga,piolho,percevejo,cupim,besouro,cigarra,louva-a-deus,bicho-pau,vespa,marimbondo,mamangava,mariposa,lagarta,traça,pernilongo,tarântula,cobra-coral,cascavel,jararaca,jiboia,naja,dragão-de-komodo,perereca,salamandra,girino,tartaruga marinha,cágado,tiranossauro,tricerátops,pterodáctilo,mamute,tigre-dentes-de-sabre",
+  'Comidas':'pizza,hambúrguer,cachorro-quente,sorvete,bolo,pipoca,pão,queijo,ovo frito,macarrão,arroz,feijão,brigadeiro,coxinha,pastel,sushi,batata frita,salada,sanduíche,chocolate,biscoito,pudim,panqueca,churrasco,tapioca,açaí,sopa,taco,rosquinha,picolé,café,suco,leite,mel,pirulito,algodão-doce,omelete,lasanha,espetinho,torrada,pão de queijo,feijoada,moqueca,acarajé,cuscuz,farofa,mandioca frita,quindim,beijinho,cocada,paçoca,pé de moleque,canjica,pamonha,curau,bolo de cenoura,bolo de fubá,torta de limão,cheesecake,croissant,waffle,crepe,churros,esfiha,quibe,empada,risoto,nhoque,ravióli,yakisoba,temaki,burrito,nachos,guacamole,misto-quente,bauru,x-tudo,salsicha,linguiça,frango assado,peixe frito,camarão empanado,ovo cozido,mingau,cereal,iogurte,manteiga,geleia,requeijão,presunto,salame,azeitona,maionese,ketchup,mostarda,pimenta-do-reino,sal,açúcar,chiclete,bala,jujuba,trufa,bombom,ovo de páscoa,panetone,rabanada,pavê,gelatina,milk-shake,vitamina,refrigerante,chá,chocolate quente,limonada,água de coco,caldo de cana,marmita,lanche,cupcake,macaron,bolo de casamento,baião de dois,vatapá,caruru,bobó de camarão,escondidinho,arroz-doce,arroz carreteiro,feijão tropeiro,tutu de feijão,galinhada,vaca atolada,barreado,virado à paulista,tacacá,pato no tucupi,buchada,sarapatel,carne de sol,torresmo,dobradinha,rabada,picanha,costela,bife,bife à parmegiana,estrogonofe,almôndega,rocambole,frango a passarinho,coxa de frango,asinha de frango,espeto de coração,peixe assado,bacalhau,paella,polenta,purê de batata,batata recheada,batata palha,arroz à grega,maionese de batata,caldo verde,canja,sopa de letrinhas,lámen,fondue,quiche,torta de frango,empadão,enroladinho de salsicha,bolinha de queijo,bolinho de chuva,bolinho de bacalhau,risole,croquete,pão francês,pão de forma,pão na chapa,pão de alho,baguete,pretzel,bisnaguinha,sonho de padaria,carolina,bomba de chocolate,mil-folhas,torta de maçã,torta holandesa,bolo de rolo,bolo de laranja,bolo formigueiro,bolo floresta negra,brownie,cookie,petit gâteau,mousse de maracujá,sagu,manjar de coco,romeu e julieta,goiabada,doce de leite,doce de abóbora,cajuzinho,olho de sogra,bem-casado,maria-mole,suspiro,merengue,bala de coco,rapadura,pé de moça,cuca,banana split,sundae,casquinha de sorvete,sacolé,raspadinha,salada de frutas,granola,barra de cereal,creme de amendoim,chantilly,leite condensado,creme de leite,queijo ralado,catupiry,muçarela,queijo com buraco,mortadela,bacon,peito de peru,patê,molho de tomate,molho shoyu,wasabi,azeite,vinagre,farinha,fermento,macarrão instantâneo,espaguete,macarrão parafuso,cappuccino,café com leite,achocolatado,chimarrão,tereré,guaraná,suco de laranja,água com gás,vinho,cerveja,caipirinha,quentão,batida de coco,falafel,homus,kebab,rolinho primavera,sashimi,biscoito da sorte,biscoito de polvilho,bolacha recheada,wafer,marshmallow,torrone,pipoca de micro-ondas,milho cozido,salgadinho de pacote,ovo mexido,ovo de codorna,sanduíche natural,açaí na tigela,prato feito',
+  'Frutas e legumes':'banana,maçã,uva,melancia,abacaxi,morango,laranja,limão,pera,manga,cereja,coco,kiwi,abacate,mamão,cenoura,tomate,milho,batata,cebola,alho,brócolis,pepino,abóbora,pimenta,berinjela,alface,ervilha,beterraba,goiaba,framboesa,mirtilo,amora,pêssego,ameixa,damasco,figo,romã,caqui,maracujá,acerola,caju,jabuticaba,pitanga,graviola,carambola,lichia,tangerina,mexerica,melão,pitaia,cupuaçu,jaca,nectarina,castanha,amendoim,noz,avelã,pistache,couve,repolho,couve-flor,espinafre,rúcula,agrião,salsinha,cebolinha,coentro,manjericão,hortelã,gengibre,rabanete,nabo,inhame,batata-doce,mandioca,chuchu,quiabo,jiló,vagem,pimentão,abobrinha,aspargo,alcachofra,palmito,azeitona,grão-de-bico,lentilha,soja,cogumelo,alho-poró,aipo,ervilha-torta,maxixe,limão-siciliano,banana-da-terra,cana-de-açúcar,açaí,tâmara,cacho de uva,cacho de banana,casca de banana,fatia de melancia,coco seco,laranja-lima,lima,toranja,manga espada,mamão papaia,fruta-pão,fruta-do-conde,atemoia,seriguela,cajá,umbu,cajá-manga,bacuri,buriti,guaraná,murici,mangaba,pequi,jenipapo,jambo,sapoti,tamarindo,cacau,castanha-do-pará,castanha de caju,macadâmia,noz-pecã,amêndoa,coquinho,pinhão,groselha,cranberry,physalis,marmelo,nêspera,babosa,alecrim,orégano,louro,tomilho,sálvia,capim-limão,erva-doce,cúrcuma,açafrão,canela em pau,cravo,noz-moscada,baunilha,pimenta dedo-de-moça,pimenta-malagueta,pimenta-biquinho,pimentão amarelo,pimentão vermelho,tomate-cereja,cebola roxa,dente de alho,réstia de alho,repolho roxo,couve-manteiga,couve-de-bruxelas,acelga,almeirão,chicória,escarola,mostarda,alface-americana,alface roxa,broto de feijão,broto de bambu,feijão-verde,feijão-preto,fava,ervilha na vagem,edamame,amendoim com casca,abóbora-moranga,abóbora-cabotiá,abobrinha recheada,cará,batata-baroa,batata-inglesa,shimeji,shiitake,champignon,trufa negra,ruibarbo,raiz-forte,semente de girassol,gergelim,linhaça,quinoa,trigo,aveia,arroz,semente de abóbora,horta caseira,cesta de frutas,bananeira,cajueiro,mangueira,parreira,laranjeira,morango com chantilly',
+  'Objetos':'cadeira,mesa,relógio,óculos,guarda-chuva,chave,tesoura,lâmpada,vela,livro,caneta,lápis,mochila,escova de dentes,espelho,travesseiro,cama,sofá,televisão,geladeira,ventilador,martelo,vassoura,balde,garrafa,copo,garfo,colher,panela,balão,presente,coroa,anel,carteira,controle remoto,cadeado,ímã,escada,régua,abajur,almofada,tapete,cortina,quadro,porta-retrato,vaso,regador,pá,ancinho,serrote,chave de fenda,alicate,parafuso,prego,fita adesiva,cola,grampeador,clipe,borracha,apontador,estojo,caderno,agenda,calculadora,globo,mapa,bússola,lanterna,binóculo,lupa,telescópio,microscópio,termômetro,balança,ampulheta,despertador,cofrinho,dado,peteca,pião,ioiô,bambolê,boneca,ursinho de pelúcia,carrinho,patins,corda,apito,sino,campainha,cabide,pregador,ferro de passar,máquina de lavar,secador de cabelo,pente,escova,toalha,sabonete,esponja,pasta de dente,papel higiênico,privada,chuveiro,banheira,pia,torneira,fogão,forno,micro-ondas,liquidificador,batedeira,torradeira,chaleira,frigideira,concha,faca,prato,tigela,xícara,canudo,abridor,saca-rolha,lixeira,cesta,caixa,envelope,carimbo,selo,mala,guarda-roupa,gaveta,estante,banquinho,rede,berço,mamadeira,chupeta,fralda,poltrona,pufe,cadeira de balanço,cadeira de praia,cadeira de escritório,banco de praça,beliche,colchão,lençol,cobertor,edredom,cabeceira,criado-mudo,penteadeira,cômoda,sapateira,cristaleira,escrivaninha,mesa de centro,mesa de jantar,varal,tábua de passar,rodo,pano de chão,espanador,pá de lixo,aspirador de pó,desentupidor,escova de privada,saboneteira,porta-toalha,xampu,desodorante,perfume,batom,esmalte,lixa de unha,cortador de unha,pinça,barbeador,espuma de barbear,fio dental,cotonete,algodão,band-aid,seringa,estetoscópio,remédio,conta-gotas,máscara cirúrgica,maca,garrafa térmica,jarra,bule,coador de café,cafeteira,açucareiro,saleiro,paliteiro,guardanapo,jogo americano,toalha de mesa,bandeja,tábua de cortar,ralador,peneira,espremedor de laranja,escorredor de macarrão,rolo de massa,espátula,batedor de ovos,panela de pressão,forma de bolo,luva de forno,descascador,pegador de macarrão,taça,caneca,prato fundo,pote de vidro,lata,abridor de latas,filtro de barro,galão de água,botijão de gás,isqueiro,fósforo,castiçal,cinzeiro,lustre,interruptor,maçaneta,fechadura,olho mágico,capacho,chaveiro,caixa de correio,calendário,relógio de parede,relógio cuco,rádio-relógio,mangueira de jardim,vaso de planta,carrinho de mão,enxada,machado,foice,furadeira,trena,chave inglesa,caixa de ferramentas,lixa,pincel,rolo de pintura,lata de tinta,cavalete,paleta de pintura,giz,lousa,giz de cera,lápis de cor,caneta marca-texto,compasso,esquadro,transferidor,papel,perfurador de papel,elástico,barbante,alfinete,agulha,novelo de lã,carretel de linha,botão,zíper,fita métrica,máquina de costura,barril,baú,cofre,moeda,nota de dinheiro,cartão de crédito,passaporte,ingresso,bilhete,troféu,medalha,bandeira,cartaz,placa,megafone,extintor,cone de trânsito,corrente,âncora,boia,remo,vara de pescar,anzol,gaiola,coleira,osso de cachorro,casinha de cachorro,caixa de areia,comedouro,estilingue,catavento,fantoche,marionete,blocos de montar,cavalinho de pau,chocalho,bicho de pelúcia,caixinha de música,porta-joias,porta-lápis,saco de pancada,churrasqueira,grelha,cooler,saco de dormir,barraca,cantil,canivete,muleta,bengala,andador',
+  'Profissões':'médico,bombeiro,policial,professor,cozinheiro,pintor,astronauta,pirata,palhaço,mágico,dentista,carteiro,jardineiro,pescador,piloto,mecânico,cientista,fotógrafo,cantor,dançarino,padeiro,enfermeiro,juiz,detetive,fazendeiro,motorista,eletricista,barbeiro,salva-vidas,goleiro,advogado,arquiteto,engenheiro,veterinário,farmacêutico,psicólogo,nutricionista,costureira,alfaiate,sapateiro,pedreiro,encanador,carpinteiro,marceneiro,soldado,marinheiro,capitão,comissário de bordo,taxista,caminhoneiro,entregador,garçom,barman,chef,confeiteiro,açougueiro,feirante,vendedor,caixa de supermercado,porteiro,faxineiro,lixeiro,gari,segurança,guarda de trânsito,mergulhador,apicultor,agricultor,vaqueiro,jóquei,treinador,árbitro,jogador de futebol,tenista,lutador,ator,diretor de cinema,escritor,poeta,jornalista,repórter,apresentador de tv,locutor de rádio,youtuber,programador,designer,maquiador,cabeleireiro,manicure,tatuador,dj,maestro,baterista,violinista,bailarina,escultor,arqueólogo,paleontólogo,astrônomo,cirurgião,parteira,babá,bibliotecário,rei,rainha,presidente,prefeito,padre,freira,oftalmologista,pediatra,cardiologista,radiologista,fisioterapeuta,fonoaudiólogo,socorrista,motorista de ambulância,agente de saúde,obstetra,anestesista,acupunturista,massagista,dermatologista,personal trainer,professor de natação,professor de música,diretor de escola,inspetor de escola,merendeira,estagiário,secretária,recepcionista,gerente,chefe,contador,bancário,economista,corretor de imóveis,corretor de seguros,leiloeiro,cobrador de ônibus,motoboy,motorista de aplicativo,maquinista,piloto de fórmula 1,piloto de helicóptero,controlador de voo,aeromoça,agente de viagens,guia turístico,recepcionista de hotel,camareira,mordomo,governanta,sushiman,pizzaiolo,churrasqueiro,sorveteiro,pipoqueiro,vendedor de picolé,baiana do acarajé,barista,sommelier,degustador,peixeiro,florista,jornaleiro,camelô,frentista,borracheiro,lavador de carros,manobrista,flanelinha,funileiro,soldador,metalúrgico,operário,mineiro,garimpeiro,lenhador,serralheiro,vidraceiro,gesseiro,azulejista,limpador de janelas,limpador de piscina,dedetizador,chaveiro,relojoeiro,joalheiro,ourives,tapeceiro,oleiro,artesão,estilista,modelo,tosador,adestrador de cães,passeador de cães,domador,peão de rodeio,ordenhador,seringueiro,lavrador,biólogo,químico,físico,matemático,geólogo,meteorologista,oceanógrafo,botânico,historiador,geógrafo,sociólogo,filósofo,tradutor,intérprete de libras,editor de vídeo,cinegrafista,roteirista,dublador,dublê,humorista,comediante de stand-up,ventríloquo,equilibrista,trapezista,malabarista,mímico,contorcionista,engolidor de espadas,animador de festa,cerimonialista,guitarrista,pianista,flautista,saxofonista,rapper,compositor,cartunista,ilustrador,grafiteiro,restaurador de arte,curador de museu,streamer,influenciador digital,técnico de informática,instalador de internet,desenvolvedor de jogos,delegado,perito criminal,carcereiro,espião,guarda-costas,guarda florestal,general,paraquedista,bandeirinha de futebol,gandula,técnico de futebol,narrador esportivo,comentarista,nadador,surfista,skatista,ginasta,boxeador,maratonista,senador,vereador,diplomata,papa,bispo,rabino,coveiro,cartomante,astrólogo,ferreiro,arqueiro,gladiador,samurai',
+  'Lugares':'praia,escola,hospital,castelo,igreja,farol,aeroporto,biblioteca,cinema,fazenda,floresta,deserto,ilha,montanha,vulcão,caverna,zoológico,parque,circo,museu,estádio,piscina,supermercado,padaria,ponte,cachoeira,acampamento,shopping,prisão,cemitério,restaurante,lanchonete,sorveteria,pizzaria,açougue,farmácia,banco,correios,delegacia,quartel de bombeiros,prefeitura,tribunal,universidade,creche,academia,salão de beleza,barbearia,lavanderia,posto de gasolina,oficina,estacionamento,rodoviária,estação de trem,porto,marina,cais,feira,mercado,loja de brinquedos,livraria,teatro,boate,parque de diversões,montanha-russa,roda-gigante,aquário,planetário,observatório,jardim botânico,horta,quintal,varanda,cozinha,banheiro,quarto,sala,sótão,porão,garagem,elevador,escadaria,telhado,chaminé,torre,arranha-céu,pirâmide,templo,mesquita,palácio,mansão,cabana,iglu,tenda,fazenda de gado,celeiro,moinho,poço,lago,pântano,mangue,selva,savana,geleira,polo norte,espaço sideral,fundo do mar,naufrágio,labirinto,ponte suspensa,túnel,rodovia,cruzamento,semáforo,ponto de ônibus,calçada,praça,chafariz,estátua,monumento,cristo redentor,torre eiffel,catedral,convento,mosteiro,santuário,capela,sinagoga,cartório,laboratório,maternidade,consultório do dentista,pronto-socorro,hotel,pousada,albergue,resort,camping,chalé,sítio,casa de praia,casa na árvore,casa mal-assombrada,casa de bonecas,apartamento,condomínio,corredor,lareira,closet,lavabo,despensa,área de serviço,adega,escritório,sala de reunião,sala de aula,refeitório,cantina,pátio da escola,quadra de esportes,ginásio,vestiário,arquibancada,autódromo,pista de skate,pista de dança,pista de patinação,campo de futebol,campo de golfe,ringue de boxe,parque aquático,toboágua,playground,trem-fantasma,carrossel,fliperama,lan house,boliche,cassino,bar,cafeteria,churrascaria,pastelaria,food truck,praça de alimentação,buffet infantil,salão de festas,floricultura,pet shop,joalheria,ótica,loja de roupas,sapataria,papelaria,banca de jornal,ferro-velho,lotérica,camelódromo,armazém,fábrica,usina hidrelétrica,usina nuclear,plataforma de petróleo,refinaria,mina de carvão,pedreira,canteiro de obras,represa,aterro sanitário,estufa,pomar,vinhedo,plantação de milho,canavial,cafezal,curral,estábulo,galinheiro,chiqueiro,colmeia,formigueiro,ninho,aldeia indígena,quilombo,vila de pescadores,cidade fantasma,cidade grande,cidadezinha do interior,beco sem saída,rua de paralelepípedo,ladeira,viaduto,passarela,ciclovia,pedágio,rotatória,trilho do trem,plataforma do metrô,sala de embarque,pista de pouso,torre de controle,hangar,base militar,trincheira,bunker,forte,muralha,torre de vigia,masmorra,calabouço,sala do trono,coliseu,ruínas,sítio arqueológico,esfinge,stonehenge,torre de pisa,big ben,estátua da liberdade,taj mahal,muralha da china,machu picchu,monte everest,pão de açúcar,maracanã,pelourinho,elevador lacerda,cataratas do iguaçu,lençóis maranhenses,avenida paulista,sambódromo,brasília,amazônia,sertão,pantanal,veneza,paris,egito,japão,antártida,hollywood,china,méxico,caribe,atlântida,estação de esqui,recife de coral,baía,cratera,gruta,cânion,ilha deserta,arquipélago,delta do rio,lua,marte,base lunar,caverna de gelo',
+  'Esportes e lazer':'futebol,basquete,vôlei,tênis,natação,surfe,skate,ciclismo,boxe,judô,golfe,xadrez,boliche,pescaria,corrida,esqui,patinação,ginástica,caratê,pingue-pongue,dardos,pipa,videogame,baralho,quebra-cabeça,ioga,mergulho,escalada,caiaque,hipismo,handebol,futsal,futebol americano,beisebol,rúgbi,hóquei,críquete,badminton,squash,polo aquático,remo,vela,windsurfe,kitesurfe,paraquedismo,asa-delta,parapente,bungee jump,rapel,trilha,acampamento,motocross,fórmula 1,kart,arco e flecha,tiro ao alvo,esgrima,levantamento de peso,arremesso de peso,salto com vara,salto em distância,maratona,triatlo,capoeira,jiu-jitsu,taekwondo,sumô,luta livre,mma,patins,bmx,frescobol,bocha,sinuca,pebolim,dominó,dama,bingo,dados,amarelinha,pega-pega,esconde-esconde,cabra-cega,pular corda,bolinha de gude,karaokê,piquenique,dança de salão,balé,zumba,pilates,musculação,spinning,hidroginástica,pesca submarina,observar pássaros,jardinagem,tricô,fotografia,colecionar figurinhas,montar lego,ler gibi,jogo de tabuleiro,banco imobiliário,cubo mágico,pique-bandeira,queimada,vôlei de praia,vôlei sentado,futebol de areia,futevôlei,futebol de botão,futebol de cegos,padel,beach tennis,nado sincronizado,salto ornamental,nado borboleta,maratona aquática,bodyboard,stand up paddle,esqui aquático,wakeboard,rafting,canoagem,regata,boia cross,tirolesa,slackline,base jump,wingsuit,voo de balão,snowboard,trenó,bobsled,curling,patinação no gelo,patinação artística,corrida com barreiras,corrida de revezamento,cem metros rasos,marcha atlética,salto triplo,salto em altura,lançamento de dardo,lançamento de disco,lançamento de martelo,corrida de saco,corrida do ovo na colher,corrida de rua,corrida de orientação,cabo de guerra,barra fixa,cavalo com alças,trave de equilíbrio,cama elástica,cambalhota,estrelinha,ginástica rítmica,ginástica com fita,crossfit,abdominal,flexão de braço,agachamento,alongamento,supino,kickboxing,muay thai,aikidô,kung fu,krav maga,luta greco-romana,queda de braço,rodeio,vaquejada,polo a cavalo,corrida de cavalos,corrida de carros,rali,arrancada,stock car,mountain bike,downhill,paintball,airsoft,laser tag,lacrosse,softbol,frisbee,peteca,pesca no gelo,pesca esportiva,caça ao tesouro,parkour,espeleologia,trekking,mochilão,fogueira com violão,observar estrelas,soltar pipa,batalha naval,jogo da velha,forca,gamão,truco,paciência,pôquer,resta um,jogo da memória,detetive,imagem e ação,mímica,stop,dança das cadeiras,morto-vivo,batata quente,passa anel,telefone sem fio,estátua,elefantinho colorido,siga o mestre,pular elástico,pula-sela,carrinho de rolimã,cinco marias,bater figurinha,castelo de areia,guerra de travesseiro,guerra de bola de neve,guerra de balão de água,pular na poça,balanço,escorregador,gangorra,gira-gira,trepa-trepa,tanque de areia,piscina de bolinhas,pula-pula,carrinho bate-bate,pau de sebo,touro mecânico,sauna,massagem,spa,dormir na rede,banho de sol,banho de mar,banho de cachoeira,maratona de séries,ir ao cinema,ir ao teatro,ir ao show,pintura em tela,cerâmica,origami,crochê,bordado,marcenaria,aeromodelismo,ferromodelismo,autorama,montar miniaturas,colecionar selos,colecionar moedas,palavras cruzadas,caça-palavras,sudoku,sete erros,ligue os pontos,livro de colorir,degustação de vinhos,passear com o cachorro,medalha de ouro,pódio,cartão vermelho,pênalti,escanteio,gol contra,gol de bicicleta,cesta de três,torcida organizada',
+  'Transportes':'carro,ônibus,bicicleta,moto,avião,helicóptero,navio,barco,trem,metrô,foguete,submarino,caminhão,ambulância,trator,táxi,patinete,balão de ar quente,disco voador,canoa,carroça,teleférico,jet ski,van,lancha,limusine,conversível,jipe,quadriciclo,triciclo,monociclo,hoverboard,segway,bonde,trem-bala,maria-fumaça,vagão,locomotiva,caminhão de bombeiros,viatura,caminhão de lixo,betoneira,guindaste,escavadeira,empilhadeira,rolo compressor,carro de corrida,kart,buggy,motorhome,trailer,carro-forte,ônibus escolar,ônibus de dois andares,micro-ônibus,riquixá,charrete,carruagem,trenó,trenó puxado por cães,jangada,veleiro,iate,transatlântico,cruzeiro,balsa,rebocador,petroleiro,porta-aviões,hidroavião,planador,dirigível,jatinho,caça,avião de papel,ônibus espacial,estação espacial,nave espacial,módulo lunar,paraquedas,elevador,escada rolante,patins,bicicleta tandem,bicicleta elétrica,lambreta,mototáxi,carro elétrico,tapete voador,vassoura voadora,fusca,kombi,picape,sedã,carro esporte,carro antigo,carro de boi,carro alegórico,carro de som,carro de golfe,carrinho de supermercado,carrinho de bebê,carrinho de pipoca,carrinho de sorvete,carro funerário,carro guincho,carro atolado,caminhão-pipa,caminhão-tanque,caminhão-baú,caminhão cegonha,caminhão de mudança,caminhão de sorvete,caçamba,carreta,pau de arara,moto com sidecar,moto de trilha,scooter,triciclo de bebê,bicicleta com rodinhas,bicicleta de carga,bicicleta aquática,bicicleta antiga,bicicletário,ônibus lotado,ônibus de viagem,ônibus sanfonado,ônibus de turismo,vlt,monotrilho,trem de carga,trem fantasma,trenzinho da alegria,funicular,helicóptero de resgate,avião de guerra,avião supersônico,ultraleve,teco-teco,jet pack,sonda espacial,rover de marte,cápsula espacial,bote salva-vidas,bote inflável,barco a remo,barco a vapor,barco pesqueiro,barco de papel,barco viking,barco dragão,caravela,navio cargueiro,navio de guerra,navio pirata,navio quebra-gelo,catamarã,escuna,gôndola,caiaque duplo,pedalinho,prancha,aerobarco,hovercraft,tanque de guerra,carro blindado,colheitadeira,retroescavadeira,motoniveladora,carrinho de rolimã,carrinho de mão,burro de carga,diligência,biga romana,liteira,moto de neve,esquis,patins de gelo,longboard,pogobol,pernas de pau,elevador panorâmico,guindaste de porto,teleférico de esqui,carona,engarrafamento,pneu furado,volante,roda,retrovisor,cinto de segurança,placa de pare,bomba de gasolina,farol de carro,buzina,capô,porta-malas,escapamento,pedal,guidão,hélice,asa de avião,trem de pouso,cabine do piloto,vela de barco,leme,trilhos,bilhete de metrô,catraca,faixa de pedestres,placa de carro,radar de velocidade,para-brisa,para-choque,limpador de para-brisa,cadeirinha de bebê,teletransporte,máquina do tempo,delorean,batmóvel,carro voador',
+  'Natureza e clima':"sol,lua,estrela,nuvem,chuva,arco-íris,raio,neve,tornado,árvore,flor,folha,cacto,cogumelo,grama,rio,mar,onda,pedra,fogo,terremoto,planeta,cometa,eclipse,palmeira,girassol,rosa,gelo,areia,vento,tempestade,trovão,relâmpago,granizo,garoa,neblina,orvalho,geada,furacão,tsunami,enchente,seca,avalanche,deslizamento,vulcão em erupção,lava,gêiser,fonte termal,aurora boreal,pôr do sol,nascer do sol,lua minguante,meia-lua,céu estrelado,via láctea,constelação,meteoro,galáxia,buraco negro,saturno,terra,marte,montanha nevada,colina,vale,planície,penhasco,duna,oásis,lagoa,riacho,cachoeira,correnteza,maré,coral,alga,musgo,samambaia,bambu,pinheiro,carvalho,ipê,bonsai,raiz,tronco,galho,semente,broto,espinho,pétala,tulipa,margarida,orquídea,lírio,vitória-régia,trevo de quatro folhas,dente-de-leão,folhas de outono,poça de lama,floco de neve,boneco de neve,arco-íris duplo,nuvem de chuva,ventania,redemoinho,fogueira,fumaça,cinzas,cristal,diamante,ouro,carvão,chuvisco,chuva de meteoros,chuva com sol,nevasca,brisa,ciclone,tromba-d'água,tempestade de areia,tempestade de raios,céu nublado,céu azul,dia ensolarado,noite de lua cheia,primavera,verão,outono,inverno,onda de calor,frente fria,solo rachado,enxurrada,rio transbordando,queda-d'água,nascente,igarapé,foz,margem do rio,ilha,península,golfo,enseada,fiorde,restinga,praia de pedra,onda gigante,ressaca do mar,maré baixa,maré alta,espuma do mar,concha,areia movediça,recife,anêmona,iceberg,pingente de gelo,estalactite,estalagmite,caverna,cratera,cume,serra,cordilheira,chapada,morro,desfiladeiro,barranco,barro,argila,seixo,fóssil,âmbar,esmeralda,rubi,safira,ametista,quartzo,pepita de ouro,prata,petróleo,enxofre,magma,cinza vulcânica,vulcão adormecido,rachadura no chão,cerrado,caatinga,pampa,mata atlântica,floresta tropical,floresta de pinheiros,tundra,campo de flores,campo de trigo,gramado,arbusto,cerca viva,trepadeira,cipó,coqueiro,mandacaru,xique-xique,araucária,jequitibá,seringueira,baobá,eucalipto,jacarandá,pau-brasil,salgueiro-chorão,cerejeira em flor,oliveira,árvore seca,árvore caída,toco de árvore,casca de árvore,copa da árvore,seiva,resina,pinha,bolota,espiga,caule,pólen,néctar,botão de flor,buquê de flores,coroa de flores,violeta,hortênsia,hibisco,lavanda,jasmim,copo-de-leite,crisântemo,cravo,bromélia,begônia,azaleia,papoula,antúrio,flor de lótus,flor de maracujá,planta carnívora,suculenta,espada-de-são-jorge,costela-de-adão,líquen,fungo,mofo,ninho de passarinho,teia de aranha,formigueiro,colmeia,casulo,pegada na areia,pegada na lama,rastro de cobra,eco,sombra,reflexo na água,miragem,luar,raio de sol,mercúrio,vênus,júpiter,urano,netuno,plutão,sistema solar,anéis de saturno,cinturão de asteroides,estrela cadente,cruzeiro do sul,três marias,supernova,nebulosa,eclipse lunar,eclipse solar,superlua,lua crescente,big bang,atmosfera,camada de ozônio,aquecimento global,poluição,desmatamento,queimada na floresta,reciclagem,reflorestamento,adubo,compostagem,horizonte,cachoeira congelada",
+  'Corpo humano':'olho,nariz,boca,orelha,mão,pé,dente,cabelo,coração,cérebro,osso,joelho,cotovelo,barba,bigode,umbigo,língua,unha,costas,ombro,dedo,sobrancelha,bochecha,queixo,pescoço,testa,cílios,pálpebra,pupila,narina,lábio,gengiva,dente de leite,garganta,nuca,peito,barriga,cintura,quadril,bumbum,coxa,canela,panturrilha,tornozelo,calcanhar,dedão,mindinho,polegar,palma da mão,punho,pulso,braço,antebraço,bíceps,músculo,pele,sarda,pinta,ruga,cicatriz,espinha,careca,trança,rabo de cavalo,franja,cachos,topete,pulmão,estômago,fígado,rim,intestino,veia,sangue,esqueleto,crânio,costela,coluna,impressão digital,lágrima,suor,soluço,arrepio,bocejo,piscadela,sorriso,careta,cócegas,ronco,tosse,febre,curativo,gesso,muleta,cadeira de rodas,óculos escuros,aparelho nos dentes,dentadura,tatuagem,piercing,rosto,cabeça,mandíbula,céu da boca,dente canino,dente do siso,dente molar,dente quebrado,dente de ouro,língua para fora,amígdalas,úvula,traqueia,esôfago,diafragma,pâncreas,baço,bexiga,apêndice,intestino grosso,intestino delgado,artéria,célula,neurônio,glóbulo vermelho,dna,cromossomo,tendão,cartilagem,articulação,medula,vértebra,omoplata,clavícula,fêmur,tíbia,úmero,tímpano,lóbulo da orelha,cera de ouvido,íris,olho roxo,olho fechado,olho vesgo,olheira,sobrancelha levantada,monocelha,nariz escorrendo,nariz entupido,meleca,covinha,pomo de adão,papada,pé de galinha,verruga,calo,bolha,arranhão,galo na cabeça,hematoma,picada de mosquito,queimadura de sol,bronzeado,marca de biquíni,alergia,coceira,catapora,caspa,cabelo cacheado,cabelo liso,cabelo crespo,cabelo arrepiado,cabelo comprido,cabelo curto,cabelo branco,black power,moicano,coque,maria-chiquinha,dreadlocks,cabelo tigelinha,cavanhaque,costeleta,barba comprida,bigode enrolado,axila,joelho ralado,dedo anelar,dedo indicador,dedo médio,dedo quebrado,unha comprida,unha pintada,unha encravada,mão aberta,mão fechada,joinha,dedos cruzados,sinal de paz,figa,sola do pé,pegada,pé chato,chulé,barriga tanquinho,barriga de grávida,barriga de chope,cólica,dor de barriga,dor de cabeça,dor de dente,dor nas costas,torcicolo,tornozelo torcido,perna quebrada,perna,perna mecânica,braço forte,braços cruzados,braço engessado,colar cervical,marca-passo,cirurgia,transplante,transfusão de sangue,exame de sangue,raio-x,ultrassom,vacina,termômetro na boca,batimento cardíaco,pressão alta,digestão,arroto,pum,xixi,vômito,enjoo,tontura,desmaio,insônia,sonambulismo,cãibra,formigamento,gargalhada,biquinho,mordida,beijo,abraço,cafuné,gêmeos,bebê,idoso,lentes de contato,aparelho auditivo,tapa-olho,prótese',
+  'Ações':'dormir,correr,pular,nadar,cantar,dançar,chorar,rir,comer,beber,ler,escrever,dirigir,voar,cozinhar,pescar,pintar,abraçar,beijar,espirrar,bocejar,tropeçar,cair,gritar,assobiar,varrer,fotografar,mergulhar,escalar,empurrar,andar,engatinhar,girar,rolar,deslizar,patinar,remar,surfar,esquiar,chutar,arremessar,pegar,soltar,puxar,levantar,carregar,abrir,fechar,trancar,bater na porta,tocar campainha,ligar,desligar,digitar,desenhar,recortar,colar,dobrar,costurar,tricotar,lavar,secar,passar roupa,arrumar a cama,limpar,regar,plantar,colher,cavar,construir,consertar,martelar,serrar,pintar parede,tirar foto,gravar vídeo,assistir tv,jogar videogame,ouvir música,tocar violão,aplaudir,acenar,apontar,cumprimentar,piscar,sorrir,franzir a testa,coçar,tremer,suar,roncar,sonhar,acordar,espreguiçar,tomar banho,escovar os dentes,pentear,vestir,calçar,maquiar,mastigar,engolir,lamber,assoprar,soprar velas,cheirar,provar,cuspir,tossir,meditar,rezar,mentir,sussurrar,brigar,fugir,esconder,procurar,perder,ganhar,comemorar,brindar,viajar,acampar,pedalar,dar a mão,ajoelhar,aquecer,ensinar,estudar,contar,dividir,medir,pesar,misturar,bater bolo,assar,fritar,ferver,temperar,descascar,cortar,picar cebola,ralar queijo,servir,derramar,encher,esvaziar,quebrar,rasgar,amassar,embrulhar,desembrulhar,empacotar,amarrar,desamarrar,amarrar o cadarço,abotoar,trocar de roupa,trocar fralda,trocar lâmpada,trocar pneu,estender roupa,lavar louça,lavar as mãos,lavar o carro,passar aspirador,tirar o pó,tirar o lixo,arrumar a mala,pôr a mesa,acender vela,apagar o fogo,apagar a luz,tomar café,tomar remédio,tomar sol,tomar chuva,tomar sorvete,chupar bala,mascar chiclete,morder,beliscar,cutucar,empinar pipa,soltar bolha de sabão,encher balão,estourar balão,jogar bola,jogar cartas,jogar xadrez,fazer gol,defender pênalti,sacar,driblar,cair da bicicleta,andar a cavalo,andar de skate,andar na corda bamba,andar na ponta dos pés,andar de mãos dadas,pular muro,pular de paraquedas,plantar bananeira,dar cambalhota,equilibrar,balançar,escorregar,rastejar,marchar,desfilar,sentar,deitar,agachar,levantar a mão,subir escada,esperar,esperar ônibus,fazer fila,perder o ônibus,pedir carona,estacionar,frear,buzinar,atravessar a rua,atender o telefone,mandar mensagem,mandar áudio,assinar,apagar,carimbar,imprimir,pesquisar,programar,tirar selfie,atuar,apresentar,discursar,entrevistar,votar,vender,comprar,pagar,contar dinheiro,pechinchar,emprestar,roubar,prender,investigar,espionar,seguir,perseguir,assustar,levar susto,proteger,salvar,resgatar,curar,vacinar,examinar,ordenhar,tosquiar,pastorear,adestrar,alimentar,dar banho no cachorro,fazer carinho,fazer cócegas,fazer careta,fazer silêncio,fazer mágica,fazer malabarismo,fazer flexão,fazer compras,fazer as pazes,namorar,pedir em casamento,casar,dançar valsa,dançar quadrilha,dançar frevo,sambar,batucar,tocar piano,tocar bateria,reger,afinar,desafinar,imitar,contar piada,contar segredo,contar história,fofocar,reclamar,gaguejar,pensar,ter uma ideia,esquecer,lembrar,imaginar,escolher,adivinhar,torcer,empatar,desistir,cochilar,cair da cama,ter pesadelo,perder a chave,bater a cabeça,queimar a língua,furar o dedo,pisar no chiclete,boiar,afogar,naufragar,navegar,decolar,pousar,flutuar,desaparecer,transformar,congelar,derreter,explodir',
+  'Música':'violão,guitarra,piano,bateria,flauta,violino,trompete,saxofone,pandeiro,microfone,sanfona,harpa,tambor,ukulele,fone de ouvido,caixa de som,maracas,gaita,triângulo,cavaquinho,contrabaixo,baixo,teclado,órgão,clarinete,oboé,fagote,tuba,trombone,trompa,corneta,berimbau,cuíca,agogô,surdo,tamborim,reco-reco,atabaque,xilofone,marimba,sino,castanholas,gongo,banjo,bandolim,viola caipira,violoncelo,cítara,didgeridoo,gaita de foles,flauta doce,apito,palheta,partitura,nota musical,clave de sol,metrônomo,amplificador,pedal de guitarra,mesa de som,toca-discos,disco de vinil,fita cassete,cd,rádio,walkman,karaokê,coral,orquestra,banda,show,palco,plateia,maestro,batuta,dj,rapper,rock,samba,forró,funk,sertanejo,ópera,balé,carnaval,escola de samba,trio elétrico,festival,ensaio,afinador,estúdio de gravação,videoclipe,serenata,lira,violão de doze cordas,guitarra de dois braços,air guitar,capotraste,correia de guitarra,corda arrebentada,braço do violão,arco de violino,rabeca,alaúde,balalaica,sitar,charango,berrante,flautim,flauta transversal,flauta de pã,ocarina,escaleta,vuvuzela,kazoo,bumbo,caixa de bateria,prato de bateria,chimbal,baqueta,pedal do bumbo,bongô,conga,zabumba,repique,chocalho,ganzá,caxixi,afoxé,pau de chuva,carrilhão,sino tubular,tímpanos,cajón,caixa de fósforo,palmas,assobio,estalar os dedos,beatbox,sintetizador,bateria eletrônica,piano de cauda,piano de brinquedo,pianola,tecla de piano,realejo,caixinha de música,vitrola,gramofone,jukebox,ipod,discman,toca-fitas,playlist,estante de partitura,pedestal de microfone,clave de fá,colcheia,sustenido,pausa,pentagrama,dó ré mi,solo de guitarra,refrão,letra de música,cantora,vocalista,dupla sertaneja,dueto,quarteto de cordas,boy band,banda de garagem,banda marcial,fanfarra,passista,bloco de rua,roda de samba,roda de capoeira,roda de viola,frevo,axé,pagode,bossa nova,mpb,baião,maracatu,carimbó,lambada,piseiro,rap,hip-hop,reggae,reggaeton,salsa,tango,flamenco,bolero,valsa,jazz,blues,country,gospel,música clássica,música eletrônica,heavy metal,punk,k-pop,canção de ninar,parabéns pra você,hino nacional,marchinha de carnaval,cantiga de roda,trilha sonora,rodinha punk,bis,autógrafo,camarim,ingresso de show,turnê,disco de ouro,globo de espelhos,máquina de fumaça,luz de palco,rave,balada,show de talentos,flash mob,cantar no chuveiro,aula de música,canto lírico,soprano,tenor,músico de rua,quebrar a guitarra',
+  'Roupas e acessórios':'camiseta,calça,vestido,saia,chapéu,boné,sapato,meia,luva,cachecol,gravata,cinto,biquíni,pijama,casaco,botas,chinelo,brinco,colar,pulseira,bolsa,máscara,capacete,avental,blusa,camisa,regata,moletom,jaqueta,blazer,terno,smoking,colete,suéter,cardigã,macacão,jardineira,shorts,bermuda,legging,jeans,saia longa,minissaia,vestido de noiva,roupão,camisola,cueca,calcinha,sutiã,maiô,sunga,uniforme,fantasia,capa de chuva,poncho,quimono,turbante,boina,cartola,chapéu de palha,chapéu de cowboy,touca,gorro,tiara,laço,presilha,elástico de cabelo,peruca,óculos de sol,relógio de pulso,anel de noivado,aliança,broche,abotoaduras,suspensório,gravata-borboleta,lenço,echarpe,meia-calça,tênis,sandália,salto alto,mocassim,galocha,pantufa,chuteira,mochila escolar,pochete,mala de viagem,carteira,leque,luvas de boxe,joelheira,caneleira,máscara de mergulho,nadadeira,óculos de natação,coroa,colar de pérolas,camisa polo,camisa social,camisa xadrez,camisa listrada,camisa de time,camiseta rasgada,blusa de alcinha,blusa de lã,gola alta,cropped,top,corpete,espartilho,túnica,toga,kilt,saia rodada,saia de bailarina,saia lápis,calça boca de sino,calça rasgada,calça de moletom,calça cargo,vestido de festa,vestido longo,vestido de bolinhas,vestido de prenda,vestido de princesa,fraque,terno e gravata,jaqueta de couro,jaqueta jeans,casaco de pele,corta-vento,colete salva-vidas,colete à prova de balas,sobretudo,xale,capuz,bombacha,gibão de couro,chapéu de couro,roupa de palhaço,roupa de astronauta,roupa de mergulho,roupa de bebê,roupa de banho,roupa de ginástica,roupa de super-herói,uniforme escolar,uniforme de futebol,jaleco,beca,batina,hábito de freira,burca,véu,véu de noiva,grinalda,quipá,sombrero,chapéu panamá,chapéu-coco,chapéu de cozinheiro,chapéu de marinheiro,chapéu de aniversário,chapéu de pirata,viseira,boné para trás,bandana,faixa de cabelo,touca de natação,touca de banho,touca de dormir,protetor de orelha,grampo de cabelo,piranha de cabelo,tamanco,rasteirinha,plataforma,sapatilha,sapatilha de balé,sapato de palhaço,sapato social,bota de chuva,bota de cowboy,coturno,tênis de corrida,tênis de rodinha,alpargata,cadarço,palmilha,sola do sapato,meia furada,meia até o joelho,polaina,luva sem dedos,luva de goleiro,luva de couro,munhequeira,cotoveleira,tornozeleira,anel de diamante,anel de caveira,piercing no nariz,colar de contas,gargantilha,corrente de ouro,medalhão,pingente,pulseira da amizade,relógio de bolso,relógio digital,monóculo,óculos de grau,óculos redondos,óculos 3d,óculos de sol espelhados,bolsa de praia,bolsa a tiracolo,necessaire,porta-moedas,guarda-sol,crachá,distintivo,bóton,gravata torta,cinto de cowboy,fivela,bolso,bolso furado,botão,zíper,zíper aberto,manga comprida,colarinho,etiqueta,remendo,lantejoula,renda,bordado,estampa de oncinha,bolinhas,listras,roupa amassada,roupa no varal,provador,manequim,vitrine,avental de cozinha,babador,pijama de bichinho,fantasia de fantasma,asas de anjo,dentes de vampiro,nariz de palhaço,peruca colorida,mochila de rodinhas,saia de havaiana,colar havaiano,armadura de cavaleiro,cocar',
+  'Tecnologia':'computador,celular,teclado,mouse,robô,impressora,câmera,drone,satélite,carregador,pendrive,tablet,antena,wi-fi,e-mail,senha,lixeira,bateria,notebook,monitor,tela touch,smartwatch,caixa de som bluetooth,microfone,webcam,videogame,console,joystick,óculos de realidade virtual,impressora 3d,scanner,roteador,cabo usb,tomada,extensão,pilha,power bank,placa de vídeo,processador,memória ram,hd externo,nuvem,servidor,código,aplicativo,site,navegador,rede social,curtida,emoji,selfie,videochamada,mensagem de texto,notificação,bug,vírus de computador,hacker,qr code,código de barras,gps,radar,smart tv,assistente de voz,inteligência artificial,robô aspirador,carro elétrico,patinete elétrico,painel solar,turbina eólica,bateria de carro,lâmpada de led,laser,holograma,foguete,estação espacial,telescópio espacial,calculadora,máquina de escrever,telefone fixo,orelhão,pager,disquete,fita vhs,televisão de tubo,antena parabólica,teclado gamer,cadeira gamer,streaming,podcast,download,upload,tela azul,tela rachada,tela de bloqueio,barra de pesquisa,cursor do mouse,área de trabalho,pasta de arquivos,arquivo compactado,copiar e colar,desfazer,print da tela,spam,captcha,cookie da internet,janela anônima,aba do navegador,página não encontrada,reconhecimento facial,leitor de digital,antivírus,backup,cabo de rede,torre de celular,modo avião,bateria acabando,carregador sem fio,fio enrolado,adaptador de tomada,gabinete,placa-mãe,mousepad,mouse sem fio,caneta digital,mesa digitalizadora,leitor de livro digital,caixa eletrônico,maquininha de cartão,pix,catraca eletrônica,urna eletrônica,cartão de memória,capinha de celular,película de celular,pau de selfie,tripé,câmera de segurança,câmera instantânea,câmera de ação,porteiro eletrônico,campainha com câmera,fechadura digital,portão automático,cerca elétrica,lâmpada inteligente,ar-condicionado,panela elétrica,air fryer,robô de cozinha,robô industrial,braço robótico,cachorro-robô,ciborgue,exoesqueleto,realidade aumentada,metaverso,avatar,chatbot,deepfake,filtro de foto,figurinha de mensagem,gif animado,meme,corrente de família,vídeo viral,canal de vídeos,botão de inscrever,sininho de notificação,compartilhar,hashtag,arroba,transmissão ao vivo,grupo da família,visto por último,áudio de cinco minutos,ligação perdida,chamada em espera,caixa postal,trote,cabine telefônica,telefone de disco,telefone de latinha,fax,telégrafo,código morse,walkie-talkie,rádio de pilha,rádio do carro,som automotivo,videocassete,locadora de vídeo,dvd,blu-ray,projetor,tela de cinema,home theater,bombril na antena,cartucho de videogame,fliperama,game boy,videogame portátil,volante de videogame,tapete de dança,pinball,tamagotchi,pac-man,tetris,jogo da cobrinha,campo minado,pixel,game over,vida extra,chefão da fase,save do jogo,cronômetro,calculadora solar,balança digital,termômetro digital,medidor de pressão,aparelho de raio-x,ressonância magnética,estação de carregamento,drone de entrega,sonda espacial,rover de marte,lixo espacial,antena de rádio,torre de transmissão,poste de luz,fios elétricos,para-raios,usina solar,gerador,disjuntor,fusível,curto-circuito,máquina a vapor,engrenagem,alavanca,polia,copiadora,triturador de papel,planilha,gráfico,apresentação de slides,banco de dados,algoritmo,código binário,atualização do sistema,reiniciar,internet caiu,ctrl alt del,botão de ligar,chuveiro elétrico,secador de mãos,torneira automática,porta automática,máquina de refrigerante,máquina de pelúcia',
+  'Fantasia e festas':'dragão,fada,unicórnio,fantasma,bruxa,vampiro,zumbi,sereia,alienígena,monstro,mago,princesa,cavaleiro,ninja,super-herói,abóbora de halloween,papai noel,boneco de neve,coelho da páscoa,fogos de artifício,bolo de aniversário,árvore de natal,carnaval,tesouro,varinha mágica,elfo,anão,gigante,ogro,troll,gnomo,duende,saci,curupira,mula sem cabeça,boto,iara,lobisomem,múmia,frankenstein,caveira,caldeirão,poção mágica,livro de feitiços,bola de cristal,chapéu de bruxa,vassoura de bruxa,gato preto,teia de aranha,castelo assombrado,pirata,navio pirata,mapa do tesouro,baú do tesouro,gênio da lâmpada,tapete voador,fênix,grifo,pégaso,centauro,minotauro,hidra,kraken,cavalo alado,espada mágica,escudo,armadura,trono,rei,rainha,príncipe,bobo da corte,máscara de carnaval,confete,serpentina,fantasia de carnaval,festa junina,fogueira de são joão,quadrilha,bandeirinhas,balão de festa,chapéu de festa,língua de sogra,piñata,vela de aniversário,convite,presente embrulhado,amigo secreto,ceia de natal,peru de natal,renas,trenó do papai noel,meia de natal,guirlanda,pisca-pisca,estrela de natal,presépio,réveillon,contagem regressiva,champanhe,ovo de páscoa,halloween,doces ou travessuras,casamento,bolo de três andares,buquê,noivos,formatura,diploma,chá de bebê,fada madrinha,fada do dente,sapatinho de cristal,carruagem de abóbora,sapo príncipe,bela adormecida,branca de neve,sete anões,maçã envenenada,espelho mágico,chapeuzinho vermelho,lobo mau,três porquinhos,joão e maria,casa de doces,joão e o pé de feijão,galinha dos ovos de ouro,rapunzel,torre da rapunzel,cinderela,pinóquio,peter pan,sininho,capitão gancho,crocodilo com relógio,chapeleiro maluco,gato de botas,patinho feio,pequena sereia,soldadinho de chumbo,flautista mágico,ali babá,aladim,robin hood,rei arthur,excalibur,merlin,dom quixote,boitatá,caipora,negrinho do pastoreio,loira do banheiro,bicho-papão,homem do saco,chupa-cabra,pé-grande,monstro do lago ness,homem das neves,medusa,ciclope,esfinge,cérbero,cavalo de troia,zeus,poseidon,hades,hércules,cupido,tridente,raio de zeus,odin,valquíria,viking,anjo,anjo da guarda,diabinho,gárgula,espantalho,cavaleiro sem cabeça,morte com foice,lápide,caixão,drácula,noiva cadáver,zumbi saindo da terra,mão saindo do túmulo,olho gigante,abdução,homenzinho verde,robô gigante,dragão chinês,dragão de três cabeças,ovo de dragão,dragão cuspindo fogo,princesa na torre,rainha má,coroação,castelo de gelo,castelo nas nuvens,ilha do tesouro,papagaio de pirata,perna de pau,gancho de pirata,bandeira de caveira,garrafa com mensagem,moeda de ouro,trevo da sorte,ferradura,pé de coelho,estrela cadente,cartola de mágico,coelho na cartola,pomba do mágico,truque de cartas,mulher serrada ao meio,anel mágico,amuleto,cajado,pergaminho,portal mágico,capa da invisibilidade,vassoura de quadribol,bola de fogo,raio congelante,superforça,visão de raio-x,capa de herói,máscara de herói,vilão,identidade secreta,esconderijo secreto,princesa guerreira,arqueira,orc,sereia no rochedo,soprar as velinhas,festa surpresa,festa à fantasia,festa na piscina,festa do pijama,baile de máscaras,baile de debutante,valsa de quinze anos,mesa de doces,saquinho de lembrancinha,balão de gás hélio,balão com número,arco de balões,estourar confete,palhaço de festa,pintura de rosto,bolo na cara,brinde com champanhe,uva da sorte,roupa branca de ano-novo,pular sete ondas,papai noel na chaminé,papai noel de shopping,saco de presentes,carta para o papai noel,rena de nariz vermelho,bolas de natal,anjo no topo da árvore,biscoito de gengibre,casa de gengibre,bengala doce de natal,grinch,três reis magos,estrela de belém,manjedoura,natal na praia,caça aos ovos,cesta de páscoa,dia das mães,dia dos pais,dia dos namorados,dia das crianças,sete de setembro,desfile militar,desfile de carnaval,rei momo,rainha da bateria,colombina,pierrô,arlequim,boneco de olinda,bumba meu boi,trio elétrico,chapéu de palha caipira,casamento caipira,barraca do beijo,correio elegante,pescaria junina,pular fogueira,balão de são joão,maçã do amor,oktoberfest,dia dos mortos,ano-novo chinês,lanterna chinesa,jogar arroz nos noivos,jogar o buquê,cortar a gravata,lua de mel,bodas de ouro,batizado,chá de panela,chá revelação,despedida de solteiro,capelo para o alto,baile de formatura,tapete vermelho,balde de pipoca,churrasco de domingo'
 };
 const CATS = Object.keys(WORDS);
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
@@ -3029,7 +3029,9 @@ const Game = (()=>{
      só voltam quando todas as palavras das categorias escolhidas já tiverem saído */
   const SEEN_KEY='telao-rabisco-vistas';
   const seenList=()=>{ try{ const a=JSON.parse(localStorage.getItem(SEEN_KEY)||'[]'); return Array.isArray(a)?a.map(String):[] }catch{ return [] } };
-  const saveSeen=a=>{ try{ localStorage.setItem(SEEN_KEY,JSON.stringify(a.slice(-3000))) }catch{} };
+  const saveSeen=a=>{ try{ localStorage.setItem(SEEN_KEY,JSON.stringify(a.slice(-8000))) }catch{} };
+  /* todos guardam a palavra revelada: se outra pessoa abrir o próximo jogo, ela também não repete */
+  function viu(w){ const a=seenList(); if(a[a.length-1]!==w) saveSeen(a.filter(x=>x!==w).concat(w)) }
   function pickWords(n){
     const all=[...new Set(G.settings.cats.flatMap(c=>(WORDS[c]||'').split(',')).filter(Boolean))];
     let seen=seenList(); const S=new Set(seen);
@@ -3267,6 +3269,7 @@ const Game = (()=>{
         const was=V.phase;
         V={...V,...m,guessed:Array.isArray(m.guessed)?m.guessed.map(String):[],scores:m.scores||{},names:m.names||{},settings:m.settings||V.settings,hint:String(m.hint||''),word:m.word?String(m.word):'',turnPts:m.turnPts||{}};
         localEnds=Date.now()+(+m.left||0);
+        if(V.phase==='reveal'&&was!=='reveal'&&V.word) viu(V.word);
         if(V.phase==='choose'&&was!=='choose'){ myWord=''; if(V.drawer!==me.id) myChoices=null }
         if(V.phase!=='draw'&&V.phase!=='choose') { if(V.phase!=='reveal') myWord='' }
         if(was==='lobby'&&V.phase==='choose') openGame();
@@ -5683,7 +5686,8 @@ window.__tijolo=Tijolo;
 /* ================= Tá Sabendo?: perguntas por categoria (prefixo qz-) =================
    Quem comanda guarda a partida (H), sorteia, conta o tempo e só manda a resposta certa depois que todos responderam.
    Cada mudança vai para todos num retrato inteiro (qz-st), repetido a cada 2 s, e todas as telas desenham a partir dele. */
-/* pergunta|certa|errada|errada|errada; a ordem das alternativas é sorteada na hora */
+/* pergunta|certa|errada|errada|errada; a ordem das alternativas é sorteada na hora.
+   Pergunta nova entra sempre no fim da categoria: a posição é o código guardado em telao-quiz-vistas. */
 const QUIZ_BANCO={
 geo:`Qual é a capital da Austrália?|Camberra|Sydney|Melbourne|Perth
 Qual é o maior país do mundo em área?|Rússia|Canadá|China|Brasil
@@ -5744,7 +5748,94 @@ Em qual oceano fica Madagascar?|Índico|Atlântico|Pacífico|Ártico
 Qual é a maior ilha do mundo?|Groenlândia|Madagascar|Bornéu|Nova Guiné
 O deserto do Atacama fica principalmente em qual país?|Chile|México|Colômbia|Namíbia
 Dubai fica em qual país?|Emirados Árabes Unidos|Arábia Saudita|Catar|Kuwait
-Em que país fica a cidade de Barcelona?|Espanha|Portugal|Itália|França`,
+Em que país fica a cidade de Barcelona?|Espanha|Portugal|Itália|França
+Qual é a capital da Espanha?|Madri|Barcelona|Sevilha|Valência
+Qual é a capital da Alemanha?|Berlim|Munique|Frankfurt|Hamburgo
+Qual é a capital da Rússia?|Moscou|São Petersburgo|Kiev|Minsk
+Qual é a capital da China?|Pequim|Xangai|Hong Kong|Cantão
+Qual é a capital da Coreia do Sul?|Seul|Busan|Pyongyang|Tóquio
+Qual é a capital da Tailândia?|Bangkok|Phuket|Hanói|Manila
+Qual é a capital da Grécia?|Atenas|Salônica|Esparta|Corinto
+Qual é a capital da Suécia?|Estocolmo|Gotemburgo|Oslo|Helsinque
+Qual é a capital da Dinamarca?|Copenhague|Aarhus|Estocolmo|Amsterdã
+Qual é a capital da Finlândia?|Helsinque|Tallinn|Oslo|Riga
+Qual é a capital da Polônia?|Varsóvia|Cracóvia|Praga|Budapeste
+Qual é a capital da Hungria?|Budapeste|Bucareste|Viena|Praga
+Qual é a capital da Áustria?|Viena|Salzburgo|Berna|Munique
+Qual é a capital da Irlanda?|Dublin|Belfast|Cork|Edimburgo
+Qual é a capital da Escócia?|Edimburgo|Glasgow|Cardiff|Aberdeen
+Qual é a capital da Islândia?|Reykjavik|Oslo|Nuuk|Tallinn
+Qual é a capital do Uruguai?|Montevidéu|Punta del Este|Assunção|Colônia do Sacramento
+Qual é a capital do Paraguai?|Assunção|Ciudad del Este|Encarnación|La Paz
+Qual é a capital do Chile?|Santiago|Valparaíso|Antofagasta|Lima
+Qual é a capital do Peru?|Lima|Cusco|Arequipa|Quito
+Qual é a capital da Colômbia?|Bogotá|Medellín|Cáli|Cartagena
+Qual é a capital da Venezuela?|Caracas|Maracaibo|Bogotá|Valência
+Qual é a capital do Equador?|Quito|Guayaquil|Cuenca|Lima
+Qual é a capital de Cuba?|Havana|Santiago de Cuba|Varadero|San Juan
+Qual é a capital dos Estados Unidos?|Washington|Nova York|Los Angeles|Filadélfia
+Qual é a capital de Angola?|Luanda|Maputo|Benguela|Bissau
+Qual é a capital de Moçambique?|Maputo|Luanda|Beira|Praia
+Qual é a capital do Quênia?|Nairóbi|Mombaça|Kampala|Adis Abeba
+Qual é a capital do Rio Grande do Sul?|Porto Alegre|Caxias do Sul|Pelotas|Gramado
+Qual é a capital do Paraná?|Curitiba|Londrina|Maringá|Foz do Iguaçu
+Qual é a capital de Goiás?|Goiânia|Anápolis|Brasília|Caldas Novas
+Qual é a capital de Mato Grosso?|Cuiabá|Campo Grande|Várzea Grande|Rondonópolis
+Qual é a capital de Mato Grosso do Sul?|Campo Grande|Cuiabá|Dourados|Corumbá
+Qual é a capital do Pará?|Belém|Santarém|Manaus|Marabá
+Qual é a capital do Amapá?|Macapá|Boa Vista|Belém|Rio Branco
+Qual é a capital de Roraima?|Boa Vista|Macapá|Porto Velho|Palmas
+Qual é a capital do Piauí?|Teresina|Parnaíba|São Luís|Fortaleza
+Qual é a capital de Alagoas?|Maceió|Aracaju|Arapiraca|Recife
+Qual é a capital de Sergipe?|Aracaju|Maceió|Itabaiana|Salvador
+Qual é a única capital de estado brasileira cortada pela Linha do Equador?|Macapá|Belém|Manaus|Boa Vista
+Qual é a única capital do Nordeste que não fica no litoral?|Teresina|Aracaju|Maceió|João Pessoa
+Em que estado ficam os Lençóis Maranhenses?|Maranhão|Piauí|Ceará|Bahia
+Em que estado fica a cidade de Ouro Preto?|Minas Gerais|Bahia|Goiás|São Paulo
+Em que estado fica a cidade de Gramado?|Rio Grande do Sul|Santa Catarina|Paraná|São Paulo
+Em que estado fica a cidade de Bonito, famosa pelas águas cristalinas?|Mato Grosso do Sul|Mato Grosso|Goiás|Tocantins
+Em que estado fica o Jalapão?|Tocantins|Goiás|Bahia|Piauí
+Em que estado fica Porto de Galinhas?|Pernambuco|Alagoas|Bahia|Ceará
+Em que estado fica a Chapada dos Veadeiros?|Goiás|Bahia|Mato Grosso|Tocantins
+Qual rio é apelidado de Velho Chico?|São Francisco|Tietê|Paraná|Tocantins
+Qual rio corta a cidade de São Paulo e corre para o interior?|Tietê|Paraíba do Sul|Doce|São Francisco
+Quais rios formam o Encontro das Águas, perto de Manaus?|Negro e Solimões|Tapajós e Xingu|Madeira e Purus|Araguaia e Tocantins
+A usina de Itaipu é do Brasil e de qual outro país?|Paraguai|Argentina|Uruguai|Bolívia
+Qual é o estado mais populoso do Brasil?|São Paulo|Minas Gerais|Rio de Janeiro|Bahia
+Em quantas regiões o IBGE divide o Brasil?|5|4|6|7
+Qual destes estados fica na Região Norte?|Tocantins|Maranhão|Goiás|Piauí
+Qual é a cor do círculo no centro da bandeira do Brasil?|Azul|Branca|Verde|Amarela
+Qual é o lema escrito na bandeira do Brasil?|Ordem e Progresso|Independência ou Morte|Pátria Amada|Paz e União
+Qual é o maior país da América do Sul depois do Brasil?|Argentina|Peru|Colômbia|Bolívia
+Qual é o maior lago de água doce do mundo em área?|Lago Superior|Lago Vitória|Lago Baikal|Lago Titicaca
+Qual é o lago mais profundo do mundo?|Baikal|Titicaca|Vitória|Superior
+O Lago Titicaca fica entre quais países?|Peru e Bolívia|Chile e Argentina|Equador e Colômbia|Bolívia e Paraguai
+Qual é o monte mais alto da África?|Kilimanjaro|Monte Quênia|Monte Atlas|Monte Camarões
+Qual é a montanha mais alta das Américas?|Aconcágua|Denali|Chimborazo|Huascarán
+Em que país fica o Monte Fuji?|Japão|China|Coreia do Sul|Filipinas
+Em que país fica o vulcão Etna?|Itália|Grécia|Islândia|Turquia
+Em que país fica a cidade perdida de Petra?|Jordânia|Egito|Síria|Líbano
+Em que país fica o templo de Angkor Wat?|Camboja|Tailândia|Vietnã|Indonésia
+Em que cidade fica a Sagrada Família, de Gaudí?|Barcelona|Madri|Sevilha|Lisboa
+Em que cidade fica a Torre Eiffel?|Paris|Londres|Bruxelas|Lyon
+Em que cidade fica o relógio Big Ben?|Londres|Dublin|Edimburgo|Nova York
+Em que cidade fica a Estátua da Liberdade?|Nova York|Washington|Boston|Miami
+Em que país fica o Grand Canyon?|Estados Unidos|México|Canadá|Austrália
+Em que país fica a Grande Barreira de Coral?|Austrália|Indonésia|Filipinas|Nova Zelândia
+Qual cidade italiana é famosa pelos canais e pelas gôndolas?|Veneza|Florença|Milão|Turim
+A Ilha de Páscoa, com as estátuas moai, pertence a qual país?|Chile|Peru|Equador|Austrália
+As Ilhas Galápagos pertencem a qual país?|Equador|Chile|Peru|Colômbia
+O Havaí é um estado de qual país?|Estados Unidos|Japão|Austrália|Nova Zelândia
+Qual é a língua oficial da Áustria?|Alemão|Austríaco|Húngaro|Francês
+Que língua mais se fala na Argentina?|Espanhol|Português|Italiano|Inglês
+Qual é a moeda da Argentina?|Peso|Real|Sol|Guarani
+Qual é a moeda usada em Portugal?|Euro|Escudo|Libra|Real
+Qual é a moeda da Índia?|Rupia|Iene|Rial|Yuan
+Qual mar separa a Europa da África?|Mediterrâneo|Báltico|Negro|Cáspio
+Qual estreito separa a Espanha do Marrocos?|Gibraltar|Bering|Magalhães|Bósforo
+Qual é o oceano mais frio do planeta?|Ártico|Índico|Atlântico|Pacífico
+Qual animal aparece na bandeira do Sri Lanka?|Leão|Elefante|Tigre|Águia
+A cruz branca em fundo vermelho está na bandeira de qual país?|Suíça|Suécia|Finlândia|Inglaterra`,
 his:`Em que ano o Brasil declarou a independência?|1822|1808|1889|1500
 Quem foi o primeiro presidente do Brasil?|Deodoro da Fonseca|Floriano Peixoto|Getúlio Vargas|Prudente de Morais
 Quem assinou a Lei Áurea?|Princesa Isabel|Dom Pedro II|Dom Pedro I|José Bonifácio
@@ -5804,7 +5895,81 @@ Qual foi o primeiro produto explorado pelos portugueses no Brasil?|Pau-brasil|Ca
 Quem voou com o 14-Bis?|Santos Dumont|Bartolomeu de Gusmão|Augusto Severo|Barão de Mauá
 Em que cidade o 14-Bis voou em 1906?|Paris|Rio de Janeiro|Londres|Lisboa
 Joana d'Arc lutou por qual país?|França|Inglaterra|Espanha|Itália
-Em que cidade aconteceu a Revolta da Vacina, em 1904?|Rio de Janeiro|São Paulo|Salvador|Recife`,
+Em que cidade aconteceu a Revolta da Vacina, em 1904?|Rio de Janeiro|São Paulo|Salvador|Recife
+Quem escreveu a carta que contou ao rei a chegada dos portugueses ao Brasil?|Pero Vaz de Caminha|Pedro Álvares Cabral|Martim Afonso de Sousa|José de Anchieta
+Quem era o rei de Portugal quando Cabral chegou ao Brasil?|Dom Manuel I|Dom João VI|Dom Pedro I|Dom Sebastião
+Qual foi a segunda capital do Brasil?|Rio de Janeiro|Salvador|São Paulo|Brasília
+Quem foi o primeiro governador-geral do Brasil?|Tomé de Sousa|Mem de Sá|Duarte da Costa|Maurício de Nassau
+Quem governou o Brasil holandês em Pernambuco no século 17?|Maurício de Nassau|Tomé de Sousa|Duarte Coelho|Villegagnon
+Às margens de qual riacho Dom Pedro I teria dado o grito da independência?|Ipiranga|Tietê|Carioca|Capibaribe
+Em que ano Dom Pedro II deixou o trono do Brasil?|1889|1831|1840|1822
+Em que ano Dom Pedro I abdicou do trono brasileiro?|1831|1822|1840|1889
+Qual revolta de africanos muçulmanos aconteceu em Salvador, em 1835?|Revolta dos Malês|Sabinada|Balaiada|Cabanagem
+A Guerra dos Farrapos aconteceu em qual região do Brasil?|Sul|Nordeste|Norte|Centro-Oeste
+Quem liderou a Revolta da Chibata, em 1910?|João Cândido|Antônio Conselheiro|Luís Carlos Prestes|Zumbi
+Qual lei de 1871 dizia que os filhos de escravizadas nasceriam livres?|Lei do Ventre Livre|Lei Áurea|Lei dos Sexagenários|Lei Eusébio de Queirós
+Em que ano Getúlio Vargas chegou ao poder pela primeira vez?|1930|1922|1945|1950
+Como Getúlio Vargas morreu, em 1954?|Suicídio|Acidente de avião|Doença|Atentado
+Como ficou conhecido o regime de Getúlio Vargas entre 1937 e 1945?|Estado Novo|República Velha|Nova República|Regência
+Em que ano as mulheres brasileiras ganharam o direito ao voto?|1932|1889|1946|1964
+Como se chamava a campanha de 1984 por eleição direta para presidente?|Diretas Já|Fora Collor|Caras-Pintadas|O Petróleo é Nosso
+Quem foi eleito presidente em 1985, mas morreu antes de tomar posse?|Tancredo Neves|José Sarney|Ulysses Guimarães|Fernando Collor
+Qual presidente do Brasil foi alvo de impeachment em 1992?|Fernando Collor|José Sarney|Itamar Franco|Fernando Henrique Cardoso
+Em que ano Dom João VI voltou para Portugal?|1821|1808|1815|1831
+Qual ciclo econômico enriqueceu Minas Gerais no século 18?|Ouro|Café|Cana-de-açúcar|Borracha
+Qual produto fez a riqueza de Manaus no fim do século 19?|Borracha|Café|Cacau|Ouro
+Como se chamavam os exploradores que saíam de São Paulo para o interior?|Bandeirantes|Jesuítas|Corsários|Tropicalistas
+Os jesuítas vieram ao Brasil principalmente para quê?|Catequizar os indígenas|Procurar petróleo|Plantar café|Construir ferrovias
+Quem tem a data de morte lembrada no Dia da Consciência Negra?|Zumbi dos Palmares|Tiradentes|Machado de Assis|João Cândido
+Em que ano aconteceu a Semana de Arte Moderna?|1922|1912|1930|1945
+De qual país Moçambique e Angola foram colônias?|Portugal|Espanha|Inglaterra|França
+Qual povo construiu Machu Picchu?|Incas|Astecas|Maias|Guaranis
+Qual povo antigo construiu a pirâmide de Chichén Itzá?|Maias|Incas|Astecas|Egípcios
+Qual conquistador espanhol derrotou o Império Asteca?|Hernán Cortés|Francisco Pizarro|Cristóvão Colombo|Américo Vespúcio
+Qual conquistador espanhol derrotou o Império Inca?|Francisco Pizarro|Hernán Cortés|Hernando de Soto|Vasco da Gama
+O nome América homenageia qual navegador?|Américo Vespúcio|Cristóvão Colombo|Fernão de Magalhães|Vasco da Gama
+Quem comandava a expedição que começou a primeira volta ao mundo, em 1519?|Fernão de Magalhães|Vasco da Gama|Cristóvão Colombo|Francis Drake
+Quem liderou a independência da Venezuela e da Colômbia?|Simón Bolívar|José de San Martín|Che Guevara|Emiliano Zapata
+Qual foi o primeiro país da América Latina a ficar independente?|Haiti|Brasil|México|Argentina
+Qual imperador é lembrado pelo grande incêndio de Roma no ano 64?|Nero|Augusto|Trajano|Constantino
+Qual rainha do Egito se envolveu com Júlio César e Marco Antônio?|Cleópatra|Nefertiti|Hatshepsut|Ísis
+Qual cidade grega era famosa pelos guerreiros?|Esparta|Atenas|Corinto|Tebas
+Segundo a lenda, como os gregos entraram em Troia?|Em um cavalo de madeira|Por um túnel|Disfarçados de monges|Pelo telhado
+Quem foi aluno de Aristóteles e conquistou um enorme império?|Alexandre, o Grande|Júlio César|Átila|Gengis Khan
+Quem fundou o Império Mongol?|Gengis Khan|Átila|Kublai Khan|Saladino
+Quais guerreiros navegadores saíram da Escandinávia na Idade Média?|Vikings|Samurais|Romanos|Mongóis
+Como se chamavam os guerreiros do Japão feudal?|Samurais|Vikings|Cossacos|Gladiadores
+Qual comerciante de Veneza ficou famoso por suas viagens à China?|Marco Polo|Cristóvão Colombo|Galileu Galilei|Américo Vespúcio
+Como eram chamadas as expedições cristãs à Terra Santa na Idade Média?|Cruzadas|Bandeiras|Inquisições|Caravanas
+Em que ano Constantinopla foi tomada pelos otomanos?|1453|1492|1204|1517
+Qual fortaleza foi tomada em 14 de julho de 1789, em Paris?|Bastilha|Versalhes|Louvre|Notre-Dame
+Qual rainha da França foi guilhotinada em 1793?|Maria Antonieta|Catarina de Médici|Josefina|Joana d'Arc
+Em qual batalha Napoleão foi derrotado de vez, em 1815?|Waterloo|Austerlitz|Trafalgar|Leipzig
+Qual presidente dos Estados Unidos aboliu a escravidão na Guerra Civil?|Abraham Lincoln|George Washington|Thomas Jefferson|Theodore Roosevelt
+Qual presidente dos Estados Unidos foi assassinado em Dallas, em 1963?|John Kennedy|Abraham Lincoln|Richard Nixon|Ronald Reagan
+Quem fez o discurso "Eu tenho um sonho"?|Martin Luther King|Malcolm X|Barack Obama|Nelson Mandela
+Qual mulher se recusou a ceder o lugar no ônibus nos Estados Unidos, em 1955?|Rosa Parks|Angela Davis|Harriet Tubman|Aretha Franklin
+Quem foi o primeiro presidente negro dos Estados Unidos?|Barack Obama|Bill Clinton|Jimmy Carter|Colin Powell
+O assassinato de qual arquiduque foi o estopim da Primeira Guerra Mundial?|Francisco Ferdinando|Francisco José|Guilherme II|Nicolau II
+Quem liderava a Alemanha nazista?|Adolf Hitler|Otto von Bismarck|Benito Mussolini|Guilherme II
+A invasão de qual país, em 1939, deu início à Segunda Guerra na Europa?|Polônia|França|Bélgica|Áustria
+Qual base dos Estados Unidos foi atacada pelo Japão em 1941?|Pearl Harbor|Guantánamo|San Diego|Norfolk
+Em que região da França aconteceu o desembarque do Dia D?|Normandia|Provença|Alsácia|Borgonha
+Qual menina judia escreveu um diário enquanto se escondia dos nazistas?|Anne Frank|Sophie Scholl|Edith Stein|Hannah Arendt
+Quem era o primeiro-ministro britânico durante a maior parte da Segunda Guerra?|Winston Churchill|Neville Chamberlain|Margaret Thatcher|Tony Blair
+Qual foi a primeira mulher a ser primeira-ministra do Reino Unido?|Margaret Thatcher|Theresa May|Elizabeth II|Liz Truss
+Quem liderou a Revolução Russa de outubro de 1917?|Lênin|Stalin|Gorbachev|Rasputin
+Quem foi o último líder da União Soviética?|Mikhail Gorbachev|Boris Yeltsin|Josef Stalin|Vladimir Putin
+Em que ano a União Soviética deixou de existir?|1991|1989|1985|1999
+Quem liderou a Revolução Cubana de 1959?|Fidel Castro|Hugo Chávez|Simón Bolívar|Fulgencio Batista
+Como se chamou a revolução portuguesa de 25 de abril de 1974?|Revolução dos Cravos|Revolução das Rosas|Revolução do Porto|Revolução Gloriosa
+Como se chamava a política de segregação racial da África do Sul?|Apartheid|Perestroika|Intifada|Glasnost
+A usina de Chernobyl, do desastre de 1986, fica em qual país hoje?|Ucrânia|Rússia|Belarus|Polônia
+Em que cidade brasileira aconteceu o acidente com césio-137, em 1987?|Goiânia|Angra dos Reis|Cubatão|Brasília
+Como se chamava a cadela que foi ao espaço em 1957?|Laika|Belka|Strelka|Balto
+Qual foi o primeiro satélite artificial?|Sputnik 1|Explorer 1|Apollo 11|Voyager 1
+Qual missão levou os primeiros astronautas a pisar na Lua?|Apollo 11|Apollo 13|Gemini 8|Artemis 1
+Quem foi o primeiro brasileiro a ir ao espaço?|Marcos Pontes|Santos Dumont|Ozires Silva|César Lattes`,
 cie:`Qual é o planeta mais próximo do Sol?|Mercúrio|Vênus|Marte|Terra
 Qual é o símbolo químico do ouro?|Au|Ag|Ou|Go
 Quantos ossos tem, em geral, o corpo de um adulto?|206|186|226|306
@@ -5864,7 +6029,96 @@ Em qual galáxia fica o Sistema Solar?|Via Láctea|Andrômeda|Triângulo|Sombrei
 Qual parte da planta costuma absorver a água do solo?|Raiz|Folha|Flor|Fruto
 Como se chama a transformação da lagarta em borboleta?|Metamorfose|Fotossíntese|Mutação|Mitose
 Qual é o pH neutro, a 25 graus?|7|0|14|1
-Em qual destes meios o som não se propaga?|Vácuo|Água|Ferro|Ar`,
+Em qual destes meios o som não se propaga?|Vácuo|Água|Ferro|Ar
+Qual é o símbolo químico do oxigênio?|O|Ox|Og|Os
+Qual é o símbolo químico do sódio?|Na|So|S|Sd
+Qual é o símbolo químico do potássio?|K|P|Po|Pt
+Qual é o símbolo químico do carbono?|C|Ca|Co|Cr
+Qual é o símbolo químico do cobre?|Cu|Co|Cb|Cr
+Qual é a fórmula do gás carbônico?|CO2|CO|O3|CH4
+De que elemento é feito o diamante?|Carbono|Silício|Ferro|Cálcio
+O bronze é uma liga de cobre com qual metal, principalmente?|Estanho|Ouro|Chumbo|Alumínio
+O aço é feito principalmente de ferro e qual outro elemento?|Carbono|Cobre|Prata|Enxofre
+Qual gás deixa os balões de festa flutuando?|Hélio|Oxigênio|Nitrogênio|Gás carbônico
+Quem organizou a tabela periódica em 1869?|Mendeleev|Lavoisier|Dalton|Bohr
+Qual partícula do átomo tem carga negativa?|Elétron|Próton|Nêutron|Fóton
+Ao nível do mar, a água pura congela a quantos graus Celsius?|0|10|-10|4
+Como se chama a passagem do líquido para o sólido?|Solidificação|Fusão|Sublimação|Condensação
+Como se chama a passagem do sólido para o líquido?|Fusão|Ebulição|Solidificação|Condensação
+Que instrumento mede a temperatura?|Termômetro|Barômetro|Altímetro|Cronômetro
+Que instrumento mede a pressão do ar?|Barômetro|Termômetro|Velocímetro|Amperímetro
+Qual é a unidade de medida da potência elétrica?|Watt|Volt|Ohm|Newton
+Qual é a unidade de medida da frequência?|Hertz|Decibel|Joule|Pascal
+O que se propaga mais rápido?|Luz|Som|Um foguete|Um avião a jato
+Qual é a velocidade aproximada da luz no vácuo?|300 mil km por segundo|300 km por segundo|30 mil km por segundo|3 milhões de km por segundo
+Quantos graus tem um círculo completo?|360|180|90|400
+Quanto somam os ângulos internos de um triângulo?|180 graus|360 graus|90 graus|270 graus
+Quantos lados tem um hexágono?|6|5|7|8
+Qual é o único número primo par?|2|4|6|8
+Quanto vale o número pi, aproximadamente?|3,14|2,72|1,62|4,13
+Quantos bits tem um byte?|8|4|16|10
+Qual é a raiz quadrada de 144?|12|14|11|16
+Quanto é 15% de 200?|30|15|20|45
+Quantos metros tem um quilômetro?|1.000|100|10.000|500
+Quantos anos tem um milênio?|1.000|100|10.000|500
+Qual é o satélite natural da Terra?|Lua|Titã|Europa|Fobos
+Quanto tempo a Terra leva para dar uma volta em torno do Sol?|Cerca de 365 dias|Cerca de 24 horas|Cerca de 30 dias|Cerca de 10 anos
+O que causa o dia e a noite?|A rotação da Terra|A volta da Terra em torno do Sol|A sombra da Lua|O movimento das nuvens
+O que acontece em um eclipse solar?|A Lua fica entre a Terra e o Sol|A Terra fica entre o Sol e a Lua|O Sol se apaga|Vênus cobre a Lua
+Qual é o planeta mais quente do Sistema Solar?|Vênus|Mercúrio|Marte|Júpiter
+Qual planeta fica mais longe do Sol?|Netuno|Urano|Saturno|Júpiter
+Qual corpo deixou de ser classificado como planeta em 2006?|Plutão|Ceres|Netuno|Éris
+A Grande Mancha Vermelha fica em qual planeta?|Júpiter|Marte|Saturno|Vênus
+A Lua influencia qual fenômeno do mar?|Marés|Correntes quentes|Cor da água|Sal da água
+Qual cometa famoso passa perto da Terra a cada 76 anos, mais ou menos?|Halley|Hale-Bopp|Encke|Neowise
+Quem defendeu que a Terra gira em torno do Sol, em livro de 1543?|Copérnico|Ptolomeu|Aristóteles|Newton
+Quem descobriu quatro grandes luas de Júpiter com uma luneta?|Galileu Galilei|Isaac Newton|Edwin Hubble|Kepler
+Qual camada da atmosfera filtra boa parte dos raios ultravioleta?|Camada de ozônio|Camada de nuvens|Crosta|Manto
+Qual é a camada mais profunda da Terra?|Núcleo|Manto|Crosta|Atmosfera
+Que escala ficou famosa por medir terremotos?|Richter|Celsius|Beaufort|Kelvin
+O que é o magma quando sai do vulcão?|Lava|Areia|Gêiser|Granito
+Quantos rins tem, em geral, uma pessoa?|2|1|3|4
+Qual órgão bombeia o sangue?|Coração|Pulmão|Fígado|Cérebro
+Quantas câmaras tem o coração humano?|4|2|3|6
+Em qual parte do olho fica a cor?|Íris|Pupila|Retina|Córnea
+Qual pigmento dá cor à pele?|Melanina|Clorofila|Queratina|Hemoglobina
+Qual proteína forma as unhas e o cabelo?|Queratina|Hemoglobina|Insulina|Caseína
+Qual pigmento deixa as folhas verdes?|Clorofila|Melanina|Caroteno|Hemoglobina
+Onde fica o músculo da panturrilha?|Na perna|No braço|Nas costas|No pescoço
+Onde fica o bíceps?|No braço|Na perna|Na barriga|No pescoço
+Qual vitamina, quando falta, causa escorbuto?|C|A|D|E
+A falta de qual mineral é causa comum de anemia?|Ferro|Cálcio|Iodo|Sódio
+Qual mineral é o principal dos ossos e dentes?|Cálcio|Ferro|Iodo|Zinco
+Qual articulação fica entre a coxa e a canela?|Joelho|Tornozelo|Quadril|Cotovelo
+O que a vacina ajuda o corpo a produzir?|Anticorpos|Insulina|Adrenalina|Glóbulos de gordura
+A gripe é causada por quê?|Vírus|Bactéria|Fungo|Verme
+Contra o que os antibióticos funcionam?|Bactérias|Vírus|Alergias|Dores musculares
+Qual cientista brasileiro descobriu a doença que leva seu nome?|Carlos Chagas|Oswaldo Cruz|Vital Brazil|César Lattes
+Qual médico brasileiro combateu a febre amarela no Rio no começo do século 20?|Oswaldo Cruz|Carlos Chagas|Vital Brazil|Ivo Pitanguy
+Vital Brazil ficou famoso por criar soro contra quê?|Picada de cobra|Gripe|Malária|Tétano
+Quem é considerado o pai da genética pelos estudos com ervilhas?|Gregor Mendel|Charles Darwin|Louis Pasteur|Alfred Wallace
+A pasteurização leva o nome de qual cientista?|Louis Pasteur|Robert Koch|Alexander Fleming|Edward Jenner
+Quem criou a primeira vacina, contra a varíola?|Edward Jenner|Louis Pasteur|Albert Sabin|Jonas Salk
+Qual destes animais é um réptil?|Jacaré|Sapo|Golfinho|Salamandra
+Qual destes animais é um marsupial?|Canguru|Tatu|Castor|Capivara
+Qual é o maior roedor do mundo?|Capivara|Castor|Paca|Porco-espinho
+Qual é o maior felino do mundo?|Tigre|Leão|Onça-pintada|Puma
+Qual é o maior felino das Américas?|Onça-pintada|Puma|Jaguatirica|Lince
+Qual é o maior peixe do mundo?|Tubarão-baleia|Tubarão-branco|Baleia-azul|Atum
+Qual ave consegue voar para trás?|Beija-flor|Coruja|Gavião|Pinguim
+Qual animal muda de cor e move cada olho para um lado?|Camaleão|Iguana|Sapo|Lagartixa
+O que o panda-gigante mais come?|Bambu|Eucalipto|Peixe|Mel
+O que o coala mais come?|Folhas de eucalipto|Bambu|Insetos|Frutas
+Que animal constrói barragens nos rios?|Castor|Lontra|Capivara|Foca
+O que as abelhas recolhem das flores para fazer mel?|Néctar|Seiva|Raiz|Orvalho
+Quem fica grávido entre os cavalos-marinhos?|O macho|A fêmea|Os dois|Nenhum, eles se dividem
+Em qual região vivem os ursos-polares?|Ártico|Antártida|Patagônia|Himalaia
+Como se chama um animal que come só plantas?|Herbívoro|Carnívoro|Onívoro|Insetívoro
+Quantas patas tem um caranguejo, contando as pinças?|10|8|6|12
+Que parte da cenoura a gente come?|Raiz|Fruto|Folha|Semente
+O que os estames de uma flor produzem?|Pólen|Néctar|Sementes|Seiva
+Quem inventou a pilha elétrica?|Alessandro Volta|Thomas Edison|Nikola Tesla|Benjamin Franklin
+Qual destas fontes de energia é renovável?|Solar|Carvão|Petróleo|Gás natural`,
 esp:`Quantas Copas do Mundo Pelé ganhou como jogador?|3|2|4|1
 No vôlei de quadra, quantos jogadores cada time tem em jogo?|6|5|7|11
 Em que ano o Rio de Janeiro sediou as Olimpíadas?|2016|2012|2014|2020
@@ -5926,7 +6180,97 @@ O que acontece depois do xeque-mate?|A partida acaba|O peão vira rainha|O rei t
 O Tour de France é uma prova de qual esporte?|Ciclismo|Automobilismo|Hipismo|Atletismo
 Em que piso se joga o torneio de Wimbledon?|Grama|Saibro|Cimento|Carpete
 Como se chama a final do futebol americano na NFL?|Super Bowl|World Series|Stanley Cup|Final Four
-Em que cidade acontece a Corrida de São Silvestre?|São Paulo|Rio de Janeiro|Belo Horizonte|Curitiba`,
+Em que cidade acontece a Corrida de São Silvestre?|São Paulo|Rio de Janeiro|Belo Horizonte|Curitiba
+Em que estádio foi a final da Copa do Mundo de 2014?|Maracanã|Mineirão|Itaquerão|Mané Garrincha
+Quem fez o gol da Alemanha na final da Copa de 2014?|Mario Götze|Thomas Müller|Miroslav Klose|Toni Kroos
+Quem é o maior artilheiro da história das Copas masculinas até 2022?|Miroslav Klose|Ronaldo|Pelé|Lionel Messi
+Em que ano o Brasil ganhou sua primeira Copa do Mundo?|1958|1950|1962|1970
+Em que país o Brasil ganhou a Copa de 1970?|México|Chile|Suécia|Estados Unidos
+Em que país o Brasil foi tetracampeão, em 1994?|Estados Unidos|México|Itália|França
+Contra qual seleção o Brasil decidiu nos pênaltis a final da Copa de 1994?|Itália|Alemanha|Suécia|Holanda
+Contra qual seleção o Brasil jogou a final da Copa de 2002?|Alemanha|Turquia|Inglaterra|França
+Quem ganhou a Copa do Mundo de 1998?|França|Brasil|Croácia|Itália
+Quem ganhou a Copa do Mundo de 2006?|Itália|França|Alemanha|Brasil
+Quem fez o gol conhecido como Mão de Deus?|Maradona|Messi|Pelé|Thierry Henry
+Quem era o Anjo das Pernas Tortas?|Garrincha|Zico|Didi|Tostão
+Quem era o Baixinho, craque da Copa de 1994?|Romário|Bebeto|Dunga|Zinho
+Quem foi o capitão que levantou a taça da Copa de 2002?|Cafu|Dunga|Lúcio|Ronaldo
+Qual técnico comandou o Brasil no título de 2002?|Luiz Felipe Scolari|Carlos Alberto Parreira|Telê Santana|Tite
+Quais três países sediaram a Copa do Mundo de 2026?|Estados Unidos, México e Canadá|Espanha, Portugal e Marrocos|Brasil, Argentina e Uruguai|Japão, Coreia do Sul e China
+Quem ganhou a Copa do Mundo de 2026?|Espanha|Argentina|França|Brasil
+Qual país sediou a Copa do Mundo de 2018?|Rússia|Alemanha|Catar|França
+Quais países dividiram a Copa do Mundo de 2002?|Japão e Coreia do Sul|China e Japão|Estados Unidos e México|Bélgica e Holanda
+Qual clube tem o apelido de Timão?|Corinthians|Flamengo|Palmeiras|Vasco
+Qual clube paulista tem o porco como mascote?|Palmeiras|Corinthians|Santos|São Paulo
+Qual clube é chamado de Galo?|Atlético Mineiro|Cruzeiro|Bahia|Sport
+Qual clube tem a raposa como mascote?|Cruzeiro|Atlético Mineiro|Fluminense|Coritiba
+Qual clube é chamado de Tricolor das Laranjeiras?|Fluminense|São Paulo|Grêmio|Bahia
+Grêmio e Internacional fazem qual clássico?|Gre-Nal|Fla-Flu|Ba-Vi|Atletiba
+Quem é o maior rival do Boca Juniors?|River Plate|Racing|Independiente|San Lorenzo
+Em que cidade fica o estádio do Maracanã?|Rio de Janeiro|São Paulo|Belo Horizonte|Porto Alegre
+Em que cidade fica o estádio Camp Nou?|Barcelona|Madri|Valência|Sevilha
+Em que cidade fica o estádio de Wembley?|Londres|Manchester|Liverpool|Birmingham
+Quantos jogadores cada time de futebol põe em campo?|11|10|9|12
+Quanto tempo dura uma partida de futebol, sem acréscimos?|90 minutos|80 minutos|100 minutos|60 minutos
+De que distância se cobra o pênalti no futebol, aproximadamente?|11 metros|9 metros|7 metros|16 metros
+O que significa o cartão vermelho no futebol?|Expulsão|Advertência|Substituição|Pênalti
+Quantos gols do mesmo jogador fazem um hat-trick?|3|2|4|5
+O que o VAR ajuda a fazer no futebol?|Rever lances em vídeo|Medir a velocidade|Escalar os times|Cuidar do gramado
+No vôlei, quantos toques o time pode dar antes de passar a bola?|3|2|4|5
+No vôlei, como se chama o jogador especialista em defesa, de camisa diferente?|Líbero|Levantador|Ponteiro|Central
+No tie-break do vôlei, até quantos pontos vai o set?|15|25|21|10
+Quantos jogadores tem uma dupla de vôlei de praia em quadra?|2|3|4|6
+Quem foi o técnico do ouro do vôlei masculino em 2004 e 2016?|Bernardinho|José Roberto Guimarães|Renan Dal Zotto|Bebeto de Freitas
+No basquete, quanto vale cada lance livre convertido?|1 ponto|2 pontos|3 pontos|Meio ponto
+LeBron James ficou famoso em qual esporte?|Basquete|Beisebol|Futebol americano|Hóquei
+Qual astro do basquete tinha o apelido Black Mamba?|Kobe Bryant|LeBron James|Magic Johnson|Shaquille O'Neal
+Hortência e Magic Paula brilharam em qual esporte?|Basquete|Vôlei|Tênis|Handebol
+No futebol americano, quanto vale um touchdown?|6 pontos|3 pontos|7 pontos|5 pontos
+No beisebol, como se chama a rebatida que manda a bola para fora do campo?|Home run|Strike|Touchdown|Slam dunk
+Com o que se bate na bola no tênis de mesa?|Raquete|Taco|Bastão|Luva
+Com o que se joga badminton?|Peteca|Bola de borracha|Disco|Bola de feltro
+Qual país é berço do judô?|Japão|China|Coreia do Sul|Brasil
+Qual país é berço do taekwondo?|Coreia|Japão|China|Tailândia
+Qual país é berço do muay thai?|Tailândia|Vietnã|Japão|Índia
+O sumô é tradicional de qual país?|Japão|China|Mongólia|Coreia do Sul
+Qual é a faixa de quem começa no judô?|Branca|Preta|Marrom|Roxa
+Rafaela Silva foi campeã olímpica em 2016 em qual esporte?|Judô|Boxe|Natação|Vela
+Mayra Aguiar ganhou três medalhas olímpicas em qual esporte?|Judô|Natação|Vôlei|Taekwondo
+Thiago Braz foi ouro no Rio 2016 em qual prova?|Salto com vara|Salto triplo|100 metros|Lançamento de disco
+Adhemar Ferreira da Silva foi bicampeão olímpico em qual prova?|Salto triplo|Salto com vara|Maratona|800 metros
+Joaquim Cruz foi campeão olímpico em 1984 em qual prova?|800 metros|100 metros|Maratona|Salto em distância
+Maurren Maggi foi ouro em 2008 em qual prova?|Salto em distância|Salto com vara|200 metros|Heptatlo
+Vanderlei Cordeiro de Lima foi agarrado por um homem durante qual prova, em 2004?|Maratona|Marcha atlética|Triatlo|10 mil metros
+Beatriz Souza foi ouro em Paris 2024 em qual esporte?|Judô|Boxe|Ginástica|Vela
+Isaquias Queiroz é campeão olímpico em qual esporte?|Canoagem|Remo|Natação|Vela
+Ítalo Ferreira foi campeão olímpico em qual esporte?|Surfe|Skate|Vela|Canoagem
+Bob Burnquist ficou famoso em qual esporte?|Skate|Surfe|Ciclismo|Esqui
+Maria Esther Bueno foi campeã em Wimbledon em qual esporte?|Tênis|Golfe|Badminton|Críquete
+Quantas vezes Guga ganhou Roland Garros?|3|1|2|4
+Em que piso se joga Roland Garros?|Saibro|Grama|Cimento|Carpete
+Serena Williams brilhou em qual esporte?|Tênis|Atletismo|Basquete|Golfe
+Quem foi o primeiro brasileiro campeão mundial de Fórmula 1?|Emerson Fittipaldi|Ayrton Senna|Nelson Piquet|Rubens Barrichello
+Em que cidade fica o autódromo de Interlagos?|São Paulo|Rio de Janeiro|Curitiba|Goiânia
+Em que circuito Ayrton Senna morreu, em 1994?|Ímola|Monza|Mônaco|Interlagos
+Na Fórmula 1, o que a bandeira quadriculada indica?|Fim da corrida|Perigo na pista|Carro mais lento|Chuva
+Lewis Hamilton ficou famoso em qual categoria?|Fórmula 1|MotoGP|Fórmula Indy|Rali
+Quantas Olimpíadas de verão o Brasil sediou até 2024?|1|2|3|Nenhuma
+De quantos em quantos anos acontecem as Olimpíadas de verão?|4|2|3|5
+Que cidade sediou a primeira Olimpíada da era moderna, em 1896?|Atenas|Paris|Londres|Roma
+Que cidade sediou as Olimpíadas disputadas em 2021?|Tóquio|Pequim|Seul|Londres
+Como se chamam os Jogos para atletas com deficiência?|Paralimpíadas|Pan-Americanos|Universíade|Invernada
+Daniel Dias é um grande medalhista paralímpico em qual esporte?|Natação|Atletismo|Bocha|Judô
+Qual ginasta romena tirou a primeira nota 10 em Olimpíadas?|Nadia Comaneci|Simone Biles|Olga Korbut|Larisa Latynina
+Simone Biles compete por qual país?|Estados Unidos|Canadá|Jamaica|Inglaterra
+Daiane dos Santos ficou famosa em qual aparelho da ginástica?|Solo|Argolas|Barra fixa|Cavalo com alças
+Usain Bolt nasceu em qual país?|Jamaica|Estados Unidos|Bahamas|Cuba
+Quais são as três provas do triatlo, na ordem?|Natação, ciclismo e corrida|Corrida, natação e remo|Ciclismo, corrida e natação|Natação, corrida e hipismo
+Qual destes é um estilo da natação?|Borboleta|Tartaruga|Sapo|Canguru
+Quantos metros tem uma piscina olímpica de comprimento?|50|25|100|75
+Na esgrima, qual destas é uma das armas?|Florete|Lança|Katana|Machado
+O chaturanga, antepassado do xadrez, surgiu em qual país?|Índia|China|Rússia|Egito
+Qual peça do xadrez anda só na diagonal?|Bispo|Torre|Cavalo|Peão
+Quantas casas tem um tabuleiro de xadrez?|64|81|100|48`,
 tel:`Em Harry Potter, qual é a casa do Harry em Hogwarts?|Grifinória|Sonserina|Corvinal|Lufa-Lufa
 Em qual jogo os Creepers explodem perto de você?|Minecraft|Roblox|Among Us|Fortnite
 Em Chaves, quem é a filha do Seu Madruga?|Chiquinha|Dona Florinda|Pópis|Dona Clotilde
@@ -5990,7 +6334,108 @@ Em Castelo Rá-Tim-Bum, quem é o aprendiz de feiticeiro de 300 anos?|Nino|Pedro
 Onde o Chaves costuma se esconder?|Em um barril|Em um armário|Em uma árvore|Em um carro
 Quem fez o papel de Forrest Gump no cinema?|Tom Hanks|Tom Cruise|Robin Williams|Kevin Costner
 Em Jurassic Park, o DNA dos dinossauros vem de onde?|Mosquitos presos em âmbar|Ovos congelados|Pegadas na lama|Dentes achados no mar
-Qual carro viaja no tempo em De Volta para o Futuro?|DeLorean|Mustang|Ferrari|Fusca`,
+Qual carro viaja no tempo em De Volta para o Futuro?|DeLorean|Mustang|Ferrari|Fusca
+Em Harry Potter, quem é o melhor amigo ruivo do Harry?|Rony|Neville|Draco|Dumbledore
+Em Harry Potter, qual é o esporte jogado em vassouras?|Quadribol|Polo|Handebol|Trancabola
+Em Harry Potter, quem é o grande vilão?|Voldemort|Snape|Hagrid|Sirius Black
+Em Harry Potter, quem é o diretor de Hogwarts no começo da história?|Dumbledore|McGonagall|Snape|Lupin
+Em O Senhor dos Anéis, quem chama o anel de "meu precioso"?|Gollum|Sauron|Bilbo|Saruman
+Quem dirigiu a trilogia O Senhor dos Anéis no cinema?|Peter Jackson|George Lucas|James Cameron|Guillermo del Toro
+Em Star Wars, como se chama a nave de Han Solo?|Millennium Falcon|Estrela da Morte|Enterprise|Nostromo
+Em Star Wars, quem é o copiloto peludo de Han Solo?|Chewbacca|Jabba|R2-D2|Ewok
+Quem criou Star Wars?|George Lucas|Steven Spielberg|Ridley Scott|J. J. Abrams
+Como se chama o alter ego do Super-Homem?|Clark Kent|Bruce Wayne|Peter Parker|Barry Allen
+De qual planeta veio o Super-Homem?|Krypton|Marte|Tatooine|Vulcano
+Como se chama o mordomo do Batman?|Alfred|Jarvis|Gordon|Robin
+Quem é o maior inimigo do Batman, com cara de palhaço?|Coringa|Pinguim|Charada|Duas-Caras
+Que pedra enfraquece o Super-Homem?|Kryptonita|Esmeralda|Vibranium|Adamantium
+De que metal é o escudo do Capitão América nos filmes?|Vibranium|Aço comum|Prata|Titânio
+Quem é o vilão que estala os dedos em Vingadores: Guerra Infinita?|Thanos|Loki|Ultron|Hela
+Que cor o Hulk tem na versão mais famosa?|Verde|Azul|Vermelha|Roxa
+Quem faz o Wolverine nos filmes dos X-Men desde 2000?|Hugh Jackman|Chris Evans|Ryan Reynolds|Robert Downey Jr.
+Quem faz o Homem de Ferro nos filmes da Marvel?|Robert Downey Jr.|Chris Evans|Chris Hemsworth|Mark Ruffalo
+Qual ator fez o Capitão Jack Sparrow?|Johnny Depp|Orlando Bloom|Brad Pitt|Tom Cruise
+Qual ator faz o papel de Jack em Titanic?|Leonardo DiCaprio|Brad Pitt|Matt Damon|Johnny Depp
+Quem faz o Rocky Balboa no cinema?|Sylvester Stallone|Arnold Schwarzenegger|Bruce Willis|Jean-Claude Van Damme
+Quem faz o robô de O Exterminador do Futuro?|Arnold Schwarzenegger|Sylvester Stallone|Dolph Lundgren|Bruce Willis
+Qual é a profissão de Indiana Jones?|Arqueólogo|Piloto|Médico|Detetive
+De que animal Indiana Jones tem medo?|Cobra|Aranha|Rato|Morcego
+Que animal ataca os banhistas no filme de Spielberg de 1975?|Tubarão|Piranha|Polvo|Crocodilo
+Em Esqueceram de Mim, como se chama o menino deixado em casa?|Kevin|Kyle|Marvin|Harry
+Em O Mágico de Oz, o que o Homem de Lata quer ganhar?|Um coração|Um cérebro|Coragem|Um chapéu
+Em O Mágico de Oz, como se chama a menina?|Dorothy|Alice|Wendy|Matilda
+Em Up: Altas Aventuras, o que faz a casa voar?|Balões|Foguetes|Um dragão|Um furacão
+Em Ratatouille, o que o rato Remy quer ser?|Cozinheiro|Cantor|Pintor|Bailarino
+Em Procurando Nemo, como se chama a peixinha esquecida?|Dory|Coral|Pérola|Deb
+Em Monstros S.A., como se chama o monstro verde de um olho só?|Mike|Sulley|Randall|Roz
+Como se chama o astronauta de brinquedo de Toy Story?|Buzz Lightyear|Woody|Rex|Zurg
+Em A Pequena Sereia, como se chama a sereia?|Ariel|Úrsula|Bela|Jasmine
+Em Aladdin, quem sai da lâmpada?|Gênio|Jafar|Abu|Iago
+Em Mulan, como se chama o pequeno dragão?|Mushu|Banguela|Sisu|Falkor
+Em Como Treinar o Seu Dragão, como se chama o dragão do Soluço?|Banguela|Mushu|Smaug|Tempestade
+Quem é o melhor amigo falante do Shrek?|Burro|Gato de Botas|Biscoito|Lobo
+Em Kung Fu Panda, como se chama o panda?|Po|Shifu|Tigresa|Oogway
+Em Era do Gelo, o que o esquilo Scrat persegue?|Uma noz|Um peixe|Uma banana|Um ovo
+O filme Rio conta a história de que ave?|Ararinha-azul|Tucano|Papagaio-verde|Beija-flor
+Que cor são os Minions?|Amarelos|Azuis|Verdes|Laranja
+Em O Rei Leão, quem é o tio malvado do Simba?|Scar|Mufasa|Pumba|Zazu
+Em O Rei Leão, que animal é o Pumba?|Javali|Suricato|Hiena|Búfalo
+Qual estúdio japonês fez A Viagem de Chihiro?|Studio Ghibli|Toei|Madhouse|Pixar
+Em Chaves, quem é o dono da vila?|Seu Barriga|Seu Madruga|Professor Girafales|Jaiminho
+Em Chaves, quem é o filho da Dona Florinda?|Quico|Nhonho|Chaves|Godinez
+Em Chaves, qual é a comida favorita do Chaves?|Sanduíche de presunto|Bolo de chocolate|Pizza|Taco
+Quem é o melhor amigo do Bob Esponja?|Patrick|Lula Molusco|Plankton|Seu Sirigueijo
+Que bicho é o Patrick?|Estrela-do-mar|Caranguejo|Esponja|Água-viva
+O que o Scooby-Doo adora comer?|Biscoitos Scooby|Cenoura|Peixe|Espinafre
+O que o Popeye come para ficar forte?|Espinafre|Cenoura|Brócolis|Feijão
+Em Tom e Jerry, que animal é o Jerry?|Rato|Gato|Cachorro|Pato
+Em A Grande Família, como se chama o genro malandro?|Agostinho|Lineu|Tuco|Beiçola
+Em Game of Thrones, qual família tem dragões no brasão?|Targaryen|Stark|Lannister|Tyrell
+Em Game of Thrones, qual é o lema dos Stark?|O inverno está chegando|Ouça-me rugir|Fogo e sangue|Nossa é a fúria
+Em Breaking Bad, quem é o parceiro de Walter White?|Jesse Pinkman|Saul Goodman|Hank Schrader|Gus Fring
+Em Stranger Things, como se chama o monstro da primeira temporada?|Demogorgon|Vecna|Godzilla|Venom
+Em Stranger Things, em que cidade vivem os personagens?|Hawkins|Riverdale|Springfield|Sunnydale
+Em The Walking Dead, o que ameaça os sobreviventes?|Zumbis|Alienígenas|Vampiros|Robôs
+The Crown conta a vida de qual rainha?|Elizabeth II|Vitória|Maria Antonieta|Cleópatra
+Em Wandinha, como se chama a mão que anda sozinha?|Mãozinha|Tropeço|Feioso|Coisa Ruim
+Em Dragon Ball, qual é o golpe mais famoso do Goku?|Kamehameha|Hadouken|Rasengan|Getsuga Tenshou
+Em Pokémon, para qual Pokémon Pikachu evolui?|Raichu|Pichu|Jolteon|Charizard
+Em Pokémon, que tipo é o Charmander?|Fogo|Água|Planta|Elétrico
+Em Pokémon, que tipo é o Squirtle?|Água|Fogo|Planta|Pedra
+Em Death Note, o que acontece com quem tem o nome escrito no caderno?|Morre|Fica rico|Some da memória|Vira shinigami
+Em One Piece, o que o Luffy quer ser?|Rei dos Piratas|Hokage|Mestre Pokémon|Caçador de demônios
+O que o Naruto sonha em ser?|Hokage|Rei dos Piratas|Samurai|Imperador
+Em Attack on Titan, quem ameaça a humanidade?|Titãs|Dragões|Robôs|Fantasmas
+Quem é o vilão que rapta a princesa Peach?|Bowser|Wario|Ganon|Donkey Kong
+Qual empresa criou o Mario?|Nintendo|Sega|Sony|Microsoft
+Qual empresa fabrica o PlayStation?|Sony|Microsoft|Nintendo|Sega
+Qual empresa fabrica o Xbox?|Microsoft|Sony|Nintendo|Apple
+Qual é a profissão mais conhecida do Mario?|Encanador|Pedreiro|Padeiro|Bombeiro
+Em Minecraft, com o que se faz o portal do Nether?|Obsidiana|Diamante|Madeira|Ouro
+Em Minecraft, que dimensão abriga o dragão?|The End|Nether|Superfície|Aether
+Em League of Legends, o que o time precisa destruir para vencer?|O Nexus|A torre do meio|O Barão|A loja
+Em Counter-Strike, o que os terroristas tentam plantar?|Uma bomba|Uma árvore|Uma bandeira|Uma antena
+Qual jogo de futebol passou a se chamar EA Sports FC?|FIFA|PES|Winning Eleven|Top Eleven
+Quem é a arqueóloga de Tomb Raider?|Lara Croft|Jill Valentine|Samus Aran|Chun-Li
+Em The Last of Us, quem acompanha Joel na viagem?|Ellie|Abby|Tess|Clementine
+Em Resident Evil, qual empresa criou o vírus?|Umbrella|Aperture|Abstergo|Capcom
+Em Zelda, como se chama o reino onde a história costuma acontecer?|Hyrule|Azeroth|Skyrim|Midgar
+Em Red Dead Redemption 2, quem é o protagonista?|Arthur Morgan|John Marston|Dutch|Trevor Philips
+Qual filme brasileiro de 2002 tem o personagem Zé Pequeno?|Cidade de Deus|Tropa de Elite|Carandiru|Central do Brasil
+Quem faz a Dona Hermínia em Minha Mãe É uma Peça?|Paulo Gustavo|Leandro Hassum|Fábio Porchat|Marcelo Adnet
+Quem faz a Eunice Paiva na maior parte de Ainda Estou Aqui?|Fernanda Torres|Fernanda Montenegro|Alice Braga|Sônia Braga
+Em O Clone, a história se divide entre o Brasil e qual outro país?|Marrocos|Egito|Turquia|Índia
+Em Tieta, para onde ela volta depois de anos fora?|Santana do Agreste|Sucupira|Asa Branca|Greenville
+Quem é o prefeito de Sucupira em O Bem-Amado?|Odorico Paraguaçu|Zeca Diabo|Sinhozinho Malta|Roque Santeiro
+Em Parasita, de que país é a família do filme?|Coreia do Sul|Japão|China|Vietnã
+Em Gladiador, de 2000, quem faz o Maximus?|Russell Crowe|Mel Gibson|Brad Pitt|Gerard Butler
+Em Pulp Fiction, quem é o diretor?|Quentin Tarantino|Martin Scorsese|Brian De Palma|David Fincher
+Em O Poderoso Chefão, qual é o sobrenome da família?|Corleone|Soprano|Montana|Gambino
+Em Psicose, onde acontece a cena famosa da faca?|No chuveiro|Na cozinha|No elevador|No carro
+Quem é o assassino com máscara de hóquei em Sexta-Feira 13?|Jason|Freddy|Chucky|Michael Myers
+Como se chama o boneco assassino do cinema?|Chucky|Jason|Pinóquio|Woody
+Em Barbie, de 2023, quem faz o Ken principal?|Ryan Gosling|Ryan Reynolds|Simu Liu|Timothée Chalamet
+Em Avatar, de James Cameron, em que lua a história acontece?|Pandora|Endor|Titã|Europa`,
 pal:`Quem escreveu Dom Casmurro?|Machado de Assis|José de Alencar|Jorge Amado|Graciliano Ramos
 Quem pintou a Mona Lisa?|Leonardo da Vinci|Michelangelo|Rafael|Caravaggio
 Quem pintou o Abaporu?|Tarsila do Amaral|Anita Malfatti|Candido Portinari|Di Cavalcanti
@@ -6051,7 +6496,123 @@ Quem compôs Trem das Onze?|Adoniran Barbosa|Cartola|Noel Rosa|Paulinho da Viola
 Quem compôs a melodia de Carinhoso?|Pixinguinha|Tom Jobim|Cartola|Villa-Lobos
 Qual dupla fez de Evidências um hino do karaokê?|Chitãozinho & Xororó|Zezé Di Camargo & Luciano|Leandro & Leonardo|Bruno & Marrone
 Quem gravou Maluco Beleza?|Raul Seixas|Tim Maia|Belchior|Zé Ramalho
-Quem lançou O Canto da Cidade, em 1992?|Daniela Mercury|Ivete Sangalo|Claudia Leitte|Margareth Menezes`};
+Quem lançou O Canto da Cidade, em 1992?|Daniela Mercury|Ivete Sangalo|Claudia Leitte|Margareth Menezes
+Quem escreveu Memórias Póstumas de Brás Cubas?|Machado de Assis|José de Alencar|Lima Barreto|Aluísio Azevedo
+Em Dom Casmurro, quem Bentinho suspeita de traição?|Capitu|Helena|Iracema|Aurélia
+Quem escreveu Triste Fim de Policarpo Quaresma?|Lima Barreto|Machado de Assis|Euclides da Cunha|Raul Pompeia
+Quem escreveu Macunaíma?|Mário de Andrade|Oswald de Andrade|Manuel Bandeira|Graciliano Ramos
+Quem escreveu O Guarani?|José de Alencar|Machado de Assis|Gonçalves Dias|Castro Alves
+Quem escreveu Gabriela, Cravo e Canela?|Jorge Amado|Erico Verissimo|Guimarães Rosa|João Ubaldo Ribeiro
+Quem escreveu O Quinze?|Rachel de Queiroz|Clarice Lispector|Cecília Meireles|Graciliano Ramos
+Quem escreveu O Tempo e o Vento?|Erico Verissimo|Luis Fernando Verissimo|Jorge Amado|José Lins do Rego
+Quem escreveu O Navio Negreiro?|Castro Alves|Gonçalves Dias|Olavo Bilac|Álvares de Azevedo
+Quem escreveu Morte e Vida Severina?|João Cabral de Melo Neto|Ariano Suassuna|Ferreira Gullar|Manuel Bandeira
+Quem escreveu Vestido de Noiva e O Beijo no Asfalto?|Nelson Rodrigues|Ariano Suassuna|Dias Gomes|Plínio Marcos
+Quem escreveu "Vou-me embora pra Pasárgada"?|Manuel Bandeira|Carlos Drummond de Andrade|Mario Quintana|Vinicius de Moraes
+De qual autor é o verso "que seja infinito enquanto dure"?|Vinicius de Moraes|Carlos Drummond de Andrade|Mario Quintana|Paulo Leminski
+Quem escreveu Torto Arado?|Itamar Vieira Junior|Jeferson Tenório|Milton Hatoum|Chico Buarque
+Quem escreveu Meu Pé de Laranja Lima?|José Mauro de Vasconcelos|Monteiro Lobato|Ziraldo|Pedro Bandeira
+Quem escreveu A Droga da Obediência?|Pedro Bandeira|Ruth Rocha|Marcos Rey|Ziraldo
+Quem escreveu Marcelo, Marmelo, Martelo?|Ruth Rocha|Ana Maria Machado|Ziraldo|Eva Furnari
+Em Sítio do Picapau Amarelo, quem é a boneca de pano falante?|Emília|Narizinho|Cuca|Dona Benta
+Em Sítio do Picapau Amarelo, de que é feito o Visconde?|Sabugo de milho|Pano|Madeira|Barro
+Na Turma da Mônica, quem troca o R pelo L?|Cebolinha|Cascão|Chico Bento|Franjinha
+Na Turma da Mônica, quem tem medo de água?|Cascão|Cebolinha|Magali|Anjinho
+Na Turma da Mônica, como se chama o coelho da Mônica?|Sansão|Bidu|Floquinho|Mingau
+Quem é o cachorro do Tintim?|Milu|Ideiafix|Snoopy|Bidu
+Quem é o melhor amigo do Asterix?|Obelix|Panoramix|Ideiafix|Abracurcix
+Quem é o dono do Snoopy?|Charlie Brown|Linus|Calvin|Jon
+De qual país é a personagem Mafalda?|Argentina|Espanha|México|Chile
+Como se chama o tigre de pelúcia do Calvin?|Haroldo|Garfield|Tigrão|Frajola
+Qual heterônimo NÃO é de Fernando Pessoa?|Bento Santiago|Alberto Caeiro|Ricardo Reis|Álvaro de Campos
+Qual escritor português ganhou o Nobel de Literatura em 1998?|José Saramago|Fernando Pessoa|Eça de Queirós|António Lobo Antunes
+Quem escreveu O Primo Basílio?|Eça de Queirós|Camilo Castelo Branco|José Saramago|Machado de Assis
+Quem escreveu Hamlet?|William Shakespeare|Christopher Marlowe|Oscar Wilde|John Milton
+De qual peça é a frase "Ser ou não ser, eis a questão"?|Hamlet|Macbeth|Otelo|Rei Lear
+Quem escreveu Orgulho e Preconceito?|Jane Austen|Charlotte Brontë|Virginia Woolf|Mary Shelley
+Quem escreveu Os Miseráveis?|Victor Hugo|Alexandre Dumas|Honoré de Balzac|Émile Zola
+Quem escreveu Os Três Mosqueteiros?|Alexandre Dumas|Victor Hugo|Júlio Verne|Molière
+Quem escreveu Vinte Mil Léguas Submarinas?|Júlio Verne|H. G. Wells|Herman Melville|Daniel Defoe
+Quem escreveu Moby Dick?|Herman Melville|Ernest Hemingway|Mark Twain|Jack London
+Quem escreveu O Velho e o Mar?|Ernest Hemingway|Herman Melville|John Steinbeck|William Faulkner
+Quem escreveu Crime e Castigo?|Dostoiévski|Tolstói|Tchekhov|Gogol
+Quem escreveu Guerra e Paz?|Tolstói|Dostoiévski|Pushkin|Tchekhov
+Quem escreveu A Metamorfose, em que um homem acorda como inseto?|Franz Kafka|Albert Camus|Hermann Hesse|Thomas Mann
+Quem escreveu Drácula?|Bram Stoker|Mary Shelley|Edgar Allan Poe|H. P. Lovecraft
+Quem escreveu Alice no País das Maravilhas?|Lewis Carroll|J. M. Barrie|Roald Dahl|C. S. Lewis
+Quem criou o detetive Hercule Poirot?|Agatha Christie|Arthur Conan Doyle|Georges Simenon|Raymond Chandler
+Quem escreveu As Crônicas de Nárnia?|C. S. Lewis|J. R. R. Tolkien|Philip Pullman|Lewis Carroll
+Quem escreveu A Revolução dos Bichos?|George Orwell|Aldous Huxley|Ray Bradbury|William Golding
+Quem escreveu It: A Coisa?|Stephen King|Dean Koontz|Clive Barker|Dan Brown
+Quem escreveu A Divina Comédia?|Dante Alighieri|Petrarca|Boccaccio|Maquiavel
+A Odisseia conta a volta para casa de qual herói?|Ulisses|Aquiles|Hércules|Teseu
+Quem escreveu O Patinho Feio?|Hans Christian Andersen|Irmãos Grimm|Charles Perrault|Esopo
+Quem pintou Os Retirantes, de 1944?|Candido Portinari|Di Cavalcanti|Tarsila do Amaral|Lasar Segall
+Quem pintou o quadro Independência ou Morte?|Pedro Américo|Victor Meirelles|Almeida Júnior|Debret
+Quem pintou Moça com Brinco de Pérola?|Johannes Vermeer|Rembrandt|Rubens|Jan van Eyck
+Quem pintou O Beijo, com muito dourado?|Gustav Klimt|Edvard Munch|Egon Schiele|Marc Chagall
+Quem pintou O Nascimento de Vênus?|Sandro Botticelli|Leonardo da Vinci|Rafael|Ticiano
+Quem pintou As Meninas, com a corte espanhola?|Diego Velázquez|Francisco de Goya|El Greco|Pablo Picasso
+Quem esculpiu o Davi que está em Florença, de mármore e com 5 metros?|Michelangelo|Donatello|Bernini|Rodin
+Quem pintou as latas de sopa Campbell?|Andy Warhol|Roy Lichtenstein|Jackson Pollock|Keith Haring
+Em que cidade fica o Museu do Louvre?|Paris|Londres|Madri|Roma
+Em que avenida de São Paulo fica o Masp?|Avenida Paulista|Avenida Faria Lima|Avenida Ipiranga|Avenida São João
+Quem projetou os palácios de Brasília?|Oscar Niemeyer|Lúcio Costa|Paulo Mendes da Rocha|Burle Marx
+Quem fez o plano urbano de Brasília?|Lúcio Costa|Oscar Niemeyer|Burle Marx|Lina Bo Bardi
+Pablo Picasso é ligado a qual movimento?|Cubismo|Impressionismo|Barroco|Romantismo
+Salvador Dalí é ligado a qual movimento?|Surrealismo|Cubismo|Impressionismo|Realismo
+Quem compôs Asa Branca com Humberto Teixeira?|Luiz Gonzaga|Dominguinhos|Dorival Caymmi|Jackson do Pandeiro
+Quem compôs e gravou Construção, de 1971?|Chico Buarque|Caetano Veloso|Milton Nascimento|Tom Zé
+Quem canta Alegria, Alegria, de 1967?|Caetano Veloso|Gilberto Gil|Chico Buarque|Roberto Carlos
+Quem canta Aquele Abraço?|Gilberto Gil|Jorge Ben Jor|Caetano Veloso|Tim Maia
+Quem compôs País Tropical?|Jorge Ben Jor|Wilson Simonal|Tim Maia|Gilberto Gil
+Quem canta Não Quero Dinheiro (Só Quero Amar)?|Tim Maia|Jorge Ben Jor|Ed Motta|Djavan
+Quem canta Oceano e Flor de Lis?|Djavan|Milton Nascimento|Ivan Lins|Lenine
+Quem é chamado de Rei no Brasil e canta Emoções?|Roberto Carlos|Erasmo Carlos|Wando|Fábio Jr.
+Qual cantora ficou famosa com O Bêbado e a Equilibrista?|Elis Regina|Gal Costa|Maria Bethânia|Nara Leão
+De qual cantora brasileira é o álbum Bang, de 2015?|Anitta|Ludmilla|Iza|Pabllo Vittar
+Qual cantora sertaneja era chamada de Rainha da Sofrência?|Marília Mendonça|Maiara|Simone|Paula Fernandes
+Qual banda fez sucesso com a versão ao vivo de Primeiros Erros?|Capital Inicial|Titãs|Skank|Jota Quest
+De qual banda é a música Epitáfio?|Titãs|Legião Urbana|Os Paralamas do Sucesso|Skank
+De qual banda é Garota Nacional?|Skank|Jota Quest|Titãs|Cidade Negra
+De qual banda é Mulher de Fases?|Raimundos|Charlie Brown Jr.|Mamonas Assassinas|CPM 22
+Quem cantava Pelados em Santos?|Mamonas Assassinas|Raimundos|Ultraje a Rigor|Skank
+Quem era o vocalista do Charlie Brown Jr.?|Chorão|Digão|Badauí|Falcão
+De qual grupo de rap é o disco Sobrevivendo no Inferno?|Racionais MC's|Planet Hemp|Facção Central|RZO
+Qual ritmo é típico do carnaval de Recife e Olinda, com sombrinhas?|Frevo|Samba|Axé|Carimbó
+De qual estado é o carimbó?|Pará|Bahia|Ceará|Pernambuco
+Qual instrumento tem o som ligado à capoeira e é feito com arco e cabaça?|Berimbau|Cuíca|Rabeca|Agogô
+O tango nasceu na região de quais cidades?|Buenos Aires e Montevidéu|Madri e Lisboa|Havana e Miami|Santiago e Lima
+O reggae nasceu em qual país?|Jamaica|Cuba|Haiti|Estados Unidos
+O fado é típico de qual país?|Portugal|Espanha|Itália|Grécia
+Quem cantava No Woman, No Cry?|Bob Marley|Jimmy Cliff|Peter Tosh|Jimi Hendrix
+Quem era chamado de Rei do Rock?|Elvis Presley|Chuck Berry|Little Richard|John Lennon
+Qual destes era o baterista dos Beatles?|Ringo Starr|Paul McCartney|George Harrison|John Lennon
+De qual banda é Stairway to Heaven?|Led Zeppelin|Pink Floyd|Deep Purple|Black Sabbath
+De qual banda é o álbum The Dark Side of the Moon?|Pink Floyd|Led Zeppelin|Queen|Genesis
+De qual banda é Satisfaction?|The Rolling Stones|The Beatles|The Who|The Doors
+De qual banda é Sweet Child O' Mine?|Guns N' Roses|Aerosmith|Bon Jovi|Metallica
+De qual banda é Enter Sandman?|Metallica|Iron Maiden|Megadeth|Slayer
+De qual banda era a cantora Amy Lee?|Evanescence|Paramore|Nightwish|Garbage
+Quem canta Like a Virgin?|Madonna|Cyndi Lauper|Whitney Houston|Cher
+Quem canta Rolling in the Deep?|Adele|Amy Winehouse|Beyoncé|Duffy
+Quem canta Single Ladies?|Beyoncé|Rihanna|Shakira|Alicia Keys
+Quem canta Umbrella?|Rihanna|Beyoncé|Katy Perry|Lady Gaga
+Quem canta Hips Don't Lie?|Shakira|Jennifer Lopez|Rihanna|Anitta
+Quem canta Bad Romance?|Lady Gaga|Katy Perry|Madonna|Kesha
+De que país é o grupo BTS?|Coreia do Sul|Japão|China|Tailândia
+Quem compôs Für Elise?|Beethoven|Mozart|Chopin|Bach
+Quem compôs O Lago dos Cisnes?|Tchaikovsky|Stravinsky|Beethoven|Verdi
+Quem compôs a ópera A Flauta Mágica?|Mozart|Verdi|Wagner|Puccini
+Quem compôs a ópera O Guarani?|Carlos Gomes|Villa-Lobos|Chiquinha Gonzaga|Ernesto Nazareth
+Quem compôs as Bachianas Brasileiras?|Villa-Lobos|Carlos Gomes|Tom Jobim|Pixinguinha
+Quem compôs a marchinha Ó Abre Alas?|Chiquinha Gonzaga|Carmen Miranda|Noel Rosa|Dolores Duran
+Quantas teclas tem um piano comum?|88|76|61|100
+Quantas cordas tem um violino?|4|5|6|3
+A flauta transversal pertence a qual família de instrumentos?|Sopro|Cordas|Percussão|Teclado
+Qual desses é um instrumento de percussão?|Pandeiro|Violino|Flauta|Harpa
+Quem rege a orquestra?|O maestro|O solista|O tenor|O produtor
+Qual é a voz feminina mais aguda no canto lírico?|Soprano|Contralto|Barítono|Tenor`};
 const Quiz=(()=>{
   const CATS={geo:{n:'Mundo afora',d:'geografia',c:'#1f6fc4'},his:{n:'Baú do tempo',d:'história',c:'#8a5a1c'},cie:{n:'Laboratório',d:'ciência e natureza',c:'#1c8048'},
     esp:{n:'Bola rolando',d:'esportes',c:'#c2500c'},tel:{n:'Telinha e telona',d:'filmes, séries e games',c:'#b3307f'},pal:{n:'Palco e livro',d:'música, arte e literatura',c:'#6a48b8'}};
@@ -6075,9 +6636,12 @@ const Quiz=(()=>{
   const botSeat=i=>({pid:'bot'+i,bot:true,name:BOTS[i],l:0,m:[],hp:{},ok:0,asked:0,miss:0});
   /* as que já saíram ficam guardadas neste computador, para não repetir de uma partida para a outra */
   let vistas=new Set(); try{ const v=JSON.parse(store.get('telao-quiz-vistas')||'[]'); if(Array.isArray(v)) vistas=new Set(v.map(String)) }catch(e){}
+  function viu(id){ vistas.delete(id); vistas.add(id); store.set('telao-quiz-vistas',JSON.stringify([...vistas])) }
   function draw(k){
-    let L=BANCO[k].filter(x=>!vistas.has(x.id)); if(!L.length){ BANCO[k].forEach(x=>vistas.delete(x.id)); L=BANCO[k].filter(x=>!H.usadas.has(x.id)); if(!L.length) L=BANCO[k] }
-    const x=pick(L); vistas.add(x.id); H.usadas.add(x.id); store.set('telao-quiz-vistas',JSON.stringify([...vistas])); return {q:x.q,ok:x.a[0],a:shuffle([...x.a])};
+    let L=BANCO[k].filter(x=>!vistas.has(x.id)); if(!L.length){ // acabaram as novas: libera a metade que saiu há mais tempo
+      const ids=new Set(BANCO[k].map(x=>x.id)), velhas=[...vistas].filter(id=>ids.has(id)); velhas.slice(0,Math.ceil(velhas.length/2)).forEach(id=>vistas.delete(id));
+      L=BANCO[k].filter(x=>!vistas.has(x.id)&&!H.usadas.has(x.id)); if(!L.length) L=BANCO[k].filter(x=>!vistas.has(x.id)) }
+    const x=pick(L); viu(x.id); H.usadas.add(x.id); return {q:x.q,ok:x.a[0],a:shuffle([...x.a])};
   }
   function start(by,again){
     const busy=hostBusyOther('quiz'); if(busy){ T.toPeer(by,{t:'sys',text:'Termine o jogo '+busy+' primeiro.'}); return }
@@ -6192,7 +6756,8 @@ const Quiz=(()=>{
   }
   function onClient(m){
     if(m.t==='qz-lobby'){ const s=m.s||{}; settings={bots:int(s.bots,0,MAXB),goal:GOALS.includes(s.goal)?s.goal:3,time:TIMES.includes(s.time)?s.time:20,lvl:Object.hasOwn(HIT,s.lvl)?s.lvl:'Normal'}; C=null; if(viewOn()) render(); else shown=''; return }
-    if(m.t!=='qz-st') return; const c=limpa(m); if(!c) return; C=c; lastAt=performance.now(); endAt=lastAt+c.left/speed; if(viewOn()) render();
+    if(m.t!=='qz-st') return; const c=limpa(m); if(!c) return; if(c.ph==='show'&&!(C&&C.ph==='show'&&C.qn===c.qn)&&BANCO[c.k]){ const x=BANCO[c.k].find(x=>x.q===c.q); if(x) viu(x.id) } // quem abrir o próximo jogo também não repete
+    C=c; lastAt=performance.now(); endAt=lastAt+c.left/speed; if(viewOn()) render();
   }
   setInterval(()=>{ if(C&&(!T||isHost()&&!H||performance.now()-lastAt>9000)){ C=null; render() } if(!T&&H){ loop&&loop(); loop=null; H=null } },1000);
   const mySeat=()=>C?C.s.findIndex(s=>s.p===me.id):-1, dono=()=>C.s[C.tn], minhaVez=()=>dono().p===me.id;
@@ -6300,7 +6865,7 @@ const Quiz=(()=>{
   }
   $('qzEnd').onclick=()=>toHost({t:'qz-end'}); $('qzSom').onclick=()=>{ som=!som; store.set('quiz-mudo',som?'':'1'); $('qzSom').textContent=som?'Som ligado':'Som desligado' };
   return {onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!C&&C.ph!=='over',isPlayer:id=>C?C.s.some(s=>s.p===id):!gameOut.has(id),
-    _test:{BANCO,SLICES,get H(){return H},get C(){return C},get rot(){return rot},set speed(v){speed=v}}};
+    _test:{BANCO,SLICES,draw(k){ if(!H) H={usadas:new Set()}; const x=draw(k); if(!H.seats) H=null; return x },get H(){return H},get C(){return C},get rot(){return rot},set speed(v){speed=v}}};
 })();
 window.__quiz=Quiz;
 
@@ -6583,7 +7148,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.20.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.21.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
