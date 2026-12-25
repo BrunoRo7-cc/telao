@@ -853,12 +853,22 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
 .qzin{--u:min(7.4cqh,7.4cqw);height:100%;overflow:auto;display:grid;padding:10px 16px 12px;background:radial-gradient(circle at 50% 50%,transparent calc(var(--u)*5),#d63c2b calc(var(--u)*5 + 1px) calc(var(--u)*5.7),#f07a26 calc(var(--u)*5.7 + 1px) calc(var(--u)*6.4),#ffc145 calc(var(--u)*6.4 + 1px) calc(var(--u)*7.1),#fff6e3 calc(var(--u)*7.1 + 1px) calc(var(--u)*7.5),transparent calc(var(--u)*7.5 + 1px))}
 .qzin>div{margin:auto;width:100%;display:grid;justify-items:center;gap:12px}
 .qzin h2{font-size:clamp(24px,6cqh,42px);text-align:center;text-shadow:0 3px 0 #0007}
-.qzw{width:min(max(170px,100cqh - 150px),86cqw);aspect-ratio:1;position:relative;filter:drop-shadow(0 8px 0 #0005)}
+/* roleta: presa no centro exato do palco. O tamanho vem só do palco e os textos ficam fora do fluxo, então nada a move nem cria rolagem */
+.qzin:has(>.qzgira){--w:min(100cqh - 136px,92cqw);--u:calc(var(--w)*.1);overflow:clip}
+.qzin>.qzgira{position:absolute;inset:0;margin:0;display:block}
+.qzgira .qzw{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--w)}
+.qzgira h2,.qzgira .qzsay{position:absolute;left:50%;translate:-50% 0;width:max-content;max-width:calc(100% - 24px)}.qzgira h2{top:12px}.qzgira .qzsay{bottom:10px}
+@container (min-aspect-ratio:19/10){
+ .qzin:has(>.qzgira){--w:89cqh;--u:9cqh}
+ .qzgira h2,.qzgira .qzsay{top:50%;bottom:auto;translate:-50% -50%;max-width:calc(50cqw - var(--w)/2 - 36px)}
+ .qzgira h2{left:calc(25cqw - var(--w)/4)}.qzgira .qzsay{left:calc(75cqw + var(--w)/4);border-radius:22px;font-size:clamp(15px,2.9cqh,21px)}
+}
+.qzw{aspect-ratio:1;position:relative;filter:drop-shadow(0 8px 0 #0005)}
 .qzw .disc{width:100%;height:100%;display:block;border-radius:50%}
 .qzw .pin{position:absolute;left:50%;top:-3.5%;width:11%;translate:-50% 0;z-index:2;transform-origin:50% 30%}
 /* no centro, a foto de quem está girando */
 #qzGame .qzhub{position:absolute;inset:35.5%;border-radius:50%;padding:0;min-height:0;background:#fff6e3;border:0;box-shadow:0 0 0 min(1.4cqh,7px) #04292f;overflow:visible;display:block;filter:none}
-.qzhub .av{width:100%;height:100%;font:400 min(12cqh,15cqw)/1 Shrikhand,"Cooper Black",Georgia,serif;color:#0b2b31}
+.qzhub .av{width:100%;height:100%;font:400 calc(var(--w)*.17)/1 Shrikhand,"Cooper Black",Georgia,serif;color:#0b2b31}
 .qzhub em{position:absolute;left:50%;bottom:-9%;translate:-50% 0;font:400 clamp(16px,3.8cqh,26px)/1 Shrikhand,"Cooper Black",Georgia,serif;background:#ffc145;color:#0b2b31;padding:.42em .85em;border-radius:99px;box-shadow:0 3px 0 #b37508;white-space:nowrap;animation:qzhub .9s ease-in-out infinite alternate}
 .qzhub:focus-visible{outline:4px solid #fff;outline-offset:8px}.qzhub:disabled{opacity:1!important}
 @keyframes qzhub{to{transform:scale(1.1)}}
@@ -881,20 +891,27 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
 #qzGame .qzpk button{border-radius:20px;background:var(--cc);color:#fff;padding:12px 8px;display:grid;justify-items:center;gap:6px;box-shadow:0 5px 0 #0005,inset 0 0 0 3px #fff8;font-size:16px;opacity:1}
 #qzGame .qzpk .qi{font-size:clamp(36px,13cqh,70px)}#qzGame .qzpk button.has{filter:grayscale(1) brightness(.6)}#qzGame .qzpk button.sel{box-shadow:0 0 0 6px #fff}
 .qzpods{display:flex;gap:6px;padding:14px 10px 0;background:#04292f;overflow-x:auto;justify-content:safe center}
-.qzpod{flex:1 0 112px;max-width:190px;min-width:0;background:#0a5663;border-radius:14px 14px 0 0;padding:8px 8px 10px;display:grid;gap:6px;justify-items:center;border-top:6px solid var(--pc)}
+.qzpod{container:qzpod/inline-size;flex:1 1 112px;max-width:190px;min-width:92px;background:#0a5663;border-radius:14px 14px 0 0;padding:8px 8px 10px;display:grid;gap:6px;justify-items:center;border-top:6px solid var(--pc)}
 .qzpod.on{background:#fff6e3;color:#0b2b31;margin-top:-10px;padding-bottom:20px}.qzpod.afk{opacity:.5}
 .qzpod .n{display:flex;align-items:center;gap:6px;font-weight:700;max-width:100%}.qzpod .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qzpod .av{position:relative;overflow:visible}.qzpod .av.did::after{content:"";position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:#ffc145;box-shadow:0 0 0 2px #04292f}
 .qzlt{display:flex;gap:6px}.qzlt i{width:15px;height:15px;border-radius:50%;background:#04292f;box-shadow:inset 0 0 0 2px #ffffff40}.qzpod.on .qzlt i{background:#d9cdb3;box-shadow:inset 0 0 0 2px #0b2b3155}
 .qzpod .qzlt i.l{background:#ffc145;box-shadow:0 0 0 2px #b37508,0 0 12px #ffc145}
-.qzmd{display:flex;gap:3px;justify-content:center}.qzmd i{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#04292f66;color:#ffffff59}
+.qzmd{display:flex;gap:3px;justify-content:center;width:100%}.qzmd i{flex:0 1 23px;min-width:0;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:17px;background:#04292f66;color:#ffffff59}
 .qzpod.on .qzmd i{background:#0b2b3118;color:#0b2b3166}.qzpod .qzmd i.g{background:var(--cc);color:#fff}
 .qzend{background:#04292f;border-radius:28px;padding:22px 30px;width:min(560px,100%);display:grid;gap:12px;justify-items:center}
 .qzend.many{width:min(860px,100%)}.qzend.many ul{grid-template-columns:repeat(2,minmax(0,1fr))}.qzend .g6{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.qzend .g6 i{background:var(--cc);border-radius:50%;padding:8px;font-size:38px;color:#fff}
 .qzend ul{list-style:none;margin:0;padding:0;width:100%;display:grid;gap:5px}.qzend li{display:flex;gap:10px;align-items:center;background:#07424d;padding:6px 12px;border-radius:12px}.qzend li span:not(.av){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qzend li small{color:#b5d3d6}
 #qzGame .qzgo{background:#ffc145;color:#0b2b31;font:400 22px/1 Shrikhand,"Cooper Black",Georgia,serif;padding:13px 30px;border-radius:99px;box-shadow:0 5px 0 #b37508}
+@container (max-height:400px) and (min-width:561px){.qzin{padding-top:6px;padding-bottom:6px}.qzin>div{gap:8px}.qzq{border-radius:20px;border-width:3px;box-shadow:none}.qzqh{padding:4px 14px}.qzqh .qi{font-size:28px}#qzGame .qzqh h3{font-size:19px}.qzqh span{font-size:13px}.qzck{font-size:26px}.qzbar{height:6px}#qzGame .qzq>p{padding:9px 16px 8px;font-size:18px}.qzops{gap:7px;padding:0 12px 10px}#qzGame .qzop{min-height:42px;padding:4px 12px;font-size:15px}.qzhp{min-height:38px}#qzGame .qzhp button{min-height:36px;padding-top:4px;padding-bottom:4px}.qzpk{gap:8px}#qzGame .qzpk button{padding:7px 8px;font-size:15px}}
 @container (max-width:560px){.qzops{grid-template-columns:minmax(0,1fr);padding:0 12px 14px;gap:8px}#qzGame .qzop{min-height:50px;font-size:16px}#qzGame .qzq>p{padding:14px 14px 10px}.qzpk{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.qzmd{flex-wrap:wrap;width:78px}.qzpod{flex-basis:98px}#qzLobby{padding:38px 40px}}
+/* janela baixa: bancadas em duas linhas, para sobrar altura para o jogo */
+@media(max-height:820px) and (min-width:561px){.qzpods{padding-top:11px}.qzpod{padding:4px 8px 6px;gap:4px 8px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;border-top-width:4px}.qzpod.on{margin-top:-7px;padding-bottom:13px}.qzpod .n .av{width:24px;height:24px;font-size:12px}.qzpod .n{flex:0 1 auto;min-width:0;max-width:calc(100% - 56px)}.qzlt{gap:4px}.qzlt i{width:12px;height:12px}.qzmd i{flex-basis:20px;font-size:15px}
+ /* muita gente: o nome fica com a linha toda e as luzes viram três traços */
+ @container qzpod (max-width:150px){.qzpod .n{max-width:100%}.qzlt{width:100%;gap:3px}.qzlt i{flex:1;height:6px;border-radius:3px}}
+}
+@container qzpod (max-width:150px){.qzmd{gap:2px}.qzmd i{font-size:12px}}
+@media(max-width:560px){.qzmd{flex-wrap:wrap;width:78px}.qzmd i{flex:0 0 23px}.qzpod{flex-basis:98px}#qzLobby{padding:38px 40px}}
 @media(prefers-reduced-motion:reduce){.qzhub em{animation:none}}
 </style>
 </head>
@@ -7957,7 +7974,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.22.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.22.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
