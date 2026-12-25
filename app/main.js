@@ -1,5 +1,5 @@
 // Telão para Windows: janela do app, seletor de telas e captura de áudio por aplicativo.
-const { app, BrowserWindow, ipcMain, desktopCapturer, session, shell, net } = require('electron');
+const { app, BrowserWindow, ipcMain, desktopCapturer, session, shell, net, dialog, clipboard } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
@@ -10,6 +10,27 @@ let win = null, audioProc = null;
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.setAppUserModelId('app.telao.desktop');
+
+// ---------- falhas ----------
+// Falha aqui no processo principal vai para o aviso da página, que mostra o botão de copiar o relatório.
+const faults = [];
+function semCaminhos(t) { return String(t).replace(/(file:\/\/\/?|[A-Za-z]:\\|\/)[^\s)]*[\\/]/g, '').slice(0, 1500); }
+function fault(e) {
+  const t = semCaminhos(e && e.stack || e); console.error('falha', e); if (faults.length < 20) faults.push(t);
+  if (win && !win.isDestroyed() && !win.webContents.isCrashed()) win.webContents.send('telao:falha', t);
+}
+process.on('uncaughtException', fault);
+process.on('unhandledRejection', fault);
+let caindo = false;
+async function pageGone(d) {
+  if (d.reason === 'clean-exit' || caindo || !win || win.isDestroyed()) return;
+  caindo = true; stopAudio();
+  const txt = ['Relatório do Telão', 'Data: ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', 'Versão: ' + app.getVersion() + ', Electron ' + process.versions.electron,
+    'Sistema: ' + process.platform + ' ' + os.release() + ', memória livre ' + Math.round(os.freemem() / 1048576) + ' MB', '', 'A janela parou: ' + d.reason + ' (código ' + d.exitCode + ')', ...faults].join('\n');
+  const r = await dialog.showMessageBox(win, { type: 'error', title: 'Telão', message: 'O Telão parou de responder.', detail: 'Reabra para voltar. O relatório não leva nomes, mensagens nem o código da sala.', buttons: ['Copiar relatório e reabrir', 'Reabrir'], defaultId: 0, cancelId: 1, noLink: true });
+  if (r.response === 0) await clipboard.writeText(txt);
+  caindo = false; if (win && !win.isDestroyed()) win.webContents.reload();
+}
 
 function helperPath() {
   return app.isPackaged ? path.join(process.resourcesPath, 'telao-audio.exe') : path.join(__dirname, 'native', 'telao-audio.exe');
@@ -29,6 +50,7 @@ function createWindow() {
   win.loadFile('telao.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); } });
+  win.webContents.on('render-process-gone', (e, d) => { pageGone(d).catch(fault); });
   win.on('closed', () => { stopAudio(); win = null; });
 }
 

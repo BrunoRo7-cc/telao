@@ -11,5 +11,6 @@ contextBridge.exposeInMainWorld('telaoNative', {
   installUpdate: () => ipcRenderer.invoke('telao:update-install'),
   onUpdate: fn => { ipcRenderer.removeAllListeners('telao:update'); ipcRenderer.on('telao:update', (e, u) => fn(u)); },
   onUpdateProgress: fn => { ipcRenderer.removeAllListeners('telao:update-progress'); ipcRenderer.on('telao:update-progress', (e, p) => fn(p)); },
+  onFault: fn => { ipcRenderer.removeAllListeners('telao:falha'); ipcRenderer.on('telao:falha', (e, t) => fn(t)); },
   onAudioEnded: fn => { ipcRenderer.removeAllListeners('telao:audio-ended'); ipcRenderer.on('telao:audio-ended', () => fn()); }
 });
