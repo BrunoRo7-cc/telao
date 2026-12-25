@@ -69,6 +69,41 @@ roda('jogos', {
     await g[0].evaluate(() => { const iv = setInterval(() => { const H = window.__tijolo._test.H; if (!H || H.phase === 'over') return clearInterval(iv); H.phase = 'play'; H.lives = 1; H.balls.forEach(b => { b.st = 0; b.hold = 0; b.y = 2000; b.vy = 1; }); }, 50); });
     const x = await guardou(g, 'tijolada', 3); assert(x.x >= 1);
   },
+  'Tá Sabendo?: roleta gira igual para todos, a certa não vaza, quem cai volta com as medalhas e o resultado é guardado': async b => {
+    const r = b.rede(PERFIS.ruim), g = await trio(b, r), Q = (p, f, a) => p.evaluate(([f, a]) => new Function('Q', 'a', 'return ' + f)(window.__quiz._test, a), [f, a]);
+    await manda(g[1], { t: 'qz-set', goal: 2, time: 15 }); await manda(g[1], { t: 'qz-start' });
+    for (const p of [g[0], g[2]]) { await p.waitForSelector('.ginv .main', { timeout: 10000 }); await p.click('.ginv .main'); } await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=quizView]').onclick());
+    for (const p of g) assert.equal(await ate(() => Q(p, 'Q.C && Q.C.s.length'), 8000, 'partida em ' + p.nome), 3);
+    const fase = f => ate(() => Q(g[0], 'Q.H && a.includes(Q.H.ph)', f), 25000, 'fase ' + f), dono = async () => { const n = await Q(g[0], 'Q.H.seats[Q.H.turn].name'); return g.find(p => p.nome === n); };
+    const passo = async (certoDono, certoOutros) => { // uma pergunta inteira, pela tela de cada um
+      await fase(['spin', 'pick']); let d = await dono();
+      if (await Q(g[0], 'Q.H.ph') === 'spin') {
+        await d.waitForSelector('.qzhub:not(:disabled) .av', { timeout: 8000 }); assert.equal(await texto(d, '.qzhub .av'), d.nome[0], 'foto errada no centro'); await d.click('.qzhub', { force: true }); await fase(['roll']);
+        const ang = async () => Promise.all(g.map(p => Q(p, 'Q.rot'))); await espera(900); const a = await ang(); await espera(900); const c = await ang(); c.forEach((x, i) => assert(Math.abs(x - a[i]) > 20, 'roleta parada em ' + g[i].nome));
+        await fase(['land', 'ask', 'pick']); await espera(600);
+        for (const p of g) assert(await Q(p, '(() => { const i = Q.SLICES.indexOf(Q.H ? Q.H.k : Q.C.k), n = Q.SLICES.length; return i < 0 || ((Math.round(-Q.rot / (360 / n)) % n) + n) % n === i; })()'), 'parou na fatia errada em ' + p.nome);
+      }
+      await fase(['ask', 'pick']); if (await Q(g[0], 'Q.H.ph') === 'pick') { await d.waitForSelector('.qzpk button:not(:disabled)', { timeout: 8000 }); await d.click('.qzpk button:not(:disabled)'); await fase(['ask']); }
+      const n = await Q(g[0], 'Q.H.qn'), certa = await Q(g[0], 'Q.H.q.a.indexOf(Q.H.q.ok)');
+      for (const p of g) { await ate(() => Q(p, 'Q.C.qn === a && !!document.querySelector(".qzop:not(:disabled)")', n), 8000, 'pergunta em ' + p.nome); assert.deepEqual(await Q(p, '[Q.C.ok, Q.C.an.length]'), [-1, 0], 'resposta certa vazou'); await p.click('.qzop[data-i="' + ((p === d ? certoDono : certoOutros) ? certa : (certa + 1) % 4) + '"]'); }
+      await fase(['show']); return d;
+    };
+    const luzes = () => Q(g[0], 'Object.fromEntries(Q.H.seats.map(s => [s.name, s.l]))');
+    const d1 = await passo(false, true), L = await luzes(); if (!await Q(g[0], 'Q.H.prize')) assert.deepEqual(L, Object.fromEntries(g.map(p => [p.nome, p === d1 ? 0 : 1])));
+    // Caio cai com duas luzes e uma medalha, e volta com elas
+    await Q(g[0], '(() => { const s = Q.H.seats.find(s => s.name === "Caio"); s.l = 2; s.m = ["geo"]; })()'); await g[2].reload(); await ate(() => Q(g[0], 'Q.H.seats.length === 2'), 25000, 'queda do Caio');
+    await g[2].click('#lastGo'); await ate(() => Q(g[0], 'Q.H.seats.some(s => s.name === "Caio" && s.l >= 2 && s.m.length === 1)'), 25000, 'Caio voltar com as medalhas'); await g[2].evaluate(() => document.querySelector('#gamesDlg [data-game=quizView]').onclick());
+    // a próxima pergunta vale a segunda medalha para o dono da vez
+    await fase(['spin', 'pick']); await Q(g[0], '(() => { const s = Q.H.seats[Q.H.turn]; s.l = 3; s.m = ["his"]; Q.H.ph = "show"; Q.H.good = true; Q.H.prize = false; Q.H.end = 1; })()'); await fase(['pick']); const v = await passo(true, false);
+    const x = await guardou(g, 'quiz', 3); assert.equal(x.p[0][1], v.nome); assert.equal(x.p[0][2], 2); await ate(() => texto(g[1], '.qzend h2'), 5000, 'fim'); assert.equal(await Q(g[0], 'Q.H.ph'), 'over');
+    await manda(g[0], { t: 'qz-end' }); await ate(() => g[1].evaluate(() => !!document.querySelector('.setup-quiz')), 5000, 'voltar ao início');
+  },
+  'Tá Sabendo?: sozinho contra o computador, partida inteira': async b => {
+    const [p] = await b.sala(['Ana']); await p.click('#gameBtn'); await p.click('[data-game=quizView]'); await p.click('.setup-quiz .su-go'); await espera(300); assert(await p.isVisible('.setup-quiz'), 'começou sem adversário');
+    await p.click('.setup-quiz [aria-label="Adversários do computador"] button:nth-child(8)'); await p.click('.setup-quiz [aria-label="Medalhas para vencer"] button:first-child'); await p.evaluate(() => { window.__quiz._test.speed = 25; }); await p.click('.setup-quiz .su-go');
+    await ate(async () => { await p.evaluate(() => { const x = document.querySelector('.qzhub:not(:disabled), .qzpk button:not(:disabled), .qzop:not(:disabled)'); if (x) x.click(); }); return p.evaluate(() => window.__quiz._test.C && window.__quiz._test.C.ph === 'over'); }, 80000, 'fim da partida');
+    const [r] = await placar(p, 'quiz'); assert.equal(r.p.length, 1); const e = await p.evaluate(() => { const H = window.__quiz._test.H; return { n: H.seats.length, luz: Math.max(...H.seats.map(s => s.l)), m: Math.max(...H.seats.map(s => s.m.length)) }; }); assert.equal(e.n, 8); assert(e.luz <= 3); assert.equal(e.m, 2);
+  },
   'versão antiga e nova na mesma sala: os jogos de ação funcionam': async b => {
     const g = await trio(b, b.rede(PERFIS.comum)); await g[0].evaluate(() => { window.__velho = 1; });
     // faz de conta que o canal rápido não existe para uma pessoa, como na versão 1.18
