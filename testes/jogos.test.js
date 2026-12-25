@@ -64,6 +64,10 @@ roda('jogos', {
     const x = await guardou(g, 'pavio', 3); assert.equal(x.p[0][1], 'Ana'); assert.equal(x.p[0][2], 3);
     await manda(g[0], { t: 'b-end' }); await espera(1500); for (const q of g) assert(!await q.evaluate(() => window.__pavio._test.running), 'a partida voltou sozinha em ' + q.nome);
   },
+  'aviso atrasado de antes do começo não apaga a partida: Tijolada e Pavio Curto': async b => {
+    const [p] = await b.sala(['Ana']), r = await p.evaluate(() => { const { RT } = window.__telao, sai = RT.out(), entra = RT.inn(), m = () => entra.take(sai.stamp({}, [])); const a = [!!m()]; entra.end(undefined); a.push(!!m()); entra.end(sai.mi); a.push(!!m()); return a; });
+    assert.deepEqual(r, [true, true, false], 'primeiro retrato, depois do aviso velho, depois do fim de verdade');
+  },
   'Tijolada: raquete de longe rebate o que a pessoa vê, em rede ruim': async b => {
     const r = b.rede(PERFIS.ruim), g = await trio(b, r), q = await tijolada(g, 15); console.log(JSON.stringify(q)); for (const x of q) { assert(x.salto99 < 40, 'bola pulando'); assert(x.paradaMax < 1000, 'cena parada'); }
     const c = await g[0].evaluate(() => { const H = window.__tijolo._test.H; return { ...window.__q, grade: Array.from(H.grid).join() }; }); assert(c.bateu >= 8, 'poucas rebatidas: ' + c.bateu); assert(c.caiu <= c.bateu * .25, c.caiu + ' bolas perdidas em ' + c.bateu + ' rebatidas');

@@ -2292,7 +2292,8 @@ const RT={
         if(!(m.n>n)) return null; n=m.n;
         const d=performance.now()-(+m.ts||0); off=off==null?d:Math.min(d,off+.3); this.late=Math.max(0,Math.min(250,d-off))/1000;
         const out=[]; for(const x of Array.isArray(m.rv)?m.rv:[]) if(Array.isArray(x)&&x[0]>ev){ ev=x[0]; out.push(x[1]) } return out },
-      end(k){ if(mi) dead.add(mi); if(k) dead.add(String(k)); mi=null }} }
+      // sem o nome da partida é um aviso antigo, mandado antes do começo, que o canal rápido ultrapassou: não encerra nada
+      end(k){ if(!k) return; dead.add(String(k)); if(String(k)===mi) mi=null }} }
 };
 /* relógio dos jogos: o navegador segura os timers de uma aba escondida em 1 por segundo, e isso congelava a partida de todos
    quando quem comanda trocava de aba. Um worker continua contando no ritmo certo. */
