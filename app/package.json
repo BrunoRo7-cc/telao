@@ -1,7 +1,7 @@
 {
   "name": "telao",
   "productName": "Telão",
-  "version": "1.18.1",
+  "version": "1.18.2",
   "description": "Sala de voz e compartilhamento de tela",
   "main": "main.js",
   "author": "Bruno Rosset",
