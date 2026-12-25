@@ -28,7 +28,7 @@ function createWindow() {
   win.setMenuBarVisibility(false);
   win.loadFile('telao.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); } });
   win.on('closed', () => { stopAudio(); win = null; });
 }
 
