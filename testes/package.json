@@ -1,0 +1,7 @@
+{
+  "name": "telao-testes",
+  "private": true,
+  "description": "Testes do Telão: salas e jogos com rede ruim simulada",
+  "scripts": { "test": "node rodar.js", "rede": "node medir-rede.js" },
+  "devDependencies": { "peer": "1.0.2", "peerjs": "1.5.4", "playwright": "1.63.0" }
+}

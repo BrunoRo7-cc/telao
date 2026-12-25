@@ -1,0 +1,44 @@
+const roda = require('./lib/teste'), assert = require('assert'); const { ate, naSala, espera } = require('./lib/sala');
+const mudo = p => p.evaluate(() => document.getElementById('micBtn').getAttribute('aria-pressed') === 'true');
+const txt = (p, id) => p.evaluate(id => document.querySelector('[data-atalho="' + id + '"]').textContent, id);
+
+roda('conforto', {
+  'atalhos: originais, troca, repetido, tirar, texto e volta ao original': async b => {
+    const [p] = await b.sala(['Ana']); await ate(() => p.evaluate(() => !document.getElementById('meMode').textContent.includes('Sem microfone')), 5000, 'microfone');
+    await p.keyboard.press('Control+Shift+KeyM'); assert(await mudo(p), 'Ctrl+Shift+M'); await p.keyboard.press('Control+Shift+KeyM'); assert(!await mudo(p));
+    await p.keyboard.press('KeyH'); assert(await p.evaluate(() => document.getElementById('stage').classList.contains('nobar'))); await p.keyboard.press('KeyH');
+    await p.click('#setBtn'); await p.click('[data-atalho=mic]'); await p.keyboard.press('F8'); assert.equal(await txt(p, 'mic'), 'F8');
+    await p.click('[data-atalho=chat]'); await p.keyboard.press('KeyT'); await p.click('[data-atalho=games]'); await p.keyboard.press('KeyT'); assert.equal(await txt(p, 'games'), 'T'); assert.equal(await txt(p, 'chat'), 'Sem atalho');
+    await p.click('[data-atalho=bar]'); await p.keyboard.press('Escape'); assert(await p.isVisible('#setDlg'), 'Esc fechou a janela'); assert.equal(await txt(p, 'bar'), 'H');
+    await p.click('#setClose'); await p.keyboard.press('F8'); assert(await mudo(p), 'F8 não silenciou'); await p.keyboard.press('Control+Shift+KeyM'); assert(await mudo(p), 'o atalho antigo ainda funciona');
+    await p.evaluate(() => document.getElementById('chatOpen').onclick()); await p.fill('#chatIn', ''); await p.type('#chatIn', 'that'); assert.equal(await p.inputValue('#chatIn'), 'that'); assert(!await p.isVisible('#gamesDlg'), 'abriu jogos enquanto digitava');
+    await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('KeyT'); assert(await p.isVisible('#gamesDlg')); await p.click('#gamesClose');
+    await p.reload(); await p.click('#create'); await p.waitForSelector('#setBtn:visible'); await p.click('#setBtn'); assert.equal(await txt(p, 'mic'), 'F8', 'não lembrou'); await p.click('#atlReset'); assert.equal(await txt(p, 'mic'), 'Ctrl+Shift+M');
+  },
+  'tema: claro, escuro e o do computador, com contraste de leitura': async b => {
+    const p = await b.pessoa('Ana', { contexto: { colorScheme: 'light' } }); const tema = () => p.evaluate(() => document.documentElement.dataset.tema);
+    assert.equal(await tema(), 'escuro'); await p.click('#lobTema'); assert.equal(await tema(), 'claro'); await p.reload(); assert.equal(await tema(), 'claro', 'não lembrou');
+    // contraste das cores de texto do tema (WCAG AA: 4,5)
+    for (const t of ['claro', 'escuro']) {
+      const ruins = await p.evaluate(t => {
+        document.documentElement.dataset.tema = t; const st = getComputedStyle(document.documentElement), v = n => st.getPropertyValue('--' + n).trim();
+        const lum = h => { h = h.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+        const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); }, o = [];
+        for (const f of ['bg', 'panel', 'panel2', 'field', 'seat']) for (const c of ['ink', 'mute', 'acc', 'dim']) if (!(c === 'dim' && f === 'seat')) { const r = razao(v(c), v(f)); if (!(r >= 4.5)) o.push(c + ' em ' + f + ': ' + r.toFixed(2)); }
+        for (const [c, f] of [['onacc', 'acc'], ['ink', 'line'], ['ink', 'sel'], ['ok', 'bg'], ['bad', 'panel']]) { const r = razao(v(c), v(f)); if (!(r >= 4.5)) o.push(c + ' em ' + f + ': ' + r.toFixed(2)); } return o;
+      }, t); assert.deepEqual(ruins, [], 'tema ' + t);
+    }
+    await p.click('#create'); await p.waitForSelector('#setBtn:visible'); await p.click('#setBtn'); await p.click('input[name=tema][value=sistema]'); assert.equal(await tema(), 'claro'); await p.emulateMedia({ colorScheme: 'dark' }); await ate(async () => await tema() === 'escuro', 3000, 'seguir o computador');
+  },
+  'falha: aviso, relatório sem dados pessoais e sem repetir': async b => {
+    const g = await b.sala(['Anastácia', 'Bernardo']); const [p] = g; assert(!await p.isVisible('#errBar'));
+    await p.evaluate(() => { setTimeout(() => { throw new Error('quebrou com Bernardo em C:\\Users\\Fulano\\telao.html e fulano@exemplo.com'); }, 0); }); await p.waitForSelector('#errBar:visible');
+    await p.evaluate(() => { for (let i = 0; i < 5; i++) Promise.reject(Object.assign(new Error('promessa ruim'), { stack: 'Error: promessa ruim' })); }); await espera(200);
+    await p.click('#errCopy'); const r = await p.evaluate(() => navigator.clipboard.readText());
+    assert(r.includes('quebrou com')); assert(r.includes('repetiu 5 vezes')); assert(/Versão: \d+\.\d+\.\d+/.test(r)); assert(r.includes('comanda, 2 pessoas'));
+    for (const x of ['Anastácia', 'Bernardo', 'Fulano', 'fulano@', g.codigo]) assert(!r.includes(x), 'vazou ' + x + ' no relatório:\n' + r);
+    await p.click('#errClose'); await p.evaluate(() => { Promise.reject(Object.assign(new Error('promessa ruim'), { stack: 'Error: promessa ruim' })); }); await espera(200); assert(!await p.isVisible('#errBar'), 'o aviso voltou para a mesma falha');
+    await p.evaluate(() => { Promise.reject(new DOMException('x', 'AbortError')); }); await espera(100); assert(!await p.isVisible('#errBar'), 'avisou por um cancelamento comum');
+    assert.equal(await naSala(p), 2); p.erros.length = 0;
+  }
+});

@@ -1,14 +1,36 @@
-name: Publicar versão
-# publica sozinho quando a versão em app/package.json muda
+name: Testar e publicar versão
+# testa em qualquer ramo; no main, se os testes passarem e a versão em app/package.json mudou, publica sozinho
 on:
   push:
-    branches: [main]
-    paths: ['app/**', 'docs/telao.html', '.github/workflows/release.yml']
+    paths: ['app/**', 'docs/telao.html', 'testes/**', '.github/workflows/release.yml']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Baixar o código
+        run: git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Preparar
+        working-directory: testes
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Conferir se docs/telao.html foi montado do código atual
+        run: node app/montar.js --conferir
+      - name: Testar salas, jogos e conforto em rede ruim simulada
+        working-directory: testes
+        run: npm test
   build:
+    needs: testes
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
       # o repositório usa o formato SHA-256 do git; o checkout padrão não entende, então clona direto
