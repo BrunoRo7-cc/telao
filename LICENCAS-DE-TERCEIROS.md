@@ -14,7 +14,7 @@
 
 Os sons prontos são gerados pelo próprio app.
 
-Dados e imagens da busca de personagens: TMDB, TVmaze (CC BY-SA), AniList, MyAnimeList via Jikan e Wikidata (CC0). This product uses the TMDB API but is not endorsed or certified by TMDB.
+Dados e imagens da busca de personagens: TMDB, TVmaze (CC BY-SA), AniList e Wikidata (CC0). This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## MIT
 
