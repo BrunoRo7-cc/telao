@@ -25,7 +25,7 @@ VIProductVersion "${VERSION}.0"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "ProductName" "Telão"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileDescription" "Instalador do Telão"
 VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "FileVersion" "${VERSION}"
-VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "Telão"
+VIAddVersionKey /LANG=${LANG_PORTUGUESEBR} "LegalCopyright" "© 2026 Bruno Rosset"
 
 Section "Telão"
   nsExec::Exec 'taskkill /IM Telao.exe /F'

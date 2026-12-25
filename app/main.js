@@ -133,7 +133,7 @@ function notify() { if (ready && win && !win.isDestroyed()) win.webContents.send
 function swapScript() {
   process.noAsar = true; // trata o app.asar como arquivo comum
   const fs = require('fs'), { spawn } = require('child_process');
-  const [pid, from, to, exe] = process.argv.slice(2), tmp = to + '.new', t0 = Date.now();
+  const [pid, from, to, exe] = process.argv.slice(2), tmp = to + '.new', t0 = Date.now(); let tries = 0;
   const alive = () => { try { process.kill(+pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
   const finish = () => {
     try { fs.unlinkSync(tmp); } catch {}
@@ -141,7 +141,7 @@ function swapScript() {
   };
   const swap = () => {
     try { fs.copyFileSync(from, tmp); fs.renameSync(tmp, to); }
-    catch { if (Date.now() - t0 < 30000) return setTimeout(swap, 200); return finish(); } // não deu: reabre a versão atual
+    catch { if (++tries < 50) return setTimeout(swap, 200); return finish(); } // não deu: reabre a versão atual
     try { fs.unlinkSync(from); } catch {}
     finish();
   };
