@@ -112,12 +112,12 @@ roda('jogos', {
   },
   'Buraqueira: a mesma partida em todos os computadores em rede ruim, quem cai volta para o seu time e o resultado é guardado': async b => {
     const r = b.rede(PERFIS.ruim), g = await trio(b, r), B = (p, q) => p.evaluate(q => { const t = window.__buraco._test, P = t.P, S = P && P.S, BQ = t.BQ, eu = window.__telao.me.id; return eval(q); }, q);
-    await manda(g[1], { t: 'bq-set', porTime: 2, vida: 50 }); await manda(g[1], { t: 'bq-start' });
+    await manda(g[1], { t: 'bq-set', porTime: 2, vida: 150 }); await manda(g[1], { t: 'bq-start' });
     for (const p of g) { await ate(() => p.evaluate(() => !!window.__buraco._test.E), 8000, 'espera em ' + p.nome); await p.evaluate(() => { document.querySelector('#gamesDlg [data-game=buracoView]').onclick(); const i = [...document.querySelectorAll('button')].find(x => x.textContent === 'Participar' && x.offsetParent); if (i) i.click(); }); }
     for (const p of g) await ate(() => B(p, '!!P'), 20000, 'começar em ' + p.nome);
     // cada um joga pelo próprio teclado quando é a sua vez
-    for (const p of g) await p.evaluate(() => { let n = 0; const k = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c, key: c }));
-      setInterval(() => { const t = window.__buraco._test, P = t.P; if (!P) return; if (P.src !== window.__telao.me.id || !/pronto|jogar/.test(P.S.fase) || window.__para) return; n = (n + 1) % 60; if (n === 1) k('KeyD', 1); if (n === 20) { k('KeyD', 0); k('ArrowUp', 1); } if (n === 25) { k('ArrowUp', 0); k('Space', 1); } if (n === 45) k('Space', 0); }, 20); });
+    const joga = p => p.evaluate(() => { let n = 0; const k = (c, d) => dispatchEvent(new KeyboardEvent(d ? 'keydown' : 'keyup', { code: c, key: c }));
+      setInterval(() => { const t = window.__buraco._test, P = t.P; if (!P) return; if (P.src !== window.__telao.me.id || !/pronto|jogar/.test(P.S.fase) || window.__para) return; n = (n + 1) % 60; if (n === 1) k('KeyD', 1); if (n === 20) { k('KeyD', 0); k('ArrowUp', 1); } if (n === 25) { k('ArrowUp', 0); k('Space', 1); } if (n === 45) k('Space', 0); }, 20); }); for (const p of g) await joga(p);
     // na vez do Beto a rede para: na tela dele o jogo segue, e quando ela volta os outros recebem tudo
     await ate(() => B(g[1], 'P.src === eu && S.fase === "jogar"'), 60000, 'vez do Beto'); r.muda({ ...PERFIS.ruim, caiu: true }); const p0 = await B(g[1], 'P.pos'); await espera(700); const p1 = await B(g[1], 'P.pos'); r.muda(PERFIS.ruim); assert(p1 - p0 > 20, 'o jogo de quem está na vez esperou a rede');
     const v = await B(g[0], 'P.v'); await ate(async () => (await Promise.all(g.map(p => B(p, 'P.v')))).every(x => x > v), 60000, 'vez completa');
@@ -125,12 +125,19 @@ roda('jogos', {
     const f0 = await B(g[2], 't.fotos'); await B(g[2], 'S.bichos.find(b => b.vivo).hp -= 7'); await ate(() => B(g[2], 't.fotos > ' + f0), 60000, 'cópia consertada');
     // Caio cai, o computador assume, e ele volta para o mesmo time
     await g[2].reload(); await ate(() => B(g[0], 'P.seats.some(s => s.n === "Caio" && s.f)'), 30000, 'queda do Caio'); await g[2].click('#lastGo');
-    await ate(() => B(g[0], 'P.seats.filter(s => s.n === "Caio" && !s.f).length === 1'), 30000, 'Caio voltar'); await ate(() => B(g[2], 'P && P.v >= 1 && P.seats.some(s => s.p === eu && !s.f)'), 15000, 'Caio ver a partida');
+    await ate(() => B(g[0], 'P.seats.filter(s => s.n === "Caio" && !s.f).length === 1'), 30000, 'Caio voltar'); await ate(() => B(g[2], 'P && P.v >= 1 && P.seats.some(s => s.p === eu && !s.f)'), 15000, 'Caio ver a partida'); await joga(g[2]);
     const marcas = await Promise.all(g.slice(0, 2).map(p => B(p, 't.hist'))), iguais = Object.keys(marcas[0]).filter(k => marcas[1][k]); assert(iguais.length >= 2); for (const k of iguais) assert.equal(marcas[0][k], marcas[1][k], 'vez ' + k + ' diferente'); assert.equal(await B(g[1], 't.fotos'), 0, 'o Beto não devia precisar de conserto');
-    // fim rápido: quem comanda derruba os outros times na vez do computador, e os retratos levam isso aos demais
-    await g[0].evaluate(() => { window.__fim = setInterval(() => { const P = window.__buraco._test.P; if (P.src !== 'pc' && P.src !== window.__telao.me.id || P.S.fase !== 'pronto') return; clearInterval(window.__fim); const a = P.S.vez; P.S.bichos.forEach(b => { if (b.t !== a) b.y = 5000; }); }, 5); });
+    // fim rápido: quem comanda derruba os outros times na própria vez, e os retratos levam isso aos demais
+    await g[0].evaluate(() => { window.__fim = setInterval(() => { const P = window.__buraco._test.P; if (P.src !== window.__telao.me.id || P.S.fase !== 'pronto') return; clearInterval(window.__fim); const a = P.S.vez; P.S.bichos.forEach(b => { if (b.t !== a) b.y = 5000; }); }, 5); });
     for (const p of g) await ate(() => B(p, 'P && S.fase === "fim"'), 90000, 'fim em ' + p.nome); const x = await guardou(g, 'buraco', 3); assert.equal(x.p.filter(a => a[3] === 1).length, 1);
     await manda(g[0], { t: 'bq-end' }); await ate(() => g[1].evaluate(() => !!document.querySelector('.setup-bura')), 6000, 'voltar às opções');
+  },
+  'Buraqueira: a vitória do computador no lugar de quem saiu não vai para ninguém': async b => {
+    const g = await b.sala(['Ana', 'Beto']), B = (p, q) => p.evaluate(q => { const t = window.__buraco._test, P = t.P, S = P && P.S; return eval(q); }, q);
+    await manda(g[0], { t: 'bq-set', porTime: 1 }); await manda(g[0], { t: 'bq-start' }); await ate(() => B(g[1], '!!P'), 20000, 'começar');
+    await g[1].evaluate(() => { document.querySelector('#gamesDlg [data-game=buracoView]').onclick(); document.querySelector('#buracoView .gquit').click(); }); await ate(() => B(g[0], 'P.seats.some(s => s.n === "Beto" && s.f)'), 8000, 'Beto sair');
+    await B(g[0], 'S.bichos.forEach(b => { if (b.t === P.seats.find(s => s.n === "Ana").t) b.y = 5000; })'); await ate(async () => (await placar(g[0], 'buraco')).length === 1, 30000, 'placar');
+    const [x] = await placar(g[0], 'buraco'); assert.deepEqual(x.p.map(a => a[2]), [0, 0]); assert(x.p.every(a => a[3] === 2), JSON.stringify(x.p));
   },
   'Buraqueira: sozinho contra o computador, quem fica parado perde o lugar e pode voltar': async b => {
     const [p] = await b.sala(['Ana']), B = q => p.evaluate(q => { const t = window.__buraco._test, P = t.P, S = P && P.S, eu = window.__telao.me.id; return eval(q); }, q);

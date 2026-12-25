@@ -7590,7 +7590,8 @@ const Buraco=(()=>{
   function acabou(){
     manda(); P.fim=true; P.logs.clear(); P.foto=BQ.foto(P.S); T.toAll({t:'bq-fim',mi:P.mi,v:P.v,h:P.meuFim},me.id); const S=P.S, cai=t=>S.times[t].caiu||1e9, w=S.venc, pts=t=>S.times.filter((_,i)=>i!==t&&cai(i)<cai(t)).length;
     T.toAll({t:'sys',text:'Buraqueira: '+(w<0?'ninguém ficou de pé.':S.times[w].nome+' venceu!')});
-    Placar.fim('buraco',P.seats.map(s=>({id:s.p,name:s.n,pts:s.f?0:pts(s.t),bot:!!s.b}))); chrome();
+    // quem saiu fica com zero, e o computador que terminou no lugar conta à parte, para ninguém herdar a vitória dele
+    Placar.fim('buraco',P.seats.flatMap(s=>[{id:s.p,name:s.n,pts:s.f?0:pts(s.t),bot:!!s.b},...(s.f?[{id:'pc',name:'Computador',pts:pts(s.t),bot:true}]:[])])); chrome();
   }
   function finish(msg){ P=null; E=null; if(msg) T.toAll({t:'sys',text:msg}); T.toAll(lobbyMsg()); render() }
   const hostBusy=()=>isHost()&&(!!E||!!P&&P.host&&P.S.fase!=='fim');
