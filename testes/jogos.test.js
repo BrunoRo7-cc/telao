@@ -11,16 +11,17 @@ const trio = (b, r) => b.sala(['Ana', 'Beto', 'Caio'], { rede: r });
 
 roda('jogos', {
   'Rabisco: desenho chega, palpite pontua e o resultado é guardado': async b => {
-    const r = b.rede(PERFIS.ruim), g = await trio(b, r); await manda(g[1], { t: 'g-settings', cats: ['Animais'], rounds: 1, time: 30 }); await manda(g[1], { t: 'g-start' });
+    const r = b.rede(PERFIS.ruim), g = await trio(b, r); await manda(g[1], { t: 'g-settings', cats: ['Animais'], rounds: 1, time: 30 }); await manda(g[1], { t: 'g-start' }); const ditas = [];
     for (let vez = 0; vez < 3; vez++) {
       const d = await ate(async () => { for (const p of g) if (await p.evaluate(() => !!document.querySelector('#gOverlay .row .main') && /Escolha/.test(document.getElementById('gOverlay').textContent))) return p; }, 20000, 'vez de desenhar ' + vez);
-      const palavra = await texto(d, '#gOverlay .row .main'); await d.click('#gOverlay .row .main'); const outros = g.filter(p => p !== d);
+      const palavra = await texto(d, '#gOverlay .row .main'); ditas.push(palavra); await d.click('#gOverlay .row .main'); const outros = g.filter(p => p !== d);
       await d.waitForSelector('#gTools:not(.hidden)', { timeout: 15000 }); const cx = await d.locator('#gCanvas').boundingBox(); await d.mouse.move(cx.x + 60, cx.y + 60); await d.mouse.down(); for (let i = 1; i <= 30; i++) await d.mouse.move(cx.x + 60 + i * 9, cx.y + 60 + (i % 5) * 20); await d.mouse.up();
       const cor = p => p.evaluate(() => { const c = document.getElementById('gCanvas'), a = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < a.length; i += 16) if (a[i] > 180) n++; return n; });
       const alvo = await cor(d); assert(alvo > 200, 'nada desenhado'); for (const p of outros) await ate(async () => Math.abs(await cor(p) - alvo) < alvo * .02, 12000, 'desenho igual em ' + p.nome);
       for (const p of outros) await p.evaluate(t => { document.getElementById('chatIn').value = t; document.getElementById('chatf').requestSubmit(); }, palavra);
     }
     const x = await guardou(g, 'rabisco', 3); assert(x.p.every(a => a[2] > 0));
+    for (const p of g) { const v = await p.evaluate(() => JSON.parse(localStorage.getItem('telao-rabisco-vistas'))); for (const w of ditas) assert(v.includes(w), p.nome + ' não guardou ' + w); }
   },
   'Stop: respostas de todos chegam e o resultado é guardado': async b => {
     const r = b.rede(PERFIS.ruim), g = await trio(b, r); await manda(g[2], { t: 's-settings', cats: ['Nome', 'Animal', 'Cor'], rounds: 1, time: 60 }); await manda(g[2], { t: 's-start' });
@@ -96,6 +97,7 @@ roda('jogos', {
     // a próxima pergunta vale a segunda medalha para o dono da vez
     await fase(['spin', 'pick']); await Q(g[0], '(() => { const s = Q.H.seats[Q.H.turn]; s.l = 3; s.m = ["his"]; Q.H.ph = "show"; Q.H.good = true; Q.H.prize = false; Q.H.end = 1; })()'); await fase(['pick']); const v = await passo(true, false);
     const x = await guardou(g, 'quiz', 3); assert.equal(x.p[0][1], v.nome); assert.equal(x.p[0][2], 2); await ate(() => texto(g[1], '.qzend h2'), 5000, 'fim'); assert.equal(await Q(g[0], 'Q.H.ph'), 'over');
+    { const vistas = p => p.evaluate(() => JSON.parse(localStorage.getItem('telao-quiz-vistas'))); const a = await vistas(g[0]), c = await vistas(g[1]); assert(a.length > 1); assert.deepEqual(c, a, 'quem não comanda também guarda as perguntas que saíram'); }
     await manda(g[0], { t: 'qz-end' }); await ate(() => g[1].evaluate(() => !!document.querySelector('.setup-quiz')), 5000, 'voltar ao início');
   },
   'Tá Sabendo?: sozinho contra o computador, partida inteira': async b => {
@@ -103,6 +105,14 @@ roda('jogos', {
     await p.click('.setup-quiz [aria-label="Adversários do computador"] button:nth-child(8)'); await p.click('.setup-quiz [aria-label="Medalhas para vencer"] button:first-child'); await p.evaluate(() => { window.__quiz._test.speed = 25; }); await p.click('.setup-quiz .su-go');
     await ate(async () => { await p.evaluate(() => { const x = document.querySelector('.qzhub:not(:disabled), .qzpk button:not(:disabled), .qzop:not(:disabled)'); if (x) x.click(); }); return p.evaluate(() => window.__quiz._test.C && window.__quiz._test.C.ph === 'over'); }, 80000, 'fim da partida');
     const [r] = await placar(p, 'quiz'); assert.equal(r.p.length, 1); const e = await p.evaluate(() => { const H = window.__quiz._test.H; return { n: H.seats.length, luz: Math.max(...H.seats.map(s => s.l)), m: Math.max(...H.seats.map(s => s.m.length)) }; }); assert.equal(e.n, 8); assert(e.luz <= 3); assert.equal(e.m, 2);
+  },
+  'Tá Sabendo?: banco sem erro de forma, e categoria esgotada volta pela metade mais antiga': async b => {
+    const [p] = await b.sala(['Ana']); const B = await p.evaluate(() => window.__quiz._test.BANCO), todas = Object.values(B).flat();
+    for (const x of todas) assert(x.q && x.a.length === 4 && new Set(x.a).size === 4 && x.a.every(Boolean), 'pergunta malformada: ' + x.q); assert.equal(new Set(todas.map(x => x.q)).size, todas.length, 'pergunta repetida');
+    await p.evaluate(B => localStorage.setItem('telao-quiz-vistas', JSON.stringify(Object.values(B).flat().map(x => x.id))), B); await p.reload();
+    const k = 'his', n = B[k].length;
+    const saiu = await p.evaluate(k => { const t = window.__quiz._test; return Array.from({ length: 20 }, () => t.draw(k).q); }, k);
+    assert.equal(new Set(saiu).size, 20); const novas = new Set(B[k].slice(Math.ceil(n / 2)).map(x => x.q)); assert(saiu.every(q => !novas.has(q)), 'voltou pergunta recente');
   },
   'versão antiga e nova na mesma sala: os jogos de ação funcionam': async b => {
     const g = await trio(b, b.rede(PERFIS.comum)); await g[0].evaluate(() => { window.__velho = 1; });
