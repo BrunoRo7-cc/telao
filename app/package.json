@@ -1,10 +1,10 @@
 {
   "name": "telao",
   "productName": "Telão",
-  "version": "1.17.0",
+  "version": "1.18.0",
   "description": "Sala de voz e compartilhamento de tela",
   "main": "main.js",
-  "author": "Telão",
+  "author": "Bruno Rosset",
   "license": "UNLICENSED",
   "build": {
     "appId": "app.telao.desktop",

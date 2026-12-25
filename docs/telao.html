@@ -168,13 +168,6 @@ button.stop{background:#b3263a}
 #meAv{cursor:pointer}
 .proftop{display:flex;gap:16px;align-items:center;margin-top:10px}
 
-.avmore{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
-.avmoret{font-size:13px;color:var(--mute);margin-bottom:6px}
-.avmorerow{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
-.avmorerow button{flex:none;width:72px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#000;position:relative;min-height:0}
-.avmorerow button.sel{border-color:var(--acc)}
-.avmorerow img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
-.avnew{position:absolute;left:0;right:0;bottom:0;background:var(--acc);color:#1a0d10;font-size:10px;font-weight:800;text-align:center}
 #profAv{width:120px;height:120px;font-size:44px;flex:none;touch-action:none;user-select:none}
 #profAv.pic{cursor:grab;box-shadow:0 0 0 3px var(--acc)}
 #profAv.pic:active{cursor:grabbing}
@@ -750,6 +743,9 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
  body{overflow:auto;height:auto}#room{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:auto 56vh auto}
  aside{border-left:0;border-top:1px solid var(--line);min-height:60vh}
 }
+#aboutDlg{width:min(720px,calc(100% - 24px))}#aboutDlg .abtabs{margin:12px 0 6px;flex-wrap:wrap}#aboutDlg .abtabs button{flex:1 1 auto}#aboutDlg p,#aboutDlg li{font-size:14.5px;line-height:1.55}#aboutDlg p{margin:8px 0}#aboutDlg ul{margin:6px 0;padding-left:20px}#aboutDlg li{margin:5px 0}#aboutDlg a,.avcred a{color:var(--acc)}
+#aboutDlg pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:var(--mute);background:#24030c;border-radius:10px;padding:12px;margin:8px 0}#aboutDlg details{margin:8px 0}
+.ablinks{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.avcred{font-size:12.5px;margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -800,6 +796,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
     <div class="row"><div><label for="turnUser">Usuário</label><input id="turnUser"></div><div><label for="turnPass">Senha</label><input id="turnPass" type="password"></div></div>
    </details>
   </div>
+  <div class="ablinks"><button type="button" class="linkbtn" data-about="sobre">Sobre</button><button type="button" class="linkbtn" data-about="termos">Termos de uso</button><button type="button" class="linkbtn" data-about="privacidade">Privacidade</button></div>
  </div>
 </main>
 
@@ -923,11 +920,143 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
   <form id="avForm" class="row" style="margin-top:10px"><input id="avQ" placeholder="Ex.: pokemon, sailor moon, death note, bleach, digimon" autocomplete="off"><button id="avGo" class="main" style="flex:none">Buscar</button></form>
   <div id="tmdbBox" class="hidden"><label for="tmdbKey">Chave gratuita do TMDB (necessária só para filmes)</label><input id="tmdbKey" placeholder="Cole aqui a chave da API (v3)" autocomplete="off"><small>Crie de graça em themoviedb.org, em Configurações, API. Fica salva só neste computador.</small></div>
   <div id="avCrumb" class="avcrumb"></div>
-  <div id="avMore" class="avmore hidden"></div>
   <div id="avRes" class="avgrid"></div>
+  <p class="mute avcred">Imagens e nomes: AniList, <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVmaze</a> e TMDB. <button type="button" class="linkbtn" style="font-size:inherit;margin:0;padding:0" data-about="sobre">Ver créditos</button></p>
   <div class="row" style="margin-top:14px"><button id="profSave" class="main" type="button">Salvar perfil</button></div>
  </div>
 </dialog>
+<dialog id="aboutDlg">
+ <div class="dh"><h2>Sobre o Telão</h2><button id="aboutClose" class="ghost" type="button">Fechar</button></div>
+ <div class="db">
+  <div class="tabs abtabs"><button type="button" data-ab="sobre">Sobre</button><button type="button" data-ab="termos">Termos</button><button type="button" data-ab="privacidade">Privacidade</button><button type="button" data-ab="licencas">Licenças</button></div>
+  <section data-abp="sobre">
+   <p><b>Telão <span id="abVer"></span></b><br>Voz, tela e jogos com os amigos. Feito por Bruno Rosset.</p>
+   <p>O Telão é grátis. © 2026 Bruno Rosset, todos os direitos reservados: o código não pode ser copiado nem modificado sem autorização.</p>
+   <p>Contato: <a href="mailto:brunorosse7@outlook.com">brunorosse7@outlook.com</a></p>
+   <h3>Jogos</h3>
+   <p>O Poker usa fichas de brincadeira. Não há dinheiro real: as fichas não são compradas, não valem nada e não podem ser trocadas por prêmios.</p>
+   <h3>Busca de personagens</h3>
+   <p>Os nomes e as imagens da busca de avatar vêm dos serviços abaixo. O Telão é independente e não é afiliado, patrocinado nem aprovado por nenhum deles. Os personagens e as imagens pertencem aos seus donos.</p>
+   <ul>
+    <li><b>Filmes:</b> <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. (Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.)</li>
+    <li><b>Séries:</b> dados fornecidos por <a href="https://www.tvmaze.com" target="_blank" rel="noopener noreferrer">TVmaze</a>, sob a licença <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer">CC BY-SA</a>.</li>
+    <li><b>Animes:</b> <a href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>. O Telão é um app não oficial.</li>
+    <li><b>Títulos em português:</b> <a href="https://www.wikidata.org" target="_blank" rel="noopener noreferrer">Wikidata</a> (domínio público, CC0).</li>
+   </ul>
+  </section>
+  <section data-abp="termos" class="hidden">
+   <p class="mute">Termos de uso. Última atualização: 25 de dezembro de 2026.</p>
+   <h3>1. O app é grátis</h3><p>Você pode baixar, instalar e usar o Telão sem pagar nada. Não há assinatura, compra dentro do app nem anúncio.</p>
+   <h3>2. Direitos</h3><p>O Telão pertence a Bruno Rosset, com todos os direitos reservados. Sem autorização por escrito, não é permitido copiar, modificar, vender ou redistribuir o app nem o código dele. Você pode compartilhar à vontade o link da página oficial. Os componentes de outros autores seguem as licenças deles, listadas na aba Licenças.</p>
+   <h3>3. Uso responsável</h3><p>Você responde pelo que fala, mostra e envia. Não use o Telão para nada ilegal, para assediar alguém, para gravar ou expor pessoas sem permissão, nem para transmitir ou enviar conteúdo que você não tem direito de compartilhar.</p>
+   <h3>4. Salas</h3><p>Quem tem o código da sala consegue entrar. Mande o código só para quem você quer na conversa. Quem comanda a sala pode remover pessoas.</p>
+   <h3>5. Jogos</h3><p>Os jogos são só diversão. O Poker usa fichas de brincadeira, sem dinheiro real e sem prêmios. Não use o Telão para apostas.</p>
+   <h3>6. Sem garantia</h3><p>O Telão é fornecido como está. Ele pode ter falhas, ficar fora do ar ou parar de funcionar, e depende de serviços de outras empresas. Na medida em que a lei permite, o autor não responde por perdas ou danos causados pelo uso. Os direitos que a lei brasileira garante a você continuam valendo.</p>
+   <h3>7. Mudanças</h3><p>Estes termos podem mudar em versões novas. A data no começo mostra a última atualização.</p>
+   <h3>8. Contato</h3><p><a href="mailto:brunorosse7@outlook.com">brunorosse7@outlook.com</a></p>
+  </section>
+  <section data-abp="privacidade" class="hidden">
+   <p class="mute">Política de privacidade. Última atualização: 25 de dezembro de 2026.</p>
+   <p>O Telão não tem cadastro, anúncio nem ferramenta de rastreamento, e o autor não recebe as suas conversas nem os seus dados.</p>
+   <h3>O que passa entre as pessoas da sala</h3><p>Voz, tela, mensagens, arquivos, sons e jogadas vão de um computador para o outro, com a criptografia do WebRTC. As mensagens e os arquivos passam pelo computador de quem comanda a sala, que os repassa aos outros. As pessoas da sala recebem o seu nome e a sua foto, e podem descobrir o seu endereço de internet (IP), porque a conexão é direta. O app de quem comanda a sala também recebe um código aleatório que identifica o seu app, para você poder voltar à sala.</p>
+   <p>O Telão não grava a chamada. O chat some quando você sai, mas os outros podem salvar arquivos ou gravar a tela por conta própria.</p>
+   <h3>O que fica salvo no seu computador</h3>
+   <ul>
+    <li>nome e foto do perfil;</li>
+    <li>configurações de voz, tela e sons, e o volume que você escolheu para cada pessoa;</li>
+    <li>os sons que você adicionou à soundboard;</li>
+    <li>recordes da Tijolada e as palavras do Rabisco que já saíram;</li>
+    <li>o código aleatório do seu app;</li>
+    <li>a chave do TMDB e o endereço e usuário do servidor TURN, se você preencher (a senha do TURN não é salva);</li>
+    <li>o reconhecimento de voz do ditado, depois do primeiro uso.</li>
+   </ul>
+   <p>Para apagar tudo no navegador, limpe os dados deste site. No Windows, feche o Telão e apague a pasta Telão dentro de %APPDATA%. Desinstalar o app não apaga essa pasta.</p>
+   <h3>Serviços de outras empresas</h3><p>Para funcionar, o app se conecta a estes serviços, que recebem o seu IP e seguem as políticas de privacidade deles:</p>
+   <ul>
+    <li><b>PeerJS:</b> ajuda as pessoas a se acharem pelo código da sala. Não recebe a voz, a tela nem o chat.</li>
+    <li><b>Google e Cloudflare (STUN):</b> informam ao app o seu endereço na internet, para a conexão direta.</li>
+    <li><b>Google Fonts:</b> envia as letras usadas no visual.</li>
+    <li><b>GitHub:</b> hospeda a página e as versões novas. O app instalado procura atualizações sozinho.</li>
+    <li><b>AniList, TVmaze, TMDB e Wikidata:</b> recebem o que você digita na busca de personagens. Se alguém usa uma dessas imagens como foto, o app de cada pessoa da sala baixa a imagem direto do site de origem. Fotos escolhidas em versões antigas podem vir do MyAnimeList.</li>
+    <li><b>Ditado:</b> no Chrome e no Edge, o reconhecimento é do próprio navegador, que pode enviar a sua voz para a empresa dele. No app para Windows, a fala é transformada em texto no seu computador, e o programa que faz isso é baixado do jsDelivr e do Hugging Face no primeiro uso.</li>
+    <li><b>Servidor TURN:</b> só se você configurar um. Nesse caso, a conexão pode passar por ele.</li>
+   </ul>
+   <h3>Microfone e tela</h3><p>O microfone é usado na sala, no teste de microfone, no ditado e nas mensagens de voz. A tela só é compartilhada quando você escolhe o que mostrar.</p>
+   <h3>Dúvidas e pedidos</h3><p>Fale com Bruno Rosset: <a href="mailto:brunorosse7@outlook.com">brunorosse7@outlook.com</a>. Se você escrever, o seu e-mail será usado só para responder.</p>
+  </section>
+  <section data-abp="licencas" class="hidden">
+   <p>O Telão usa estes componentes de outros autores, cada um com a licença dele:</p>
+   <ul>
+    <li><a href="https://www.electronjs.org" target="_blank" rel="noopener noreferrer">Electron</a> (app para Windows): MIT. As licenças do Electron e do Chromium estão na pasta de instalação, em LICENSE.electron.txt e LICENSES.chromium.html.</li>
+    <li><a href="https://peerjs.com" target="_blank" rel="noopener noreferrer">PeerJS</a> 1.5.4, com peerjs-js-binarypack, eventemitter3 e sdp: MIT. Com webrtc-adapter: BSD de 3 cláusulas. Com @msgpack/msgpack: ISC.</li>
+    <li><a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener noreferrer">transformers.js</a>: <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>. Usa ONNX Runtime Web e @huggingface/jinja, os dois MIT. Baixado só quando o ditado precisa.</li>
+    <li><a href="https://huggingface.co/onnx-community/whisper-base" target="_blank" rel="noopener noreferrer">Whisper base</a>, da OpenAI, convertido pela onnx-community: Apache 2.0. Baixado só quando o ditado precisa.</li>
+    <li>Fontes Bebas Neue, DM Sans, Fraunces, Inter, VT323, Caveat, Cinzel, Black Ops One e Bungee, pelo <a href="https://fonts.google.com" target="_blank" rel="noopener noreferrer">Google Fonts</a>: <a href="https://openfontlicense.org" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.</li>
+   </ul>
+   <p>Os sons prontos do Telão são gerados pelo próprio app, sem gravações de terceiros.</p>
+   <details><summary>Texto da licença MIT</summary><pre>PeerJS 1.5.4: Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
+peerjs-js-binarypack: Copyright (c) 2012 Eric Zhang, http://binaryjs.com
+eventemitter3: Copyright (c) 2014 Arnout Kazemier
+sdp: Copyright (c) 2017 Philipp Hancke
+
+The MIT License (MIT)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+   <details><summary>Texto da licença BSD (webrtc-adapter)</summary><pre>Copyright (c) 2014, The WebRTC project authors. All rights reserved.
+Copyright (c) 2018, The adapter.js project authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+  * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+  * Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in
+    the documentation and/or other materials provided with the
+    distribution.
+
+  * Neither the name of Google nor the names of its contributors may
+    be used to endorse or promote products derived from this software
+    without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.</pre></details>
+   <details><summary>Texto da licença ISC (@msgpack/msgpack)</summary><pre>Copyright 2019 The MessagePack Community.
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.</pre></details>
+  </section>
+ </div>
+</dialog>
+
 <dialog id="setDlg">
  <div class="dh"><h2>Voz e áudio</h2><button id="setClose" class="ghost">Fechar</button></div>
  <div class="db">
@@ -969,6 +1098,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 
   <h3>Atalhos</h3>
   <div class="keys"><kbd>Ctrl+Shift+M</kbd><span>Ligar e desligar o microfone</span><kbd>Ctrl+Shift+D</kbd><span>Ensurdecer (não ouve nem fala)</span><kbd>H</kbd><span>Esconder os controles da tela</span></div>
+  <button type="button" class="linkbtn" data-about="sobre" style="margin-top:14px">Sobre o Telão, termos e privacidade</button>
  </div>
 </dialog>
 
@@ -991,7 +1121,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
  <button data-game="gameView"><b>Rabisco</b><span>Um desenha, os outros adivinham pelo chat. Lápis, balde de tinta e formas.</span></button>
  <button data-game="stopView"><b>Stop</b><span>Letra sorteada, categorias, quem completar primeiro grita STOP. Com conferência e votação.</span></button>
  <button data-game="cardView"><b>Cartada</b><span>Jogo de cartas de descartar por cor ou símbolo, com Pula, Inverte, +2, curingas e "Última!".</span></button>
- <button data-game="pokerView"><b>Poker</b><span>Texas Hold'em com fichas de brincadeira: blinds, apostas, all-in, potes paralelos e recompra.</span></button>
+ <button data-game="pokerView"><b>Poker</b><span>Texas Hold'em com fichas de brincadeira, sem dinheiro real: blinds, apostas, all-in, potes paralelos e recompra.</span></button>
  <button data-game="pavioView"><b>Pavio Curto</b><span>Bombas num labirinto, tema de guerra: até 4 soldados, bots nas vagas livres, itens, artilharia e cerco.</span></button>
  <button data-game="tijoloView"><b>Tijolada</b><span>Raquete, bola e uma parede de tijolos. Solo ou em equipe de até 8 pessoas: quanto mais gente, mais difícil.</span></button>
  <p class="mute">Qualquer um pode abrir um jogo para ver as regras. Quem criou a sala escolhe as opções e começa. Um jogo de cada vez.</p>
@@ -1600,7 +1730,7 @@ const Profile=(()=>{
   }
   const K=()=>document.querySelector('input[name=avk]:checked').value;
   function kind(){ $('tmdbBox').classList.toggle('hidden',K()!=='filme'); $('avQ').placeholder=K()==='char'?'Ex.: pikachu, sailor moon, light yagami, ichigo':K()==='serie'?'Ex.: stranger things, friends, the office':K()==='filme'?'Ex.: harry potter, star wars, toy story':'Ex.: pokemon, sailor moon, death note, bleach, digimon' }
-  document.querySelectorAll('input[name=avk]').forEach(x=>x.onchange=()=>{ kind(); $('avRes').textContent=''; $('avCrumb').textContent=''; $('avMore').classList.add('hidden') });
+  document.querySelectorAll('input[name=avk]').forEach(x=>x.onchange=()=>{ kind(); $('avRes').textContent=''; $('avCrumb').textContent='' });
   async function getJSON(url,tries=2,opts){
     const N=window.telaoNative&&window.telaoNative.getJSON;
     for(let i=0;i<tries;i++){
@@ -1613,7 +1743,7 @@ const Profile=(()=>{
     }
   }
   const ani=(query,variables)=>getJSON('https://graphql.anilist.co',2,{method:'POST',body:JSON.stringify({query,variables})}).then(j=>{ if(!j||!j.data) throw new Error('anilist'); return j.data });
-  const aniWorks=async q=>{ const d=await ani('query($s:String){Page(perPage:18){media(search:$s,type:ANIME,sort:POPULARITY_DESC,isAdult:false){id idMal startDate{year} title{romaji english} coverImage{medium} characters(sort:[ROLE,FAVOURITES_DESC],perPage:60){nodes{name{full alternative} image{medium}}}}}}',{s:q});
+  const aniWorks=async q=>{ const d=await ani('query($s:String){Page(perPage:18){media(search:$s,type:ANIME,sort:POPULARITY_DESC,isAdult:false){id startDate{year} title{romaji english} coverImage{medium} characters(sort:[ROLE,FAVOURITES_DESC],perPage:60){nodes{name{full alternative} image{medium}}}}}}',{s:q});
     return (d.Page.media||[]).map(m=>({id:m.id|0,name:String(m.title.english||m.title.romaji||'')+(m.startDate&&m.startDate.year?' ('+m.startDate.year+')':''),img:m.coverImage&&m.coverImage.medium,chars:((m.characters&&m.characters.nodes)||[]).map(c=>({name:String(c.name&&c.name.full||''),alt:altOf(c.name),img:c.image&&c.image.medium}))})) };
   const aniChars=async q=>{ const d=await ani('query($s:String){Page(perPage:24){characters(search:$s,sort:FAVOURITES_DESC){name{full alternative} image{medium}}}}',{s:q});
     return (d.Page.characters||[]).map(c=>({name:String(c.name&&c.name.full||''),alt:altOf(c.name),img:c.image&&c.image.medium})) };
@@ -1642,31 +1772,7 @@ const Profile=(()=>{
     if(!items.length){ msg('Nada encontrado. Tente outro nome.'); return }
     for(const it of items){ const b=mk('button'); b.type='button'; const im=document.createElement('img'); im.loading='lazy'; im.alt=''; im.referrerPolicy='no-referrer'; im.src=it.img; b.append(im,mk('span',null,it.name)); if(it.alt&&it.alt.length){ b.append(mk('small','avalt',it.alt.slice(0,2).join(' · '))) } b.title=[it.name,...(it.alt||[])].join(' / '); b.onclick=()=>{ g.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); onPick(it) }; g.append(b) }
   }
-  const pickChar=it=>{ const v=validPic(it.img); if(!v){ toast('Essa imagem não pode ser usada'); return } tmp=v; prev(); editUrl(v,true); if(K()==='anime'||K()==='char') gallery(it,v); else $('avMore').classList.add('hidden') };
-  /* galeria do personagem: todas as imagens que o MyAnimeList tem dele (fases e idades diferentes), as mais novas primeiro */
-  let galTok=0;
-  const picNum=u=>{ const m=/\/(\d+)(?:[^/\d][^/]*)?\.(?:jpe?g|png|webp)/i.exec(u||''); return m?+m[1]:0 };
-  async function gallery(it,cur){
-    const box=$('avMore'), tok=++galTok; box.textContent=''; box.classList.remove('hidden');
-    box.append(mk('div','avmoret','Procurando mais imagens de '+it.name+'…'));
-    try{
-      let id=it.mal|0;
-      if(!id){ const j=await getJSON('https://api.jikan.moe/v4/characters?q='+encodeURIComponent(it.name)+'&limit=8&order_by=favorites&sort=desc');
-        const want=norm(it.name), L=(j.data||[]); const hit=L.find(x=>norm(x.name)===want)||L.find(x=>norm(x.name).split(' ').some(w=>want.includes(w)&&w.length>2))||L[0]; id=hit?hit.mal_id|0:0 }
-      if(!id) throw new Error('sem id');
-      const j=await getJSON('https://api.jikan.moe/v4/characters/'+id+'/pictures');
-      if(tok!==galTok) return;
-      let urls=[...new Set((j.data||[]).map(p=>p&&p.jpg&&p.jpg.image_url).filter(okImg))].sort((a,b)=>picNum(b)-picNum(a));
-      urls=[cur.replace(/#.*$/,''),...urls.filter(u=>u!==cur.replace(/#.*$/,''))].filter(u=>validPic(u));
-      box.textContent='';
-      if(urls.length<2){ box.append(mk('div','avmoret','Esse personagem só tem uma imagem.')); return }
-      box.append(mk('div','avmoret','Mais imagens de '+it.name+' (as mais novas primeiro). Clique para usar:'));
-      const row=mk('div','avmorerow');
-      urls.slice(0,40).forEach((u,i)=>{ const b=mk('button'); b.type='button'; if(i===0) b.classList.add('sel'); const im=document.createElement('img'); im.loading='lazy'; im.alt=''; im.referrerPolicy='no-referrer'; im.src=u; b.append(im); if(i===1) b.append(mk('span','avnew','mais nova'));
-        b.onclick=()=>{ row.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); tmp=u; prev(); editUrl(u,true) }; row.append(b) });
-      box.append(row);
-    }catch{ if(tok===galTok){ box.textContent=''; box.append(mk('div','avmoret','Não achei outras imagens desse personagem agora.')) } }
-  }
+  const pickChar=it=>{ const v=validPic(it.img); if(!v){ toast('Essa imagem não pode ser usada'); return } tmp=v; prev(); editUrl(v,true) };
   function castGrid(list){
     const box=$('avCrumb'); const f=document.createElement('input'); f.className='avfilter'; f.placeholder='Filtrar personagem pelo nome'; box.append(f);
     const draw=()=>{ const v=f.value.trim(); grid(v?list.filter(it=>nameHit(it,v)):list,true,pickChar) };
@@ -1678,32 +1784,26 @@ const Profile=(()=>{
     msg('Buscando…'); crumb('');
     try{
       if(k==='anime'){
-        let works;
+        let works, falha=null;
         const tr=wdNames(q);
-        try{ works=(await aniWorks(q)).filter(w=>okImg(w.img)) }catch(e){ works=null }
+        try{ works=(await aniWorks(q)).filter(w=>okImg(w.img)) }catch(e){ works=null; falha=e }
         const alts=await tr;
         if(alts.length){ let extra=[]; for(const a of alts.slice(0,2)){ try{ extra=extra.concat((await aniWorks(a)).filter(w=>okImg(w.img))) }catch{} }
           const direct=works||[]; const good=direct.some(w=>norm(w.name).includes(norm(q)));
           works=dedupe(good?direct.concat(extra):extra.concat(direct),w=>w.id); }
-        if(!works||!works.length){ const j=await getJSON('https://api.jikan.moe/v4/anime?q='+E+'&limit=18&sfw=true&order_by=members&sort=desc');
-          works=(j.data||[]).map(a=>({id:a.mal_id|0,name:String(a.title_english||a.title||''),img:a.images&&a.images.jpg&&a.images.jpg.image_url})).filter(w=>okImg(w.img)) }
+        if(!works){ throw falha }
         if(!works.length){ msg('Nada encontrado. Tente outro nome.'); return }
         const show=()=>{ crumb('Escolha o anime'); grid(works,false,async w=>{ crumb(w.name,show);
-          if(w.chars){ const list=w.chars.filter(x=>okImg(x.img)); if(list.length){ castGrid(list); return } }
-          msg('Carregando personagens…');
-          try{ const c=await getJSON('https://api.jikan.moe/v4/anime/'+w.id+'/characters');
-            const list=(c.data||[]).sort((a,b)=>(a.role==='Main'?0:1)-(b.role==='Main'?0:1)).slice(0,80).map(x=>({name:String(x.character&&x.character.name||''),mal:x.character&&x.character.mal_id|0,img:x.character&&x.character.images&&x.character.images.jpg&&x.character.images.jpg.image_url})).filter(x=>okImg(x.img));
-            castGrid(list) }catch{ msg('Não consegui carregar os personagens agora. Tente de novo.') } }) };
+          castGrid(w.chars.filter(x=>okImg(x.img))) }) };
         show();
       } else if(k==='char'){
-        const jik=async t=>{ try{ const j=await getJSON('https://api.jikan.moe/v4/characters?q='+encodeURIComponent(t)+'&limit=24&order_by=favorites&sort=desc',1);
-          return (j.data||[]).map(x=>({name:String(x.name||''),alt:(x.nicknames||[]).map(String).filter(n=>n.length<40).slice(0,3),mal:x.mal_id|0,img:x.images&&x.images.jpg&&x.images.jpg.image_url})) }catch{ return [] } };
-        const ac=async t=>{ try{ return await aniChars(t) }catch{ return [] } };
-        const [a1,j1,alts]=await Promise.all([ac(q),jik(q),wdNames(q)]);
+        let falha=null; const ac=async t=>{ try{ return await aniChars(t) }catch(e){ falha=e; return [] } };
+        const [a1,alts]=await Promise.all([ac(q),wdNames(q)]);
         let more=[]; for(const a of alts.slice(0,2)) more=more.concat(await ac(a));
-        let list=a1.concat(more,j1).filter(x=>okImg(x.img));
+        let list=a1.concat(more).filter(x=>okImg(x.img));
         list.sort((x,y)=>(nameHit(y,q)?1:0)-(nameHit(x,q)?1:0));
         list=dedupe(list,x=>x.img);
+        if(!list.length&&falha) throw falha;
         if(!list.length){ msg('Nada encontrado. Tente outro nome.'); return }
         crumb('Personagens'); grid(list,true,pickChar);
       } else if(k==='serie'){
@@ -5420,7 +5520,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.17.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.18.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
@@ -5445,6 +5545,19 @@ if(window.telaoNative&&telaoNative.onUpdate){
     updBar('Saiu a versão '+String(rel.tag_name).replace(/^v/,'')+' do Telão.',[['Baixar','main',()=>window.open(SITE,'_blank')],['Fechar','ghost',()=>$('updBar').classList.add('hidden')]]);
   }).catch(()=>{}),5000);
 }
+
+/* ---- sobre, termos, privacidade e licenças (abre também por #sobre, #termos, #privacidade e #licencas) ---- */
+function openAbout(tab){
+  $('abVer').textContent=APP_VERSION;
+  document.querySelectorAll('[data-ab]').forEach(b=>b.classList.toggle('on',b.dataset.ab===tab));
+  document.querySelectorAll('[data-abp]').forEach(s=>s.classList.toggle('hidden',s.dataset.abp!==tab));
+  if(!$('aboutDlg').open) $('aboutDlg').showModal();
+  $('aboutDlg').scrollTop=0;
+}
+document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>openAbout(b.dataset.ab));
+document.querySelectorAll('[data-about]').forEach(b=>b.onclick=()=>{ if($('setDlg').open) $('setDlg').close(); openAbout(b.dataset.about) });
+$('aboutClose').onclick=()=>$('aboutDlg').close();
+{ const a=/^#(sobre|termos|privacidade|licencas)$/.exec(location.hash); if(a) openAbout(a[1]) }
 
 $('dStart').onclick=async()=>{
   if(!saveNick())return;

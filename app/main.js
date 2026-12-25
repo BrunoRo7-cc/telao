@@ -28,7 +28,7 @@ function createWindow() {
   win.setMenuBarVisibility(false);
   win.loadFile('telao.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^https:\/\//.test(url)) shell.openExternal(url); } });
+  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); } });
   win.on('closed', () => { stopAudio(); win = null; });
 }
 
@@ -152,7 +152,7 @@ app.on('will-quit', () => { if (ready && ready.fast && !applying) { applying = t
 ipcMain.handle('telao:update-check', async () => { await checkUpdate(); return ready ? { version: ready.version } : null; });
 ipcMain.handle('telao:version', () => app.getVersion());
 // busca de avatares: feita aqui, sem as travas de origem do navegador (a página é file://)
-const API_HOSTS = new Set(['graphql.anilist.co', 'api.jikan.moe', 'api.tvmaze.com', 'api.themoviedb.org', 'www.wikidata.org']);
+const API_HOSTS = new Set(['graphql.anilist.co', 'api.tvmaze.com', 'api.themoviedb.org', 'www.wikidata.org']);
 ipcMain.handle('telao:get-json', async (e, url, opts) => {
   const u = new URL(String(url));
   if (u.protocol !== 'https:' || !API_HOSTS.has(u.hostname)) throw new Error('endereço não permitido');
