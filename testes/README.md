@@ -1,6 +1,6 @@
 # Testes do Telão
 
-`npm ci && npx playwright install chromium && npm test` abre várias pessoas de mentira em salas de verdade, com um servidor de salas local e uma rede simulada (atraso, perda e quedas), joga os sete jogos e confere placar, tema, atalhos e aviso de falha.
+`npm ci && npx playwright install chromium && npm test` abre várias pessoas de mentira em salas de verdade, com um servidor de salas local e uma rede simulada (atraso, perda e quedas), joga os oito jogos e confere placar, tema, atalhos e aviso de falha.
 
 - `npm test -- jogos` roda só os casos com esse nome.
 - `npm run rede -- pavio ruim 4 15` mede travadas e atraso (jogo, perfil, pessoas, segundos).

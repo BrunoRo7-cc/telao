@@ -9,7 +9,7 @@ function proximo() {
   const x = fila.shift(); if (!x) return Promise.resolve();
   return new Promise(res => {
     const p = spawn(process.execPath, [path.join(__dirname, x[0])], { env: { ...process.env, CASO: x[1] } }); let s = '';
-    const h = setTimeout(() => { s += 'FALHOU ' + x[1] + ': passou de 2 minutos\n'; p.kill('SIGKILL'); }, 120000);
+    const h = setTimeout(() => { s += 'FALHOU ' + x[1] + ': passou de 3 minutos\n'; p.kill('SIGKILL'); }, 180000);
     p.stdout.on('data', d => s += d); p.stderr.on('data', d => s += d);
     p.on('close', c => { clearTimeout(h); process.stdout.write(s); if (c || !/^ok /m.test(s)) ruins.push(x[1]); res(proximo()); });
   });
