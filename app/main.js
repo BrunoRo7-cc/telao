@@ -127,15 +127,32 @@ async function checkUpdate() {
   finally { busy = false; }
 }
 function notify() { if (ready && win && !win.isDestroyed()) win.webContents.send('telao:update', { version: ready.version, ready: true, fast: ready.fast }); }
-// troca o app.asar assim que este processo fechar e (se pedido) reabre na hora
+// Troca o app.asar assim que este processo fechar e (se pedido) reabre na hora.
+// Quem faz a troca é o próprio Telao.exe em modo Node, que não abre janela nenhuma. Antes era um .cmd: solto do app,
+// cada comando dele (tasklist, ping) abria um console visível no Windows.
+function swapScript() {
+  process.noAsar = true; // trata o app.asar como arquivo comum
+  const fs = require('fs'), { spawn } = require('child_process');
+  const [pid, from, to, exe] = process.argv.slice(2), tmp = to + '.new', t0 = Date.now();
+  const alive = () => { try { process.kill(+pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
+  const finish = () => {
+    try { fs.unlinkSync(tmp); } catch {}
+    if (exe) { const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; spawn(exe, [], { detached: true, stdio: 'ignore', env }).unref(); }
+  };
+  const swap = () => {
+    try { fs.copyFileSync(from, tmp); fs.renameSync(tmp, to); }
+    catch { if (Date.now() - t0 < 30000) return setTimeout(swap, 200); return finish(); } // não deu: reabre a versão atual
+    try { fs.unlinkSync(from); } catch {}
+    finish();
+  };
+  const wait = () => { if (alive() && Date.now() - t0 < 20000) setTimeout(wait, 100); else swap(); };
+  wait();
+}
 function applyFast(relaunch) {
-  const res = process.resourcesPath, bat = path.join(os.tmpdir(), 'telao-update', 'aplicar.cmd');
-  const lines = ['@echo off', ':w', `tasklist /FI "PID eq ${process.pid}" 2>nul | find "${process.pid}" >nul && (ping -n 1 -w 150 10.255.255.1 >nul & goto w)`,
-    `move /y "${ready.file}" "${path.join(res, 'app.asar')}" >nul`];
-  if (relaunch) lines.push(`start "" "${process.execPath}"`);
-  lines.push('del "%~f0"');
-  fs.writeFileSync(bat, lines.join('\r\n'));
-  spawn('cmd.exe', ['/c', bat], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  const js = path.join(os.tmpdir(), 'telao-update', 'trocar.js');
+  fs.writeFileSync(js, '(' + swapScript.toString() + ')();');
+  spawn(process.execPath, [js, String(process.pid), ready.file, path.join(process.resourcesPath, 'app.asar'), relaunch ? process.execPath : ''],
+    { detached: true, stdio: 'ignore', windowsHide: true, cwd: os.tmpdir(), env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).unref();
 }
 ipcMain.handle('telao:update-install', async () => {
   if (!ready) return { ok: false, error: 'a atualização ainda está sendo baixada' };
