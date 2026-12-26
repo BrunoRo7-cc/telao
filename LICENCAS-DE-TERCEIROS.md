@@ -7,10 +7,11 @@
 | peerjs-js-binarypack, eventemitter3, sdp | embutidos no PeerJS | MIT |
 | webrtc-adapter | embutido no PeerJS | BSD de 3 cláusulas |
 | @msgpack/msgpack | embutido no PeerJS | ISC |
+| three.js 0.149.0 | desenho em 3D do Lendalua, baixado quando alguém abre o jogo | MIT |
 | transformers.js 3 | ditado, baixado no primeiro uso | Apache 2.0 |
 | ONNX Runtime Web, @huggingface/jinja | usados pelo transformers.js | MIT |
 | Whisper base (OpenAI, onnx-community) | ditado, baixado no primeiro uso | Apache 2.0 |
-| Bebas Neue, DM Sans, Fraunces, Inter, VT323, Caveat, Cinzel, Black Ops One, Bungee | letras, pelo Google Fonts | SIL OFL 1.1 |
+| Bebas Neue, DM Sans, Fraunces, Inter, VT323, Caveat, Cinzel, Black Ops One, Bungee, Lilita One, Nunito | letras, pelo Google Fonts | SIL OFL 1.1 |
 
 Os sons prontos são gerados pelo próprio app.
 
@@ -23,6 +24,7 @@ PeerJS 1.5.4: Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
 peerjs-js-binarypack: Copyright (c) 2012 Eric Zhang, http://binaryjs.com
 eventemitter3: Copyright (c) 2014 Arnout Kazemier
 sdp: Copyright (c) 2017 Philipp Hancke
+three.js: Copyright © 2010-2023 three.js authors
 
 The MIT License (MIT)
 

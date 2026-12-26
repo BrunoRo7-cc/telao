@@ -29,12 +29,13 @@ class Bancada {
   rede(perfil) { const r = new Rede(perfil); this.redes.push(r); return r; }
   async pessoa(nome, o = {}) {
     const ctx = await this.nav.newContext({ viewport: o.viewport || { width: 1280, height: 800 }, permissions: ['microphone', 'clipboard-read', 'clipboard-write'], ...(o.contexto || {}) });
-    await ctx.route(u => !/^(127\.0\.0\.1|localhost)$/.test(u.hostname), r => r.abort());
+    await ctx.route(u => u.protocol !== 'file:' && !/^(127\.0\.0\.1|localhost)$/.test(u.hostname), r => r.abort());
     const p = await ctx.newPage(); p.nome = nome; p.erros = [];
     p.on('pageerror', e => /_initializeDataChannel/.test(e.message) || p.erros.push(String(e.stack || e)));
     p.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource|PeerJS:/.test(m.text())) p.erros.push('console: ' + m.text()); });
     if (o.rede) { await p.exposeFunction('__porta', (ip, porta) => o.rede.mapeia(ip, porta)); await p.exposeFunction('__minha', porta => { o.rede.donos.set(porta, nome); }); }
     await p.addInitScript(({ nome, portaPeer, rede, guardado }) => {
+      if (window !== top) return; // o quadro isolado de um jogo não tem localStorage nem sala
       if (!localStorage.getItem('teste-ok')) { // só na primeira abertura: recarregar a página mantém o que o app guardou
         localStorage.setItem('teste-ok', '1'); localStorage.setItem('telao-nick', nome);
         localStorage.setItem('telao-peer', JSON.stringify({ host: '127.0.0.1', port: portaPeer, path: '/t', secure: false }));
@@ -53,7 +54,7 @@ class Bancada {
       };
       P.setRemoteDescription = function (d) { return set.call(this, { type: d.type, sdp: d.sdp.replace(/a=candidate:.*\r\n/g, '') }); };
     }, { nome, portaPeer: this.portaPeer, rede: !!o.rede, guardado: o.guardado });
-    await p.goto('http://127.0.0.1:' + this.porta + '/' + (o.hash || ''));
+    await p.goto(o.url || 'http://127.0.0.1:' + this.porta + '/' + (o.hash || ''));
     this.gente.push(p); return p;
   }
   async sala(nomes, o = {}) {
