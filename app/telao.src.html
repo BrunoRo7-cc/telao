@@ -2395,7 +2395,7 @@ function showGameInvite(m){
   const row=document.createElement('div'); row.className='ginvr';
   const yes=document.createElement('button'); yes.type='button'; yes.className='main'; yes.textContent='Participar';
   const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='Negar';
-  const send=msg=>{ if(!T) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
+  const send=msg=>{ if(!T||m.v==='lendaView'&&Lendalua.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
   const close=()=>{ clearTimeout(tm); box.classList.add('out'); setTimeout(()=>box.remove(),250) };
   yes.onclick=()=>{ close(); if(m.v==='tijoloView') Tijolo.accept(); if(gameOut.has(me.id)||m.v==='tijoloView'||m.v==='lendaView') send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick(); };
   no.onclick=()=>{ close(); if(!gameOut.has(me.id)) send({t:'gquit',id:me.id}) };
@@ -2665,7 +2665,8 @@ function roomTransport(code,isHost,opts){
     else if(!hostConn) connectHost();
   });
   peer.on('connection',c=>{
-    if(!isHost){ c.close(); return }
+    if(c.label==='lendalua'&&!isHost){ Lendalua.chega(c); return } // alguém abriu o jogo sem passar por quem comanda a sala
+    if(!isHost||c.label==='lendalua'){ c.close(); return }
     const old=conns.get(c.peer); conns.set(c.peer,c); if(old&&old!==c){ qs.delete(old); try{old.close()}catch{} }
     c.on('open',()=>lastSeen.set(c.peer,Date.now()));
     wire(c);
@@ -2713,6 +2714,7 @@ function roomTransport(code,isHost,opts){
   api.rtHost=m=>RT.send(rts.get(hostConn),JSON.stringify(m));
   api.sendBin=buf=>isHost?api.relayBin(buf,me.id):sendC(hostConn,buf);
   api.relayBin=(buf,except)=>{ const ps=[]; conns.forEach((c,id)=>{ if(id!==except&&info.has(id)) ps.push(sendC(c,buf)) }); return Promise.all(ps) };
+  if(!isHost) api.lado=id=>peer.connect(id,{label:'lendalua',reliable:true}); // ligação direta entre dois convidados
   api.kick=(id,ban)=>{
     if(!isHost) return; const c=conns.get(id); const i=info.get(id); if(!c||!i) return;
     if(ban&&i.key) banned.add(i.key);
@@ -7721,14 +7723,78 @@ window.__buraco=Buraco;
    O jogo mora em docs/lendalua e roda num quadro isolado (sandbox), que só é baixado quando a pessoa entra nele.
    Uma pessoa do jogo conduz (V.l): roda as regras e manda tudo para os outros. Quem comanda a sala só leva os recados,
    guarda quem está no jogo (H.g) e escolhe outra pessoa para conduzir quando a atual sai.
+   Qualquer pessoa abre. Se quem comanda a sala está com um Telão que não conhece o jogo, quem abriu monta uma mesa à parte:
+   liga direto com os outros convidados e leva os recados no lugar dele. Se essa pessoa sai, outra da mesa continua.
    l-set: quem está no jogo; l-on: o quadro desta pessoa carregou; l-m e l-d: recado certo; l-i e l-s: recado rápido. */
 const Lendalua=(()=>{
   const isHost=()=>!!(T&&T.isHost), viewOn=()=>!$('lendaView').classList.contains('hidden');
-  const toHost=m=>{ if(!T) return; if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
+  const toHost=m=>{ if(!T) return; if(minha()) onHost(m,me.id); else if(naMesa()) dono().q(m); else if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
   const onde=()=>location.protocol==='file:'?SITE+'lendalua/index.html':'lendalua/index.html', ESPERA=4500; // função: SITE só é definido mais abaixo
   let H=null, V=null, F=null, pronto=false, serie=0, velho=0, pediu=0;
 
-  /* ---- quem comanda a sala ---- */
+  /* ---- mesa à parte ---- */
+  let mesa=null, perdeu=null, fila=[]; // mesa: {t,dono,c: id -> ligação, conv: já convidados, vez: tentativas}
+  const naMesa=()=>!!mesa&&mesa.t===T, minha=()=>naMesa()&&mesa.dono===me.id, dono=()=>mesa.c.get(mesa.dono), daSala=id=>roster.some(p=>p.id===id);
+  const paraUm=(id,m)=>{ if(!naMesa()) T.toPeer(id,m); else if(id===me.id) mostra(m); else { const o=mesa.c.get(id); if(o&&o.ok) o.q(m) } };
+  const rapido=(id,m)=>{ if(!naMesa()) T.rtTo(id,m); else { const o=mesa.c.get(id); if(o&&o.ok&&!RT.send(o.rt,JSON.stringify(m))) o.q(m) } };
+  const paraTodos=m=>{ if(!naMesa()) return T.toAll(m); for(const o of mesa.c.values()) if(o.ok) o.q(m); if(m.t==='sys') sys(m.text); else if(m.t==='rk-fim') Placar.onClient(m); else mostra(m) };
+  function liga(c){
+    const o={c,id:c.peer,ok:0,rt:null,desde:performance.now(),q:makeQ(()=>c.open?c.dataChannel:null,d=>c.send(d))};
+    c.on('open',()=>{ try{ o.rt=RT.open(c.peerConnection,m=>recebe(o,m)) }catch(e){ console.warn('rt',e) } });
+    c.on('data',m=>recebe(o,m)); c.on('close',()=>fechou(o)); c.on('error',()=>{}); return o;
+  }
+  const solta=o=>{ try{ o.c.close() }catch{} };
+  function chega(c){ fila.push(liga(c)) }
+  function recebe(o,m){
+    if(!m||typeof m.t!=='string'||!naMesa()||mesa.c.get(o.id)!==o||!daSala(o.id)) return;
+    if(minha()){
+      if(m.t==='l-oi'){ o.ok=1; if(!H) return; const k=chave(o.id); if(k&&H.volta.has(k)) hostJoin(o.id); else paraUm(o.id,cena()); if(!mesa.conv.has(o.id)){ mesa.conv.add(o.id); o.q({t:'ginvite'}) } }
+      else if(o.ok&&['l-on','l-i','l-m','l-fim','gquit','gjoin'].includes(m.t)) onHost(m,o.id);
+    }
+    else if(m.t==='l-set'||m.t==='l-d'||m.t==='l-s'){ if(m.t==='l-set'&&!m.g) mesa=null; mostra(m) }
+    else if(m.t==='ginvite') showGameInvite({v:'lendaView',by:o.id,name:nameOf(o.id)});
+    else if(m.t==='sys') sys(String(m.text||'').slice(0,200));
+    else if(m.t==='rk-fim'&&m.r&&m.r.g==='lendalua') Placar.onClient(m);
+  }
+  function fechou(o){
+    if(!naMesa()||mesa.c.get(o.id)!==o) return;
+    if(minha()){ mesa.c.delete(o.id); if(o.ok) mesa.vez.delete(o.id); tira(o.id) }
+    else { perdeu={t:T,id:o.id,q:performance.now()}; mesa=null; if(V){ V.t=0; velho=0 } }
+  }
+  function fechaMesa(){ const m=mesa; mesa=null; if(m) setTimeout(()=>m.c.forEach(solta),800) }
+  function abreMesa(){
+    mesa={t:T,dono:me.id,c:new Map(),conv:new Set(),vez:new Map()}; H={t:T,l:null,kl:'',ate:0,volta:new Set(),g:[nova(me.id)]}; espalha();
+    toast('Quem comanda a sala está com um Telão antigo e só entra no Lendalua depois de atualizar. Os outros recebem o convite.');
+  }
+  /* quem levava os recados saiu: a primeira pessoa da mesa que continua na sala assume */
+  function herdaMesa(){
+    const s=perdeu; if(!s||!V||V.t!==0||s.t!==T||isHost()){ perdeu=null; return }
+    if(performance.now()-s.q<(daSala(s.id)?15000:6500)) return;
+    const x=V.g.find(p=>p.on&&p.id!==s.id&&daSala(p.id)); if(!x||x.id!==me.id) return;
+    perdeu=null; const l=V.g.find(p=>p.id===V.l); serie=Math.max(serie,...V.g.map(p=>p.n));
+    mesa={t:T,dono:me.id,c:new Map(),conv:new Set(V.g.map(p=>p.id)),vez:new Map()};
+    H={t:T,l:null,kl:l?l.k:'',ate:performance.now()+ESPERA,volta:new Set(V.g.map(p=>p.k).filter(k=>k&&k!==PUB_KEY)),g:[nova(me.id)]}; espalha();
+  }
+  function cuidaMesa(){
+    const agora=performance.now();
+    if(mesa&&mesa.t!==T){ mesa.c.forEach(solta); mesa=null }
+    fila=fila.filter(o=>{
+      if(naMesa()||isHost()||V&&V.t===T||agora-o.desde>20000){ solta(o); return false } // já está em outra partida
+      if(!o.c.open||!T||!daSala(o.id)) return true;
+      mesa={t:T,dono:o.id,c:new Map([[o.id,o]])}; perdeu=null; o.q({t:'l-oi'}); return false;
+    });
+    if(minha()){
+      for(const o of [...mesa.c.values()]) if(!daSala(o.id)||!o.ok&&agora-o.desde>9000){ fechou(o); solta(o) }
+      for(const p of roster){
+        if(p.id===me.id||p.id===PREFIX+T.code||mesa.c.has(p.id)||!T.lado) continue;
+        const v=mesa.vez.get(p.id)||{n:0,q:-1e5}; if(v.n>2||agora-v.q<3000) continue;
+        const c=T.lado(p.id); if(c){ mesa.vez.set(p.id,{n:v.n+1,q:agora}); mesa.c.set(p.id,liga(c)) }
+      }
+    } else if(naMesa()&&!daSala(mesa.dono)){ const o=dono(); fechou(o); solta(o) }
+    herdaMesa();
+  }
+
+  /* ---- quem comanda a sala (ou a mesa) ---- */
   const chave=id=>(roster.find(p=>p.id===id)||{}).k||'', on=id=>H.g.some(p=>p.id===id&&p.on), nova=id=>({id,on:0,n:0,k:chave(id),nome:nameOf(id)||'Alguém'});
   const cena=()=>({t:'l-set',l:H?H.l:null,g:H?H.g.map(p=>[p.id,p.on,p.n,p.k,p.nome]):null});
   /* o comando da sala mudou no meio da partida: quem assumiu remonta a lista, e cada um volta pelo código público */
@@ -7742,8 +7808,8 @@ const Lendalua=(()=>{
     const l=H.g.filter(p=>p.on); if(l.some(p=>p.id===H.l)) return;
     const x=H.kl&&l.find(p=>p.k===H.kl)||(!H.kl||performance.now()>H.ate?l[0]:null); H.l=x?x.id:null; if(x) H.kl='';
   }
-  function espalha(){ if(H) lidera(); T.toAll(cena()) }
-  function finish(msg){ H=null; if(msg) T.toAll({t:'sys',text:msg}); espalha() }
+  function espalha(){ if(H) lidera(); paraTodos(cena()) }
+  function finish(msg){ H=null; if(msg) paraTodos({t:'sys',text:msg}); espalha(); if(minha()) fechaMesa() }
   function start(by){
     const busy=hostBusyOther('lendalua'); if(busy){ T.toPeer(by,{t:'sys',text:'Termine o jogo '+busy+' primeiro.'}); return }
     if(gameOut.has(by)){ gameOut.delete(by); T.toAll({t:'gout',ids:[...gameOut]}) }
@@ -7754,27 +7820,36 @@ const Lendalua=(()=>{
     herda();
     if(m.t==='l-start'){ if(from===me.id&&!H) start(String(m.by||me.id)); return }
     if(m.t==='l-end'){ if(from===me.id&&H) finish('O Lendalua foi encerrado.'); return }
-    if(!H) return; const p=H.g.find(p=>p.id===from); if(!p) return;
+    if(!H) return; const p=H.g.find(p=>p.id===from);
+    if(m.t==='gjoin'){ hostJoin(from); return } // só na mesa: na sala, estes dois passam por hostReceive
+    if(!p) return; if(m.t==='gquit'){ paraTodos({t:'sys',text:p.nome+' saiu do Lendalua (continua na sala).'}); tira(from,1); return }
     if(m.t==='l-on'){ if(!p.on){ p.on=1; p.n=++serie; espalha() } return }
     if(!p.on||!H.l) return; const conduz=H.l===from;
-    if(m.t==='l-i'){ const x={t:'l-s',id:from,m:m.m}; for(const q of H.g) if(q.on&&q.id!==from&&(conduz||q.id===H.l)){ if(q.id===me.id) onClient(x); else T.rtTo(q.id,x) } return }
-    if(m.t==='l-m'){ for(const q of H.g) if(q.on&&q.id!==from&&(conduz?m.p==='*'||m.p===q.id:m.p==='lider'&&q.id===H.l)) T.toPeer(q.id,{t:'l-d',id:from,m:m.m}); return }
+    if(m.t==='l-i'){ const x={t:'l-s',id:from,m:m.m}; for(const q of H.g) if(q.on&&q.id!==from&&(conduz||q.id===H.l)){ if(q.id===me.id) mostra(x); else rapido(q.id,x) } return }
+    if(m.t==='l-m'){ for(const q of H.g) if(q.on&&q.id!==from&&(conduz?m.p==='*'||m.p===q.id:m.p==='lider'&&q.id===H.l)) paraUm(q.id,{t:'l-d',id:from,m:m.m}); return }
     if(m.t==='l-fim'&&conduz&&Array.isArray(m.r)){
       const r=m.r.slice(0,4).filter(x=>x&&typeof x==='object').map(x=>({id:x.bot?'':String(x.id||''),name:String(x.name||'?').slice(0,24),pos:Math.max(1,Math.min(4,x.pos|0)),bot:!!x.bot})), w=r.filter(x=>x.pos===1).map(x=>x.name);
-      if(!r.length) return; T.toAll({t:'sys',text:'Lendalua: '+w.join(' e ')+(w.length>1?' venceram!':' venceu!')}); Placar.fim('lendalua',r.map(x=>({id:x.id,name:x.name,pts:4-x.pos,bot:x.bot})));
+      if(!r.length) return; paraTodos({t:'sys',text:'Lendalua: '+w.join(' e ')+(w.length>1?' venceram!':' venceu!')}); Placar.fim('lendalua',r.map(x=>({id:x.id,name:x.name,pts:4-x.pos,bot:x.bot})),undefined,naMesa()&&paraTodos);
     }
   }
   function onJoin(id){ if(!isHost()) return; herda(); const k=chave(id); if(H&&k&&H.volta.has(k)&&!gameOut.has(id)&&!H.g.some(p=>p.id===id)){ H.volta.delete(k); H.g.push(nova(id)); espalha() } else T.toPeer(id,cena()) }
   function hostJoin(id){ herda(); if(!H) return 'ok'; if(H.g.some(p=>p.id===id)) return ''; H.volta.delete(chave(id)); H.g.push(nova(id)); espalha(); return 'ok' }
   function onLeave(id){
-    if(!isHost()) return; herda(); const out=gameOut.has(id); if(!H||!out&&roster.some(p=>p.id===id)) return;
+    if(!isHost()) return; herda(); const out=gameOut.has(id); if(out||!daSala(id)) tira(id,out);
+  }
+  function tira(id,out){
+    if(!H) return;
     const p=H.g.find(p=>p.id===id); if(!p) return; H.g=H.g.filter(x=>x!==p); if(!out&&p.k) H.volta.add(p.k);
     if(!H.g.length&&performance.now()>H.ate) finish(); else espalha();
   }
 
   /* ---- todos ---- */
   const poe=m=>{ if(F&&pronto) F.contentWindow.postMessage({lendalua:1,...m},'*') };
-  function onClient(m){
+  function onClient(m){ // veio de quem comanda a sala
+    if(naMesa()){ if(m.t!=='l-set'||!Array.isArray(m.g)||!m.g.some(p=>Array.isArray(p)&&p[0]===me.id)) return; if(minha()) H=null; fechaMesa() } // ele passou a conhecer o jogo: a partida volta para a sala
+    mostra(m);
+  }
+  function mostra(m){
     if(m.t==='l-d') return poe({k:'de',id:String(m.id),m:m.m});
     if(m.t==='l-s') return poe({k:'rt',id:String(m.id),m:m.m});
     if(m.t!=='l-set') return;
@@ -7793,7 +7868,7 @@ const Lendalua=(()=>{
     if(d.k==='tecla'){ if((d.n==='keydown'||d.n==='keyup')&&typeof d.code==='string'&&typeof d.key==='string') dispatchEvent(new KeyboardEvent(d.n,{code:d.code,key:d.key,ctrlKey:!!d.ctrlKey,shiftKey:!!d.shiftKey,altKey:!!d.altKey,cancelable:true})); return }
     if(!T||!V||V.t!==T) return;
     if(d.k==='para') toHost({t:'l-m',p:String(d.p),m:d.m});
-    else if(d.k==='rt'){ const m={t:'l-i',m:d.m}; if(isHost()) onHost(m,me.id); else if(!T.rtHost(m)) T.toHost(m) }
+    else if(d.k==='rt'){ const m={t:'l-i',m:d.m}; if(minha()||isHost()) onHost(m,me.id); else if(naMesa()){ const o=dono(); if(!RT.send(o.rt,JSON.stringify(m))) o.q(m) } else if(!T.rtHost(m)) T.toHost(m) }
     else if(d.k==='fim') toHost({t:'l-fim',r:d.r});
     else if(d.k==='sai') toHost({t:'gquit',id:me.id});
   });
@@ -7809,23 +7884,26 @@ const Lendalua=(()=>{
     U.opts.append(Setup.rules('Como funciona',['De 1 a 4 pessoas jogam. O computador ocupa os lugares que faltam, e quem passar disso assiste.','Cada um escolhe a sua lenda, e a partida tem 5, 8 ou 12 rodadas.','Dá para entrar no meio: você assume uma lenda do computador.','Também dá para jogar só um minijogo, sem o tabuleiro.']));
     U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. Na primeira vez são uns 20 MB.','Precisa de placa de vídeo. Se travar, escolha "Qualidade baixa" no alto da tela do jogo.']));
     if(V) U.foot.append(Setup.el('p','su-count','No jogo: '+V.g.map(p=>p.nome).join(', ')),Setup.go('Entrar no jogo',()=>toHost({t:'gjoin'})));
-    else U.foot.append(Setup.el('p','su-count','A sala recebe um convite quando você abrir.'),Setup.go('Abrir o Lendalua',()=>{ toHost({t:'l-start'}); const p=pediu=performance.now(); setTimeout(()=>{ if(p===pediu&&!V&&T&&!isHost()&&!anyGameActive()) toast('Não abriu. Quem comanda a sala precisa atualizar o Telão.') },5000) }));
+    else U.foot.append(Setup.el('p','su-count','A sala recebe um convite quando você abrir.'),Setup.go('Abrir o Lendalua',e=>{ const b=e.currentTarget; b.disabled=true; b.textContent='Abrindo…'; toHost({t:'l-start'}); const p=pediu=performance.now();
+      setTimeout(()=>{ if(p!==pediu||V||!T) return; if(!isHost()&&!anyGameActive()) abreMesa(); else if(!F&&viewOn()) lobby() },5000) }));
     b.append(U.w);
   }
   function render(){
     if(!T&&!V) H=null;
     if(!V||V.t===T&&!meu()){ if(F){ F.remove(); F=null; pronto=false } } else if(!F&&V.t===T) abre();
-    $('lnLobby').classList.toggle('hidden',!!F); $('lnGame').classList.toggle('hidden',!F); $('lnEnd').classList.toggle('hidden',!(V&&canEndGame()));
+    $('lnLobby').classList.toggle('hidden',!!F); $('lnGame').classList.toggle('hidden',!F); $('lnEnd').classList.toggle('hidden',!(V&&(naMesa()?minha():canEndGame())));
     if(!F&&viewOn()) lobby(); window.updateQuitBtns&&updateQuitBtns();
   }
   new MutationObserver(vista).observe($('lendaView'),{attributes:true,attributeFilter:['class']});
   $('lnEnd').onclick=()=>toHost({t:'l-end'});
   setInterval(()=>{
+    cuidaMesa();
+    if(minha()&&H){ if(!H.l&&H.g.some(p=>p.on)){ lidera(); if(H.l) espalha() } if(!H.g.length&&performance.now()>H.ate) finish() }
     if(isHost()){ herda(); if(H&&!H.l&&H.g.some(p=>p.on)) { lidera(); if(H.l) espalha() } if(H&&!H.g.length&&performance.now()>H.ate) finish() }
     // a sala trocou de comando ou caiu: o jogo espera um pouco a lista nova antes de fechar
     if(V&&V.t!==T){ velho=velho||performance.now(); if(performance.now()-velho>25000){ V=null; velho=0; render() } }
   },700);
-  return {onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!V,isPlayer:id=>V?V.g.some(p=>p.id===id):!gameOut.has(id),_test:{get H(){return H},get V(){return V},get F(){return F},get pronto(){return pronto}}};
+  return {chega,aparte:naMesa,recado:m=>{ if(!naMesa()) return false; toHost(m); return true },onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!V,isPlayer:id=>V?V.g.some(p=>p.id===id):!gameOut.has(id),_test:{get mesa(){return mesa},get H(){return H},get V(){return V},get F(){return F},get pronto(){return pronto}}};
 })();
 window.__lendalua=Lendalua;
 
@@ -7852,11 +7930,11 @@ const Placar=(()=>{
   /* ---- quem comanda ---- */
   const chaves=new Map(); // id da conexão -> código público, também de quem já saiu
   const lembra=()=>{ for(const p of roster) if(p.k) chaves.set(p.id,p.k) };
-  function fim(g,linhas,x){ // linhas: [{id,name,pts,bot}]; quem tem mais pontos fica na frente
-    if(!T||!T.isHost) return; lembra();
+  function fim(g,linhas,x,todos){ // linhas: [{id,name,pts,bot}]; quem tem mais pontos fica na frente
+    if(!T||!T.isHost&&!todos) return; lembra();
     const pos=l=>1+linhas.filter(o=>o.pts>l.pts).length, gente=linhas.filter(l=>!l.bot&&l.id); if(!gente.length) return;
     const rec=limpo({id:Math.random().toString(36).slice(2,8)+Date.now().toString(36),g,ts:Date.now(),x,p:gente.sort((a,b)=>b.pts-a.pts).map(l=>[chaves.get(l.id)||'',l.name||nameOf(l.id)||'?',l.pts,pos(l)])});
-    if(rec) T.toAll({t:'rk-fim',r:rec});
+    if(rec) (todos||T.toAll)({t:'rk-fim',r:rec});
   }
   const daSala=()=>{ const s=new Set(roster.map(p=>p.k).filter(Boolean)); return D.r.filter(x=>x.p.filter(a=>s.has(a[0])).length>1).slice(-200) };
   const partes=l=>{ const o=[]; for(let i=0;i<l.length;i+=40) o.push(l.slice(i,i+40)); return o.length?o:[[]] };
@@ -7916,12 +7994,12 @@ window.__placar=Placar;
   for(const v of ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView']){
     const top=document.querySelector('#'+v+' .gtop'); if(!top) continue;
     const q=mk('button','ghost gquit hidden','Sair do jogo'); q.type='button'; q.title='Sai só do jogo: você continua na sala e assiste até a próxima partida';
-    q.onclick=()=>{ if(!T) return; const msg=q.dataset.mode==='join'?{t:'gjoin'}:{t:'gquit',id:me.id}; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
+    q.onclick=()=>{ if(!T) return; const msg=q.dataset.mode==='join'?{t:'gjoin'}:{t:'gquit',id:me.id}; if(v==='lendaView'&&Lendalua.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
     const sp=top.querySelector('.sp'); sp?sp.after(q):top.append(q);
   }
   window.updateQuitBtns=()=>{ const mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua};
     for(const [v,mod] of Object.entries(mods)){ const q=document.querySelector('#'+v+' .gquit'); if(!q) continue; const act=!!(mod.active&&mod.active()); q.dataset.active=act?'1':'0';
-      const playing=!gameOut.has(me.id)&&(!mod.isPlayer||mod.isPlayer(me.id));
+      const playing=(mod.aparte&&mod.aparte()||!gameOut.has(me.id))&&(!mod.isPlayer||mod.isPlayer(me.id));
       const mode=playing?'quit':'join'; if(q.dataset.mode!==mode){ q.dataset.mode=mode; q.textContent=mode==='join'?'Entrar no jogo':'Sair do jogo'; q.classList.toggle('main',mode==='join'); q.classList.toggle('ghost',mode!=='join');
         q.title=mode==='join'?'Entra neste jogo; se a partida já começou, você entra do jeito que o jogo permite':'Sai só do jogo: você continua na sala e assiste' }
       q.classList.toggle('hidden',!T||!!(mod.solo&&mod.solo())) } };
@@ -8106,7 +8184,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.23.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.23.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
