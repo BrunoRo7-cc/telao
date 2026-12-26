@@ -9,7 +9,7 @@ const quadro = p => p.frames().find(f => /lendalua\/index\.html/.test(f.url()));
 const X = async p => { const f = quadro(p); return f ? f.evaluate(() => X) : null; };
 const joga = (p, m) => quadro(p).evaluate(m => manda(m), m);
 const eu = p => p.evaluate(() => window.__telao.me.id), V = p => p.evaluate(() => window.__lendalua._test.V);
-const convite = async p => { await ate(() => p.evaluate(() => { const b = [...document.querySelectorAll('.ginv button')].find(x => x.textContent === 'Participar'); if (b) b.click(); return !!b; }), 15000, 'convite em ' + p.nome); };
+const convite = async p => { await ate(() => p.evaluate(() => { const b = [...document.querySelectorAll('.ginv button')].find(x => x.textContent === 'Participar'); if (b) b.click(); return !!b; }), 40000, 'convite em ' + p.nome); };
 const noJogo = (p, n) => ate(async () => { const x = await X(p); return x && x.papel && x.papel.gente.length === n && x.papel; }, 20000, n + ' no jogo em ' + p.nome);
 async function abre(b, rede) {
   const g = await b.sala(['Ana', 'Beto', 'Caio'], rede ? { rede } : {}); for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
@@ -17,7 +17,39 @@ async function abre(b, rede) {
   await g[1].click('.setup-lenda .su-go'); await noJogo(g[1], 1); for (const p of [g[0], g[2]]) { assert.equal(quadro(p), undefined, p.nome + ' baixou sem aceitar'); await convite(p); }
   for (const p of g) await noJogo(p, 3); return g;
 }
+// quem comanda a sala com um Telão de antes do Lendalua: não entende nenhum recado do jogo
+const antigo = p => p.evaluate(() => { const L = window.__lendalua; L.onHost = L.onJoin = L.onLeave = L.onClient = () => {}; L.hostJoin = () => 'ok'; });
+async function abreAparte(b, nomes, rede) {
+  const g = await b.sala(nomes, rede ? { rede } : {}); await antigo(g[0]); for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+  await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[1].click('.setup-lenda .su-go'); await noJogo(g[1], 1);
+  for (const p of g.slice(2)) { assert.equal(quadro(p), undefined, p.nome + ' baixou sem aceitar'); await convite(p); } for (const p of g.slice(1)) await noJogo(p, g.length - 1); return g;
+}
 roda('lendalua', {
+  'Lendalua: abre e joga mesmo com quem comanda a sala numa versão antiga': async b => {
+    const g = await abreAparte(b, ['Ana', 'Beto', 'Caio', 'Duda'], b.rede(PERFIS.ruim)), ids = await Promise.all(g.map(eu)); assert.equal((await X(g[2])).papel.lider, ids[1], 'quem abriu conduz'); assert.equal(quadro(g[0]), undefined);
+    for (let i = 0; i < 40; i++) await joga(g[1], { k: 'para', p: '*', m: { i } }); for (const p of g.slice(2)) { await ate(async () => (await X(p)).de.length === 40, 20000, 'recados em ' + p.nome); assert.deepEqual((await X(p)).de.map(d => d[1].i), [...Array(40).keys()]); }
+    await joga(g[2], { k: 'para', p: 'lider', m: { oi: 1 } }); await ate(async () => (await X(g[1])).de.length === 1, 10000, 'resposta'); await joga(g[2], { k: 'para', p: '*', m: { falso: 1 } }); await espera(800); assert.equal((await X(g[3])).de.length, 40);
+    for (let i = 0; i < 40; i++) { await joga(g[1], { k: 'rt', m: { s: i } }); await joga(g[2], { k: 'rt', m: { e: i } }); await espera(25); } await espera(800); assert((await X(g[2])).rt > 20 && (await X(g[3])).rt > 20, 'retratos'); assert((await X(g[1])).rt > 20, 'teclas');
+    await joga(g[1], { k: 'fim', r: [{ id: ids[2], name: 'Caio', pos: 1 }, { id: ids[1], name: 'Beto', pos: 2 }] }); for (const p of g.slice(1)) await ate(() => p.evaluate(() => window.__placar._test.D.r.some(x => x.g === 'lendalua')), 15000, 'placar em ' + p.nome);
+    // sai pelo botão, volta, e só quem abriu encerra
+    await g[2].click('#lendaView .gquit'); await ate(() => !quadro(g[2]), 8000, 'fechar o quadro do Caio'); await noJogo(g[1], 2); await g[2].click('#lendaView .gquit'); await noJogo(g[1], 3); await noJogo(g[2], 3);
+    assert(await g[2].evaluate(() => document.getElementById('lnEnd').classList.contains('hidden'))); await g[1].click('#lnEnd'); for (const p of g) await ate(() => !quadro(p), 10000, 'fechar em ' + p.nome);
+    // e agora outra pessoa abre a dela
+    await espera(1500); await g[3].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[3].click('.setup-lenda .su-go'); await noJogo(g[3], 1); await convite(g[1]); await noJogo(g[1], 2);
+  },
+  'Lendalua: encerrar a partida à parte fecha para todos, mesmo quando o aviso atrasa': async b => {
+    const rede = b.rede(PERFIS.comum), n = ['Ana', 'Beto', 'Caio', 'Duda'], g = await b.sala(n, { rede }); await antigo(g[0]);
+    for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+    await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[1].click('.setup-lenda .su-go'); await noJogo(g[1], 1); for (const p of g.slice(2)) await convite(p); await noJogo(g[1], 3);
+    rede.corta('Duda'); await g[1].click('#lnEnd'); await espera(1500); rede.volta('Duda'); for (const p of g) await ate(() => !quadro(p), 6000, 'fechar em ' + p.nome);
+    await espera(8000); for (const p of g) assert.equal(await V(p), null, p.nome + ' continuou uma partida encerrada');
+  },
+  'Lendalua: na partida à parte, quem abriu cai, volta, e depois a sala troca de comando': async b => {
+    const g = await abreAparte(b, ['Ana', 'Beto', 'Caio', 'Duda']);
+    await g[1].reload(); await ate(async () => { const x = await X(g[2]), y = await X(g[3]); return x && y && x.papel.gente.length === 2 && y.papel.gente.length === 2 && x.papel.lider === y.papel.lider; }, 40000, 'outra pessoa continua a partida');
+    await g[1].click('#lastGo'); for (const p of g.slice(1)) await noJogo(p, 3);
+    await g[0].close(); b.gente = b.gente.filter(p => p !== g[0]); g.shift(); await ate(async () => (await Promise.all(g.map(X))).every(x => x && x.papel.gente.length === 3 && x.papel.lider && x.papel.gente.some(q => q.id === x.papel.lider)) && (await Promise.all(g.map(p => p.evaluate(() => !window.__lendalua.aparte())))).every(Boolean), 70000, 'a partida passa para a sala');
+  },
   'Lendalua: só baixa para quem entra, os recados chegam em ordem e o resultado é guardado': async b => {
     const g = await abre(b, b.rede(PERFIS.ruim)), ids = await Promise.all(g.map(eu)); assert((await Promise.all(g.map(X))).every(x => x.papel.lider === ids[1]), 'quem abriu conduz');
     for (let i = 0; i < 40; i++) await joga(g[1], { k: 'para', p: '*', m: { i } }); for (const p of [g[0], g[2]]) { await ate(async () => (await X(p)).de.length === 40, 20000, 'recados em ' + p.nome); assert.deepEqual((await X(p)).de.map(d => d[1].i), [...Array(40).keys()]); }
