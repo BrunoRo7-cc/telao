@@ -587,9 +587,27 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 .gview .gmain{grid-template-columns:200px minmax(0,1fr)}
 .gpanel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:10px}
 .gpanel h2{margin:0;font-size:22px}.gpanel>.main,.gpanel>.row{align-self:flex-start}
-.gmenu{display:flex;flex-direction:column;gap:10px;padding-top:14px}
-.gmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;background:var(--field);border:1px solid var(--line);border-radius:12px;min-height:0}
-.gmenu button:hover{border-color:var(--acc)}.gmenu b{font-size:18px}.gmenu span{font-size:14px;color:var(--mute,#a99078);font-weight:400}
+/* menu de jogos: a cena do jogo escolhido na tela de luzes e a fila com todos embaixo */
+#gamesDlg{width:min(1128px,calc(100% - 24px))}
+.gmenu{padding:22px 28px 18px;display:flex;flex-direction:column;gap:20px}
+.gmtopo{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:30px}
+.gmluz{width:min(672px,55vw,calc((100vh - 330px)*1.75));aspect-ratio:7/4;padding:19.2px;border-radius:12px;background:#5a0f24 radial-gradient(circle,#ffe2a0 0 2.6px,#f5b04155 3.4px 5px,transparent 5.6px) center/19.2px 19.2px}
+.gmcena,.gmf i{display:block;background-size:cover;background-position:center;background-color:#24030c}.gmf i.cp-stopView{background-position:bottom}
+.gmcena{width:100%;height:100%;border-radius:3px}
+.gminfo{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.gminfo h3{margin:0;font-size:clamp(34px,3.7vw,52px);line-height:1.1;min-height:60px;display:flex;align-items:center;white-space:nowrap;color:var(--ink)}
+.gminfo p{margin:0;font-size:17px;text-wrap:pretty}
+.gminfo dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:15px}.gminfo dt{color:var(--mute)}.gminfo dd{margin:0;font-weight:700}
+.gminfo .main{margin-top:auto;width:100%;min-height:54px;font-size:18px}
+.gmfila{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px}
+.gmf{display:flex;flex-direction:column;gap:7px;padding:0;min-height:0;border-radius:8px;background:none;font-size:13px;font-weight:500;line-height:1.2;color:var(--mute);text-align:center}
+.gmf:hover{filter:none}.gmf i{width:100%;aspect-ratio:16/10;border-radius:8px;opacity:.72;box-shadow:0 0 0 1px var(--line)}
+.gmf.on{color:var(--acc);font-weight:700}.gmf.on i{opacity:1;box-shadow:0 0 0 3px var(--acc)}
+.gmenu .mute{margin:0;font-size:14px}
+.lt-gameView{font:700 1.2em/1 Caveat,cursive}.lt-stopView{font:400 1.25em/1 VT323,monospace;letter-spacing:.06em}.lt-cardView,.lt-pokerView{font:800 .95em/1 Fraunces,Georgia,serif}.lt-pavioView{font:400 .9em/1 "Black Ops One",sans-serif}.lt-tijoloView,.lt-lendaView{font:400 .86em/1 Bungee,Impact,sans-serif}.lt-quizView{font:400 .95em/1 Shrikhand,Georgia,serif}.lt-buracoView{font:900 1.15em/1 "Londrina Solid",Impact,sans-serif}
+html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro]) .lt-cardView{color:#d9ccff}html:not([data-tema=claro]) .lt-pokerView{color:#e9cf8a}html:not([data-tema=claro]) .lt-pavioView{color:#e2b23a}html:not([data-tema=claro]) .lt-tijoloView{color:#ffd23f}html:not([data-tema=claro]) .lt-buracoView{color:#ffc65c}html:not([data-tema=claro]) .lt-lendaView{color:#7fe3d4}
+@media (max-width:940px){.gmenu{padding:16px}.gmtopo{grid-template-columns:minmax(0,1fr);gap:16px}.gmluz{width:min(100%,calc((100vh - 330px)*1.75));min-width:min(100%,280px);margin:0 auto}.gminfo h3{font-size:40px;min-height:0}.gmfila{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
+/*CAPAS*/
 .sletter{font:800 40px/1 ui-monospace,monospace;color:#1a0d10;background:var(--acc);border-radius:12px;padding:4px 14px}.sletter:empty{display:none}
 .sform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .sfield{display:flex;flex-direction:column;gap:4px;margin:0;font-weight:600;font-size:14px}
@@ -1327,18 +1345,21 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
  <h3>O que você ouve</h3><label for="sbVol">Volume da soundboard: <span id="sbVolV"></span></label><input id="sbVol" type="range" min="0" max="150"><label class="chk"><input id="sbOn" type="checkbox">Ouvir os sons tocados pelos outros</label><p class="mute sbtip">Silenciar alguém na lista da sala também silencia os sons dessa pessoa.</p>
  <h3>Modificador de voz</h3><p class="mute sbtip">Muda a sua voz para todos da sala.</p><div id="vfxGrid" class="chips"></div><div id="vtoneBox" class="hidden"><label for="vtone">Tom: <span id="vtoneV"></span></label><input id="vtone" type="range" min="-12" max="12" step="1"></div><div class="row" style="margin-top:10px"><button id="vfxTest" class="ghost"></button></div>
 </div></dialog>
-<dialog id="gamesDlg"><div class="dh"><h2>Jogos em grupo</h2><button id="gamesClose" class="ghost">Fechar</button></div><div class="db gmenu">
- <button id="rkBtn" class="rkbtn"><b>Placar da turma</b><span>Quem está na frente, no geral e em cada jogo. Os resultados ficam guardados entre as partidas.</span></button>
- <button data-game="gameView"><b>Rabisco</b><span>Um desenha, os outros adivinham pelo chat. Lápis, balde de tinta e formas.</span></button>
- <button data-game="stopView"><b>Stop</b><span>Letra sorteada, categorias, quem completar primeiro grita STOP. Com conferência e votação.</span></button>
- <button data-game="cardView"><b>Cartada</b><span>Jogo de cartas de descartar por cor ou símbolo, com Pula, Inverte, +2, curingas e "Última!".</span></button>
- <button data-game="pokerView"><b>Poker</b><span>Texas Hold'em com fichas de brincadeira, sem dinheiro real: blinds, apostas, all-in, potes paralelos e recompra.</span></button>
- <button data-game="pavioView"><b>Pavio Curto</b><span>Bombas num labirinto, tema de guerra: até 4 soldados, bots nas vagas livres, itens, artilharia e cerco.</span></button>
- <button data-game="tijoloView"><b>Tijolada</b><span>Raquete, bola e uma parede de tijolos. Solo ou em equipe de até 8 pessoas: quanto mais gente, mais difícil.</span></button>
- <button data-game="quizView"><b>Tá Sabendo?</b><span>Perguntas de seis categorias na roleta. Todos respondem juntos e vence quem juntar as medalhas primeiro. Até 8 pessoas ou contra o computador.</span></button>
- <button data-game="buracoView"><b>Buraqueira</b><span>Times de tatus se enfrentam por turnos num chão que se desfaz a cada explosão. Até 8 pessoas ou contra o computador.</span></button>
- <button data-game="lendaView"><b>Lendalua</b><span>Tabuleiro 3D numa mata alagada, com lendas do Brasil e do Japão e 13 minijogos. Até 4 pessoas jogam, com o computador nas vagas livres. Baixado só quando você entra.</span></button>
- <p class="mute">Qualquer um pode abrir um jogo para ver as regras. Quem criou a sala escolhe as opções e começa. Um jogo de cada vez.</p>
+<dialog id="gamesDlg" aria-label="Jogos"><div class="dh"><h2>Jogos</h2><button id="rkBtn" class="ghost">Placar da turma</button><button id="gamesClose" class="ghost">Fechar</button></div><div class="gmenu">
+ <div class="gmtopo"><div class="gmluz"><div class="gmcena" id="gmCena"></div></div>
+ <div class="gminfo"><h3><span id="gmNome"></span></h3><p id="gmTxt"></p><dl><dt>Quantos jogam</dt><dd id="gmGente"></dd><dt>Jogar sozinho</dt><dd id="gmSo"></dd></dl><button id="gmAbre" class="main"></button></div></div>
+ <div class="gmfila" id="gmFila">
+  <button class="gmf" data-game="gameView"><i class="cp-gameView"></i><span>Rabisco</span></button>
+  <button class="gmf" data-game="stopView"><i class="cp-stopView"></i><span>Stop</span></button>
+  <button class="gmf" data-game="cardView"><i class="cp-cardView"></i><span>Cartada</span></button>
+  <button class="gmf" data-game="pokerView"><i class="cp-pokerView"></i><span>Poker</span></button>
+  <button class="gmf" data-game="pavioView"><i class="cp-pavioView"></i><span>Pavio Curto</span></button>
+  <button class="gmf" data-game="tijoloView"><i class="cp-tijoloView"></i><span>Tijolada</span></button>
+  <button class="gmf" data-game="quizView"><i class="cp-quizView"></i><span>Tá Sabendo?</span></button>
+  <button class="gmf" data-game="buracoView"><i class="cp-buracoView"></i><span>Buraqueira</span></button>
+  <button class="gmf" data-game="lendaView"><i class="cp-lendaView"></i><span>Lendalua</span></button>
+ </div>
+ <p class="mute">Qualquer pessoa da sala pode abrir e começar. Um jogo de cada vez.</p>
 </div></dialog>
 <dialog id="rkDlg"><div class="dh"><h2>Placar da turma</h2><button id="rkClose" class="ghost" type="button">Fechar</button></div><div class="db" id="rkBody"></div></dialog>
 <dialog id="kickDlg"><div class="dh"><h2>Você saiu da sala</h2></div><div class="db"><p id="kickMsg"></p><div class="row"><button id="kickOk" class="main">Voltar ao início</button></div></div></dialog>
@@ -2217,7 +2238,7 @@ const ATALHOS=[ // [id, nome, padrão, o que faz]
   ['share','Compartilhar a tela ou parar','',()=>{ if($('share').disabled) return; localStream?stopShare():startShare() }],
   ['full','Tela cheia','',()=>$('full').click()],
   ['chat','Escrever no chat','',()=>$('chatOpen').onclick()],
-  ['games','Abrir o menu de jogos','',()=>$('gamesDlg').showModal()]];
+  ['games','Abrir o menu de jogos','',()=>abreJogos()]];
 const KEYN={Space:'Espaço',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'Esc'};
 const keyOf=id=>{ const v=S.keys&&S.keys[id]; return v?v.c:v===0?'':ATALHOS.find(a=>a[0]===id)[2] };
 const keyName=id=>{ const v=S.keys&&S.keys[id]; return v?v.n:keyOf(id).replace(/Key([A-Z])$/,'$1') };
@@ -3403,6 +3424,22 @@ const Game = (()=>{
 })();
 /* ================= central de jogos ================= */
 const VIEWS=['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView'];
+/* menu de jogos: texto, quantas pessoas e se dá para jogar sozinho */
+const JOGOS_INFO={
+  gameView:['Quem está com o giz escolhe a palavra e desenha no quadro. Quanto antes você acertar, mais pontos ganha.','2 ou mais pessoas','Só com a turma'],
+  stopView:['A letra sai na roleta e todo mundo preenche as categorias. Quem completar primeiro grita STOP, e a turma confere as respostas.','2 ou mais pessoas','Só com a turma'],
+  cardView:['Descarte por cor ou símbolo e use Pula, Inverte, +2 e curingas para atrapalhar os outros. Ficou com uma carta só? Avise "Última!".','2 a 10 pessoas','Só com a turma'],
+  pokerView:["Texas Hold'em com fichas de brincadeira, sem dinheiro de verdade. Tem blinds, all-in, potes paralelos e recompra.",'2 a 10 pessoas','Só com a turma'],
+  pavioView:['Bombas num labirinto: abra caminho entre os sacos de areia, pegue itens e fuja do cerco. O último soldado de pé vence.','1 a 4 pessoas','Dá, contra o computador'],
+  tijoloView:['Raquete, bola e uma parede de tijolos. São 20 fases, e quanto mais gente na equipe, mais difícil.','1 a 8 pessoas','Dá, fase a fase'],
+  quizView:['Gire a roleta e responda à pergunta da categoria. Todos respondem juntos, e vence quem juntar as medalhas primeiro.','1 a 8 pessoas','Dá, contra o computador'],
+  buracoView:['Times de tatus se enfrentam por turnos num chão que se desfaz a cada explosão. O último time em pé ganha.','1 a 8 pessoas','Dá, contra o computador'],
+  lendaView:['Lendas do Brasil e do Japão disputam muiraquitãs numa mata alagada, com 13 minijogos em 3D. Só é baixado quando você entra.','1 a 4 pessoas','Dá, contra o computador']};
+let jogoVisto='lendaView'; try{ const v=localStorage.getItem('telao-jogo'); if(Object.hasOwn(JOGOS_INFO,v)) jogoVisto=v }catch{}
+function mostraJogo(v){ jogoVisto=v; const [t,g,s]=JOGOS_INFO[v]; let n='';
+  for(const b of $('gmFila').children){ const on=b.dataset.game===v; b.classList.toggle('on',on); if(on) n=b.textContent }
+  $('gmCena').className='gmcena cp-'+v; $('gmNome').className='lt-'+v; $('gmNome').textContent=n; $('gmTxt').textContent=t; $('gmGente').textContent=g; $('gmSo').textContent=s; $('gmAbre').textContent='Abrir '+n }
+function abreJogos(){ mostraJogo(jogoVisto); if(!$('gamesDlg').open) $('gamesDlg').showModal(); $('gmAbre').focus({preventScroll:true}) }
 function showView(id){ Falhas.passo('abriu '+id); for(const v of VIEWS) $(v).classList.toggle('hidden',v!==id); $('gameBtn').classList.add('on') }
 function hideViews(){ for(const v of VIEWS) $(v).classList.add('hidden'); $('gameBtn').classList.remove('on') }
 function mk(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e }
@@ -7989,7 +8026,7 @@ window.__placar=Placar;
   const gj=Game.onJoin, gl=Game.onLeave;
   Game.onJoin=id=>{ gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Placar.onJoin(id) };
   Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id); Pavio.onLeave(id); Tijolo.onLeave(id); Quiz.onLeave(id); Buraco.onLeave(id); Lendalua.onLeave(id) };
-  $('gameBtn').onclick=()=>$('gamesDlg').showModal();
+  $('gameBtn').onclick=abreJogos;
   // botão "Sair do jogo" em cada jogo
   for(const v of ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView']){
     const top=document.querySelector('#'+v+' .gtop'); if(!top) continue;
@@ -8004,7 +8041,15 @@ window.__placar=Placar;
         q.title=mode==='join'?'Entra neste jogo; se a partida já começou, você entra do jeito que o jogo permite':'Sai só do jogo: você continua na sala e assiste' }
       q.classList.toggle('hidden',!T||!!(mod.solo&&mod.solo())) } };
   setInterval(updateQuitBtns,700);
-  document.querySelectorAll('#gamesDlg [data-game]').forEach(b=>b.onclick=()=>{ $('gamesDlg').close(); const v=b.dataset.game; showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else if(v==='tijoloView') Tijolo.render(); else if(v==='quizView') Quiz.render(); else if(v==='buracoView') Buraco.render(); else if(v==='lendaView') Lendalua.render(); else Cards.render() });
+  const abreJogo=v=>{ $('gamesDlg').close(); jogoVisto=v; try{ localStorage.setItem('telao-jogo',v) }catch{} showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else if(v==='tijoloView') Tijolo.render(); else if(v==='quizView') Quiz.render(); else if(v==='buracoView') Buraco.render(); else if(v==='lendaView') Lendalua.render(); else Cards.render() };
+  $('gmAbre').onclick=()=>abreJogo(jogoVisto);
+  // mouse e teclado mostram a cena antes, então clicar já abre; no toque, o primeiro toque mostra e o segundo abre
+  document.querySelectorAll('#gamesDlg [data-game]').forEach(b=>{ const v=b.dataset.game; let so=false;
+    b.onpointerenter=e=>{ if(e.pointerType==='mouse') mostraJogo(v) };
+    b.onpointerdown=e=>{ so=e.pointerType!=='mouse'&&jogoVisto!==v };
+    b.onfocus=()=>mostraJogo(v);
+    b.onclick=()=>{ if(so){ so=false; return mostraJogo(v) } abreJogo(v) };
+    b.onkeydown=e=>{ so=false; const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(!d) return; e.preventDefault(); const t=[...$('gmFila').children]; t[(t.indexOf(b)+d+t.length)%t.length].focus() } });
   $('gamesClose').onclick=()=>$('gamesDlg').close();
   document.querySelectorAll('.gback').forEach(b=>b.onclick=hideViews);
 }
@@ -8184,7 +8229,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.23.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.24.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
