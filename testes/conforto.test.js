@@ -40,5 +40,20 @@ roda('conforto', {
     await p.click('#errClose'); await p.evaluate(() => { Promise.reject(Object.assign(new Error('promessa ruim'), { stack: 'Error: promessa ruim' })); }); await espera(200); assert(!await p.isVisible('#errBar'), 'o aviso voltou para a mesma falha');
     await p.evaluate(() => { Promise.reject(new DOMException('x', 'AbortError')); }); await espera(100); assert(!await p.isVisible('#errBar'), 'avisou por um cancelamento comum');
     assert.equal(await naSala(p), 2); p.erros.length = 0;
+  },
+  'menu de jogos: mouse, teclado e toque mostram a cena e abrem o jogo certo, sem rolagem de lado': async b => {
+    const p = await b.pessoa('Ana', { url: require('url').pathToFileURL(require('./lib/sala').PAGINA).href }); await p.click('#create'); await p.waitForSelector('#gameBtn:visible');
+    const nome = () => p.textContent('#gmNome'), aberto = v => p.evaluate(v => !document.getElementById('gamesDlg').open && !document.getElementById(v).classList.contains('hidden'), v);
+    const jogos = await p.evaluate(() => [...document.querySelectorAll('#gmFila [data-game]')].map(x => [x.dataset.game, x.textContent])); assert.equal(jogos.length, 9);
+    for (const [v, n] of jogos) {
+      await p.click('#gameBtn'); await p.hover('[data-game=' + v + ']'); assert.equal(await nome(), n); assert.match(await p.evaluate(() => getComputedStyle(document.getElementById('gmCena')).backgroundImage), /^url\("data:image\/webp/, 'cena de ' + n);
+      if (v === 'stopView') await p.click('[data-game=' + v + ']'); else await p.click('#gmAbre'); assert(await aberto(v), n + ' não abriu');
+    }
+    await p.reload(); await p.click('#create'); await p.waitForSelector('#gameBtn:visible'); await p.mouse.move(5, 5); await p.click('#gameBtn'); assert.equal(await nome(), 'Lendalua', 'lembrar o último');
+    await p.focus('[data-game=lendaView]'); await p.keyboard.press('ArrowRight'); assert.equal(await nome(), 'Rabisco'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); assert.equal(await nome(), 'Buraqueira'); await p.keyboard.press('Enter'); assert(await aberto('buracoView'));
+    for (const [width, height] of [[1920, 1040], [1366, 700], [1024, 600], [900, 1000], [390, 800]]) { await p.setViewportSize({ width, height }); await p.evaluate(() => document.getElementById('gameBtn').onclick());
+      const m = await p.evaluate(() => { const d = document.getElementById('gamesDlg'), i = document.querySelector('.gminfo'); return [d.scrollWidth - d.clientWidth, i.scrollWidth - i.clientWidth, d.scrollHeight - d.clientHeight]; }); assert(m[0] <= 0 && m[1] <= 0, 'sobra de lado em ' + width + ': ' + m); if (width >= 1024) assert(m[2] <= 0, 'rolagem em ' + width + ': ' + m[2]); await p.click('#gamesClose'); }
+    const t = await b.pessoa('Beto', { viewport: { width: 390, height: 800 }, contexto: { hasTouch: true, isMobile: true } }); await t.click('#create'); await t.waitForSelector('#gameBtn', { state: 'attached' }); await t.evaluate(() => document.getElementById('gameBtn').onclick());
+    await t.tap('[data-game=cardView]'); assert.equal(await t.textContent('#gmNome'), 'Cartada'); assert(await t.evaluate(() => document.getElementById('gamesDlg').open), 'abriu no primeiro toque'); await t.tap('[data-game=cardView]'); assert(await t.evaluate(() => !document.getElementById('gamesDlg').open), 'segundo toque não abriu');
   }
 });
