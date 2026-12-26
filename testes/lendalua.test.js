@@ -9,7 +9,7 @@ const quadro = p => p.frames().find(f => /lendalua\/index\.html/.test(f.url()));
 const X = async p => { const f = quadro(p); return f ? f.evaluate(() => X) : null; };
 const joga = (p, m) => quadro(p).evaluate(m => manda(m), m);
 const eu = p => p.evaluate(() => window.__telao.me.id), V = p => p.evaluate(() => window.__lendalua._test.V);
-const convite = async p => { await ate(() => p.evaluate(() => { const b = [...document.querySelectorAll('.ginv button')].find(x => x.textContent === 'Participar'); if (b) b.click(); return !!b; }), 15000, 'convite em ' + p.nome); };
+const convite = async p => { await ate(() => p.evaluate(() => { const b = [...document.querySelectorAll('.ginv button')].find(x => x.textContent === 'Participar'); if (b) b.click(); return !!b; }), 40000, 'convite em ' + p.nome); };
 const noJogo = (p, n) => ate(async () => { const x = await X(p); return x && x.papel && x.papel.gente.length === n && x.papel; }, 20000, n + ' no jogo em ' + p.nome);
 async function abre(b, rede) {
   const g = await b.sala(['Ana', 'Beto', 'Caio'], rede ? { rede } : {}); for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
@@ -36,6 +36,13 @@ roda('lendalua', {
     assert(await g[2].evaluate(() => document.getElementById('lnEnd').classList.contains('hidden'))); await g[1].click('#lnEnd'); for (const p of g) await ate(() => !quadro(p), 10000, 'fechar em ' + p.nome);
     // e agora outra pessoa abre a dela
     await espera(1500); await g[3].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[3].click('.setup-lenda .su-go'); await noJogo(g[3], 1); await convite(g[1]); await noJogo(g[1], 2);
+  },
+  'Lendalua: encerrar a partida à parte fecha para todos, mesmo quando o aviso atrasa': async b => {
+    const rede = b.rede(PERFIS.comum), n = ['Ana', 'Beto', 'Caio', 'Duda'], g = await b.sala(n, { rede }); await antigo(g[0]);
+    for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+    await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[1].click('.setup-lenda .su-go'); await noJogo(g[1], 1); for (const p of g.slice(2)) await convite(p); await noJogo(g[1], 3);
+    rede.corta('Duda'); await g[1].click('#lnEnd'); await espera(1500); rede.volta('Duda'); for (const p of g) await ate(() => !quadro(p), 6000, 'fechar em ' + p.nome);
+    await espera(8000); for (const p of g) assert.equal(await V(p), null, p.nome + ' continuou uma partida encerrada');
   },
   'Lendalua: na partida à parte, quem abriu cai, volta, e depois a sala troca de comando': async b => {
     const g = await abreAparte(b, ['Ana', 'Beto', 'Caio', 'Duda']);

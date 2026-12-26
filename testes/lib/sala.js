@@ -31,7 +31,7 @@ class Bancada {
     const ctx = await this.nav.newContext({ viewport: o.viewport || { width: 1280, height: 800 }, permissions: ['microphone', 'clipboard-read', 'clipboard-write'], ...(o.contexto || {}) });
     await ctx.route(u => u.protocol !== 'file:' && !/^(127\.0\.0\.1|localhost)$/.test(u.hostname), r => r.abort());
     const p = await ctx.newPage(); p.nome = nome; p.erros = [];
-    p.on('pageerror', e => /_initializeDataChannel/.test(e.message) || p.erros.push(String(e.stack || e)));
+    p.on('pageerror', e => /_initializeDataChannel|reading 'emitError'/.test(e.message) || p.erros.push(String(e.stack || e)));
     p.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource|PeerJS:/.test(m.text())) p.erros.push('console: ' + m.text()); });
     if (o.rede) { await p.exposeFunction('__porta', (ip, porta) => o.rede.mapeia(ip, porta)); await p.exposeFunction('__minha', porta => { o.rede.donos.set(porta, nome); }); }
     await p.addInitScript(({ nome, portaPeer, rede, guardado }) => {

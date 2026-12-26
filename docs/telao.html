@@ -1378,7 +1378,7 @@ const Falhas=(()=>{
     return s.slice(0,1500);
   }
   const passo=t=>{ passos.push(hora()+' '+t); if(passos.length>40) passos.shift() };
-  const comum=(m,e)=>/ResizeObserver loop|^Script error\.?$|_initializeDataChannel/.test(m)||/^(AbortError|NotAllowedError)$/.test(e&&e.name||'')||/(chrome|moz)-extension:/.test(e&&e.stack||'');
+  const comum=(m,e)=>/ResizeObserver loop|^Script error\.?$|_initializeDataChannel|reading 'emitError'/.test(m)||/^(AbortError|NotAllowedError)$/.test(e&&e.name||'')||/(chrome|moz)-extension:/.test(e&&e.stack||'');
   function add(e,onde){
     const msg=String(e&&e.message||e||'falha sem descrição'); if(comum(msg,e)) return;
     const pilha=e&&e.stack?String(e.stack).split('\n').slice(0,7).join('\n'):msg, chave=limpa(pilha).slice(0,300), velho=erros.find(x=>x.chave===chave);
@@ -7759,7 +7759,7 @@ const Lendalua=(()=>{
       if(m.t==='l-oi'){ o.ok=1; if(!H) return; const k=chave(o.id); if(k&&H.volta.has(k)) hostJoin(o.id); else paraUm(o.id,cena()); if(!mesa.conv.has(o.id)){ mesa.conv.add(o.id); o.q({t:'ginvite'}) } }
       else if(o.ok&&['l-on','l-i','l-m','l-fim','gquit','gjoin'].includes(m.t)) onHost(m,o.id);
     }
-    else if(m.t==='l-set'||m.t==='l-d'||m.t==='l-s'){ if(m.t==='l-set'&&!m.g) mesa=null; mostra(m) }
+    else if(m.t==='l-set'||m.t==='l-d'||m.t==='l-s'){ if(m.t==='l-set'&&!m.g){ mesa=null; solta(o) } mostra(m) }
     else if(m.t==='ginvite') showGameInvite({v:'lendaView',by:o.id,name:nameOf(o.id)});
     else if(m.t==='sys') sys(String(m.text||'').slice(0,200));
     else if(m.t==='rk-fim'&&m.r&&m.r.g==='lendalua') Placar.onClient(m);
@@ -7769,7 +7769,7 @@ const Lendalua=(()=>{
     if(minha()){ mesa.c.delete(o.id); if(o.ok) mesa.vez.delete(o.id); tira(o.id) }
     else { perdeu={t:T,id:o.id,q:performance.now()}; mesa=null; if(V){ V.t=0; velho=0 } }
   }
-  function fechaMesa(){ const m=mesa; mesa=null; if(m) setTimeout(()=>m.c.forEach(solta),800) }
+  function fechaMesa(){ const m=mesa; mesa=null; if(m) setTimeout(()=>m.c.forEach(solta),20000) } // fechar logo cortaria o aviso de fim no meio do caminho
   function abreMesa(){
     mesa={t:T,dono:me.id,c:new Map(),conv:new Set(),vez:new Map()}; H={t:T,l:null,kl:'',ate:0,volta:new Set(),g:[nova(me.id)]}; espalha();
     toast('Quem comanda a sala está com um Telão antigo e só entra no Lendalua depois de atualizar. Os outros recebem o convite.');
@@ -7792,10 +7792,10 @@ const Lendalua=(()=>{
       mesa={t:T,dono:o.id,c:new Map([[o.id,o]])}; perdeu=null; o.q({t:'l-oi'}); return false;
     });
     if(minha()){
-      for(const o of [...mesa.c.values()]) if(!daSala(o.id)||!o.ok&&agora-o.desde>9000){ fechou(o); solta(o) }
+      for(const o of [...mesa.c.values()]) if(!daSala(o.id)||!o.ok&&agora-o.desde>12000){ fechou(o); solta(o) }
       for(const p of roster){
         if(p.id===me.id||p.id===PREFIX+T.code||mesa.c.has(p.id)||!T.lado) continue;
-        const v=mesa.vez.get(p.id)||{n:0,q:-1e5}; if(v.n>2||agora-v.q<3000) continue;
+        const v=mesa.vez.get(p.id)||{n:0,q:-1e5}; if(v.n>5||agora-v.q<3000) continue;
         const c=T.lado(p.id); if(c){ mesa.vez.set(p.id,{n:v.n+1,q:agora}); mesa.c.set(p.id,liga(c)) }
       }
     } else if(naMesa()&&!daSala(mesa.dono)){ const o=dono(); fechou(o); solta(o) }
