@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { Massa, E, lin, PI, TAU, lim, mix } from './util.js';
 import { esmalte } from './materiais.js';
-import { entalha, PESCOCO, PARTES } from './formas.js';
+import { entalha, cresce, PESCOCO, PARTES } from './formas.js';
 import { ENFEITES } from './formas-enfeites.js';
 const { sin, cos, max, min, abs, exp } = Math;
 
@@ -13,7 +13,7 @@ export const JEITO = { capivara: 'salta', onca: 'salta', tucano: 'asa', jacare: 
 const DURA = { roda: 1, navega: 1, voa: 1, sobe: 1 }; // lataria: não torce o pescoço, só balança
 
 // base de latão torneada com anel esmaltado na cor de quem joga
-function fazBase(enfeite) { const m = new Massa(3); m.cor('#B98835', .24, 1).torno([[0, 0], [.455, 0], [.47, .012], [.47, .03], [.452, .042]], 56); m.C = [1, 1, 1]; m.A = [.16, 0, 1.0, 2]; m.torno([[.452, .042], [.458, .05], [.458, .088], [.45, .097]], 56); m.cor('#C9973F', .2, 1).torno([[.45, .097], [.462, .104], [.462, .12], [.445, .135], [.42, .14], [.41, .15], [.0, .15]], 56); enfeite?.(m); return m.pronta() }
+function fazBase(enfeite) { const m = new Massa(3); m.cor('#B98835', .24, 1).torno([[0, 0], [.455, 0], [.47, .012], [.47, .03], [.452, .042]], 56); m.C = [1, 1, 1]; m.A = [.16, 0, 1.0, 2]; m.torno([[.452, .042], [.458, .05], [.458, .088], [.45, .097]], 56); m.cor('#D9A647', .2, 1).torno([[.45, .097], [.462, .104], [.462, .12], [.45, .138], [.425, .15], [.405, .152], [.395, .146]], 64); m.C = [.80, .80, .80]; m.A = [.34, 0, 1.0, 2]; m.torno([[.397, .146], [.39, .149], [0, .150]], 64); enfeite?.(m); return m.pronta() }
 // o que fica parado na base enquanto a peça se mexe: a nuvem do avião
 const NO_CHAO = { aviao: m => { m.cor('#FFFFFF', .75); for (const [x, z, r] of [[0, .02, .150], [.14, -.10, .125], [-.15, -.07, .135], [.02, -.21, .130], [-.05, .21, .115], [.10, .20, .095], [-.29, -.13, .085], [.28, -.16, .080], [-.14, -.29, .085], [.15, -.29, .078]]) m.bola(r, x, BASE_H, z, .78, 20) } };
 
@@ -27,7 +27,7 @@ function veuProf(u) { const m = new THREE.MeshDepthMaterial({ depthPacking: THRE
 
 export class Peoes {
   constructor() { this.geo = {}; this.leve = {}; this.base = fazBase(); this.bases = {}; this.mats = []; this.tempos = {} }
-  monta(id, o) { const m = new Massa(5); m.crua(o); ENFEITES[id]?.(m, id); return m.pronta() }
+  monta(id, o) { const m = new Massa(5); m.crua(o); ENFEITES[id]?.(m, id); for (let k = 0; k < m.p.length; k += 3) { const r = cresce(id, [m.p[k], m.p[k + 1], m.p[k + 2]], [m.n[k], m.n[k + 1], m.n[k + 2]]); if (r.length < 6) break; for (let q = 0; q < 3; q++) { m.p[k + q] = r[q]; m.n[k + q] = r[q + 3] } } return m.pronta() }
   // pedidos: [{ids, passo}]. Devolve um mapa {id: geometria} por pedido. Trabalhadores em paralelo; ou aqui mesmo se o navegador não deixar
   async esculpe(pedidos, respira, avisa) {
     const G = pedidos.map(() => ({})), ids = [...new Set(pedidos.flatMap(p => p.ids))], total = pedidos.reduce((s, p) => s + p.ids.length, 0); let ws = [], n = 0; const pronto = () => avisa?.(++n / total);
@@ -39,12 +39,14 @@ export class Peoes {
     for (let k = 0; k < pedidos.length; k++) for (const id of pedidos[k].ids) if (!G[k][id]) { G[k][id] = this.monta(id, entalha(id, pedidos[k].passo)); pronto(); await respira?.() } return G
   }
   // deixa prontas, nas duas finuras, só as peças que ainda faltam
-  async prepara(ids, respira, avisa) { ids = [...new Set(ids)].filter(id => ENFEITES[id] && !this.prontas?.has(id)); if (!ids.length) return; const [f, l] = await this.esculpe([{ ids, passo: .0145 }, { ids, passo: .024 }], respira, avisa); Object.assign(this.geo, f); Object.assign(this.leve, l); this.prontas ||= new Set(); ids.forEach(id => this.prontas.add(id)) }
+  async prepara(ids, respira, avisa) { ids = [...new Set(ids)].filter(id => ENFEITES[id] && !this.prontas?.has(id)); if (!ids.length) return; const [f, l] = await this.esculpe([{ ids, passo: .0115 }, { ids, passo: .020 }], respira, avisa); Object.assign(this.geo, f); Object.assign(this.leve, l); this.prontas ||= new Set(); ids.forEach(id => this.prontas.add(id)) }
   cria(id, cor) {
     const jeito = JEITO[id] || 'salta', dura = DURA[jeito], P = PARTES[id] || [], v3 = (k, f) => Array.from({ length: 4 }, (_, i) => new THREE.Vector3(...(P[i]?.[k] || f)));
     const u = { uDobra: { value: new THREE.Vector4(0, 0, 0, 0) }, uForca: { value: new THREE.Vector3(...(jeito === 'sobe' ? [.8, .35, 1] : dura ? [.45, .30, .5] : [1, 1, 1])) }, uAm: { value: new THREE.Vector2(...(PESCOCO[id] || [.4, .5])) }, uAmassa: { value: 0 }, uPp: { value: v3('p', [0, 0, 0]) }, uPe: { value: v3('e', [0, 0, 1]) }, uPg: { value: new THREE.Vector4(0, 0, 0, 0) } };
     // corpo: amassa conservando volume, torce, e a cabeça gira a partir do pescoço
-    const mat = esmalte({ chave: 'peao', u, decl: DECL, nor: giro('objectNormal', false), pos: POS }); mat.clearcoat = .85; mat.clearcoatRoughness = .13; mat.envMapIntensity = .95;
+    const mat = esmalte({ chave: 'peao', u, decl: DECL, nor: giro('objectNormal', false), pos: POS }); mat.clearcoat = 1; mat.clearcoatRoughness = dura ? .13 : .08; mat.envMapIntensity = .95;
+    // bicho é de feltro: fosco, com penugem clara no contorno. Só olho, nariz e metal brilham
+    if (!dura) { const a0 = mat.onBeforeCompile; mat.onBeforeCompile = s => { a0(s); s.fragmentShader = s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>').replace('float roughnessFactor=asp', 'float pelo=smoothstep(.24,.30,asp)*(1.-step(.3,vM.y));diffuseColor.rgb*=mix(1.,.93+.14*n3(vP*vec3(75.,26.,75.)),pelo);asp=mix(asp,.86,pelo);float roughnessFactor=asp').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-pelo;').replace('#include <lights_fragment_begin>', '{float bo=1.-saturate(dot(normalize(vViewPosition),normal));totalEmissiveRadiance+=(diffuseColor.rgb*.85+.05)*(pow(bo,2.6)*.62+.05)*pelo*mix(1.,.30,uNoite);}\n#include <lights_fragment_begin>') }; mat.customProgramCacheKey = () => 'mqpeao-pelo' }
     const prof = veuProf(u), g = new THREE.Group(), corpo = new THREE.Mesh(this.geo[id], mat), mb = esmalte({ chave: 'base', u: { uCor: { value: lin(cor) } }, decl: '', }), bs = new THREE.Mesh(NO_CHAO[id] ? this.bases[id] ||= fazBase(NO_CHAO[id]) : this.base, mb);
     const antes = mb.onBeforeCompile; mb.onBeforeCompile = s => { antes(s); s.fragmentShader = s.fragmentShader.replace('varying vec4 vM;', 'uniform vec3 uCor;varying vec4 vM;').replace('float asp=vM.x;', 'if(vM.w>1.5)diffuseColor.rgb*=uCor;float asp=vM.x;').replace('if(vM.z>0.){', 'if(vM.w>1.5)totalEmissiveRadiance+=uCor*mix(.05,.22,uNoite);else if(vM.z>0.){') }; mb.clearcoat = .6;
     corpo.customDepthMaterial = prof; corpo.position.y = BASE_H; corpo.castShadow = corpo.receiveShadow = bs.castShadow = bs.receiveShadow = true; const tudo = new THREE.Group(); tudo.add(corpo, bs); g.add(tudo); this.mats.push(mat, mb, prof);

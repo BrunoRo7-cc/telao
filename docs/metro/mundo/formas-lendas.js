@@ -35,7 +35,7 @@ const leque = (bx, by, bz, L, e, k = .012) => { const G = L.map(([a, c, w]) => g
   };
   LENDAS.unicornio = { f, caixa: [-.42, -.02, -.38, .48, 1.10, .35], pesc: [.44, .56], tinta: (X, y, z, a, b, c) => {
     const x = abs(X); if (crina(X, y, z) < .004) { let m = 9, k = 0; for (const p of M) { const e = el(X, y, z, p[0], p[1], p[2], p[3], p[4], p[5]); if (e < m) { m = e; k = p[6] } } return [C3[k], .38] } if (RB(X, y, z) < .004) return [C3[Math.floor(RB.t(X, y, z) * 6.99) % 3], .38];
-    if ((y < .075 && z > .12 && x > .06) || (z > .215 && y > .2 && y < .31)) return [casco, .25, .7]; return [mx(pele, foc, max(sv(.18, .25, z) * sv(.72, .66, y) * sv(.5, .53, y), sv(.045, .025, hypot(x - .197, (y - .985) * .6)) * sv(.005, .02, z))), .32]
+    if ((y < .075 && z > .12 && x > .06) || (z > .245 && y > .2 && y < .31)) return [casco, .25, .7]; return [mx(pele, foc, max(sv(.18, .25, z) * sv(.72, .66, y) * sv(.5, .53, y), sv(.045, .025, hypot(x - .197, (y - .985) * .6)) * sv(.005, .02, z))), .32]
   } };
 }
 // ───────── fênix: pintinho de fogo, topete em chama, asas e leque de penas
@@ -49,7 +49,7 @@ const leque = (bx, by, bz, L, e, k = .012) => { const G = L.map(([a, c, w]) => g
   LENDAS.fenix = { f, passo: 1.12, caixa: [-.62, -.02, -.42, .62, 1.24, .34], pesc: [.44, .58], partes: [{ p: [.21, .40, -.02], e: [0, 0, 1] }, { p: [-.21, .40, -.02], e: [0, 0, 1] }], tinta: (X, y, z, a, b, c) => {
     const x = abs(X); if (y < .08 && z > .06 && el(x, y, z, .11, .035, .17, .1, .06, .16) < .02) return [bic, .35]; if (cauda(x, y, z) < .004 && z < -.12) { const t = sv(.42, .84, hypot(x, y - .22)); return [fogo(t), .4, 0, 1 + .5 * t] }
     if (asa(x, y, z) < .008 && x > .235) { const t = sv(.08, .30, hypot(x - .2, y - .36)); return [fogo(t), .4, 0, 1 + .35 * t, movel(X > 0 ? 1 : 2, sv(.23, .29, x))] } if (topete(X, y, z) < .012 && y > .955) return [fogo(sv(.97, 1.15, y)), .4, 0, 1.3];
-    return [mx(mx(lar, ver, sv(.35, .95, y)), cre, sv(.08, .15, z) * sv(.20, .13, hypot(x, (y - .28) * .75)) * sv(.5, .42, y)), .4]
+    return [mx(mx(lar, ver, sv(.35, .95, y)), cre, sv(.06, .13, z) * sv(1.12, .90, hypot(x / .175, (y - .27) / .20))), .4]
   } };
 }
 // ───────── boitatá: cobra de fogo enrolada, crista de chamas, olhos que acendem
@@ -75,5 +75,5 @@ const leque = (bx, by, bz, L, e, k = .012) => { const G = L.map(([a, c, w]) => g
     const x = abs(X); let d = su(el(x, y, z, 0, .32, 0, .245, .32, .225), el(x, y, z, 0, .735, 0, .29, .235, .245), .11); d = su(d, el(x, y, z, 0, .80, .13, .19, .14, .14), .05); d = su(d, bico(x, y, z), .055); d = su(d, CD(X, y, z), .06); d = su(d, su(NC[0](X, y, z), NC[1](X, y, z), .02), .03);
     d = su(d, nad(x, y, z), .025); return su(d, elr(x, y, z, 0, .47, -.225, .034, .125, .085, .7), .03)
   };
-  LENDAS.boto = { f, caixa: [-.44, -.02, -.36, .56, 1.0, .47], pesc: [.44, .58], partes: [{ p: [.21, .43, .03], e: [0, 0, 1] }, { p: [-.21, .43, .03], e: [0, 0, 1] }], tinta: (X, y, z, a, b, c) => { const x = abs(X); let q = mx(pele, cla, max(sv(.04, .13, z) * sv(.20, .14, x) * sv(.52, .44, y), sv(.655, .635, y - (z - .2) * .04) * sv(.10, .16, z) * sv(.52, .55, y))); q = mx(q, esc, max(sv(-.1, -.3, z) * .35, sv(.24, .16, y) * sv(.3, .36, x) * .4)); return [q, .24, 0, 0, nad(x, y, z) < .012 ? movel(X > 0 ? 1 : 2, sv(.22, .29, x)) : 0] } };
+  LENDAS.boto = { f, caixa: [-.44, -.02, -.36, .56, 1.0, .47], pesc: [.44, .58], partes: [{ p: [.21, .43, .03], e: [0, 0, 1] }, { p: [-.21, .43, .03], e: [0, 0, 1] }], tinta: (X, y, z, a, b, c) => { const x = abs(X); let q = mx(pele, cla, max(sv(.04, .13, z) * sv(1.12, .88, hypot(x / .185, (y - .25) / .25)), sv(.655, .635, y - (z - .2) * .04) * sv(.10, .16, z) * sv(.52, .55, y))); q = mx(q, esc, max(sv(-.1, -.3, z) * .35, sv(.24, .16, y) * sv(.3, .36, x) * .4)); return [q, .42, 0, 0, nad(x, y, z) < .012 ? movel(X > 0 ? 1 : 2, sv(.22, .29, x)) : 0] } };
 }

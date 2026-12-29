@@ -28,7 +28,7 @@ const RIGIDO = [-.02, -.01]; // a peça inteira acompanha a inclinação
   const f = (X, y, z) => { const x = abs(X); let d = sx(casco(x, y, z), -oco(x, y, z), .012); d = min(d, cab(x, y, z), teto(x, y, z)); d = min(d, sx(cha(x, y, z), y - .80, .01)); return min(d, mar(X, y, z)) };
   VEICULOS.barco = { f, caixa: [-.46, -.02, -.46, .46, .84, .50], pesc: RIGIDO, tinta: (X, y, z, a, b) => {
     const x = abs(X); if (mar(X, y, z) < .003) return [mx(agua, esp, max(sv(.072, .104, y), sv(.04, .012, abs(casco(x, y, z)))) * .95), .12]; if (cha(x, y, z) < .004 && y > .64) return [y > .775 ? preto : y > .70 && y < .745 ? bra : ver, .3]; if (teto(x, y, z) < .003) return [ver, .28]; if (cab(x, y, z) < .003) return [bra, .3];
-    if (oco(x, y, z) < .006 && b > .5) return [deque, .55]; const g = borda(z) - y; return [mx(mx(azul, ver, sv(.172, .160, y)), bra, sv(.062, .050, g)), .22] } };
+    if (oco(x, y, z) < .006 && b > .5) return [deque, .55]; const g = borda(z) - y; return [mx(mx(azul, ver, sv(.172, .160, y)), bra, sv(.080, .044, g)), .22] } };
 }
 // ───────── avião: barrigudo amarelo, asa curta, cauda azul
 {

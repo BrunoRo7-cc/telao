@@ -37,15 +37,19 @@ function calota(m, eixo, a0, a1, esc, cor, asp, an = 4, seg = 26, e = 0) {
   for (let k = 0; k < an; k++) for (let s = 0; s < seg; s++) { const a = v0 + k * (seg + 1) + s, b = a + seg + 1; if (k || a0 > 0) m.i.push(a, b + 1, a + 1); m.i.push(a, b, b + 1) } m._fim(v0, i0); m.M = m.pilha.pop(); return m
 }
 const T3 = c => { const k = lin(c); return [k.r, k.g, k.b] };
-function olho(m, id, x, y, { r = .078, alt = 1.18, prof = .55, iris = '#8A4B1C', clara = '#E09A45', pup = .60, ir = .98, branco = '#FFFFFF', frente = .55, dentro = .10, sobe = .02, palp = null, fecha = .9, incl = 0, cilio = 0, e = 0, aro = ESC } = {}) {
+// olho de filhote: quase todo íris, escuro e brilhante, com um traço grosso em cima. palp é a pálpebra de sono, fecha diz quanto desce
+function olho(m, id, x, y, { r = .092, alt = 1.16, prof = .50, iris = '#5A2D12', clara = '#C97B34', pup = .74, ir = 1.22, frente = .48, dentro = .06, sobe = 0, palp = null, fecha = .55, cilio = 0, e = 0, aro = ESC } = {}) {
   const L = Math.sign(x) || 1, h = sonda(id, x, y, 1, 0, 0, -1), n = normal(id, h[0], h[1], h[2], .02), d = n.multiplyScalar(1 - frente).add(V3(0, .03, frente)).normalize(), X = V3().crossVectors(V3(0, 1, 0), d).normalize(), Y = V3().crossVectors(d, X), M = new THREE.Matrix4().makeBasis(X, Y, d);
-  M.setPosition(h[0] - d.x * r * prof * .25, h[1] - d.y * r * prof * .25, h[2] - d.z * r * prof * .25); M.scale(V3(r, r * alt, r * prof)); m.pilha.push(m.M.clone()); m.M.multiply(M);
-  const cI = T3(iris), cC = T3(clara), cE = T3('#120A0A'), cA = T3(aro), ax = [-L * dentro, sobe, 1], mi = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
-  calota(m, [0, 0, 1], 0, 1.75, 1, branco, .1, 6, 28); calota(m, [0, 0, 1], 1.22, 1.72, 1.05, aro, .35, 3, 28); // branco e contorno
-  calota(m, ax, 0, ir, 1.012, (k, a) => k > .93 ? cA : mi(cI, cC, lim(-sin(a) * .75 + .32) * lim(k * 1.3)), .06, 6, 28, e); calota(m, ax, 0, pup, 1.022, () => cE, .05, 3, 26);
-  calota(m, [-.34, .46, 1], 0, .235, 1.04, '#FFFFFF', .2, 3, 16, 1.9); calota(m, [.30, -.36, 1], 0, .115, 1.04, '#FFFFFF', .2, 2, 12, 1.7);
-  if (palp) calota(m, [L * incl, 1, .28], 0, fecha, 1.075, palp, .42, 7, 28);
-  if (cilio) for (let k = 0; k < cilio; k++) { const a = mix(.95, .25, cilio > 1 ? k / (cilio - 1) : 0), c = cos(a) * L, s = sin(a); m.cor(aro, .4).barra([c * .96, s * .96, .25], [c * 1.36, s * 1.30 + .06, .42], .085, 6, .02) }
+  M.setPosition(h[0] - d.x * r * prof * .22, h[1] - d.y * r * prof * .22, h[2] - d.z * r * prof * .22); M.scale(V3(r, r * alt, r * prof)); m.pilha.push(m.M.clone()); m.M.multiply(M);
+  const cI = T3(iris), cC = T3(clara), cE = T3('#0E0708'), cA = T3(aro), ax = [-L * dentro, sobe, 1], mi = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+  calota(m, [0, 0, 1], 0, 1.42, 1, '#FFFDF8', .1, 7, 36);
+  { const pel = B[id].tinta(h[0], h[1], h[2], 0, 0, 1)[0]; calota(m, [0, 0, 1], 1.38, 3.0, 1.035, () => pel, .42, 8, 36) } // por trás o olho tem a cor da pele, como uma bochecha
+  calota(m, ax, 0, ir, 1.012, (k, a) => k > .94 ? cA : mi(cI, cC, lim(-sin(a) * .95 + .10) * lim(k * 1.25)), .05, 8, 36, e); calota(m, ax, 0, pup, 1.022, () => cE, .05, 4, 30);
+  calota(m, [-.36, .50, 1], 0, .30, 1.035, '#FFFFFF', .2, 4, 20, 1.8); calota(m, [.36, -.44, 1], 0, .135, 1.035, '#FFFFFF', .2, 2, 14, 1.5);
+  if (palp) { calota(m, [L * .31, 1, .10], 0, fecha, 1.06, palp, .42, 8, 36); calota(m, [L * .31, 1, .10], fecha - .02, fecha + .09, 1.075, aro, .45, 2, 36) }
+  // traço de cima, mais grosso no meio e virado para fora
+  if (!palp) { const P = [], N = 14; for (let k = 0; k <= N; k++) { const a = mix(.30, PI - .55, k / N), g = 1.0 - .02 * abs(k / N - .4); P.push([cos(a) * L * g, sin(a) * g, .20]) } m.cor(aro, .45).tubo(P, .075, 28, 7); for (const q of [P[0], P[N]]) m.bola(.075, ...q, 1, 8) }
+  for (let k = 0; k < cilio; k++) { const a = mix(.85, .22, cilio > 1 ? k / (cilio - 1) : 0), c = cos(a) * L, s = sin(a); m.cor(aro, .4).barra([c * .98, s * .98, .25], [c * 1.40, s * 1.32 + .06, .30], .085, 6, .02) }
   m.M = m.pilha.pop(); return m
 }
 const olhos = (m, id, x, y, o) => { for (const s of [-1, 1]) olho(m, id, s * x, y, o) }, corado = (m, id, x, y, cor = '#FF8F86', a = .045, b = .029, o) => { for (const s of [-1, 1]) cola(m, id, s * x, y, elipse(a, b), cor, .5, { seg: 20, an: 3, ...o }) };
@@ -64,74 +68,74 @@ const VID = '#4FB4E6', BR = '#DDF6FF';
 // ───────── o que cada peça ganha por cima da escultura
 export const ENFEITES = {
   capivara(m, id) {
-    olhos(m, id, .125, .832, { r: .070, alt: 1.12, iris: '#5A2D12', clara: '#D98E42', palp: '#B87438', fecha: .62, incl: .30, dentro: .03, frente: .8 }); for (const s of [-1, 1]) adesivo(m, id, [s, .690, .28], [-s, 0, -.25], elipse(.034, .024), '#FF8E72', .5, { seg: 20, an: 3 });
+    olhos(m, id, .142, .800, { r: .078, alt: 1.08, palp: '#C98A4E', fecha: .80, frente: .60 }); for (const s of [-1, 1]) adesivo(m, id, [s, .690, .28], [-s, 0, -.25], elipse(.034, .024), '#FF8E72', .5, { seg: 20, an: 3 });
     cola(m, id, 0, .706, quadro(.092, .040, 3), '#3A1E14', .22); for (const s of [-1, 1]) cola(m, id, s * .044, .702, elipse(.014, .017), '#170A07', .3, { al: .006, seg: 12, an: 2 }); linha(m, id, [[0, .676], [0, .655], [0, .636]], .006, ESC); linha(m, id, arco(0, .628, .10, .030), .0072);
     m.em(.02, .945, -.075, 0, () => { m.cor('#F5D27E', .6).torno([[0, 0], [.30, -.012], [.345, .006], [.352, .02], [.335, .028], [.215, .026], [.205, .07], [.19, .125], [.145, .158], [.07, .164], [0, .155]], 44); m.cor('#1FA08F', .4).torno([[.217, .022], [.224, .03], [.219, .068], [.207, .074]], 44); m.cor('#D9AE55', .65); for (const [r, y] of [[.25, .026], [.29, .0265], [.325, .0275]]) m.torno([[r - .005, y], [r, y + .005], [r + .005, y]], 44); em(m, .19, .065, .115, [.8, .5, .6], () => { m.cor('#FF6F91', .4); for (let k = 0; k < 5; k++) { const a = k / 5 * TAU; m.bola(.026, cos(a) * .032, 0, sin(a) * .032, .55, 10) } m.cor('#FFD84A', .4).bola(.02, 0, .01, 0, .8, 10) }) }, .80, -.10, -.09)
   },
   onca(m, id) {
-    olhos(m, id, .135, .735, { r: .080, iris: '#2E8B3D', clara: '#B6E04A', dentro: .08, palp: '#EE9A1C', fecha: .62, incl: -.35 }); corado(m, id, .235, .635, '#FF8C6B');
+    olhos(m, id, .140, .722, { r: .094, iris: '#23702F', clara: '#B9E35A' }); corado(m, id, .235, .635, '#FF8C6B');
     cola(m, id, 0, .672, t => { const s = sin(t); return .036 * (s > 0 ? 1 / hypot(cos(t), s / .55) : 1 / (abs(cos(t)) * .95 + abs(s) * 1.15)) }, '#E8637A', .25, { seg: 24 }); linha(m, id, [[0, .645], [0, .632], [0, .618]], .006, ESC); focinho(m, id, .618, .078);
     for (const s of [-1, 1]) for (const [x, y] of [[.085, .628], [.11, .645], [.11, .612]]) cola(m, id, s * x, y, elipse(.0075, .0075), '#7A3E1F', .5, { seg: 8, an: 1 });
     // pintas: anéis abertos no corpo, riscos no alto da cabeça
     for (const s of [-1, 1]) for (const [x, y, w, g] of [[.055, .90, .016, .35], [.125, .885, .016, .7], [.0, .855, .013, 0]]) if (x || s > 0) cola(m, id, s * x, y, elipse(w, .034, -s * g), '#3A1D0E', .4, { seg: 16, an: 2 });
-    const ro = (c, d, r) => { adesivo(m, id, c, d, t => r * (1 + .13 * sin(t * 3 + c[1] * 40)), '#3A1D0E', .42, { seg: 18, an: 2 }); adesivo(m, id, c, d, t => r * .56 * (1 + .1 * sin(t * 2)), '#E07F12', .42, { al: .0055, seg: 14, an: 2 }) };
+    const fora = (x, y, z) => B.onca.rabo(x, y, z) > .02, ro = (c, d, r) => { adesivo(m, id, c, d, t => r * (1 + .13 * sin(t * 3 + c[1] * 40)), '#3A1D0E', .42, { seg: 18, an: 2, so: fora }); adesivo(m, id, c, d, t => r * .56 * (1 + .1 * sin(t * 2)), '#E07F12', .42, { al: .0055, seg: 14, an: 2, so: fora }) };
     const P = [0, .25, -.02]; for (const s of [-1, 1]) for (const [az, y, r] of [[1.15, .33, .036], [1.55, .19, .042], [2.05, .33, .040], [2.5, .18, .040], [2.75, .35, .034], [1.0, .15, .034]]) { const d = [-s * sin(az), 0, -cos(az)]; ro([P[0] - d[0], y, P[2] - d[2]], d, r) }
     for (const s of [-1, 1]) for (const [az, y, r] of [[1.35, .80, .036], [1.9, .70, .040], [2.4, .84, .040], [2.7, .66, .036]]) { const d = [-s * sin(az), 0, -cos(az)]; ro([-d[0], y, -d[2]], d, r) }
   },
   tucano(m, id) {
     for (const s of [-1, 1]) cola(m, id, s * .155, .735, elipse(.105, .115), '#2FA4F2', .35, { seg: 40, an: 7, so: (X, Y, Z) => B[id].bico(X, Y, Z) > .008 }); cola(m, id, 0, .43, t => 1 / hypot(cos(t) / .165, sin(t) / (sin(t) > 0 ? .20 : .17)), '#FFF3C4', .4, { seg: 40, an: 9, al: .004, so: (X, Y, Z) => B[id].bico(X, Y, Z) > .008 && Z > 0 }); cola(m, id, 0, .235, quadro(.10, .022, 2.4), '#E8362B', .4, { al: .0055 });
-    olhos(m, id, .150, .738, { r: .074, iris: '#3A1C0C', clara: '#A85F22', dentro: .02, frente: .5 }); linha(m, id, [[-.105, .655], [-.09, .63], [-.05, .615], [0, .61], [.05, .615], [.09, .63], [.105, .655]], .006, '#8A2417');
+    olhos(m, id, .158, .735, { r: .086, iris: '#3A1C0C', clara: '#A85F22', frente: .5 }); linha(m, id, [[-.105, .655], [-.09, .63], [-.05, .615], [0, .61], [.05, .615], [.09, .63], [.105, .655]], .006, '#8A2417');
     volta(m, id, .895, .02, .016, '#7A4526'); for (const s of [-1, 1]) { const q = sonda(id, s * .082, .915, 1, 0, 0, -1), n = normal(id, q[0], q[1], q[2], .02); em(m, q[0], q[1], q[2] - .006, [n.x, n.y * .8, n.z], () => { m.cor('#F0B63C', .2, 1).torno([[.066, -.03], [.078, -.012], [.078, .022], [.066, .034], [.056, .028]], 28); m.cor('#8FE6F5', .05).torno([[.058, .016], [.036, .034], [0, .04]], 24); m.cor('#FFFFFF', .1).em(-.02, .036, -.022, .7, () => m.bola(.013, 0, 0, 0, .3, 8), [1.7, 1, .7]) }) } m.cor('#F0B63C', .25, 1).barra([-.02, .925, .225], [.02, .925, .225], .012, 8)
   },
   jacare(m, id) {
-    olhos(m, id, .135, .868, { r: .074, alt: 1.08, iris: '#D9820F', clara: '#FFE04A', palp: '#3FA143', fecha: .66, incl: .18 }); corado(m, id, .205, .70, '#FF9A7A', .036, .024);
+    olhos(m, id, .135, .872, { r: .090, alt: 1.06, iris: '#B5620A', clara: '#FFE04A' }); corado(m, id, .205, .70, '#FF9A7A', .036, .024);
     for (const s of [-1, 1]) { cola(m, id, s * .072, .742, elipse(.014, .011), '#1D4A26', .4, { seg: 12, an: 2 }); m.cor('#FFFDF2', .2); for (const [x, z] of [[.112, .355], [.153, .21]]) em(m, s * x, .612, z, [0, -1, 0], () => m.torno([[0, -.012], [.021, -.008], [.017, .014], [.006, .034], [0, .036]], 12)) }
     const P = []; for (let k = 0; k <= 24; k++) { const a = -1.75 + 3.5 * k / 24, q = sonda(id, sin(a) * .8, .606 + (abs(a) > 1.2 ? (abs(a) - 1.2) * .16 : 0), .12 + cos(a) * .8, -sin(a), 0, -cos(a)); P.push(q.slice(0, 3)) } m.cor('#1D4A26', .4).tubo(P, .0068, 60, 6);
     for (const y of [.36, .28, .20]) linha(m, id, arco(0, y, .10, .012), .005, '#DDBE6A'); laco(m, 0, .475, .205, '#F0403A', '#FFD84A', 1.1)
   },
   tatu(m, id) {
-    olhos(m, id, .115, .715, { r: .070, iris: '#4A2470', clara: '#B679E8', dentro: .04 }); corado(m, id, .165, .625, '#FF8C86', .034, .024); linha(m, id, arco(0, .565, .055, .02, 7), .0065);
+    olhos(m, id, .122, .695, { r: .086, iris: '#4A2470', clara: '#B679E8' }); corado(m, id, .165, .625, '#FF8C86', .034, .024); linha(m, id, arco(0, .565, .055, .02, 7), .0065);
     for (const y of [.36, .28, .20]) linha(m, id, arco(0, y, .13, .012), .0055, '#E0A183');
     m.em(0, .815, .045, 0, () => { m.cor('#FFC91F', .25).torno([[0, -.01], [.225, -.016], [.25, -.006], [.246, .012], [.222, .018], [.216, .06], [.185, .115], [.12, .155], [.05, .168], [0, .17]], 40); m.cor('#FFB400', .3); for (const x of [-.075, 0, .075]) m.em(x, 0, 0, 0, () => m.tubo([[0, .10 + (x ? -.01 : 0), -.18], [0, .165 - abs(x) * .25, -.08], [0, .178 - abs(x) * .3, 0], [0, .165 - abs(x) * .25, .08], [0, .10 + (x ? -.01 : 0), .18]], .016, 18, 8)); m.cor('#FFC91F', .25).em(0, -.004, .215, 0, () => m.bola(.12, 0, 0, 0, .12, 22), [1.15, 1, .62]); em(m, 0, .075, .215, [0, .12, 1], () => { m.cor('#59617A', .3, .6).torno([[.05, -.03], [.056, 0], [.05, .02], [.042, .018]], 22); m.cor('#FFFBE0', .1, 0, 3).torno([[.043, .014], [.024, .026], [0, .03]], 18) }) }, 1, .02)
   },
   mico(m, id) {
-    olhos(m, id, .092, .752, { r: .080, iris: '#7A3A12', clara: '#F0A040', dentro: .03 }); corado(m, id, .155, .655, '#FF7F6E', .034, .024); for (const s of [-1, 1]) cola(m, id, s * .014, .672, elipse(.008, .006, s * .5), '#8A4636', .5, { seg: 10, an: 1 }); sorrisao(m, id, 0, .634, .056, .042);
+    olhos(m, id, .100, .735, { r: .088, iris: '#6B2F0E', clara: '#F0A040' }); corado(m, id, .155, .655, '#FF7F6E', .034, .024); for (const s of [-1, 1]) cola(m, id, s * .014, .672, elipse(.008, .006, s * .5), '#8A4636', .5, { seg: 10, an: 1 }); sorrisao(m, id, 0, .634, .056, .042);
     for (const s of [-1, 1]) linha(m, id, [[s * .055, .855], [s * .09, .868], [s * .125, .858]], .0085, '#C2540C');
     m.em(0, .285, .275, 0, () => { m.cor(OURO, .16, .9).torno([[0, -.018], [.098, -.018], [.106, -.008], [.106, .008], [.098, .018], [.084, .018], [.080, .009], [0, .009]], 36); m.cor('#FFE08A', .2, .8).torno([[.078, .0095], [0, .011]], 5); m.cor(OURO, .16, .9); m.caixa(.014, .012, .075, -.02, .009, 0, .003); m.caixa(.014, .012, .075, .02, .009, 0, .003); m.caixa(.075, .012, .014, 0, .009, .012, .003) }, 1, PI / 2 - .1)
   },
   preguica(m, id) {
     cola(m, id, 0, .675, quadro(.235, .158, 2.4), '#FFEBCB', .45, { seg: 44, an: 9, al: .004 }); for (const s of [-1, 1]) cola(m, id, s * .150, .675, elipse(.112, .058, -s * .62), '#7A5236', .45, { seg: 30, al: .0075, an: 5 });
-    olhos(m, id, .120, .698, { r: .068, iris: '#3A1C10', clara: '#B8763A', palp: '#7A5236', fecha: .80, incl: .35, frente: .7 }); for (const [x, y, r] of [[-.09, .985, .040], [.05, 1.055, .034], [.17, 1.10, .036], [.085, .965, .030], [.285, 1.03, .030]]) cola(m, id, x, y, estrela(r), '#FFD84A', .35, { seg: 40, an: 3, al: .004 }); cola(m, id, 0, .655, quadro(.045, .031, 2.4), '#3A221A', .22, { al: .009, seg: 22 }); linha(m, id, arco(0, .585, .115, .040), .0078); corado(m, id, .175, .595, '#FF9E8A', .034, .022, { al: .008 })
+    olhos(m, id, .122, .695, { r: .080, alt: 1.05, palp: '#7A5236', fecha: .86, frente: .7 }); for (const [x, y, r] of [[-.09, .985, .040], [.05, 1.055, .034], [.17, 1.10, .036], [.085, .965, .030], [.285, 1.03, .030]]) cola(m, id, x, y, estrela(r), '#FFD84A', .35, { seg: 40, an: 3, al: .004 }); cola(m, id, 0, .655, quadro(.045, .031, 2.4), '#3A221A', .22, { al: .009, seg: 22 }); linha(m, id, arco(0, .585, .115, .040), .0078); corado(m, id, .175, .595, '#FF9E8A', .034, .022, { al: .008 })
   },
   quati(m, id) {
     for (const s of [-1, 1]) { cola(m, id, s * .140, .735, elipse(.118, .080, -s * .55), '#4A2718', .42, { seg: 32, an: 5, al: .004 }); cola(m, id, s * .098, .842, elipse(.030, .020, s * .3), '#FFEBCB', .45, { seg: 16, an: 2 }); cola(m, id, s * .215, .655, elipse(.040, .026, s * .4), '#FFEBCB', .45, { seg: 18, an: 2 }) }
-    olhos(m, id, .122, .752, { r: .072, iris: '#6B3410', clara: '#F0A03A', dentro: .04 }); m.cor('#26130E', .15).em(0, .722, .455, 0, () => m.bola(.044, 0, 0, 0, .82, 18), [1.15, 1, .8]); m.cor('#FFFFFF', .2).bola(.009, -.014, .748, .478, .7, 8);
+    olhos(m, id, .130, .742, { r: .086, iris: '#6B3410', clara: '#F0A03A' }); m.cor('#26130E', .15).em(0, .722, .455, 0, () => m.bola(.044, 0, 0, 0, .82, 18), [1.15, 1, .8]); m.cor('#FFFFFF', .2).bola(.009, -.014, .748, .478, .7, 8);
     { const P = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k => { const a = -1.15 + 2.3 * k / 8, q = sonda(id, sin(a) * .7, .618 + .022 * a * a, .28 + cos(a) * .6, -sin(a), 0, -cos(a)); return q.slice(0, 3) }); m.cor(ESC, .4).tubo(P, .0066, 30, 6) }
     for (const s of [-1, 1]) { const P = [[.155, .47], [.16, .42], [.155, .36], [.145, .30], [.15, .22]].map(([x, y]) => sonda(id, s * x, y, 1, 0, 0, -1).slice(0, 3)); m.cor('#19A38C', .55).tubo(P, .024, 20, 8); const q = sonda(id, s * .156, .385, 1, 0, 0, -1); m.cor(OURO, .25, .8).caixa(.055, .034, .022, q[0], q[1] - .017, q[2] + .012, .008) }
     m.cor(OURO, .3, .7).em(0, .275, -.37, 0, () => m.caixa(.03, .04, .012, 0, -.02, 0, .004))
   },
   dragao(m, id) {
-    olhos(m, id, .140, .775, { r: .082, iris: '#1E8A5A', clara: '#8FF0A0', dentro: .06, palp: '#CE3436', fecha: .55, incl: -.28 }); corado(m, id, .235, .665, '#FF9468', .040, .026); for (const s of [-1, 1]) cola(m, id, s * .068, .712, elipse(.013, .011), '#7A1420', .4, { seg: 12, an: 2 });
+    olhos(m, id, .145, .765, { r: .096, iris: '#146B44', clara: '#8FF0A0' }); corado(m, id, .235, .665, '#FF9468', .040, .026); for (const s of [-1, 1]) cola(m, id, s * .068, .712, elipse(.013, .011), '#7A1420', .4, { seg: 12, an: 2 });
     linha(m, id, arco(0, .600, .115, .032), .0074, '#5A1018'); for (const s of [-1, 1]) { const q = sonda(id, s * .082, .612, 1, 0, 0, -1); m.cor('#FFFDF2', .2); em(m, q[0], q[1], q[2] - .004, [0, -1, .1], () => m.torno([[0, -.008], [.017, -.006], [.012, .014], [0, .032]], 10)) }
     for (const y of [.37, .29, .21, .13]) linha(m, id, arco(0, y, .105, .014), .0055, '#E0A958')
   },
   unicornio(m, id) {
-    olhos(m, id, .150, .765, { r: .080, iris: '#5B3BC4', clara: '#C99BFF', dentro: .04, cilio: 3, aro: '#4A2A5E' }); corado(m, id, .215, .665, '#FF9EC4', .040, .027); for (const s of [-1, 1]) cola(m, id, s * .055, .665, elipse(.011, .014), '#D9779C', .45, { seg: 12, an: 2 }); linha(m, id, arco(0, .595, .060, .024), .0072, '#A8456E');
+    olhos(m, id, .155, .752, { r: .092, iris: '#4B2DB0', clara: '#C99BFF', cilio: 3, aro: '#4A2A5E' }); corado(m, id, .215, .665, '#FF9EC4', .040, .027); for (const s of [-1, 1]) cola(m, id, s * .055, .665, elipse(.011, .014), '#D9779C', .45, { seg: 12, an: 2 }); linha(m, id, arco(0, .595, .060, .024), .0072, '#A8456E');
     em(m, .0, .985, .075, [0, .93, .36], () => { const p = []; for (let k = 0; k <= 8; k++) p.push([.062 * (1 - k / 8) + .004, .27 * k / 8 - .02]); p[8][0] = 0; m.cor('#FFCF4A', .16, .75).torno(p, 22); const P = []; for (let k = 0; k <= 40; k++) { const t = k / 40, a = t * TAU * 3.4, r = .062 * (1 - t) + .003; P.push([cos(a) * r, .27 * t * .94 - .012, sin(a) * r]) } m.cor('#FFF1B8', .15, .5).tubo(P, .011, 90, 6) });
     volta(m, id, .455, .0, .019, '#A66BF0', .45); em(m, 0, .425, .205, [0, .12, 1], () => { m.cor(OURO, .18, .8); const S = []; for (let k = 0; k < 10; k++) { const a = PI / 2 + k * PI / 5, r = k % 2 ? .026 : .054; S.push([cos(a) * r, sin(a) * r]) } m.em(0, .008, 0, PI, () => m.prisma(S, .026), 1, PI / 2) })
   },
   fenix(m, id) {
-    olhos(m, id, .142, .765, { r: .082, iris: '#B3261E', clara: '#FFB52E', dentro: .05, cilio: 2, aro: '#5A1414' }); corado(m, id, .215, .665, '#FF5E4A', .040, .027);
+    olhos(m, id, .148, .755, { r: .094, iris: '#A32018', clara: '#FFB52E', cilio: 2, aro: '#5A1414' }); corado(m, id, .215, .665, '#FF5E4A', .040, .027);
     em(m, 0, .695, .245, [0, -.22, 1], () => m.cor('#FFC020', .25).torno([[0, -.04], [.066, -.03], [.062, .01], [.040, .06], [.014, .092], [0, .097]], 20), [1.1, 1, .85]); linha(m, id, [[-.06, .672], [-.045, .655], [-.03, .650]], .006, '#8A2417'); linha(m, id, [[.06, .672], [.045, .655], [.03, .650]], .006, '#8A2417');
     for (const [x, y] of [[-.07, .34], [.07, .34], [0, .30], [-.055, .245], [.055, .245]]) linha(m, id, arco(x, y, .026, .014, 5), .006, '#F2A93A')
   },
   boitata(m, id) {
-    olhos(m, id, .145, .775, { r: .088, iris: '#E8361A', clara: '#FFE23A', dentro: .05, e: 1.45, pup: .50, aro: '#07363C' }); corado(m, id, .225, .665, '#FF9A5A', .036, .024); for (const s of [-1, 1]) cola(m, id, s * .058, .728, elipse(.011, .009), '#07363C', .4, { seg: 10, an: 2 });
+    olhos(m, id, .150, .770, { r: .098, iris: '#D92E14', clara: '#FFE23A', e: 1.35, pup: .62, aro: '#07363C' }); corado(m, id, .225, .665, '#FF9A5A', .036, .024); for (const s of [-1, 1]) cola(m, id, s * .058, .728, elipse(.011, .009), '#07363C', .4, { seg: 10, an: 2 });
     linha(m, id, arco(0, .628, .135, .036, 11), .0074, '#07363C'); for (const s of [-1, 1]) { const q = sonda(id, s * .062, .634, 1, 0, 0, -1); m.cor('#FFFDF2', .2); em(m, q[0], q[1], q[2] - .004, [0, -1, .1], () => m.torno([[0, -.008], [.014, -.006], [.010, .014], [0, .032]], 10)) }
     const q = sonda(id, 0, .622, 1, 0, 0, -1); m.cor('#FF4F6E', .35).tubo([[0, .622, q[2] - .01], [0, .600, q[2] + .035], [0, .605, q[2] + .062]], .010, 12, 6); for (const s of [-1, 1]) m.tubo([[0, .603, q[2] + .055], [s * .012, .606, q[2] + .075], [s * .026, .618, q[2] + .09]], .007, 8, 6)
   },
   boto(m, id) {
-    olhos(m, id, .170, .775, { r: .072, iris: '#5A2A6E', clara: '#D98AE0', dentro: .02, frente: .5, aro: '#5E1F42' }); corado(m, id, .225, .68, '#FF5C93', .036, .024);
+    olhos(m, id, .172, .765, { r: .086, iris: '#5A2A6E', clara: '#D98AE0', frente: .5, aro: '#5E1F42' }); corado(m, id, .225, .68, '#FF5C93', .036, .024);
     { const P = []; for (let k = 0; k <= 20; k++) { const u = k / 20 * 2 - 1, a = u * 1.95, q = sonda(id, sin(a) * .8, .648 + max(0, abs(a) - 1.2) * .10, .22 + cos(a) * .8, -sin(a), 0, -cos(a)); P.push(q.slice(0, 3)) } m.cor('#B83A6E', .4).tubo(P, .0068, 60, 6) }
     m.em(.0, .905, -.03, 0, () => { m.cor('#FFFFFF', .5).torno([[0, -.01], [.285, -.022], [.325, -.004], [.330, .012], [.312, .018], [.205, .014], [.198, .075], [.178, .135], [.12, .150], [.05, .138], [0, .134]], 44); m.cor('#E8323F', .4).torno([[.207, .012], [.214, .02], [.209, .060], [.200, .066]], 44); em(m, .175, .055, .125, [.75, .25, .6], () => { m.cor('#FF4157', .4); for (let k = 0; k < 6; k++) { const a = k / 6 * TAU; m.bola(.027, cos(a) * .034, 0, sin(a) * .034, .6, 10) } m.cor('#FFD84A', .4).bola(.021, 0, .012, 0, .8, 10) }) }, 1, -.12, .14)
   },
