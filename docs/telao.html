@@ -71,7 +71,11 @@ header .brand{font-weight:800;font-size:20px;margin-right:6px}
 .scr:hover .scrfs,.scr .scrfs:focus-visible{opacity:1}
 #grid .scr .scrfs span{display:none}
 .scr:fullscreen{border-radius:0}
-.scr:fullscreen .scrfs span{display:inline}
+.scr:fullscreen .scrfs span,#grid .scr.cheia .scrfs span{display:inline}
+/* tela cheia de mentira, para o iPhone: o Safari dele só deixa vídeo em tela cheia. Os controles continuam à vista, porque são a saída */
+#stage.cheia,.scr.cheia,#grid .scr.cheia{position:fixed;inset:0;z-index:45;border:0;border-radius:0}
+.scr.cheia .scrfs{opacity:1}
+body:has(.cheia){overflow:hidden}
 #grid .scr{cursor:pointer;border:2px solid transparent}#grid .scr:hover{border-color:var(--acc)}
 #grid .scr::after{content:"Clique para ver grande";position:absolute;right:8px;top:6px;font-size:12px;background:#000b;padding:1px 6px;border-radius:6px;opacity:0;transition:opacity .2s}
 #grid .scr:hover::after{opacity:1}
@@ -1424,7 +1428,8 @@ const Falhas=(()=>{
   const comum=(m,e)=>/ResizeObserver loop|^Script error\.?$|_initializeDataChannel|reading 'emitError'/.test(m)||/^(AbortError|NotAllowedError)$/.test(e&&e.name||'')||/(chrome|moz)-extension:/.test(e&&e.stack||'');
   function add(e,onde){
     const msg=String(e&&e.message||e||'falha sem descrição'); if(comum(msg,e)) return;
-    const pilha=e&&e.stack?String(e.stack).split('\n').slice(0,7).join('\n'):msg, chave=limpa(pilha).slice(0,300), velho=erros.find(x=>x.chave===chave);
+    let pilha=e&&e.stack?String(e.stack).split('\n').slice(0,7).join('\n'):msg; if(!pilha.includes(msg)) pilha=(e.name?e.name+': ':'')+msg+'\n'+pilha; // a pilha do Safari vem sem a mensagem
+    const chave=limpa(pilha).slice(0,300), velho=erros.find(x=>x.chave===chave);
     if(velho){ velho.n++; velho.fim=hora(); return }
     try{ console.warn('falha',onde||'',e) }catch{}
     erros.push({chave,n:1,quando:hora(),onde:onde||'',pilha}); if(erros.length>12) erros.shift(); mostra(chave);
@@ -1789,6 +1794,18 @@ async function applyQualityLive(){
 }
 
 /* ================= vídeo remoto ================= */
+// tela cheia de verdade onde o navegador deixa; no iPhone, o elemento cobre a janela pela classe .cheia
+const Cheia=(()=>{
+  let falsa=null;
+  const qual=()=>document.fullscreenElement||(falsa&&falsa.isConnected?falsa:null);
+  function finge(el){ if(falsa) falsa.classList.remove('cheia'); falsa=el; if(el) el.classList.add('cheia'); document.dispatchEvent(new Event('fullscreenchange')) }
+  async function troca(el){
+    const sai=qual()===el;
+    if(!el.requestFullscreen) return finge(sai?null:el);
+    try{ if(document.fullscreenElement) await document.exitFullscreen(); if(!sai) await el.requestFullscreen() }catch{}
+  }
+  return {qual,troca};
+})();
 function addScreen(id,stream,pc,own){
   let s=screens.get(id);
   if(!s){
@@ -1797,7 +1814,7 @@ function addScreen(id,stream,pc,own){
     const lb=document.createElement('span');lb.className='lbl';
     const fs=document.createElement('button');fs.type='button';fs.className='scrfs';fs.title='Deixar só esta tela, em tela cheia (Esc para sair)';fs.setAttribute('aria-label','Tela cheia só desta transmissão');
     fs.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Tela cheia</span>';
-    const solo=()=>{ setMain(id); if(document.fullscreenElement===wrap) document.exitFullscreen().catch(()=>{}); else (document.fullscreenElement?document.exitFullscreen():Promise.resolve()).then(()=>wrap.requestFullscreen()).catch(()=>{}) };
+    const solo=()=>{ setMain(id); Cheia.troca(wrap) };
     fs.onclick=e=>{ e.stopPropagation(); solo() };
     wrap.append(el,lb,fs);wrap.onclick=()=>setMain(id);wrap.ondblclick=e=>{ e.preventDefault(); solo() };
     if(el.setSinkId&&S.outDev)el.setSinkId(S.outDev).catch(()=>{});
@@ -2169,9 +2186,9 @@ addEventListener('pagehide',()=>{try{T&&T.bye&&T.bye()}catch{}});
 $('leave').onclick=leave;
 $('share').onclick=startShare;$('stop').onclick=stopShare;
 $('quality').onchange=applyQualityLive;
-document.addEventListener('fullscreenchange',()=>{ for(const s of screens.values()){ const t=s.wrap.querySelector('.scrfs span'); if(t) t.textContent=document.fullscreenElement===s.wrap?'Sair da tela cheia':'Tela cheia' } });
-$('full').onclick=()=>{$('full').blur();const s=$('stage');(document.fullscreenElement?document.exitFullscreen():s.requestFullscreen()).catch(()=>{})};
-$('pip').onclick=()=>{const m=screens.get(mainId);if(!m){toast('Ninguém está transmitindo agora');return}const v=m.el;(document.pictureInPictureElement?document.exitPictureInPicture():v.requestPictureInPicture()).catch(()=>toast('Seu navegador não abriu a janela flutuante'))};
+document.addEventListener('fullscreenchange',()=>{ const q=Cheia.qual(), nome=e=>q===e?'Sair da tela cheia':'Tela cheia'; $('full').setAttribute('aria-label',nome($('stage'))); for(const s of screens.values()){ const t=s.wrap.querySelector('.scrfs span'); if(t) t.textContent=nome(s.wrap) } });
+$('full').onclick=()=>{$('full').blur();Cheia.troca(Cheia.qual()||$('stage'))};
+$('pip').onclick=()=>{const m=screens.get(mainId);if(!m){toast('Ninguém está transmitindo agora');return}const v=m.el,nao=()=>toast('Seu navegador não abriu a janela flutuante');if(!v.requestPictureInPicture)return nao();(document.pictureInPictureElement?document.exitPictureInPicture():v.requestPictureInPicture()).catch(nao)};
 function showCode(){
   const v=$('code').dataset.v||'', hid=!!S.hideCode;
   $('code').textContent=hid?'•'.repeat(v.length||6):v; $('code').classList.toggle('hid',hid);
@@ -8447,7 +8464,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.26.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.26.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
