@@ -84,7 +84,36 @@ function falha(e) {
 async function abre() {
   await document.fonts?.ready;
   const progresso = (fracao, texto) => { $('barra').style.transform = `scaleX(${fracao})`; if (texto) $('etapa').textContent = texto; };
-  mundo = await criaMundo({ canvas: $('mundo'), dados, qualidade: 'auto', progresso });
+  // o mundo de verdade fica atrás deste atalho, para poder ser remontado se a placa de vídeo cair e não voltar
+  let real = await criaMundo({ canvas: $('mundo'), dados, qualidade: 'auto', progresso }), remontando = false, modoQ = 'auto';
+  // enquanto o tabuleiro não volta, quem chama o mundo recebe uma resposta vazia e a partida segue
+  const vazio = k => k === 'retrato' ? () => '' : k === 'anima' || k === 'prepara' ? async () => {} : () => 0;
+  mundo = new Proxy({}, { get: (_, k) => remontando ? vazio(k) : real[k] });
+  const liga = () => { real.aoClicar(i => estado && tela.casa(i, estado)); real.aoPassar(i => { $('mundo').style.cursor = i == null ? '' : 'pointer'; }); };
+  const remonta = async () => {
+    remontando = true;
+    try { real.larga(); } catch (e) { console.warn(e); }
+    $('mundo').style.visibility = 'hidden';
+    const aviso = document.createElement('div'); aviso.setAttribute('role', 'status');
+    aviso.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:5;max-width:26rem;padding:1rem 1.4rem;border-radius:1rem;background:#fff6e0;color:#20160f;font:600 1.1rem/1.4 "Baloo 2",sans-serif;text-align:center;pointer-events:none';
+    aviso.textContent = 'A placa de vídeo parou. O tabuleiro volta sozinho em até 2 minutos, e a partida está guardada.'; document.body.append(aviso);
+    // depois de duas quedas seguidas o navegador recusa o 3D por cerca de dois minutos: pergunta de tempos em tempos
+    const pode = () => { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return false; const ok = !g.isContextLost(); g.getExtension('WEBGL_lose_context')?.loseContext(); return ok; };
+    for (;;) {
+      if (pode()) try {
+        const novo = $('mundo').cloneNode(false); novo.style.visibility = ''; $('mundo').replaceWith(novo);
+        const m = await criaMundo({ canvas: novo, dados, qualidade: modoQ });
+        if (m.fora()) { m.larga(); throw new Error('o vídeo caiu de novo'); }
+        real = m; liga(); real.tamanho(innerWidth, innerHeight); real.velocidade(ritmo);
+        if (estado) await real.prepara(estado.jogadores.map(p => p.peao));
+        remontando = false;
+        if (estado) { real.sincroniza(estado); real.camera('mesa'); } else real.camera('menu');
+        break;
+      } catch (e) { console.warn('jogo: o tabuleiro ainda não voltou', e); }
+      await espera(8000);
+    }
+    aviso.remove();
+  };
   tela = criaTela({ raiz: $('tela'), dados, regras: motor, som });
   const ajusta = () => mundo.tamanho(innerWidth, innerHeight);
   addEventListener('resize', ajusta);
@@ -93,19 +122,18 @@ async function abre() {
   tela.aoAgir(chega);
   tela.aoPedir(p => {
     if (p.t === 'camera') mundo.camera(p.modo, p.alvo);
-    else if (p.t === 'qualidade') mundo.qualidade(p.valor);
+    else if (p.t === 'qualidade') mundo.qualidade(modoQ = p.valor);
     else if (p.t === 'velocidade') velocidade(p.valor);
     else if (p.t === 'destaca') mundo.destaca(p.casas);
     else if (p.t === 'sair') { if (sala) sala.sai(); else { partida++; acorda?.(); } }
   });
-  mundo.aoClicar(i => estado && tela.casa(i, estado));
-  mundo.aoPassar(i => { $('mundo').style.cursor = i == null ? '' : 'pointer'; });
+  liga();
 
   let antes = performance.now();
   const quadro = agora => {
     const dt = Math.min(0.1, (agora - antes) / 1000);
     antes = agora;
-    mundo.atualiza(dt);
+    if (!remontando) { mundo.atualiza(dt); if (mundo.fora() > 6) remonta(); }
     requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);

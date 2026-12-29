@@ -43,7 +43,7 @@ export function malha(D, tinta, B, h) {
   const grad = (x, y, z, e) => { const a = D(x + e, y - e, z - e), b = D(x - e, y - e, z + e), c = D(x - e, y + e, z - e), d = D(x + e, y + e, z + e); g[0] = a - b - c + d; g[1] = -a - b + c + d; g[2] = -a + b - c + d; const l = hypot(g[0], g[1], g[2]) || 1; g[0] /= l; g[1] /= l; g[2] /= l; return l / (4 * e) };
   for (let v = 0; v < N; v++) {
     let x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2]; for (let t = 0; t < 2; t++) { const d = D(x, y, z), l = max(.5, grad(x, y, z, e)), s = max(-h * .6, min(h * .6, d / l)); x -= g[0] * s; y -= g[1] * s; z -= g[2] * s } grad(x, y, z, h * .6); p[v * 3] = x; p[v * 3 + 1] = y; p[v * 3 + 2] = z; const [a, b, c] = g; nn[v * 3] = a; nn[v * 3 + 1] = b; nn[v * 3 + 2] = c;
-    let oc = 0; for (let t = 1; t <= 4; t++) { const s = .035 * t; oc += max(0, s - D(x + a * s, y + b * s, z + c * s)) / s * (.42 - t * .06) } const ao = max(.28, 1 - oc * .78), T = tinta(x, y, z, a, b, c); cc[v * 3] = T[0][0] * ao; cc[v * 3 + 1] = T[0][1] * ao; cc[v * 3 + 2] = T[0][2] * ao; mm[v * 4] = T[1] ?? .4; mm[v * 4 + 1] = T[2] ?? 0; mm[v * 4 + 2] = T[3] ?? 0; mm[v * 4 + 3] = T[4] ?? 0
+    let oc = 0; for (let t = 1; t <= 4; t++) { const s = .035 * t; oc += max(0, s - D(x + a * s, y + b * s, z + c * s)) / s * (.42 - t * .06) } const ao = max(.42, 1 - oc * .62), T = tinta(x, y, z, a, b, c), K = T[0], mai = max(K[0], K[1], K[2], .02); for (let q = 0; q < 3; q++) cc[v * 3 + q] = K[q] * ao ** (1.35 - .6 * K[q] / mai); /* a sombra das dobras puxa para a cor da peça, não para o cinza */ mm[v * 4] = T[1] ?? .4; mm[v * 4 + 1] = T[2] ?? 0; mm[v * 4 + 2] = T[3] ?? 0; mm[v * 4 + 3] = T[4] ?? 0
   }
   return { p, n: nn, c: cc, m: mm, i: ix };
 }
