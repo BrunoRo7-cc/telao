@@ -1508,15 +1508,36 @@ const nameOf = id => (roster.find(p=>p.id===id)||{}).name || '';
 let ctx, master, inGain, micAn, micDest, micSrc=null, micRaw=null, micTrack=null, hasMic=false;
 let speakingUntil=0, pttDown=false, pttTimer=null, testing=false, myLevel=-100;
 const voices = new Map(); // id -> {el,src,g,an,stream}
+/* No iPhone e no iPad, o Safari interrompe o AudioContext ligado em ctx.destination quando o navegador é minimizado, e aí param
+   a voz dos outros e o microfone. Ligado só em fluxos (MediaStream) ele continua, e um <audio> com fluxo também toca em segundo plano. */
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints>1);
+let falante=null; // o <audio> por onde sai todo o som, só no iPhone e no iPad
+function retomaSom(){
+  if(!ctx) return;
+  if(ctx.state!=='running') ctx.resume().catch(()=>{});
+  if(falante&&falante.paused) falante.play().catch(()=>{});
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden||!ctx) return;
+  retomaSom();
+  if(IOS&&micRaw&&micRaw.getAudioTracks()[0].readyState==='ended') openMic(); // uma ligação, por exemplo, tomou o microfone
+});
 async function prepareAudio(){
-  if(ctx){ ctx.resume(); return }
+  if(ctx){ retomaSom(); return }
   try{ ctx = new AudioContext({latencyHint:'interactive',sampleRate:48000}) }catch{ ctx = new AudioContext({latencyHint:'interactive'}) }
-  master = ctx.createGain(); master.connect(ctx.destination);
+  master = ctx.createGain();
+  if(IOS){
+    const saida=ctx.createMediaStreamDestination(); master.connect(saida);
+    falante=new Audio(); falante.srcObject=saida.stream; falante.play().catch(()=>{});
+    falante.addEventListener('pause',()=>setTimeout(retomaSom,300)); // o sistema pausou: ninguém pausa a chamada de propósito
+  } else master.connect(ctx.destination);
+  ctx.addEventListener('statechange',()=>{ if(ctx.state!=='running') setTimeout(retomaSom,300) });
   inGain = ctx.createGain(); micAn = ctx.createAnalyser(); micAn.fftSize = 1024;
   micDest = ctx.createMediaStreamDestination();
   inGain.connect(micAn); inGain.connect(micDest);
   fxIn = ctx.createGain(); fxIn.connect(inGain);
   micTrack = micDest.stream.getAudioTracks()[0]; micTrack.enabled = false;
+  setInterval(gateTick, 50); tambemEscondido(gateTick, 50); // com o navegador minimizado, o timer comum roda 1 vez por segundo e picota a voz
   applyVolumes(); await setSink();
   await openMic();
   if((S.vfx||'normal')!=='normal') applyVoiceFx();
@@ -1539,7 +1560,8 @@ async function openMic(){
   updateMe();
 }
 async function setSink(){
-  if(S.outDev && ctx.setSinkId){ try{ await ctx.setSinkId(S.outDev) }catch{ S.outDev='' } }
+  const alvo=falante||ctx;
+  if(S.outDev && alvo.setSinkId){ try{ await alvo.setSinkId(S.outDev) }catch{ S.outDev='' } }
   for(const s of screens.values()) if(s.el.setSinkId){ try{ await s.el.setSinkId(S.outDev||'') }catch{} }
 }
 function applyVolumes(){
@@ -1601,7 +1623,6 @@ function gateTick(){
     $('lvl').style.background = myLevel > S.thresh ? 'var(--ok)' : 'var(--mute)';
   }
 }
-setInterval(gateTick, 50);
 function beep(kind){
   if(!ctx || !S.sounds || me.deaf) return;
   if(kind==='draw'){ // deslizar suave de carta saindo do monte
@@ -2389,9 +2410,16 @@ const RT={
 };
 /* relógio dos jogos: o navegador segura os timers de uma aba escondida em 1 por segundo, e isso congelava a partida de todos
    quando quem comanda trocava de aba. Um worker continua contando no ritmo certo. */
+function timerWorker(){ const u=URL.createObjectURL(new Blob(['let h;onmessage=e=>{clearInterval(h);if(e.data)h=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})); const w=new Worker(u); URL.revokeObjectURL(u); return w }
+/* só conta com a página escondida: visível, os avisos do worker disputam a vez com o desenho dos jogos num computador lento */
+function tambemEscondido(fn,ms){
+  let w; try{ w=timerWorker() }catch{ return }
+  w.onmessage=()=>{ if(document.hidden) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault() };
+  const ve=()=>w.postMessage(document.hidden?ms:0); document.addEventListener('visibilitychange',ve); ve();
+}
 function gameLoop(fn,ms){
   let w=null, h=0;
-  try{ const u=URL.createObjectURL(new Blob(['let h;onmessage=e=>{clearInterval(h);if(e.data)h=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})); w=new Worker(u); URL.revokeObjectURL(u); w.onmessage=()=>{ if(w) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault(); if(w){ w=null; h=setInterval(fn,ms) } }; w.postMessage(ms) }catch{ w=null; h=setInterval(fn,ms) }
+  try{ w=timerWorker(); w.onmessage=()=>{ if(w) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault(); if(w){ w=null; h=setInterval(fn,ms) } }; w.postMessage(ms) }catch{ w=null; h=setInterval(fn,ms) }
   return ()=>{ clearInterval(h); if(w){ w.terminate(); w=null } };
 }
 const CLIENT_KEY=(()=>{ let k=store.get('telao-key'); if(!k){ k=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''); store.set('telao-key',k) } return k })();
@@ -2760,8 +2788,8 @@ function roomTransport(code,isHost,opts){
     else console.warn(e);
   });
   // batimento: quem some por 10 s sai da sala; o convidado tenta voltar sozinho
-  const hb=setInterval(()=>{
-    if(peer.destroyed){ clearInterval(hb); return }
+  const hb=gameLoop(()=>{
+    if(peer.destroyed){ hb(); return }
     const now=Date.now();
     if(isHost){
       conns.forEach((c,id)=>{ if(info.has(id)){ sendC(c,{t:'hb'}); RT.send(rts.get(c),'{"t":"hb"}') } });
@@ -2808,7 +2836,7 @@ function roomTransport(code,isHost,opts){
   api.stopShare=()=>{ screenCalls.forEach(c=>c.close()); screenCalls.clear(); if(isHost) broadcast(); else sendC(hostConn,{t:'share',on:false}) };
   api.retune=()=>{ screenCalls.forEach(c=>tuneSender(c.peerConnection)); voiceCalls.forEach(c=>tuneSender(c.peerConnection)) };
   api.pings=()=>voiceCalls.forEach((c,id)=>readPing(id,c.peerConnection));
-  api.close=()=>{ closing=true; clearInterval(hb); peer.destroy() };
+  api.close=()=>{ closing=true; hb(); peer.destroy() };
   return api;
 }
 
@@ -2871,8 +2899,8 @@ function wireDc(dc){
     directRoster();
     dc.send(JSON.stringify({t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,pic:me.pic,k:PUB_KEY,rt:1}));
     sys('Conectado direto com a outra pessoa');
-    direct.hb=setInterval(()=>{
-      if(dc.readyState!=='open'){ clearInterval(direct.hb); return }
+    direct.hb=gameLoop(()=>{
+      if(dc.readyState!=='open'){ direct.hb(); return }
       try{ dc.send(JSON.stringify({t:'hb'})) }catch{}
       if(Date.now()-direct.lastSeen>10000) peerGone('caiu (perdeu a conexão)');
     },2500);
@@ -2926,7 +2954,7 @@ function directApi(){
     stopShare:()=>{const t=txs(direct.pc);t.video.sender.replaceTrack(null);t.sys.sender.replaceTrack(null);sendM({t:'share',on:false})},
     retune:()=>tuneSender(direct.pc),
     pings:()=>readPing(otherId(),direct.pc),
-    close:()=>{ clearInterval(direct.hb); direct.pc.close() }
+    close:()=>{ direct.hb&&direct.hb(); direct.pc.close() }
   };
 }
 
@@ -8464,7 +8492,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.26.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.27.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
