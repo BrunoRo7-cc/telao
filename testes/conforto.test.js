@@ -44,13 +44,16 @@ roda('conforto', {
   'menu de jogos: mouse, teclado e toque mostram a cena e abrem o jogo certo, sem rolagem de lado': async b => {
     const p = await b.pessoa('Ana', { url: require('url').pathToFileURL(require('./lib/sala').PAGINA).href }); await p.click('#create'); await p.waitForSelector('#gameBtn:visible');
     const nome = () => p.textContent('#gmNome'), aberto = v => p.evaluate(v => !document.getElementById('gamesDlg').open && !document.getElementById(v).classList.contains('hidden'), v);
-    const jogos = await p.evaluate(() => [...document.querySelectorAll('#gmFila [data-game]')].map(x => [x.dataset.game, x.textContent])); assert.equal(jogos.length, 9);
+    const jogos = await p.evaluate(() => [...document.querySelectorAll('#gmFila [data-game]')].map(x => [x.dataset.game, x.textContent])); assert.equal(jogos.length, 10);
     for (const [v, n] of jogos) {
       await p.click('#gameBtn'); await p.hover('[data-game=' + v + ']'); assert.equal(await nome(), n); assert.match(await p.evaluate(() => getComputedStyle(document.getElementById('gmCena')).backgroundImage), /^url\("data:image\/webp/, 'cena de ' + n);
       if (v === 'stopView') await p.click('[data-game=' + v + ']'); else await p.click('#gmAbre'); assert(await aberto(v), n + ' não abriu');
     }
-    await p.reload(); await p.click('#create'); await p.waitForSelector('#gameBtn:visible'); await p.mouse.move(5, 5); await p.click('#gameBtn'); assert.equal(await nome(), 'Lendalua', 'lembrar o último');
-    await p.focus('[data-game=lendaView]'); await p.keyboard.press('ArrowRight'); assert.equal(await nome(), 'Rabisco'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); assert.equal(await nome(), 'Buraqueira'); await p.keyboard.press('Enter'); assert(await aberto('buracoView'));
+    // recarregar é conferido por http: em file:, o Chromium do Playwright às vezes perde o localStorage no reload, até numa página vazia
+    const l = await b.pessoa('Lia'); await l.click('#create'); await l.waitForSelector('#gameBtn:visible'); await l.click('#gameBtn'); await l.hover('[data-game=metroView]'); await l.click('#gmAbre');
+    await l.reload(); await l.click('#create'); await l.waitForSelector('#gameBtn:visible'); await l.mouse.move(5, 5); await l.click('#gameBtn'); assert.equal(await l.textContent('#gmNome'), 'Metro Quadrado', 'lembrar o último');
+    await p.mouse.move(5, 5); await p.click('#gameBtn');
+    await p.focus('[data-game=metroView]'); await p.keyboard.press('ArrowRight'); assert.equal(await nome(), 'Rabisco'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); assert.equal(await nome(), 'Lendalua'); await p.keyboard.press('Enter'); assert(await aberto('lendaView'));
     for (const [width, height] of [[1920, 1040], [1366, 700], [1024, 600], [900, 1000], [390, 800]]) { await p.setViewportSize({ width, height }); await p.evaluate(() => document.getElementById('gameBtn').onclick());
       const m = await p.evaluate(() => { const d = document.getElementById('gamesDlg'), i = document.querySelector('.gminfo'); return [d.scrollWidth - d.clientWidth, i.scrollWidth - i.clientWidth, d.scrollHeight - d.clientHeight]; }); assert(m[0] <= 0 && m[1] <= 0, 'sobra de lado em ' + width + ': ' + m); if (width >= 1024) assert(m[2] <= 0, 'rolagem em ' + width + ': ' + m[2]); await p.click('#gamesClose'); }
     const t = await b.pessoa('Beto', { viewport: { width: 390, height: 800 }, contexto: { hasTouch: true, isMobile: true } }); await t.click('#create'); await t.waitForSelector('#gameBtn', { state: 'attached' }); await t.evaluate(() => document.getElementById('gameBtn').onclick());

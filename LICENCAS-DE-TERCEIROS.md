@@ -7,11 +7,11 @@
 | peerjs-js-binarypack, eventemitter3, sdp | embutidos no PeerJS | MIT |
 | webrtc-adapter | embutido no PeerJS | BSD de 3 cláusulas |
 | @msgpack/msgpack | embutido no PeerJS | ISC |
-| three.js 0.149.0 | desenho em 3D do Lendalua, baixado quando alguém abre o jogo | MIT |
+| three.js 0.149.0 | desenho em 3D do Lendalua e do Metro Quadrado, baixado quando alguém abre um desses jogos | MIT |
 | transformers.js 3 | ditado, baixado no primeiro uso | Apache 2.0 |
 | ONNX Runtime Web, @huggingface/jinja | usados pelo transformers.js | MIT |
 | Whisper base (OpenAI, onnx-community) | ditado, baixado no primeiro uso | Apache 2.0 |
-| Bebas Neue, DM Sans, Fraunces, Inter, VT323, Caveat, Cinzel, Black Ops One, Bungee, Lilita One, Nunito | letras, pelo Google Fonts | SIL OFL 1.1 |
+| Bebas Neue, DM Sans, Fraunces, Inter, VT323, Caveat, Cinzel, Black Ops One, Bungee, Lilita One, Nunito, Baloo 2, Piazzolla | letras, pelo Google Fonts | SIL OFL 1.1 |
 
 Os sons prontos são gerados pelo próprio app.
 
