@@ -591,7 +591,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 #gamesDlg{width:min(1128px,calc(100% - 24px))}
 .gmenu{padding:22px 28px 18px;display:flex;flex-direction:column;gap:20px}
 .gmtopo{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:30px}
-.gmluz{width:min(672px,55vw,calc((100vh - 330px)*1.75));aspect-ratio:7/4;padding:19.2px;border-radius:12px;background:#5a0f24 radial-gradient(circle,#ffe2a0 0 2.6px,#f5b04155 3.4px 5px,transparent 5.6px) center/19.2px 19.2px}
+.gmluz{width:min(672px,55vw,calc((100vh - 350px)*1.75));aspect-ratio:7/4;padding:19.2px;border-radius:12px;background:#5a0f24 radial-gradient(circle,#ffe2a0 0 2.6px,#f5b04155 3.4px 5px,transparent 5.6px) center/19.2px 19.2px}
 .gmcena,.gmf i{display:block;background-size:cover;background-position:center;background-color:#24030c}.gmf i.cp-stopView{background-position:bottom}
 .gmcena{width:100%;height:100%;border-radius:3px}
 .gminfo{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
@@ -604,9 +604,10 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 .gmf:hover{filter:none}.gmf i{width:100%;aspect-ratio:16/10;border-radius:8px;opacity:.72;box-shadow:0 0 0 1px var(--line)}
 .gmf.on{color:var(--acc);font-weight:700}.gmf.on i{opacity:1;box-shadow:0 0 0 3px var(--acc)}
 .gmenu .mute{margin:0;font-size:14px}
-.lt-gameView{font:700 1.2em/1 Caveat,cursive}.lt-stopView{font:400 1.25em/1 VT323,monospace;letter-spacing:.06em}.lt-cardView,.lt-pokerView{font:800 .95em/1 Fraunces,Georgia,serif}.lt-pavioView{font:400 .9em/1 "Black Ops One",sans-serif}.lt-tijoloView,.lt-lendaView,.lt-metroView{font:400 .86em/1 Bungee,Impact,sans-serif}.lt-quizView{font:400 .95em/1 Shrikhand,Georgia,serif}.lt-buracoView{font:900 1.15em/1 "Londrina Solid",Impact,sans-serif}
+.lt-gameView{font:700 1.2em/1 Caveat,cursive}.lt-stopView{font:400 1.25em/1 VT323,monospace;letter-spacing:.06em}.lt-cardView,.lt-pokerView{font:800 .95em/1 Fraunces,Georgia,serif}.lt-pavioView{font:400 .9em/1 "Black Ops One",sans-serif}.lt-tijoloView,.lt-lendaView,.lt-metroView{font:400 .86em/1 Bungee,Impact,sans-serif}.lt-metroView{font-size:.68em}.lt-quizView{font:400 .95em/1 Shrikhand,Georgia,serif}.lt-buracoView{font:900 1.15em/1 "Londrina Solid",Impact,sans-serif}
 html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro]) .lt-cardView{color:#d9ccff}html:not([data-tema=claro]) .lt-pokerView{color:#e9cf8a}html:not([data-tema=claro]) .lt-pavioView{color:#e2b23a}html:not([data-tema=claro]) .lt-tijoloView{color:#ffd23f}html:not([data-tema=claro]) .lt-buracoView{color:#ffc65c}html:not([data-tema=claro]) .lt-lendaView{color:#7fe3d4}html:not([data-tema=claro]) .lt-metroView{color:#ffb84d}
-@media (max-width:940px){.gmenu{padding:16px}.gmtopo{grid-template-columns:minmax(0,1fr);gap:16px}.gmluz{width:min(100%,calc((100vh - 330px)*1.75));min-width:min(100%,280px);margin:0 auto}.gminfo h3{font-size:40px;min-height:0}.gmfila{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
+@media (max-width:940px){.gmenu{padding:16px}.gmtopo{grid-template-columns:minmax(0,1fr);gap:16px}.gmluz{width:min(100%,calc((100vh - 350px)*1.75));min-width:min(100%,280px);margin:0 auto}.gminfo h3{font-size:40px;min-height:0}.gmfila{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
+@media (max-height:680px){.gminfo{gap:6px}.gminfo h3{min-height:0}}
 /*CAPAS*/
 .sletter{font:800 40px/1 ui-monospace,monospace;color:#1a0d10;background:var(--acc);border-radius:12px;padding:4px 14px}.sletter:empty{display:none}
 .sform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -1369,7 +1370,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
   <button class="gmf" data-game="quizView"><i class="cp-quizView"></i><span>Tá Sabendo?</span></button>
   <button class="gmf" data-game="buracoView"><i class="cp-buracoView"></i><span>Buraqueira</span></button>
   <button class="gmf" data-game="lendaView"><i class="cp-lendaView"></i><span>Lendalua</span></button>
-   <button class="gmf" data-game="metroView"><i class="cp-metroView"></i><span>Metro Quadrado</span></button>
+  <button class="gmf" data-game="metroView"><i class="cp-metroView"></i><span>Metro Quadrado</span></button>
  </div>
  <p class="mute">Qualquer pessoa da sala pode abrir e começar. Um jogo de cada vez.</p>
 </div></dialog>

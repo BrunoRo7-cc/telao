@@ -55,7 +55,9 @@ roda('conforto', {
     await p.mouse.move(5, 5); await p.click('#gameBtn');
     await p.focus('[data-game=metroView]'); await p.keyboard.press('ArrowRight'); assert.equal(await nome(), 'Rabisco'); await p.keyboard.press('ArrowLeft'); await p.keyboard.press('ArrowLeft'); assert.equal(await nome(), 'Lendalua'); await p.keyboard.press('Enter'); assert(await aberto('lendaView'));
     for (const [width, height] of [[1920, 1040], [1366, 700], [1024, 600], [900, 1000], [390, 800]]) { await p.setViewportSize({ width, height }); await p.evaluate(() => document.getElementById('gameBtn').onclick());
-      const m = await p.evaluate(() => { const d = document.getElementById('gamesDlg'), i = document.querySelector('.gminfo'); return [d.scrollWidth - d.clientWidth, i.scrollWidth - i.clientWidth, d.scrollHeight - d.clientHeight]; }); assert(m[0] <= 0 && m[1] <= 0, 'sobra de lado em ' + width + ': ' + m); if (width >= 1024) assert(m[2] <= 0, 'rolagem em ' + width + ': ' + m[2]); await p.click('#gamesClose'); }
+      for (const [v, n] of jogos) { await p.focus('[data-game=' + v + ']');
+        const m = await p.evaluate(() => { const d = document.getElementById('gamesDlg'), i = document.querySelector('.gminfo'); return [d.scrollWidth - d.clientWidth, i.scrollWidth - i.clientWidth, d.scrollHeight - d.clientHeight]; }); assert(m[0] <= 0 && m[1] <= 0, n + ' sobra de lado em ' + width + ': ' + m); if (width >= 1024) assert(m[2] <= 0, n + ' com rolagem em ' + width + ': ' + m[2]); }
+      await p.click('#gamesClose'); }
     const t = await b.pessoa('Beto', { viewport: { width: 390, height: 800 }, contexto: { hasTouch: true, isMobile: true } }); await t.click('#create'); await t.waitForSelector('#gameBtn', { state: 'attached' }); await t.evaluate(() => document.getElementById('gameBtn').onclick());
     await t.tap('[data-game=cardView]'); assert.equal(await t.textContent('#gmNome'), 'Cartada'); assert(await t.evaluate(() => document.getElementById('gamesDlg').open), 'abriu no primeiro toque'); await t.tap('[data-game=cardView]'); assert(await t.evaluate(() => !document.getElementById('gamesDlg').open), 'segundo toque não abriu');
   }
