@@ -166,7 +166,7 @@ export function criaTela({ raiz, dados, regras, som }) {
     refs = {}; contas = {};
     placas.replaceChildren(...E.jogadores.map(p => {
       const r = { din: h('span.din'), pat: h('small.pat'), bai: h('span.bai'), ext: h('span.ext') };
-      r.el = h('button.placa', { estilo: { '--cor': p.cor }, onclick: () => abreBens(p.id), title: `Ver os bens de ${p.nome}` },
+      r.el = h('button.placa', { estilo: { '--cor': p.cor }, onclick: () => abreBens(p.id), onpointerenter: () => mostraBens(p.id), onpointerleave: () => destacaFase(), title: `Ver os bens de ${p.nome}` },
         medalha(p), h('span.pl-meio', null, h('span.pl-nome', null, h('span', null, p.nome), ehBot(p) && h('span', { title: `Computador, nível ${NIVEL_BOT[p.bot]}` }, icone('pc')), r.ext), h('span.pl-din', null, r.din, r.pat), h('span.pl-pe', null, r.bai)));
       r.b = {};
       r.bai.append(...Object.keys(dados.CIDADES).map(cid => h('span.cid', { classe: cid }, h('span', null, BAIRROS.filter(b => b.cidade === cid).map(b => r.b[b.id] = h('i', { estilo: { '--c': b.cor }, title: `, ${dados.CIDADES[cid]}` }, h('u'), h('u'), h('u')))), h('small', null, SIGLA[cid]))));
@@ -175,6 +175,9 @@ export function criaTela({ raiz, dados, regras, som }) {
       return r.el;
     }));
   }
+  // passar o mouse na placa de alguém acende no tabuleiro tudo o que é dessa pessoa
+  const mostraBens = id => { if (modo === 'jogo') pedirFn({ t: 'destaca', casas: E.casas.map((c, i) => c.dono === id ? i : -1).filter(i => i >= 0) }); };
+  const destacaFase = () => { if (modo === 'jogo') pedirFn({ t: 'destaca', casas: E.leilao ? [E.leilao.casa] : E.fase === 'voo' ? podem('voar').map(a => a.casa) : E.fase === 'festa' ? A.casasDo(E, eu).filter(i => CASAS[i].bairro === escolha.festa) : null }); };
   function conta(id, alvo, ms = 550) {
     const c = contas[id], r = refs[id];
     if (!c || !r || c.alvo === alvo) return;
@@ -652,7 +655,7 @@ export function criaTela({ raiz, dados, regras, som }) {
     if (E.fase !== 'livre' && E.fase !== 'rolar') { fecha('troca', true); if (E.fase !== 'divida') fecha('bens', true); }
     if (trocou && !sala && pessoas().length > 1 && E.vez !== quem) { const p = meu(); anuncio([medalha(p, 'grande'), h('strong', null, p.nome), h('span', null, 'precisa decidir')], 'da-vez', 1700); }
     pintaPlacas(); pintaBalcao(); pintaBarra(); perguntaDaVez(); repinta();
-    pedirFn({ t: 'destaca', casas: E.fase === 'voo' ? podem('voar').map(a => a.casa) : E.fase === 'festa' ? A.casasDo(E, eu).filter(i => CASAS[i].bairro === escolha.festa) : null });
+    destacaFase();
     const f = E.fase + (E.troca ? E.troca.de : '') + quem;
     if (E.fase === 'troca' && pode('aceitar') && f !== ultimaFase) abreResposta();
     ultimaFase = f; dica();
