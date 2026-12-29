@@ -1515,7 +1515,7 @@ async function prepareAudio(){
   inGain.connect(micAn); inGain.connect(micDest);
   fxIn = ctx.createGain(); fxIn.connect(inGain);
   micTrack = micDest.stream.getAudioTracks()[0]; micTrack.enabled = false;
-  gameLoop(gateTick, 50); // num worker: com o navegador minimizado, um timer comum roda 1 vez por segundo e picota a voz
+  setInterval(gateTick, 50); tambemEscondido(gateTick, 50); // com o navegador minimizado, o timer comum roda 1 vez por segundo e picota a voz
   applyVolumes(); await setSink();
   await openMic();
   if((S.vfx||'normal')!=='normal') applyVoiceFx();
@@ -2376,9 +2376,16 @@ const RT={
 };
 /* relógio dos jogos: o navegador segura os timers de uma aba escondida em 1 por segundo, e isso congelava a partida de todos
    quando quem comanda trocava de aba. Um worker continua contando no ritmo certo. */
+function timerWorker(){ const u=URL.createObjectURL(new Blob(['let h;onmessage=e=>{clearInterval(h);if(e.data)h=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})); const w=new Worker(u); URL.revokeObjectURL(u); return w }
+/* só conta com a página escondida: visível, os avisos do worker disputam a vez com o desenho dos jogos num computador lento */
+function tambemEscondido(fn,ms){
+  let w; try{ w=timerWorker() }catch{ return }
+  w.onmessage=()=>{ if(document.hidden) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault() };
+  const ve=()=>w.postMessage(document.hidden?ms:0); document.addEventListener('visibilitychange',ve); ve();
+}
 function gameLoop(fn,ms){
   let w=null, h=0;
-  try{ const u=URL.createObjectURL(new Blob(['let h;onmessage=e=>{clearInterval(h);if(e.data)h=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})); w=new Worker(u); URL.revokeObjectURL(u); w.onmessage=()=>{ if(w) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault(); if(w){ w=null; h=setInterval(fn,ms) } }; w.postMessage(ms) }catch{ w=null; h=setInterval(fn,ms) }
+  try{ w=timerWorker(); w.onmessage=()=>{ if(w) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault(); if(w){ w=null; h=setInterval(fn,ms) } }; w.postMessage(ms) }catch{ w=null; h=setInterval(fn,ms) }
   return ()=>{ clearInterval(h); if(w){ w.terminate(); w=null } };
 }
 const CLIENT_KEY=(()=>{ let k=store.get('telao-key'); if(!k){ k=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,'0')).join(''); store.set('telao-key',k) } return k })();

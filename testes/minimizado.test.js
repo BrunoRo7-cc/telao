@@ -35,6 +35,7 @@ roda('minimizado', {
       window.__leituras = 0; const g = AnalyserNode.prototype.getFloatTimeDomainData; AnalyserNode.prototype.getFloatTimeDomainData = function (d) { if (this.fftSize === 1024) window.__leituras++; return g.call(this, d); };
     });
     await entra(p, cod); await ate(async () => await naSala(p) === 2, 20000, 'Beto na sala');
+    await p.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     const n = await p.evaluate(() => window.__leituras); await espera(2000); const m = await p.evaluate(() => window.__leituras);
     assert(m - n > 20, 'o microfone só foi conferido ' + (m - n) + ' vezes em 2 s');
     await espera(12000);
