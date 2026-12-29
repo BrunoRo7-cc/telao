@@ -60,5 +60,38 @@ roda('conforto', {
       await p.click('#gamesClose'); }
     const t = await b.pessoa('Beto', { viewport: { width: 390, height: 800 }, contexto: { hasTouch: true, isMobile: true } }); await t.click('#create'); await t.waitForSelector('#gameBtn', { state: 'attached' }); await t.evaluate(() => document.getElementById('gameBtn').onclick());
     await t.tap('[data-game=cardView]'); assert.equal(await t.textContent('#gmNome'), 'Cartada'); assert(await t.evaluate(() => document.getElementById('gamesDlg').open), 'abriu no primeiro toque'); await t.tap('[data-game=cardView]'); assert(await t.evaluate(() => !document.getElementById('gamesDlg').open), 'segundo toque não abriu');
+  },
+  'iPhone: tela cheia sem a função do navegador, sem erro na página': async b => {
+    const [a] = await b.sala(['Ana']), codigo = await a.evaluate(() => document.getElementById('code').dataset.v);
+    const p = await b.pessoa('Beto', { viewport: { width: 430, height: 775 }, contexto: { hasTouch: true, isMobile: true } });
+    // o Safari do iPhone não tem tela cheia fora de vídeo
+    await p.addInitScript(() => { for (const k of ['requestFullscreen', 'webkitRequestFullscreen', 'webkitRequestFullScreen']) delete Element.prototype[k]; for (const k of ['fullscreenElement', 'exitFullscreen']) delete Document.prototype[k]; delete HTMLVideoElement.prototype.requestPictureInPicture; });
+    await p.reload(); assert(await p.evaluate(() => !document.body.requestFullscreen && document.fullscreenElement === undefined));
+    await p.fill('#joinCode', codigo); await p.click('#join'); await ate(async () => await naSala(p) === 2, 20000, 'entrar na sala');
+    const cobre = s => p.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return e.contains(document.elementFromPoint(innerWidth / 2, 3)) && r.top === 0 && r.left === 0 && r.width === innerWidth && r.height === innerHeight; }, s);
+    await p.tap('#full'); await ate(() => p.erros.length || cobre('#stage'), 3000, 'palco na janela toda'); assert.deepEqual(p.erros, []);
+    if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO + '-palco.png' });
+    assert.equal(await p.getAttribute('#full', 'aria-label'), 'Sair da tela cheia'); assert(await p.isVisible('#micBtn'), 'os controles sumiram');
+    await p.tap('#full'); assert(!await cobre('#stage'), 'não saiu'); assert.equal(await p.getAttribute('#full', 'aria-label'), 'Tela cheia');
+    // só a transmissão, e a transmissão que acaba no meio
+    await a.evaluate(() => { navigator.mediaDevices.getDisplayMedia = async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); setInterval(() => { x.fillStyle = '#28' + (Date.now() % 90 + 10); x.fillRect(0, 0, 640, 360); }, 50); return c.captureStream(20); }; });
+    await a.click('#share'); await p.waitForSelector('#mainBox .scr', { timeout: 15000 });
+    await p.tap('#mainBox .scrfs'); await ate(() => cobre('.scr'), 3000, 'transmissão na janela toda'); assert.equal((await p.textContent('.scrfs span')).trim(), 'Sair da tela cheia');
+    if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO + '-tela.png' });
+    await p.tap('#mainBox .scrfs'); assert(!await cobre('.scr'), 'a transmissão não saiu da tela cheia');
+    await p.tap('#pip'); await ate(() => p.evaluate(() => document.getElementById('toast').textContent.includes('janela flutuante')), 3000, 'aviso da janela flutuante');
+    await p.tap('#mainBox .scrfs'); await a.click('#stop'); await ate(() => p.evaluate(() => !document.querySelector('.scr')), 10000, 'fim da transmissão');
+    await p.tap('#full'); await ate(() => cobre('#stage'), 3000, 'palco depois da transmissão'); await p.tap('#full'); assert(!await cobre('#stage'));
+  },
+  'computador: tela cheia de verdade continua entrando e saindo': async b => {
+    const [p] = await b.sala(['Ana']), cheio = () => p.evaluate(() => document.fullscreenElement && document.fullscreenElement.id);
+    await p.click('#full'); await ate(async () => await cheio() === 'stage', 4000, 'entrar'); assert(!await p.evaluate(() => document.querySelector('.cheia')));
+    await p.evaluate(() => document.getElementById('full').click()); await ate(async () => !await cheio(), 4000, 'sair');
+  },
+  'falha do Safari: o relatório traz o texto do erro': async b => {
+    const p = await b.pessoa('Ana'); // no Safari a pilha não repete a mensagem
+    const r = await p.evaluate(() => { const e = new TypeError('s.requestFullscreen is not a function'); e.stack = '@telao.html:2173:133'; window.__falhas.add(e); return window.__falhas.relatorio(); });
+    assert(r.includes('TypeError: s.requestFullscreen is not a function\n@telao.html:2173:133'), r);
+    p.erros.length = 0;
   }
 });
