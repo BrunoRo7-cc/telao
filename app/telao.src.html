@@ -591,7 +591,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 #gamesDlg{width:min(1128px,calc(100% - 24px))}
 .gmenu{padding:22px 28px 18px;display:flex;flex-direction:column;gap:20px}
 .gmtopo{display:grid;grid-template-columns:auto minmax(260px,1fr);gap:30px}
-.gmluz{width:min(672px,55vw,calc((100vh - 330px)*1.75));aspect-ratio:7/4;padding:19.2px;border-radius:12px;background:#5a0f24 radial-gradient(circle,#ffe2a0 0 2.6px,#f5b04155 3.4px 5px,transparent 5.6px) center/19.2px 19.2px}
+.gmluz{width:min(672px,55vw,calc((100vh - 350px)*1.75));aspect-ratio:7/4;padding:19.2px;border-radius:12px;background:#5a0f24 radial-gradient(circle,#ffe2a0 0 2.6px,#f5b04155 3.4px 5px,transparent 5.6px) center/19.2px 19.2px}
 .gmcena,.gmf i{display:block;background-size:cover;background-position:center;background-color:#24030c}.gmf i.cp-stopView{background-position:bottom}
 .gmcena{width:100%;height:100%;border-radius:3px}
 .gminfo{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
@@ -599,14 +599,15 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 .gminfo p{margin:0;font-size:17px;text-wrap:pretty}
 .gminfo dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;font-size:15px}.gminfo dt{color:var(--mute)}.gminfo dd{margin:0;font-weight:700}
 .gminfo .main{margin-top:auto;width:100%;min-height:54px;font-size:18px}
-.gmfila{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:12px}
+.gmfila{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:12px}
 .gmf{display:flex;flex-direction:column;gap:7px;padding:0;min-height:0;border-radius:8px;background:none;font-size:13px;font-weight:500;line-height:1.2;color:var(--mute);text-align:center}
 .gmf:hover{filter:none}.gmf i{width:100%;aspect-ratio:16/10;border-radius:8px;opacity:.72;box-shadow:0 0 0 1px var(--line)}
 .gmf.on{color:var(--acc);font-weight:700}.gmf.on i{opacity:1;box-shadow:0 0 0 3px var(--acc)}
 .gmenu .mute{margin:0;font-size:14px}
-.lt-gameView{font:700 1.2em/1 Caveat,cursive}.lt-stopView{font:400 1.25em/1 VT323,monospace;letter-spacing:.06em}.lt-cardView,.lt-pokerView{font:800 .95em/1 Fraunces,Georgia,serif}.lt-pavioView{font:400 .9em/1 "Black Ops One",sans-serif}.lt-tijoloView,.lt-lendaView{font:400 .86em/1 Bungee,Impact,sans-serif}.lt-quizView{font:400 .95em/1 Shrikhand,Georgia,serif}.lt-buracoView{font:900 1.15em/1 "Londrina Solid",Impact,sans-serif}
-html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro]) .lt-cardView{color:#d9ccff}html:not([data-tema=claro]) .lt-pokerView{color:#e9cf8a}html:not([data-tema=claro]) .lt-pavioView{color:#e2b23a}html:not([data-tema=claro]) .lt-tijoloView{color:#ffd23f}html:not([data-tema=claro]) .lt-buracoView{color:#ffc65c}html:not([data-tema=claro]) .lt-lendaView{color:#7fe3d4}
-@media (max-width:940px){.gmenu{padding:16px}.gmtopo{grid-template-columns:minmax(0,1fr);gap:16px}.gmluz{width:min(100%,calc((100vh - 330px)*1.75));min-width:min(100%,280px);margin:0 auto}.gminfo h3{font-size:40px;min-height:0}.gmfila{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
+.lt-gameView{font:700 1.2em/1 Caveat,cursive}.lt-stopView{font:400 1.25em/1 VT323,monospace;letter-spacing:.06em}.lt-cardView,.lt-pokerView{font:800 .95em/1 Fraunces,Georgia,serif}.lt-pavioView{font:400 .9em/1 "Black Ops One",sans-serif}.lt-tijoloView,.lt-lendaView,.lt-metroView{font:400 .86em/1 Bungee,Impact,sans-serif}.lt-metroView{font-size:.68em}.lt-quizView{font:400 .95em/1 Shrikhand,Georgia,serif}.lt-buracoView{font:900 1.15em/1 "Londrina Solid",Impact,sans-serif}
+html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro]) .lt-cardView{color:#d9ccff}html:not([data-tema=claro]) .lt-pokerView{color:#e9cf8a}html:not([data-tema=claro]) .lt-pavioView{color:#e2b23a}html:not([data-tema=claro]) .lt-tijoloView{color:#ffd23f}html:not([data-tema=claro]) .lt-buracoView{color:#ffc65c}html:not([data-tema=claro]) .lt-lendaView{color:#7fe3d4}html:not([data-tema=claro]) .lt-metroView{color:#ffb84d}
+@media (max-width:940px){.gmenu{padding:16px}.gmtopo{grid-template-columns:minmax(0,1fr);gap:16px}.gmluz{width:min(100%,calc((100vh - 350px)*1.75));min-width:min(100%,280px);margin:0 auto}.gminfo h3{font-size:40px;min-height:0}.gmfila{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}}
+@media (max-height:680px){.gminfo{gap:6px}.gminfo h3{min-height:0}}
 /*CAPAS*/
 .sletter{font:800 40px/1 ui-monospace,monospace;color:#1a0d10;background:var(--acc);border-radius:12px;padding:4px 14px}.sletter:empty{display:none}
 .sform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
@@ -799,6 +800,12 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
 .setup-bura .su-go{font:900 30px/1 "Londrina Solid",Impact,sans-serif;background:#d3301f;color:#fff;border-radius:3px;padding:13px 26px 15px;box-shadow:0 6px 0 #1b1410}
 .setup-bura .su-go:hover{background:#b92415}
 .bqfila{display:flex;flex-wrap:wrap;gap:4px 14px}.bqfila canvas{width:58px;height:53px}
+#metroView{background:#5e2a1c;color:#fff3d6;--ink:#fff3d6;--line:#ffffff33;--mute:#f0cfa6;color-scheme:dark}
+#metroView .gtop b{font:400 28px/1 "Bungee",Impact,sans-serif;color:#ffc52e}
+#mtLobby{flex:1;min-height:0;overflow:auto}#mtGame{flex:1;min-height:0;display:flex}#mtLobby.hidden,#mtGame.hidden{display:none}
+#mtQuadro{flex:1;width:100%;height:100%;border:0;border-radius:10px;background:#1a110b}
+.setup-metro{--su-ink:#fff3d6;--su-mute:#f0cfa6;--su-acc:#ffc52e;--su-on-ink:#3a1a10;background:linear-gradient(160deg,#8a3f1d,#5a2438);border-radius:18px}
+.setup-metro .su-title{font:400 52px/1 "Bungee",Impact,sans-serif;color:#ffc52e}
 #lendaView{background:#0d2145;color:#eaf4ff;--ink:#eaf4ff;--line:#ffffff33;--mute:#b9cfe6;color-scheme:dark}
 #lendaView .gtop b{font:400 28px/1 "Bungee","Lilita One",Impact,sans-serif;color:#ffc24a}
 #lnLobby{flex:1;min-height:0;overflow:auto}#lnGame{flex:1;min-height:0;display:flex}#lnLobby.hidden,#lnGame.hidden{display:none}
@@ -1054,6 +1061,11 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
    <div id="lnLobby"></div>
    <div id="lnGame" class="hidden"></div>
   </div>
+  <div id="metroView" class="gview hidden">
+   <div class="gtop"><b>Metro Quadrado</b><span class="sp"></span><button id="mtEnd" class="ghost hidden">Encerrar jogo</button><button class="ghost gback">Voltar às telas</button></div>
+   <div id="mtLobby"></div>
+   <div id="mtGame" class="hidden"></div>
+  </div>
   <div id="quizView" class="gview hidden">
    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="qz-geo" viewBox="0 0 48 48"><circle cx="24" cy="21" r="14" fill="currentColor"/><path d="M14 13c5-1 8 1 7 5s-6 3-8 6M27 8c-1 4 3 5 7 6M27 33c-2-5 1-9 5-8s4-3 5-4" fill="none" stroke="var(--cc,#0b2b31)" stroke-width="3" stroke-linecap="round"/><path d="M36 6a19 19 0 0 1-22 31M24 39v4M16 44h16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol><symbol id="qz-his" viewBox="0 0 48 48"><path d="M11 4h26v5H11zM11 39h26v5H11z" fill="currentColor"/><path d="M14 11h20c0 7-6 10-7 13 1 3 7 6 7 13H14c0-7 6-10 7-13-1-3-7-6-7-13z" fill="currentColor"/><path d="M19 15h10c-1 3-4 4-5 7-1-3-4-4-5-7zM18 35c1-4 5-3 6-6 1 3 5 2 6 6z" fill="var(--cc,#0b2b31)"/></symbol><symbol id="qz-cie" viewBox="0 0 48 48"><path d="M17 4h14v5h-2v10l11 19c2 3 0 6-4 6H12c-4 0-6-3-4-6l11-19V9h-2z" fill="currentColor"/><path d="M17 29h14l5 9H12z" fill="var(--cc,#0b2b31)"/><circle cx="21" cy="34" r="2.4" fill="currentColor"/><circle cx="28" cy="32" r="1.7" fill="currentColor"/></symbol><symbol id="qz-esp" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="currentColor"/><path d="M24 16l8 6-3 9H19l-3-9zM24 5v6M6 22l5-4M42 22l-5-4M13 40l3-6M35 40l-3-6" fill="var(--cc,#0b2b31)" stroke="var(--cc,#0b2b31)" stroke-width="3" stroke-linejoin="round"/></symbol><symbol id="qz-tel" viewBox="0 0 48 48"><path d="M16 4l8 9 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><rect x="4" y="13" width="40" height="27" rx="6" fill="currentColor"/><rect x="9" y="18" width="23" height="17" rx="4" fill="var(--cc,#0b2b31)"/><circle cx="38" cy="22" r="2.6" fill="var(--cc,#0b2b31)"/><circle cx="38" cy="30" r="2.6" fill="var(--cc,#0b2b31)"/><path d="M12 40v4M36 40v4" stroke="currentColor" stroke-width="4"/></symbol><symbol id="qz-pal" viewBox="0 0 48 48"><g transform="rotate(38 24 24)"><path d="M21 1h6v20h-6z" fill="currentColor"/><path d="M24 17c7 0 9 4 7 8 6 3 6 21-7 21s-13-18-7-21c-2-4 0-8 7-8z" fill="currentColor"/><circle cx="24" cy="30" r="4" fill="var(--cc,#0b2b31)"/><path d="M19 39h10" stroke="var(--cc,#0b2b31)" stroke-width="3"/></g></symbol><symbol id="qz-est" viewBox="0 0 48 48"><path d="M24 3l6 14 15 1-11 10 4 15-14-8-14 8 4-15L3 18l15-1z" fill="currentColor"/></symbol></defs></svg>
    <div class="gtop"><b>Tá Sabendo?</b><span class="sp"></span><button id="qzSom" class="ghost" type="button">Som ligado</button><button id="qzEnd" class="ghost hidden">Encerrar jogo</button><button class="ghost gback">Voltar às telas</button></div>
@@ -1191,7 +1203,7 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
     <li><b>Google Fonts:</b> envia as letras usadas no visual.</li>
     <li><b>GitHub:</b> hospeda a página e as versões novas. O app instalado procura atualizações sozinho.</li>
     <li><b>AniList, TVmaze, TMDB e Wikidata:</b> recebem o que você digita na busca de personagens. Se alguém usa uma dessas imagens como foto, o app de cada pessoa da sala baixa a imagem direto do site de origem. Fotos escolhidas em versões antigas podem vir do MyAnimeList.</li>
-    <li><b>Lendalua:</b> quando você entra nesse jogo, ele é baixado do endereço do Telão no GitHub, do jsDelivr e do Google Fonts. Esses serviços recebem o seu endereço de internet, como em qualquer site. O jogo não recebe a voz, a tela nem o chat.</li>
+    <li><b>Lendalua e Metro Quadrado:</b> quando você entra num desses jogos, ele é baixado do endereço do Telão no GitHub, do jsDelivr e do Google Fonts. Esses serviços recebem o seu endereço de internet, como em qualquer site. O jogo não recebe a voz, a tela nem o chat.</li>
      <li><b>Ditado:</b> no Chrome e no Edge, o reconhecimento é do próprio navegador, que pode enviar a sua voz para a empresa dele. No app para Windows, a fala é transformada em texto no seu computador, e o programa que faz isso é baixado do jsDelivr e do Hugging Face no primeiro uso.</li>
     <li><b>Servidor TURN:</b> só se você configurar um. Nesse caso, a conexão pode passar por ele.</li>
    </ul>
@@ -1205,8 +1217,8 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
     <li><a href="https://peerjs.com" target="_blank" rel="noopener noreferrer">PeerJS</a> 1.5.4, com peerjs-js-binarypack, eventemitter3 e sdp: MIT. Com webrtc-adapter: BSD de 3 cláusulas. Com @msgpack/msgpack: ISC.</li>
     <li><a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener noreferrer">transformers.js</a>: <a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener noreferrer">Apache 2.0</a>. Usa ONNX Runtime Web e @huggingface/jinja, os dois MIT. Baixado só quando o ditado precisa.</li>
     <li><a href="https://huggingface.co/onnx-community/whisper-base" target="_blank" rel="noopener noreferrer">Whisper base</a>, da OpenAI, convertido pela onnx-community: Apache 2.0. Baixado só quando o ditado precisa.</li>
-    <li><a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> 0.149.0 (desenho em 3D do Lendalua): MIT. Baixado só quando alguém abre o Lendalua.</li>
-     <li>Fontes Bebas Neue, DM Sans, Fraunces, Inter, VT323, Caveat, Cinzel, Black Ops One, Bungee, Lilita One e Nunito, pelo <a href="https://fonts.google.com" target="_blank" rel="noopener noreferrer">Google Fonts</a>: <a href="https://openfontlicense.org" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.</li>
+    <li><a href="https://threejs.org" target="_blank" rel="noopener noreferrer">three.js</a> 0.149.0 (desenho em 3D do Lendalua e do Metro Quadrado): MIT. Baixado só quando alguém abre um desses jogos.</li>
+     <li>Fontes Bebas Neue, DM Sans, Fraunces, Inter, VT323, Caveat, Cinzel, Black Ops One, Bungee, Lilita One, Nunito, Baloo 2 e Piazzolla, pelo <a href="https://fonts.google.com" target="_blank" rel="noopener noreferrer">Google Fonts</a>: <a href="https://openfontlicense.org" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.</li>
    </ul>
    <p>Os sons prontos do Telão são gerados pelo próprio app, sem gravações de terceiros.</p>
    <details><summary>Texto da licença MIT</summary><pre>PeerJS 1.5.4: Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com
@@ -1320,7 +1332,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
   </div>
 
   <h3>Atalhos de teclado</h3>
-  <p class="mute" style="font-size:13px;margin:4px 0 8px">Clique num atalho e aperte as teclas novas. Eles funcionam com o Telão em foco. Durante o Pavio Curto, a Tijolada, a Buraqueira e o Lendalua, as teclas do jogo têm preferência.</p>
+  <p class="mute" style="font-size:13px;margin:4px 0 8px">Clique num atalho e aperte as teclas novas. Eles funcionam com o Telão em foco. Durante o Pavio Curto, a Tijolada, a Buraqueira, o Lendalua e o Metro Quadrado, as teclas do jogo têm preferência.</p>
   <div id="atl" class="atl"></div>
   <button type="button" id="atlReset" class="linkbtn">Voltar aos atalhos originais</button>
 
@@ -1358,6 +1370,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
   <button class="gmf" data-game="quizView"><i class="cp-quizView"></i><span>Tá Sabendo?</span></button>
   <button class="gmf" data-game="buracoView"><i class="cp-buracoView"></i><span>Buraqueira</span></button>
   <button class="gmf" data-game="lendaView"><i class="cp-lendaView"></i><span>Lendalua</span></button>
+  <button class="gmf" data-game="metroView"><i class="cp-metroView"></i><span>Metro Quadrado</span></button>
  </div>
  <p class="mute">Qualquer pessoa da sala pode abrir e começar. Um jogo de cada vez.</p>
 </div></dialog>
@@ -2358,8 +2371,8 @@ const cleanK=v=>/^[a-z0-9]{8,24}$/.test(v||'')?v:'';
 let gameOut=new Set();
 function setGameOut(ids){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&gameOut.has(me.id)) toast('Você saiu do jogo. Para voltar, clique em "Entrar no jogo".'); window.updateQuitBtns&&updateQuitBtns() }
 function resetGameOut(){ if(!gameOut.size) return; gameOut.clear(); T&&T.toAll({t:'gout',ids:[]}) }
-function activeGameMod(){ const m={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua}; for(const v in m){ if(m[v].hostBusy&&m[v].hostBusy()) return m[v] } return null }
-function anyGameActive(){ return ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView'].some(v=>{ const b=document.querySelector('#'+v+' .gquit'); return b&&b.dataset.active==='1' }) }
+function activeGameMod(){ const m={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua,metroView:Metro}; for(const v in m){ if(m[v].hostBusy&&m[v].hostBusy()) return m[v] } return null }
+function anyGameActive(){ return ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'].some(v=>{ const b=document.querySelector('#'+v+' .gquit'); return b&&b.dataset.active==='1' }) }
 const GAME_CTL={'g-settings':['gameView','set'],'g-start':['gameView','start'],'g-stop':['gameView','end'],
   's-settings':['stopView','set'],'s-start':['stopView','start'],'s-end':['stopView','end'],'s-nav':['stopView','set'],
   'k-settings':['cardView','set'],'k-start':['cardView','start'],'k-next':['cardView','set'],'k-end':['cardView','end'],
@@ -2368,8 +2381,9 @@ const GAME_CTL={'g-settings':['gameView','set'],'g-start':['gameView','start'],'
   'tj-set':['tijoloView','set'],'tj-start':['tijoloView','start'],'tj-next':['tijoloView','set'],'tj-end':['tijoloView','end'],
   'qz-set':['quizView','set'],'qz-start':['quizView','start'],'qz-next':['quizView','set'],'qz-end':['quizView','end'],
   'bq-set':['buracoView','set'],'bq-start':['buracoView','start'],'bq-next':['buracoView','set'],'bq-end':['buracoView','end'],
-  'l-start':['lendaView','start'],'l-end':['lendaView','end']};
-const GAME_NAMES={gameView:'Rabisco',stopView:'Stop',cardView:'Cartada',pokerView:'Poker',pavioView:'Pavio Curto',tijoloView:'Tijolada',quizView:'Tá Sabendo?',buracoView:'Buraqueira',lendaView:'Lendalua'};
+  'l-start':['lendaView','start'],'l-end':['lendaView','end'],
+  'mq-start':['metroView','start'],'mq-end':['metroView','end']};
+const GAME_NAMES={gameView:'Rabisco',stopView:'Stop',cardView:'Cartada',pokerView:'Poker',pavioView:'Pavio Curto',tijoloView:'Tijolada',quizView:'Tá Sabendo?',buracoView:'Buraqueira',lendaView:'Lendalua',metroView:'Metro Quadrado'};
 let gameOpener=null;
 /* telas de configuração dos jogos: peças comuns, cada jogo dá o seu tema pelo CSS (.setup-rab, .setup-stop, .setup-card, .setup-poker, .setup-pavio) */
 const Setup={
@@ -2416,9 +2430,9 @@ function showGameInvite(m){
   const row=document.createElement('div'); row.className='ginvr';
   const yes=document.createElement('button'); yes.type='button'; yes.className='main'; yes.textContent='Participar';
   const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='Negar';
-  const send=msg=>{ if(!T||m.v==='lendaView'&&Lendalua.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
+  const send=msg=>{ if(!T||m.v==='lendaView'&&Lendalua.recado(msg)||m.v==='metroView'&&Metro.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
   const close=()=>{ clearTimeout(tm); box.classList.add('out'); setTimeout(()=>box.remove(),250) };
-  yes.onclick=()=>{ close(); if(m.v==='tijoloView') Tijolo.accept(); if(gameOut.has(me.id)||m.v==='tijoloView'||m.v==='lendaView') send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick(); };
+  yes.onclick=()=>{ close(); if(m.v==='tijoloView') Tijolo.accept(); if(gameOut.has(me.id)||m.v==='tijoloView'||m.v==='lendaView'||m.v==='metroView') send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick(); };
   no.onclick=()=>{ close(); if(!gameOut.has(me.id)) send({t:'gquit',id:me.id}) };
   row.append(yes,no); box.append(t,sub,row); document.body.append(box);
   try{ beep('turn') }catch(e){}
@@ -2446,7 +2460,7 @@ function hostReceive(m, from){
   }
   if(!ctlOk&&typeof m.t==='string'&&GAME_CTL[m.t]){
     // qualquer pessoa da sala pode abrir, configurar e começar um jogo; encerrar fica com quem abriu e com quem comanda a sala
-    const [v,kind]=GAME_CTL[m.t], mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua}, mod=mods[v];
+    const [v,kind]=GAME_CTL[m.t], mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua,metroView:Metro}, mod=mods[v];
     if(!roster.some(p=>p.id===from)&&from!==me.id) return;
     if(kind==='end'&&from!==me.id&&from!==gameOpener) return;
     const busy=activeGameMod();
@@ -2481,6 +2495,7 @@ function hostReceive(m, from){
   if(typeof m.t==='string'&&m.t.startsWith('qz-')){ Quiz.onHost(m, from); return }
   if(typeof m.t==='string'&&m.t.startsWith('bq-')){ Buraco.onHost(m, from); return }
   if(typeof m.t==='string'&&m.t.startsWith('l-')){ Lendalua.onHost(m, from); return }
+  if(typeof m.t==='string'&&m.t.startsWith('mq-')){ Metro.onHost(m, from); return }
 }
 function clientReceive(m){
   if(!m||typeof m.t!=='string') return;
@@ -2502,6 +2517,7 @@ function clientReceive(m){
   else if(m.t.startsWith('qz-')) Quiz.onClient(m);
   else if(m.t.startsWith('bq-')) Buraco.onClient(m);
   else if(m.t.startsWith('l-')) Lendalua.onClient(m);
+  else if(m.t.startsWith('mq-')) Metro.onClient(m);
 }
 function binReceive(buf, from){ Files.chunk(buf); T.relayBin(buf, from) }
 
@@ -2686,8 +2702,9 @@ function roomTransport(code,isHost,opts){
     else if(!hostConn) connectHost();
   });
   peer.on('connection',c=>{
+    if(c.label==='metro'&&!isHost){ Metro.chega(c); return }
     if(c.label==='lendalua'&&!isHost){ Lendalua.chega(c); return } // alguém abriu o jogo sem passar por quem comanda a sala
-    if(!isHost||c.label==='lendalua'){ c.close(); return }
+    if(!isHost||c.label==='lendalua'||c.label==='metro'){ c.close(); return }
     const old=conns.get(c.peer); conns.set(c.peer,c); if(old&&old!==c){ qs.delete(old); try{old.close()}catch{} }
     c.on('open',()=>lastSeen.set(c.peer,Date.now()));
     wire(c);
@@ -2735,7 +2752,7 @@ function roomTransport(code,isHost,opts){
   api.rtHost=m=>RT.send(rts.get(hostConn),JSON.stringify(m));
   api.sendBin=buf=>isHost?api.relayBin(buf,me.id):sendC(hostConn,buf);
   api.relayBin=(buf,except)=>{ const ps=[]; conns.forEach((c,id)=>{ if(id!==except&&info.has(id)) ps.push(sendC(c,buf)) }); return Promise.all(ps) };
-  if(!isHost) api.lado=id=>peer.connect(id,{label:'lendalua',reliable:true}); // ligação direta entre dois convidados
+  if(!isHost) api.lado=(id,label='lendalua')=>peer.connect(id,{label,reliable:true}); // ligação direta entre dois convidados
   api.kick=(id,ban)=>{
     if(!isHost) return; const c=conns.get(id); const i=info.get(id); if(!c||!i) return;
     if(ban&&i.key) banned.add(i.key);
@@ -3423,7 +3440,7 @@ const Game = (()=>{
   return {onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostJoin,isPlayer:id=>!gameOut.has(id),hostBusy:()=>!['lobby','over'].includes(G.phase),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 /* ================= central de jogos ================= */
-const VIEWS=['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView'];
+const VIEWS=['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'];
 /* menu de jogos: texto, quantas pessoas e se dá para jogar sozinho */
 const JOGOS_INFO={
   gameView:['Quem está com o giz escolhe a palavra e desenha no quadro. Quanto antes você acertar, mais pontos ganha.','2 ou mais pessoas','Só com a turma'],
@@ -3434,7 +3451,8 @@ const JOGOS_INFO={
   tijoloView:['Raquete, bola e uma parede de tijolos. São 20 fases, e quanto mais gente na equipe, mais difícil.','1 a 8 pessoas','Dá, fase a fase'],
   quizView:['Gire a roleta e responda à pergunta da categoria. Todos respondem juntos, e vence quem juntar as medalhas primeiro.','1 a 8 pessoas','Dá, contra o computador'],
   buracoView:['Times de tatus se enfrentam por turnos num chão que se desfaz a cada explosão. O último time em pé ganha.','1 a 8 pessoas','Dá, contra o computador'],
-  lendaView:['Lendas do Brasil e do Japão disputam muiraquitãs numa mata alagada, com 13 minijogos em 3D. Só é baixado quando você entra.','1 a 4 pessoas','Dá, contra o computador']};
+  lendaView:['Lendas do Brasil e do Japão disputam muiraquitãs numa mata alagada, com 13 minijogos em 3D. Só é baixado quando você entra.','1 a 4 pessoas','Dá, contra o computador'],
+  metroView:['Compre, construa, leiloe e negocie pontos turísticos do Rio, de São Paulo e de Curitiba num tabuleiro 3D. Só é baixado quando você entra.','1 a 6 pessoas','Dá, contra o computador']};
 let jogoVisto='lendaView'; try{ const v=localStorage.getItem('telao-jogo'); if(Object.hasOwn(JOGOS_INFO,v)) jogoVisto=v }catch{}
 function mostraJogo(v){ jogoVisto=v; const [t,g,s]=JOGOS_INFO[v]; let n='';
   for(const b of $('gmFila').children){ const on=b.dataset.game===v; b.classList.toggle('on',on); if(on) n=b.textContent }
@@ -3444,7 +3462,7 @@ function showView(id){ Falhas.passo('abriu '+id); for(const v of VIEWS) $(v).cla
 function hideViews(){ for(const v of VIEWS) $(v).classList.add('hidden'); $('gameBtn').classList.remove('on') }
 function mk(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } return a }
-const hostBusyOther=name=>{ const b=[]; if(name!=='rabisco'&&Game.hostBusy()) b.push('Rabisco'); if(name!=='stop'&&Stop.hostBusy()) b.push('Stop'); if(name!=='cartada'&&Cards.hostBusy()) b.push('Cartada'); if(name!=='poker'&&typeof Poker!=='undefined'&&Poker.hostBusy()) b.push('Poker'); if(name!=='pavio'&&typeof Pavio!=='undefined'&&Pavio.hostBusy()) b.push('Pavio Curto'); if(name!=='tijolada'&&typeof Tijolo!=='undefined'&&Tijolo.hostBusy()) b.push('Tijolada'); if(name!=='quiz'&&typeof Quiz!=='undefined'&&Quiz.hostBusy()) b.push('Tá Sabendo?'); if(name!=='buraco'&&typeof Buraco!=='undefined'&&Buraco.hostBusy()) b.push('Buraqueira'); if(name!=='lendalua'&&typeof Lendalua!=='undefined'&&Lendalua.hostBusy()) b.push('Lendalua'); return b[0]||'' };
+const hostBusyOther=name=>{ const b=[]; if(name!=='rabisco'&&Game.hostBusy()) b.push('Rabisco'); if(name!=='stop'&&Stop.hostBusy()) b.push('Stop'); if(name!=='cartada'&&Cards.hostBusy()) b.push('Cartada'); if(name!=='poker'&&typeof Poker!=='undefined'&&Poker.hostBusy()) b.push('Poker'); if(name!=='pavio'&&typeof Pavio!=='undefined'&&Pavio.hostBusy()) b.push('Pavio Curto'); if(name!=='tijolada'&&typeof Tijolo!=='undefined'&&Tijolo.hostBusy()) b.push('Tijolada'); if(name!=='quiz'&&typeof Quiz!=='undefined'&&Quiz.hostBusy()) b.push('Tá Sabendo?'); if(name!=='buraco'&&typeof Buraco!=='undefined'&&Buraco.hostBusy()) b.push('Buraqueira'); if(name!=='lendalua'&&typeof Lendalua!=='undefined'&&Lendalua.hostBusy()) b.push('Lendalua'); if(name!=='metro'&&typeof Metro!=='undefined'&&Metro.hostBusy()) b.push('Metro Quadrado'); return b[0]||'' };
 function avFor(id,name,cls){ const a=mk('span','av'+(cls?' '+cls:'')); a.style.background=color(id); setAvPic(a,picOf(roster.find(p=>p.id===id)||{id}),((name||'?')[0]||'?').toUpperCase()); return a }
 function podium(scores,names){
   const top=Object.keys(scores).sort((a,b)=>(scores[b]||0)-(scores[a]||0));
@@ -7944,11 +7962,194 @@ const Lendalua=(()=>{
 })();
 window.__lendalua=Lendalua;
 
+/* ================= Metro Quadrado: tabuleiro 3D de comprar, construir e negociar (prefixo mq-) =================
+   O jogo mora em docs/metro e roda num quadro isolado (sandbox), que só é baixado quando a pessoa entra nele.
+   Uma pessoa do jogo conduz (V.l): roda as regras e manda tudo para os outros. Quem comanda a sala só leva os recados,
+   guarda quem está no jogo (H.g) e escolhe outra pessoa para conduzir quando a atual sai.
+   Qualquer pessoa abre. Se quem comanda a sala está com um Telão que não conhece o jogo, quem abriu monta uma mesa à parte:
+   liga direto com os outros convidados e leva os recados no lugar dele. Se essa pessoa sai, outra da mesa continua.
+   mq-set: quem está no jogo; mq-on: o quadro desta pessoa carregou; mq-m e mq-d: recado. É o mesmo desenho do Lendalua, sem o canal rápido. */
+const Metro=(()=>{
+  const isHost=()=>!!(T&&T.isHost), viewOn=()=>!$('metroView').classList.contains('hidden');
+  const toHost=m=>{ if(!T) return; if(minha()) onHost(m,me.id); else if(naMesa()) dono().q(m); else if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
+  const onde=()=>location.protocol==='file:'?SITE+'metro/index.html?sala=1':'metro/index.html?sala=1', ESPERA=4500; // função: SITE só é definido mais abaixo
+  let H=null, V=null, F=null, pronto=false, serie=0, velho=0, pediu=0;
+
+  /* ---- mesa à parte ---- */
+  let mesa=null, perdeu=null, fila=[]; // mesa: {t,dono,c: id -> ligação, conv: já convidados, vez: tentativas}
+  const naMesa=()=>!!mesa&&mesa.t===T, minha=()=>naMesa()&&mesa.dono===me.id, dono=()=>mesa.c.get(mesa.dono), daSala=id=>roster.some(p=>p.id===id);
+  const paraUm=(id,m)=>{ if(!naMesa()) T.toPeer(id,m); else if(id===me.id) mostra(m); else { const o=mesa.c.get(id); if(o&&o.ok) o.q(m) } };
+  const paraTodos=m=>{ if(!naMesa()) return T.toAll(m); for(const o of mesa.c.values()) if(o.ok) o.q(m); if(m.t==='sys') sys(m.text); else if(m.t==='rk-fim') Placar.onClient(m); else mostra(m) };
+  function liga(c){
+    const o={c,id:c.peer,ok:0,desde:performance.now(),q:makeQ(()=>c.open?c.dataChannel:null,d=>c.send(d))};
+    c.on('data',m=>recebe(o,m)); c.on('close',()=>fechou(o)); c.on('error',()=>{}); return o;
+  }
+  const solta=o=>{ try{ o.c.close() }catch{} };
+  function chega(c){ fila.push(liga(c)) }
+  function recebe(o,m){
+    if(!m||typeof m.t!=='string'||!naMesa()||mesa.c.get(o.id)!==o||!daSala(o.id)) return;
+    if(minha()){
+      if(m.t==='mq-oi'){ o.ok=1; if(!H) return; const k=chave(o.id); if(k&&H.volta.has(k)) hostJoin(o.id); else paraUm(o.id,cena()); if(!mesa.conv.has(o.id)){ mesa.conv.add(o.id); o.q({t:'ginvite'}) } }
+      else if(o.ok&&['mq-on','mq-m','mq-fim','gquit','gjoin'].includes(m.t)) onHost(m,o.id);
+    }
+    else if(m.t==='mq-set'||m.t==='mq-d'){ if(m.t==='mq-set'&&!m.g){ mesa=null; solta(o) } mostra(m) }
+    else if(m.t==='ginvite') showGameInvite({v:'metroView',by:o.id,name:nameOf(o.id)});
+    else if(m.t==='sys') sys(String(m.text||'').slice(0,200));
+    else if(m.t==='rk-fim'&&m.r&&m.r.g==='metro') Placar.onClient(m);
+  }
+  function fechou(o){
+    if(!naMesa()||mesa.c.get(o.id)!==o) return;
+    if(minha()){ mesa.c.delete(o.id); if(o.ok) mesa.vez.delete(o.id); tira(o.id) }
+    else { perdeu={t:T,id:o.id,q:performance.now()}; mesa=null; if(V){ V.t=0; velho=0 } }
+  }
+  function fechaMesa(){ const m=mesa; mesa=null; if(m) setTimeout(()=>m.c.forEach(solta),20000) } // fechar logo cortaria o aviso de fim no meio do caminho
+  function abreMesa(){
+    mesa={t:T,dono:me.id,c:new Map(),conv:new Set(),vez:new Map()}; H={t:T,l:null,kl:'',ate:0,volta:new Set(),g:[nova(me.id)]}; espalha();
+    toast('Quem comanda a sala está com um Telão antigo e só entra no Metro Quadrado depois de atualizar. Os outros recebem o convite.');
+  }
+  /* quem levava os recados saiu: a primeira pessoa da mesa que continua na sala assume */
+  function herdaMesa(){
+    const s=perdeu; if(!s||!V||V.t!==0||s.t!==T||isHost()){ perdeu=null; return }
+    if(performance.now()-s.q<(daSala(s.id)?15000:6500)) return;
+    const x=V.g.find(p=>p.on&&p.id!==s.id&&daSala(p.id)); if(!x||x.id!==me.id) return;
+    perdeu=null; const l=V.g.find(p=>p.id===V.l); serie=Math.max(serie,...V.g.map(p=>p.n));
+    mesa={t:T,dono:me.id,c:new Map(),conv:new Set(V.g.map(p=>p.id)),vez:new Map()};
+    H={t:T,l:null,kl:l?l.k:'',ate:performance.now()+ESPERA,volta:new Set(V.g.map(p=>p.k).filter(k=>k&&k!==PUB_KEY)),g:[nova(me.id)]}; espalha();
+  }
+  function cuidaMesa(){
+    const agora=performance.now();
+    if(mesa&&mesa.t!==T){ mesa.c.forEach(solta); mesa=null }
+    fila=fila.filter(o=>{
+      if(naMesa()||isHost()||V&&V.t===T||agora-o.desde>20000){ solta(o); return false } // já está em outra partida
+      if(!o.c.open||!T||!daSala(o.id)) return true;
+      mesa={t:T,dono:o.id,c:new Map([[o.id,o]])}; perdeu=null; o.q({t:'mq-oi'}); return false;
+    });
+    if(minha()){
+      for(const o of [...mesa.c.values()]) if(!daSala(o.id)||!o.ok&&agora-o.desde>12000){ fechou(o); solta(o) }
+      for(const p of roster){
+        if(p.id===me.id||p.id===PREFIX+T.code||mesa.c.has(p.id)||!T.lado) continue;
+        const v=mesa.vez.get(p.id)||{n:0,q:-1e5}; if(v.n>5||agora-v.q<3000) continue;
+        const c=T.lado(p.id,'metro'); if(c){ mesa.vez.set(p.id,{n:v.n+1,q:agora}); mesa.c.set(p.id,liga(c)) }
+      }
+    } else if(naMesa()&&!daSala(mesa.dono)){ const o=dono(); fechou(o); solta(o) }
+    herdaMesa();
+  }
+
+  /* ---- quem comanda a sala (ou a mesa) ---- */
+  const chave=id=>(roster.find(p=>p.id===id)||{}).k||'', on=id=>H.g.some(p=>p.id===id&&p.on), nova=id=>({id,on:0,n:0,k:chave(id),nome:nameOf(id)||'Alguém'});
+  const cena=()=>({t:'mq-set',l:H?H.l:null,g:H?H.g.map(p=>[p.id,p.on,p.n,p.k,p.nome]):null});
+  /* o comando da sala mudou no meio da partida: quem assumiu remonta a lista, e cada um volta pelo código público */
+  function herda(){
+    if(H&&H.t!==T) H=null;
+    if(H||!V||V.t===T||!isHost()||direct||me.id!==PREFIX+T.code) return;
+    const l=V.g.find(p=>p.id===V.l), eu=V.g.some(p=>p.k===PUB_KEY);
+    H={t:T,l:null,kl:l?l.k:'',ate:performance.now()+ESPERA,volta:new Set(V.g.map(p=>p.k).filter(k=>k&&k!==PUB_KEY)),g:eu?[{id:me.id,on:0,n:0,k:PUB_KEY,nome:me.name}]:[]}; espalha();
+  }
+  function lidera(){
+    const l=H.g.filter(p=>p.on); if(l.some(p=>p.id===H.l)) return;
+    const x=H.kl&&l.find(p=>p.k===H.kl)||(!H.kl||performance.now()>H.ate?l[0]:null); H.l=x?x.id:null; if(x) H.kl='';
+  }
+  function espalha(){ if(H) lidera(); paraTodos(cena()) }
+  function finish(msg){ H=null; if(msg) paraTodos({t:'sys',text:msg}); espalha(); if(minha()) fechaMesa() }
+  function start(by){
+    const busy=hostBusyOther('metro'); if(busy){ T.toPeer(by,{t:'sys',text:'Termine o jogo '+busy+' primeiro.'}); return }
+    if(gameOut.has(by)){ gameOut.delete(by); T.toAll({t:'gout',ids:[...gameOut]}) }
+    H={t:T,l:null,kl:'',ate:0,volta:new Set(),g:[nova(by)]}; espalha();
+  }
+  const hostBusy=()=>isHost()&&!!H&&H.t===T;
+  function onHost(m,from){
+    herda();
+    if(m.t==='mq-start'){ if(from===me.id&&!H) start(String(m.by||me.id)); return }
+    if(m.t==='mq-end'){ if(from===me.id&&H) finish('O Metro Quadrado foi encerrado.'); return }
+    if(!H) return; const p=H.g.find(p=>p.id===from);
+    if(m.t==='gjoin'){ hostJoin(from); return } // só na mesa: na sala, estes dois passam por hostReceive
+    if(!p) return; if(m.t==='gquit'){ paraTodos({t:'sys',text:p.nome+' saiu do Metro Quadrado (continua na sala).'}); tira(from,1); return }
+    if(m.t==='mq-on'){ if(!p.on){ p.on=1; p.n=++serie; espalha() } return }
+    if(!p.on||!H.l) return; const conduz=H.l===from;
+    if(m.t==='mq-m'){ for(const q of H.g) if(q.on&&q.id!==from&&(conduz?m.p==='*'||m.p===q.id:m.p==='lider'&&q.id===H.l)) paraUm(q.id,{t:'mq-d',id:from,m:m.m}); return }
+    if(m.t==='mq-fim'&&conduz&&Array.isArray(m.r)){
+      const r=m.r.slice(0,6).filter(x=>x&&typeof x==='object').map(x=>({id:x.bot?'':String(x.id||''),name:String(x.name||'?').slice(0,24),pos:Math.max(1,Math.min(6,x.pos|0)),bot:!!x.bot})), w=r.filter(x=>x.pos===1).map(x=>x.name);
+      if(!r.length) return; paraTodos({t:'sys',text:'Metro Quadrado: '+w.join(' e ')+(w.length>1?' venceram!':' venceu!')}); Placar.fim('metro',r.map(x=>({id:x.id,name:x.name,pts:r.length-x.pos,bot:x.bot})),undefined,naMesa()&&paraTodos);
+    }
+  }
+  function onJoin(id){ if(!isHost()) return; herda(); const k=chave(id); if(H&&k&&H.volta.has(k)&&!gameOut.has(id)&&!H.g.some(p=>p.id===id)){ H.volta.delete(k); H.g.push(nova(id)); espalha() } else T.toPeer(id,cena()) }
+  function hostJoin(id){ herda(); if(!H) return 'ok'; if(H.g.some(p=>p.id===id)) return ''; H.volta.delete(chave(id)); H.g.push(nova(id)); espalha(); return 'ok' }
+  function onLeave(id){
+    if(!isHost()) return; herda(); const out=gameOut.has(id); if(out||!daSala(id)) tira(id,out);
+  }
+  function tira(id,out){
+    if(!H) return;
+    const p=H.g.find(p=>p.id===id); if(!p) return; H.g=H.g.filter(x=>x!==p); if(!out&&p.k) H.volta.add(p.k);
+    if(!H.g.length&&performance.now()>H.ate) finish(); else espalha();
+  }
+
+  /* ---- todos ---- */
+  const poe=m=>{ if(F&&pronto) F.contentWindow.postMessage({metro:1,...m},'*') };
+  function onClient(m){ // veio de quem comanda a sala
+    if(naMesa()){ if(m.t!=='mq-set'||!Array.isArray(m.g)||!m.g.some(p=>Array.isArray(p)&&p[0]===me.id)) return; if(minha()) H=null; fechaMesa() } // ele passou a conhecer o jogo: a partida volta para a sala
+    mostra(m);
+  }
+  function mostra(m){
+    if(m.t==='mq-d') return poe({k:'de',id:String(m.id),m:m.m});
+    if(m.t!=='mq-set') return;
+    V=Array.isArray(m.g)?{t:T,l:m.l==null?null:String(m.l),g:m.g.slice(0,40).filter(Array.isArray).map(p=>({id:String(p[0]),on:p[1]?1:0,n:p[2]|0,k:cleanK(p[3]),nome:String(p[4]||'Alguém').slice(0,24)}))}:null;
+    velho=0; render(); papel();
+  }
+  const meu=()=>V&&V.g.find(p=>p.id===me.id);
+  function papel(){
+    const eu=meu(); if(!eu||!pronto||V.t!==T) return; if(!eu.on){ toHost({t:'mq-on'}); return }
+    if(V.l) poe({k:'papel',eu:me.id,v:eu.n,lider:V.l,gente:V.g.filter(p=>p.on).map(p=>({id:p.id,name:p.nome,k:p.k}))});
+  }
+  addEventListener('message',e=>{
+    const d=e.data; if(!F||e.source!==F.contentWindow||!d||d.metro!==1) return;
+    if(d.k==='pronto'){ pronto=true; papel(); vista(); return }
+    if(d.k==='solta'){ pttDown=false; return }
+    if(d.k==='tecla'){ if((d.n==='keydown'||d.n==='keyup')&&typeof d.code==='string'&&typeof d.key==='string') dispatchEvent(new KeyboardEvent(d.n,{code:d.code,key:d.key,ctrlKey:!!d.ctrlKey,shiftKey:!!d.shiftKey,altKey:!!d.altKey,cancelable:true})); return }
+    if(!T||!V||V.t!==T) return;
+    if(d.k==='para') toHost({t:'mq-m',p:String(d.p),m:d.m});
+    else if(d.k==='fim') toHost({t:'mq-fim',r:d.r});
+    else if(d.k==='sai') toHost({t:'gquit',id:me.id});
+  });
+
+  /* ---- tela ---- */
+  const vista=()=>{ poe({k:'vista',on:viewOn()}); if(viewOn()&&F) F.focus() };
+  function abre(){
+    F=document.createElement('iframe'); F.id='mtQuadro'; F.title='Metro Quadrado'; F.setAttribute('sandbox','allow-scripts'); F.allow='autoplay'; F.src=onde(); pronto=false; $('mtGame').append(F); if(!viewOn()) showView('metroView');
+    const f=F; setTimeout(()=>{ if(F===f&&!pronto) toast('O Metro Quadrado está demorando para baixar. Se não abrir, confira a internet, saia do jogo e entre de novo.') },60000);
+  }
+  function lobby(){
+    const b=$('mtLobby'); b.textContent=''; const U=Setup.sheet('metro','Metro Quadrado','Compre, construa e negocie pontos turísticos do Rio, de São Paulo e de Curitiba num tabuleiro 3D.');
+    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas jogam. O computador ocupa os lugares que você quiser, e quem passar de 6 assiste.','Cada um escolhe a sua entre 18 peças: bichos, lendas e veículos.','Dá para entrar no meio: você assume o lugar de um computador.','Se alguém sair, o computador joga por essa pessoa até ela voltar.']));
+    U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. São uns 2 MB.','Precisa de placa de vídeo. Se travar, abra Som e ajustes e escolha a qualidade baixa.','Quem demora mais de 2 minutos numa jogada perde a vez de decidir para o computador.']));
+    if(V) U.foot.append(Setup.el('p','su-count','No jogo: '+V.g.map(p=>p.nome).join(', ')),Setup.go('Entrar no jogo',()=>toHost({t:'gjoin'})));
+    else U.foot.append(Setup.el('p','su-count','A sala recebe um convite quando você abrir.'),Setup.go('Abrir o Metro Quadrado',e=>{ const b=e.currentTarget; b.disabled=true; b.textContent='Abrindo…'; toHost({t:'mq-start'}); const p=pediu=performance.now();
+      setTimeout(()=>{ if(p!==pediu||V||!T) return; if(!isHost()&&!anyGameActive()) abreMesa(); else if(!F&&viewOn()) lobby() },5000) }));
+    b.append(U.w);
+  }
+  function render(){
+    if(!T&&!V) H=null;
+    if(!V||V.t===T&&!meu()){ if(F){ F.remove(); F=null; pronto=false } } else if(!F&&V.t===T) abre();
+    $('mtLobby').classList.toggle('hidden',!!F); $('mtGame').classList.toggle('hidden',!F); $('mtEnd').classList.toggle('hidden',!(V&&(naMesa()?minha():canEndGame())));
+    if(!F&&viewOn()) lobby(); window.updateQuitBtns&&updateQuitBtns();
+  }
+  new MutationObserver(vista).observe($('metroView'),{attributes:true,attributeFilter:['class']});
+  $('mtEnd').onclick=()=>toHost({t:'mq-end'});
+  setInterval(()=>{
+    cuidaMesa();
+    if(minha()&&H){ if(!H.l&&H.g.some(p=>p.on)){ lidera(); if(H.l) espalha() } if(!H.g.length&&performance.now()>H.ate) finish() }
+    if(isHost()){ herda(); if(H&&!H.l&&H.g.some(p=>p.on)) { lidera(); if(H.l) espalha() } if(H&&!H.g.length&&performance.now()>H.ate) finish() }
+    // a sala trocou de comando ou caiu: o jogo espera um pouco a lista nova antes de fechar
+    if(V&&V.t!==T){ velho=velho||performance.now(); if(performance.now()-velho>25000){ V=null; velho=0; render() } }
+  },700);
+  return {chega,aparte:naMesa,recado:m=>{ if(!naMesa()) return false; toHost(m); return true },onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!V,isPlayer:id=>V?V.g.some(p=>p.id===id):!gameOut.has(id),_test:{get mesa(){return mesa},get H(){return H},get V(){return V},get F(){return F},get pronto(){return pronto}}};
+})();
+window.__metro=Metro;
+
 /* ================= placar da turma (prefixo rk-) =================
    Quem comanda manda o resultado no fim de cada partida e cada computador guarda o seu histórico.
    Ao entrar numa sala, as partidas em que pelo menos duas pessoas presentes jogaram são trocadas, para quem faltou ver também. */
 const Placar=(()=>{
-  const JOGOS={rabisco:'Rabisco',stop:'Stop',cartada:'Cartada',poker:'Poker',pavio:'Pavio Curto',tijolada:'Tijolada',quiz:'Tá Sabendo?',buraco:'Buraqueira',lendalua:'Lendalua'}, MAX=600;
+  const JOGOS={rabisco:'Rabisco',stop:'Stop',cartada:'Cartada',poker:'Poker',pavio:'Pavio Curto',tijolada:'Tijolada',quiz:'Tá Sabendo?',buraco:'Buraqueira',lendalua:'Lendalua',metro:'Metro Quadrado'}, MAX=600;
   let D={r:[],desde:0}, aba='geral', mes=true, certeza=false;
   const num=(v,a,b)=>{ v=Math.round(+v); return isFinite(v)?Math.max(a,Math.min(b,v)):0 };
   /* só entra no histórico o que tem a cara certa: isto chega pela rede */
@@ -8024,24 +8225,24 @@ window.__placar=Placar;
 /* ---- ligação com a sala ---- */
 {
   const gj=Game.onJoin, gl=Game.onLeave;
-  Game.onJoin=id=>{ gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Placar.onJoin(id) };
-  Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id); Pavio.onLeave(id); Tijolo.onLeave(id); Quiz.onLeave(id); Buraco.onLeave(id); Lendalua.onLeave(id) };
+  Game.onJoin=id=>{ gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Metro.onJoin(id); Placar.onJoin(id) };
+  Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id); Pavio.onLeave(id); Tijolo.onLeave(id); Quiz.onLeave(id); Buraco.onLeave(id); Lendalua.onLeave(id); Metro.onLeave(id) };
   $('gameBtn').onclick=abreJogos;
   // botão "Sair do jogo" em cada jogo
-  for(const v of ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView']){
+  for(const v of ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView']){
     const top=document.querySelector('#'+v+' .gtop'); if(!top) continue;
     const q=mk('button','ghost gquit hidden','Sair do jogo'); q.type='button'; q.title='Sai só do jogo: você continua na sala e assiste até a próxima partida';
-    q.onclick=()=>{ if(!T) return; const msg=q.dataset.mode==='join'?{t:'gjoin'}:{t:'gquit',id:me.id}; if(v==='lendaView'&&Lendalua.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
+    q.onclick=()=>{ if(!T) return; const msg=q.dataset.mode==='join'?{t:'gjoin'}:{t:'gquit',id:me.id}; if(v==='lendaView'&&Lendalua.recado(msg)||v==='metroView'&&Metro.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
     const sp=top.querySelector('.sp'); sp?sp.after(q):top.append(q);
   }
-  window.updateQuitBtns=()=>{ const mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua};
+  window.updateQuitBtns=()=>{ const mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua,metroView:Metro};
     for(const [v,mod] of Object.entries(mods)){ const q=document.querySelector('#'+v+' .gquit'); if(!q) continue; const act=!!(mod.active&&mod.active()); q.dataset.active=act?'1':'0';
       const playing=(mod.aparte&&mod.aparte()||!gameOut.has(me.id))&&(!mod.isPlayer||mod.isPlayer(me.id));
       const mode=playing?'quit':'join'; if(q.dataset.mode!==mode){ q.dataset.mode=mode; q.textContent=mode==='join'?'Entrar no jogo':'Sair do jogo'; q.classList.toggle('main',mode==='join'); q.classList.toggle('ghost',mode!=='join');
         q.title=mode==='join'?'Entra neste jogo; se a partida já começou, você entra do jeito que o jogo permite':'Sai só do jogo: você continua na sala e assiste' }
       q.classList.toggle('hidden',!T||!!(mod.solo&&mod.solo())) } };
   setInterval(updateQuitBtns,700);
-  const abreJogo=v=>{ $('gamesDlg').close(); jogoVisto=v; try{ localStorage.setItem('telao-jogo',v) }catch{} showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else if(v==='tijoloView') Tijolo.render(); else if(v==='quizView') Quiz.render(); else if(v==='buracoView') Buraco.render(); else if(v==='lendaView') Lendalua.render(); else Cards.render() };
+  const abreJogo=v=>{ $('gamesDlg').close(); jogoVisto=v; try{ localStorage.setItem('telao-jogo',v) }catch{} showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else if(v==='tijoloView') Tijolo.render(); else if(v==='quizView') Quiz.render(); else if(v==='buracoView') Buraco.render(); else if(v==='lendaView') Lendalua.render(); else if(v==='metroView') Metro.render(); else Cards.render() };
   $('gmAbre').onclick=()=>abreJogo(jogoVisto);
   // mouse e teclado mostram a cena antes, então clicar já abre; no toque, o primeiro toque mostra e o segundo abre
   document.querySelectorAll('#gamesDlg [data-game]').forEach(b=>{ const v=b.dataset.game; let so=false;
@@ -8229,7 +8430,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.24.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.25.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
@@ -8312,7 +8513,7 @@ Falhas.liga(()=>['Versão: '+APP_VERSION+(window.telaoNative?' (app para Windows
   'Sistema: '+navigator.userAgent, 'Janela: '+innerWidth+'x'+innerHeight+', tema '+(S.tema||'escuro'),
   'Sala: '+(T?(direct?'conexão direta':T.isHost?'comanda':'convidado')+', '+roster.length+' pessoas, '+$('net').textContent:'fora'),
   'Ping: '+([...pings.values()].map(x=>x+' ms').join(', ')||'sem dados'), 'Transmitindo: '+(localStream?'sim':'não')+', telas abertas: '+screens.size,
-  'Jogo: '+(['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView'].filter(v=>!$(v).classList.contains('hidden')).map(v=>GAME_NAMES[v]).join()||'nenhum'),
+  'Jogo: '+(['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'].filter(v=>!$(v).classList.contains('hidden')).map(v=>GAME_NAMES[v]).join()||'nenhum'),
   'Microfone: '+(hasMic?'sim':'não')],
   ()=>[me.name,...roster.map(p=>p.name),$('code').dataset.v,(lastRoom()||{}).c,$('turnUrl').value,$('turnUser').value]);
 if(window.telaoNative&&telaoNative.onFault) telaoNative.onFault(t=>Falhas.add({message:t,stack:t},'programa'));
