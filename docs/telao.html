@@ -4316,7 +4316,7 @@ async function tuneSender(pc,id){
     if(s.track===micTrack){ e.maxBitrate=96000; e.priority='high'; e.networkPriority='high' }
     else if(s.track.kind==='video'){
       const per=Math.min(p.kbps,parte.kbps,livre||1e9), H=Math.min(s.track.getSettings().height||p.h,p.h), W=s.track.getSettings().width||p.w, base=Math.min(H,W);
-      const alvo=p.hint==='detail'?(parte.v==='p'?Math.min(base,720):base):parte.v==='p'?Math.min(base,540):altura(per,p.fps,base);
+      const alvo=p.hint==='detail'?(parte.v==='p'?Math.min(base,720):base):parte.v==='p'?Math.min(base,540):Math.min(altura(per,p.fps,base),pc._teto===q()?720:1e9);
       e.active=parte.v!=='n'; e.maxBitrate=Math.max(parte.v==='p'?300:1500,Math.min(p.kbps,parte.kbps))*1000;
       e.maxFramerate=parte.v==='p'?Math.min(30,p.fps):p.fps;
       e.scaleResolutionDownBy=Math.max(1,(s.track.getSettings().height&&s.track.getSettings().width?Math.min(s.track.getSettings().height,s.track.getSettings().width):base)/alvo);
@@ -4633,6 +4633,8 @@ setInterval(async()=>{
   if(!localStream||!T||!T.saidas){ saindo=''; return } const l=[]; let some=0;
   for(const [id,pc] of T.saidas()){ if(!pc) continue; const v=querem.get(id)||'g'; if(v==='n'){ some++; continue } if(v!=='g') continue;
     try{ let ab=0; (await pc.getStats()).forEach(r=>{ if(r.type==='outbound-rtp'&&r.kind==='video'&&r.frameHeight){ const b=pc._sb||{b:0,t:0}; l.push({h:Math.min(r.frameHeight,r.frameWidth),f:Math.round(r.framesPerSecond||0),m:b.t?(r.bytesSent-b.b)*8/(r.timestamp-b.t)/1000:0,lim:r.qualityLimitationReason}); pc._sb={b:r.bytesSent,t:r.timestamp} } if(r.type==='candidate-pair'&&r.nominated&&r.availableOutgoingBitrate) ab=r.availableOutgoingBitrate/1000 });
+      // o codificador encolheu sozinho para menos de 720p: melhor travar em 720p nítido do que deixar borrar
+      if(q().hint==='motion'&&pc._teto!==q()&&l.length&&l.at(-1).h<700&&Math.min(screens.get(me.id)?.el.videoHeight||0,screens.get(me.id)?.el.videoWidth||0)>=720){ if((pc._baixo=(pc._baixo||0)+1)>=2){ pc._teto=q(); pc._baixo=0; tuneSender(pc,id) } } else pc._baixo=0;
       // a internet real pode ser bem menor que a configurada: a imagem encolhe um degrau em vez de borrar
       if(ab){ pc._ab=pc._ab?pc._ab*.7+ab*.3:ab; const n=pc._ab<q().kbps*.9?Math.round(pc._ab):0, a=pc._livre||0; if(!!n!==!!a||n&&Math.abs(n-a)>a*.25){ pc._livre=n; tuneSender(pc,id) } } }catch{} }
   const p=l.sort((a,b)=>a.h-b.h||a.f-b.f)[0], n=T.saidas().length; saindo=p?p.h+'p a '+p.f+' quadros'+(p.m?' · '+p.m.toFixed(1).replace('.',',')+' Mbps':'')+(l.length>1?' (a menor de '+l.length+')':'')+(p.lim==='bandwidth'?' · limite da internet':p.lim==='cpu'?' · computador no limite':''):n&&some===n?'ninguém está com a tela aberta agora':'';
