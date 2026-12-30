@@ -43,7 +43,7 @@ export function criaTela({ raiz, dados, regras, som }) {
     const w = mq.clientWidth || innerWidth, a = mq.clientHeight || innerHeight;
     const u = Math.min(1.75, Math.max(.84, Math.pow(Math.min(w / 1280, a / 720), .72)));
     document.documentElement.style.fontSize = (16 * u).toFixed(2) + 'px';
-    mq.classList.toggle('aperto', w < 1100 || a < 640);
+    mq.classList.toggle('aperto', w < 1100 || a < 640); mq.classList.toggle('fino', w < 620); mq.classList.toggle('baixo', a < 460);
   };
   mede();
   new ResizeObserver(mede).observe(mq);

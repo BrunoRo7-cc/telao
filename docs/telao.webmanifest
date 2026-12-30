@@ -7,6 +7,7 @@
   "start_url": "telao.html",
   "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#2e0410",
   "theme_color": "#2e0410",
   "icons": [

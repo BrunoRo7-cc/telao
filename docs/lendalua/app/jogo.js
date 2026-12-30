@@ -27,6 +27,14 @@ addEventListener('keydown',e=>{if(e.target.matches?.('select'))return;const bt=e
  if(caixaAtiva){const bs=[...$('#caixa').querySelectorAll('button:not([disabled])')],i=bs.indexOf(document.activeElement);if(TX[e.code]){const d=TX[e.code][0]+TX[e.code][1];bs[(i+d+bs.length)%bs.length]?.focus();return}if(/^Digit[1-9]$/.test(e.code)&&!e.ctrlKey){const n=+e.code[5]-1;$('#caixa').querySelectorAll('button')[n]?.click();return}if((e.code==='Space'||e.code==='Enter')&&i<0){bs[0]?.focus();return}}
  if(bt)return;IN.k.add(e.code);if(e.code==='Space'){IN.a=true;fila.push('Space');pulaAviso?.()}else if(TX[e.code])fila.push(e.code);if(e.code==='Enter')pulaAviso?.()});
 addEventListener('keyup',e=>IN.k.delete(e.code));addEventListener('blur',()=>{IN.k.clear();IN.m=false});
+{ // controles de toque: o direcional aperta as setas e o botão aperta o Espaço
+const pad=$('#pad'),bola=pad.firstChild,SETA=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'];
+const poe=q=>{for(const c of SETA)if(q.includes(c)){if(!IN.k.has(c)){IN.k.add(c);fila.push(c)}}else IN.k.delete(c)};
+const move=e=>{const r=pad.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left)/R-1,y=(e.clientY-r.top)/R-1;const m=Math.hypot(x,y),q=[];if(m>1){x/=m;y/=m}bola.style.transform=`translate(${x*R*.6}px,${y*R*.6}px)`;
+ if(m>.25){const f=.42*Math.min(1,m);if(x<-f)q.push(SETA[0]);if(x>f)q.push(SETA[1]);if(y<-f)q.push(SETA[2]);if(y>f)q.push(SETA[3])}poe(q)};
+let ativo=null;pad.addEventListener('pointerdown',e=>{e.preventDefault();acorda();ativo=e.pointerId;try{pad.setPointerCapture(ativo)}catch{}move(e)});pad.addEventListener('pointermove',e=>{if(e.pointerId===ativo)move(e)});
+for(const n of['pointerup','pointercancel'])pad.addEventListener(n,()=>{ativo=null;bola.style.transform='';poe([])});
+const b=$('#acao');b.addEventListener('pointerdown',e=>{e.preventDefault();acorda();IN.k.add('Space');IN.a=true;fila.push('Space');pulaAviso?.()});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>IN.k.delete('Space'))}
 cv.addEventListener('pointerdown',e=>{acorda();IN.m=true;IN.clic=true;IN.px=e.clientX;IN.py=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch{}pulaAviso?.()});
 cv.addEventListener('pointermove',e=>{IN.dx+=e.movementX||0;IN.dy+=e.movementY||0;IN.px=e.clientX;IN.py=e.clientY});for(const n of['pointerup','pointercancel'])cv.addEventListener(n,()=>IN.m=false);cv.addEventListener('contextmenu',e=>e.preventDefault());
 const ray=new THREE.Raycaster(),v2=new THREE.Vector2(),chao=new THREE.Plane(V(0,1,0),0),v3=V();

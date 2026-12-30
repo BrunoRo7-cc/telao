@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Telão</title>
 <meta name="theme-color" content="#2e0410">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Telão"><meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -797,8 +797,22 @@ html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro
 @media(max-width:820px){.gmain{grid-template-columns:1fr}.gscores{max-height:120px}}
 @media(max-width:820px){
  .lob{grid-template-columns:1fr}.art{display:none}h1{font-size:34px}
- body{overflow:auto;height:auto}#room{height:auto;min-height:100vh;grid-template-columns:1fr;grid-template-rows:auto 56vh auto}
- aside{border-left:0;border-top:1px solid var(--line);min-height:60vh}
+}
+/* janela média: o topo e a barra continuam em uma linha só */
+#chatCel{display:none;position:relative}#chatCel b{position:absolute;top:-4px;right:-4px;background:var(--acc);color:var(--onacc);border-radius:99px;font-size:11px;line-height:18px;min-width:18px;padding:0 4px;box-sizing:border-box}
+@media(max-width:1180px){
+ #fixBtn{font-size:0;width:44px;padding:0;flex:none}#fixBtn::before{content:"☆";font-size:22px;line-height:1}#fixBtn.on::before{content:"★";color:var(--acc)}
+ #bar .filaT{display:none}#streamVolBar{width:56px}header .sessao{display:none}
+}
+#bvToque{display:none}
+@media(pointer:coarse){
+ .bvgame .bvkeys{display:none}.bvgame{position:relative}
+ #bvToque{display:flex;align-items:center;gap:14px;flex:none;padding:4px 10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+ #bvPad{position:relative;width:148px;height:148px;border-radius:50%;background:#1d1408;border:2px solid #57452a;margin-right:auto;touch-action:none}
+ #bvPad i{position:absolute;left:50%;top:50%;width:0;height:0;margin:-9px -12px;border:12px solid transparent;border-top:0;border-bottom:18px solid #c9b48a}
+ #bvPad i:nth-child(1){transform:translateY(-48px)}#bvPad i:nth-child(2){transform:translateX(48px) rotate(90deg)}#bvPad i:nth-child(3){transform:translateY(48px) rotate(180deg)}#bvPad i:nth-child(4){transform:translateX(-48px) rotate(-90deg)}
+ #bvPad[data-d=ArrowUp] i:nth-child(1),#bvPad[data-d=ArrowRight] i:nth-child(2),#bvPad[data-d=ArrowDown] i:nth-child(3),#bvPad[data-d=ArrowLeft] i:nth-child(4){border-bottom-color:#f2c230}
+ #bvToque button{flex:none;border-radius:50%;padding:0;touch-action:none;font-weight:800}#bvItem{width:66px;height:66px;background:#57452a;color:#f6ead2;font-size:15px}#bvBomba{width:92px;height:92px;background:#b3263a;color:#fff;font-size:18px}
 }
 #aboutDlg{width:min(720px,calc(100% - 24px))}#aboutDlg .abtabs{margin:12px 0 6px;flex-wrap:wrap}#aboutDlg .abtabs button{flex:1 1 auto}#aboutDlg p,#aboutDlg li{font-size:14.5px;line-height:1.55}#aboutDlg p{margin:8px 0}#aboutDlg ul{margin:6px 0;padding-left:20px}#aboutDlg li{margin:5px 0}#aboutDlg a,.avcred a{color:var(--acc)}
 #aboutDlg pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:var(--mute);background:var(--field);border-radius:10px;padding:12px;margin:8px 0}#aboutDlg details{margin:8px 0}
@@ -979,6 +993,96 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
 @container qzpod (max-width:150px){.qzmd{gap:2px}.qzmd i{font-size:12px}}
 @media(max-width:560px){.qzmd{flex-wrap:wrap;width:78px}.qzmd i{flex:0 0 23px}.qzpod{flex-basis:98px}#qzLobby{padding:38px 40px}}
 @media(prefers-reduced-motion:reduce){.qzhub em{animation:none}}
+#gPalpite{display:none}@media(pointer:coarse){#gPalpite:not(.hidden){display:flex;flex-wrap:wrap;gap:6px;width:100%;box-sizing:border-box;padding:0 4px}#gPalpite input{flex:1 1 120px;min-width:0}#gFala{flex:1 0 100%;margin:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}}
+/* celular: a sala cabe na janela, em pé ou deitado, e o chat abre por cima */
+@media(max-width:820px),(max-height:520px) and (min-width:560px) and (pointer:coarse){
+ body{height:100dvh}#stage{grid-area:2/1}#room,#room.chatoff{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ header{padding:4px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));padding-top:max(4px,env(safe-area-inset-top));gap:6px;flex-wrap:nowrap}
+ header .brand,header .sessao,#copyCode,#net.ok{display:none}
+ #net{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ #codeWrap{display:flex;align-items:center;gap:4px;flex:none}.code{font-size:20px;letter-spacing:2px;padding:2px 8px}
+ header button{flex:none;padding:8px 14px}header button.icon,#fixBtn{width:42px;height:42px;min-height:0;padding:0}
+ #view{margin:0;border-radius:0}#empty{padding:12px}#empty .big{font-size:19px}#tiles{margin-top:12px;gap:8px}
+ #bar{padding:6px 8px;padding-bottom:max(6px,env(safe-area-inset-bottom));gap:6px;justify-content:space-between}
+ #bar>.sp,#hideBar,#showBar,#streamVolBar{display:none!important}#stage.nobar #bar{display:flex}
+ #fila{flex:1 1 calc(100% - 112px);min-width:0;overflow:auto hidden;scrollbar-width:none;padding:3px 3px 8px;box-sizing:border-box}#filaSeats{flex-wrap:nowrap}.seat{flex:none}
+ #voiceBtns{gap:6px}#bar button.icon{width:46px;height:46px;min-height:0}#bar .vol{padding:0}
+ #chatCel{display:grid;order:1}#rxBtn{order:1}#fila{order:0}#voiceBtns,#share,#stop,#shareOptBtn,#streamVolWrap,#pip,#full{order:2}
+ #share:disabled,#share:disabled~#shareOptBtn{display:none}
+ #stage:not(:has(#screens:not(.hidden))) :is(#streamVolWrap,#pip){display:none}
+ #rxOpts,#shareOpts{inset:auto 8px 112px auto;max-width:calc(100% - 16px)}
+ #room.chatoff aside{display:none}
+ #room:not(.chatoff) aside{position:fixed;inset:0;z-index:30;border:0;min-height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ #people{max-height:26dvh}
+ /* com um jogo aberto, o topo da sala sai para o jogo crescer: "Voltar às telas" traz de volta */
+ #room:has(#gameView:not(.hidden),.gview:not(.hidden)) header{display:none}
+ #gameView,.gview{padding:6px;gap:6px}
+ #gameView .gtop,.gview .gtop{flex-wrap:nowrap;gap:6px;min-height:40px}.gtop>b{font-size:20px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+ .gtop button{min-height:40px;padding:6px 12px;font-size:14px;white-space:nowrap;flex:none}
+ .gtop button{padding:6px 10px;font-size:13px}#buracoView .gtop b,#quizView .gtop b{display:none}#buracoView .gtop .sp,#quizView .gtop .sp{flex:1}
+ .gtimer{font-size:18px;min-width:0;padding:4px 8px}#stopView .gtop :is(.sletter,.gtimer){font-size:30px;line-height:1;padding:2px 10px;min-width:0;height:auto;width:auto}
+ .gscores{font-size:14px!important}.gscores .scav{width:22px;height:22px;font-size:11px}
+ /* Rabisco: a lousa vem primeiro, o palpite logo abaixo dela, e as ferramentas rolam de lado */
+ #gameView .gmain{gap:6px}#gameView .gscores{margin:0;box-shadow:none;font-size:18px!important}#gameView .gboard{justify-content:flex-start;gap:6px;container-type:size}
+ #gameView:not(.su-lobby) .gwrap{flex:none;width:min(100cqw - 8px,(100cqh - 124px)*1.6);max-width:none;margin:4px;box-shadow:0 0 0 4px #6b4a2f}
+ #gameView .ghead{gap:2px 10px;min-height:34px}#gameView .ghead b{font-size:18px;white-space:nowrap}#gameView .ghint{font-size:20px;letter-spacing:.04em}#gameView .gtimer{font-size:20px}
+ #gameView .gover{padding:10px}#gameView .gover h2{font-size:22px}
+ .gtools{flex:1 1 0;min-height:0;overflow:auto;justify-content:flex-start;width:100%;align-items:stretch;padding:6px;box-sizing:border-box}.tgrp{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;flex:none;padding:3px}.tgrp>*{flex:none}
+ /* Cartada e Poker: mesa menor e a mão inteira à vista */
+ .kbody{overflow:auto}.kround{min-height:0;zoom:.8;margin-top:14px}.kbottom{flex-wrap:wrap;gap:4px 10px}.kbottom .khand{order:-1;flex:1 0 100%;min-width:0;padding-top:22px}.kme{flex:1;min-width:0}.kside{max-width:none;flex-direction:row;align-items:center}.kside small{display:none}.kcall{padding:8px 16px;min-height:0}
+ .kturn,.pkturn{zoom:.7}
+ .pkbody{padding:6px;gap:6px}.pktable{min-height:240px;zoom:.78;margin-top:26px}.pkfelt{bottom:14%}.pkme{padding:8px;gap:8px;zoom:.9}.pkmine{zoom:.7}.pkinfo{min-width:0;flex:1}.pkacts{width:100%;margin:0}.pkacts button{padding:8px 12px}.pkslide input{flex:1;width:auto;min-width:80px}
+ /* Pavio Curto: o campo com a altura toda; embaixo só os relógios e os controles */
+ .bvgame{gap:6px}#bvHud{flex:none;gap:0;overflow:visible}.bvsub,#bvPls{display:none}.bvslot{padding:2px 10px;font-size:12px;border:0;background:none}.bvclock{display:flex;gap:8px;align-items:center;padding:2px 10px}.bvclock b{font-size:18px}
+ .bvcard{padding:12px 16px}.bvcard h2{font-size:26px}
+ dialog{max-height:calc(100dvh - 16px);width:calc(100% - 16px)}
+ .dh{padding:8px 14px}.db{padding:4px 14px 14px}.profside .row .ghost{padding:8px 10px;font-size:14px}
+ /* entrada */
+ #lobby{grid-template-columns:minmax(0,1fr);padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));place-items:safe center}
+ #lobby .lob{gap:20px}.marq{padding:12px 16px}#lobby .marq h1{font-size:72px;letter-spacing:6px;padding-top:12px;margin-bottom:-4px}.marqsub{font-size:12px;letter-spacing:3px;margin-bottom:12px}
+ #lobby .card{padding:16px}#lobby .tabs button{padding:8px 10px;font-size:15px}
+ .roomrow{gap:8px}.roomrow #create{flex:1 0 100%}.roomrow .ou{display:none}.roomrow #joinCode{max-width:none;flex:1;min-width:0}
+ /* opções dos jogos: título menor e o botão de começar sempre à vista, em uma linha */
+ .setup{padding:14px 16px;gap:12px}.setup .su-title{font-size:34px}.setup .su-pitch{font-size:14px;line-height:1.35}.setup-rab .su-pitch,.setup-stop .su-pitch{font-size:18px}
+ .setup .su-foot{flex-wrap:nowrap;bottom:-14px;margin:0 -16px -14px;padding:8px 16px!important;gap:10px}.setup .su-count{font-size:13px;line-height:1.25;min-width:0}
+ .setup .su-foot .su-go{font-size:17px;padding:9px 18px;min-height:44px;flex:none;letter-spacing:0}
+ .setup-bura .su-title{font-size:50px}.setup-pavio .su-foot .su-go,.setup-stop .su-foot .su-go{padding-left:44px}.setup-stop .su-foot .su-go{padding-left:20px}
+ .setup-lenda{--su-foot-bg:#125065}.setup-metro{--su-foot-bg:#5f2a35}#qzLobby{padding:30px 32px}
+}
+@media(max-width:430px){header{gap:4px}#codeWrap{gap:2px}.code{font-size:18px;letter-spacing:1px;padding:2px 6px}header button{padding:8px 10px;font-size:15px}header button.icon,#fixBtn{width:38px;height:42px}#codeEye{width:32px!important;border:0;background:none}}
+@media(max-width:345px){#codeEye{display:none}}
+@media(max-width:820px) and (orientation:portrait){
+ .gscores{display:flex;gap:4px;overflow:auto hidden;padding:4px;scrollbar-width:none}.gscores li{flex:1 0 auto;max-width:70vw;padding:2px 8px}.gscores small{display:none}.gview .gmain,.gmain{grid-template-rows:auto minmax(0,1fr)}
+ :is(#stopView,#lendaView,#metroView) .gtop b{display:none}
+ /* com jogo aberto a barra fica em uma linha só */
+ #room:has(#gameView:not(.hidden),.gview:not(.hidden)) :is(#fila,#fxBtn){display:none}
+ #room:has(#gameView:not(.hidden),.gview:not(.hidden)) :is(#streamVolWrap,#pip){display:none}
+}
+@media(max-height:520px) and (min-width:560px) and (pointer:coarse){
+ .bvgame{flex-direction:row;gap:8px;padding-left:146px}#bvHud{width:172px}.bvclocks{flex-direction:column;gap:4px}.bvclock{flex:none}#bvToque{position:absolute;inset:auto 0 0 0;padding:0;pointer-events:none;align-items:end;gap:8px}#bvToque>*{pointer-events:auto}#bvPad{width:140px;height:140px}
+ #gameView .gboard{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);align-items:start;justify-items:center}#gameView .ghead{grid-column:1/-1}#gameView:not(.su-lobby) .gwrap{width:min(100cqw - 172px,(100cqh - 48px)*1.6);justify-self:end}
+ .gtools,#gPalpite{width:156px!important;grid-area:2/2;height:100%}#gPalpite{align-content:start;flex-wrap:wrap}.gtools .tb{padding:6px 10px}.gtools{flex-wrap:nowrap}.tgrp{flex-wrap:wrap;overflow:visible}#gameView.su-lobby .gboard{display:flex}#gameView .gmain{grid-template-columns:120px minmax(0,1fr)}
+ .kround{zoom:.56}.kbottom{flex-wrap:nowrap}.kbottom .khand{order:0;flex:1;zoom:.72}.kme{flex:0 0 auto}.kbottom.mine{padding:2px 10px}
+ .pkbody{flex-direction:row}.pktable{zoom:.62}.pkme{width:236px;box-sizing:border-box;zoom:1;align-content:flex-start;overflow:auto}.pklog{display:none}.pkacts .row:first-child{display:grid;grid-template-columns:1fr 1fr}.pkbody:has(.setup){display:block}.pkres{max-width:240px;overflow:auto}
+
+ /* deitado: a barra vira uma coluna do lado e a altura fica toda para a tela */
+ #stage{flex-direction:row}
+ #bar{width:112px;box-sizing:content-box;padding:6px max(6px,env(safe-area-inset-right)) 6px 6px;display:flex;align-content:flex-start;justify-content:flex-start;overflow:hidden auto;scrollbar-width:none}
+ #stage.nobar #bar{display:flex}#voiceBtns{display:contents}#voiceBtns>*{order:2}#bar button.icon{width:50px;height:46px;border-radius:14px}
+ #fila{flex:0 0 100%;order:3}#stop{width:100%}
+ #view{padding-left:env(safe-area-inset-left)}
+ #empty .mute{font-size:14px}
+ #rxOpts,#shareOpts{inset:auto 130px 8px auto}
+ #room:not(.chatoff) aside{left:auto;width:min(380px,56vw);border-left:1px solid var(--line);grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ #people{max-height:24dvh}
+ .gmain,.gview .gmain{grid-template-columns:150px minmax(0,1fr)}
+ #lobby .lob{width:100%;max-width:980px;display:grid;grid-template-columns:36% minmax(0,1fr);align-items:start}#lobby .lob>:nth-child(n+3){grid-column:1/-1}#lobby .marq{width:auto}#lobby .card{width:auto}.bulbs i:nth-child(n+11){display:none}
+ #lobby .marq h1{font-size:60px}.marqsub{font-size:10px}
+ .gmenu{gap:12px;padding:12px 16px}.gmtopo{grid-template-columns:auto minmax(0,1fr);gap:16px}.gmluz{width:min(300px,40vw);min-width:0;margin:0;align-self:start}.gminfo{gap:4px}.gminfo h3{font-size:28px}.gminfo p{font-size:14px;line-height:1.35}.gminfo dl{font-size:13px;gap:0 12px}.gminfo .main{min-height:42px;font-size:16px}
+ .su-body{grid-template-columns:minmax(0,1.55fr) minmax(200px,1fr)}
+ #stage.cheia #bar,#stage:fullscreen #bar{position:absolute;left:auto;top:0;right:0;bottom:0;background:#000c;transform:translateX(105%);z-index:6}
+ #stage:fullscreen.peek #bar,#stage.peek #bar{transform:none}
+}
 </style>
 </head>
 <body>
@@ -1059,7 +1163,7 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
    <div class="gtop"><span class="sp"></span><button id="gStop" class="ghost hidden">Encerrar jogo</button><button id="gClose" class="ghost gback">Voltar às telas</button></div>
    <div class="gmain">
     <ol id="gScores" class="gscores"></ol>
-    <div class="gboard"><div class="ghead"><b id="gRound"></b><span id="gHint" class="ghint"></span><span id="gTimer" class="gtimer"></span></div><div class="gwrap"><canvas id="gCanvas" width="1600" height="1000"></canvas><div id="gOverlay" class="gover"></div></div><div id="gTools" class="gtools hidden"></div></div>
+    <div class="gboard"><div class="ghead"><b id="gRound"></b><span id="gHint" class="ghint"></span><span id="gTimer" class="gtimer"></span></div><div class="gwrap"><canvas id="gCanvas" width="1600" height="1000"></canvas><div id="gOverlay" class="gover"></div></div><form id="gPalpite" class="hidden"><input maxlength="80" placeholder="Seu palpite" aria-label="Seu palpite" autocomplete="off" autocapitalize="none" enterkeyhint="send"><button class="main" type="submit">Enviar</button><p id="gFala" class="mute" aria-live="polite"></p></form><div id="gTools" class="gtools hidden"></div></div>
    </div>
   </div>
   <div id="stopView" class="gview hidden">
@@ -1080,6 +1184,7 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
     <div id="bvLobby" class="bvlobby"></div>
     <div id="bvGame" class="bvgame hidden">
      <div class="bvstage"><canvas id="bvCv" width="816" height="720" aria-label="Arena do Pavio Curto"></canvas><div id="bvOv"></div></div>
+     <div id="bvToque"><div id="bvPad" role="group" aria-label="Direcional"><i></i><i></i><i></i><i></i></div><button id="bvItem" type="button">Item</button><button id="bvBomba" type="button">Bomba</button></div>
      <div id="bvHud">
       <div class="bvsub" id="bvArena"></div>
       <div class="bvclocks"><div class="bvclock"><span>TEMPO</span><b id="bvTm">0:00</b></div><div class="bvclock siege"><span id="bvSgl">CERCO EM</span><b id="bvSg">2:00</b></div></div>
@@ -1137,6 +1242,7 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
    <label class="chk" style="margin:0;padding:0 4px"><input id="deixaRab" type="checkbox">Deixar os outros apontarem na minha tela</label>
    <span class="vol hidden" id="sysSendWrap" title="Volume do áudio do PC que você envia"><span class="mute" style="font-size:13px">Envio</span><input id="sysSendBar" type="range" min="0" max="150" aria-label="Volume do áudio do PC enviado"></span>
    </div>
+   <button id="chatCel" class="icon ghost" type="button" aria-label="Abrir pessoas e chat" title="Pessoas e chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><b class="hidden"></b></button>
    <button id="rxBtn" class="icon ghost" type="button" popovertarget="rxOpts" title="Reagir" aria-label="Reagir com um emoji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.8 2.4 2.6 4 2.6s3-.8 4-2.6M9 9.5v.1M15 9.5v.1"/></svg></button>
    <div id="rxOpts" popover role="group" aria-label="Reações"></div>
    <span class="vol" id="streamVolWrap" title="Volume da transmissão que você assiste"><button id="streamMute" class="icon ghost" aria-label="Silenciar transmissão"></button><input id="streamVolBar" type="range" min="0" max="100" aria-label="Volume da transmissão"></span>
@@ -1167,7 +1273,7 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
  <div class="db">
   <div class="proftop"><span id="profAv" class="av"></span>
    <div class="profside"><label for="profName">Nome</label><input id="profName" maxlength="24" autocomplete="nickname">
-    <div class="row"><button id="profFile" class="ghost" type="button">Foto do computador</button><button id="profClear" class="ghost" type="button">Tirar foto</button></div>
+    <div class="row"><button id="profFile" class="ghost" type="button">Escolher foto</button><button id="profClear" class="ghost" type="button">Tirar foto</button></div>
     <input type="file" id="profIn" accept="image/*" hidden>
    </div>
   </div>
@@ -4424,6 +4530,9 @@ function chatLine(m){
   if(m.secret){ d.classList.add('secret'); t.textContent+=' · só quem já acertou vê' }
   d.append(b,t,p);$('msgs').append(d);$('msgs').scrollTop=1e9;
 }
+// no celular o chat fica escondido: o Rabisco tem o próprio campo de palpite, que escreve no mesmo chat e mostra as últimas falas
+$('gPalpite').onsubmit=e=>{ e.preventDefault(); const i=$('gPalpite').firstChild, t=i.value.trim(); if(!t) return; const rasc=$('chatIn').value; $('chatIn').value=t; $('chatf').onsubmit(e); $('chatIn').value=rasc; i.value='' };
+new MutationObserver(()=>{ if(!$('gameView').classList.contains('hidden')) $('gFala').textContent=[...$('msgs').children].slice(-3).map(x=>x.classList.contains('m')?(x.querySelector('b')?.textContent||'')+': '+(x.querySelector('p')?.textContent||''):x.textContent).join('\n') }).observe($('msgs'),{childList:true});
 $('chatf').onsubmit=e=>{
   e.preventDefault();const text=$('chatIn').value.trim();if(!text||!T)return;
   const m={t:'chat',from:me.id,name:me.name,text,ts:Date.now()};
@@ -4447,11 +4556,12 @@ function renderFila(){
 }
 {
   let unread=0;
-  const room=$('room'), setChat=off=>{ room.classList.toggle('chatoff',off); store.set('telao-chatoff',off?'1':'0'); if(!off){ unread=0; $('unread').classList.add('hidden'); $('msgs').scrollTop=1e9 } };
+  const room=$('room'), setChat=off=>{ room.classList.toggle('chatoff',off); store.set('telao-chatoff',off?'1':'0'); if(!off){ unread=0; $('unread').classList.add('hidden'); $('chatCel').lastChild.classList.add('hidden'); $('msgs').scrollTop=1e9 } };
   $('chatOpen').onclick=()=>{ setChat(false); $('chatIn').focus() };
+  $('chatCel').onclick=()=>setChat(false); // sem pôr o cursor na mensagem: o teclado do celular taparia a conversa
   $('chatClose').onclick=()=>setChat(true);
   setChat(store.get('telao-chatoff')!=='0');
-  new MutationObserver(ms=>{ if(!room.classList.contains('chatoff')) return; for(const m of ms) for(const n of m.addedNodes) if(n.classList&&!n.classList.contains('sys')) unread++; $('unread').textContent=unread>99?'99+':String(unread); $('unread').classList.toggle('hidden',!unread) }).observe($('msgs'),{childList:true});
+  new MutationObserver(ms=>{ if(!room.classList.contains('chatoff')) return; for(const m of ms) for(const n of m.addedNodes) if(n.classList&&!n.classList.contains('sys')) unread++; $('unread').textContent=unread>99?'99+':String(unread); for(const e of [$('unread'),$('chatCel').lastChild]){ e.textContent=$('unread').textContent; e.classList.toggle('hidden',!unread) } }).observe($('msgs'),{childList:true});
   const st=$('stage');
   st.addEventListener('mousemove',e=>{ if(document.fullscreenElement!==st) return; const r=st.getBoundingClientRect(); st.classList.toggle('peek',e.clientY>r.bottom-90||!!st.querySelector('#bar:hover')) });
   document.addEventListener('fullscreenchange',()=>st.classList.remove('peek'));
@@ -4692,7 +4802,7 @@ const Fixas=(()=>{
   function lista(){ try{ const l=JSON.parse(store.get('telao-fixas')||'[]'); return (Array.isArray(l)?l:[]).filter(f=>f&&/^[A-Z0-9]{6}$/.test(f.c)).slice(0,8).map(f=>({c:f.c,n:nomeOk(f.n)})) }catch{ return [] } }
   const acha=c=>lista().find(f=>f.c===c), guarda=l=>{ store.set('telao-fixas',JSON.stringify(l)); botao() };
   const poe=(c,n)=>guarda([{c,n:nomeOk(n)},...lista().filter(f=>f.c!==c)].slice(0,8)), tira=c=>guarda(lista().filter(f=>f.c!==c));
-  function botao(){ const c=$('code').dataset.v||'', f=acha(c); $('fixBtn').textContent=f?'Sala fixa: '+f.n:'Fixar sala'; $('fixBtn').title=f?'Mudar o nome ou deixar de fixar':'Guardar esta sala na sua entrada'; $('fixBtn').classList.toggle('hidden',!c); $('qrBtn').classList.toggle('hidden',!c) }
+  function botao(){ const c=$('code').dataset.v||'', f=acha(c); $('fixBtn').textContent=f?'Sala fixa: '+f.n:'Fixar sala'; $('fixBtn').title=f?'Mudar o nome ou deixar de fixar':'Guardar esta sala na sua entrada'; $('fixBtn').classList.toggle('hidden',!c); $('fixBtn').classList.toggle('on',!!f); $('fixBtn').setAttribute('aria-label',$('fixBtn').textContent); $('qrBtn').classList.toggle('hidden',!c) }
   $('fixBtn').onclick=()=>{ const f=acha($('code').dataset.v); $('fixNome').value=f?f.n:''; $('fixTira').classList.toggle('hidden',!f); $('fixDlg').showModal(); $('fixNome').focus() };
   $('fixForm').onsubmit=e=>{ e.preventDefault(); poe($('code').dataset.v,$('fixNome').value); $('fixDlg').close(); toast('Sala fixa salva. Ela aparece na entrada do Telão.') };
   $('fixTira').onclick=()=>{ tira($('code').dataset.v); $('fixDlg').close(); toast('Esta sala não está mais fixa') };
@@ -5937,6 +6047,7 @@ const Game = (()=>{
     // ferramentas
     $('gTools').classList.toggle('hidden',!amDrawer()); if(amDrawer()) tools();
     cv.classList.toggle('can',amDrawer());
+    const jaFoi=V.guessed.includes(me.id); $('gPalpite').classList.toggle('hidden',!(V.phase==='draw'&&!amDrawer()&&V.names[me.id])); $('gPalpite').firstChild.placeholder=jaFoi?'Você acertou! Pode conversar':'Seu palpite';
     // camada por cima do quadro
     const ov=$('gOverlay'); ov.textContent=''; ov.classList.remove('hidden'); ov.classList.remove('su-host'); $('gameView').classList.toggle('su-lobby',V.phase==='lobby');
     if(V.phase==='lobby'){
@@ -5945,7 +6056,7 @@ const Game = (()=>{
       U.opts.append(Setup.chips('Do que vamos desenhar',CATS,V.settings.cats,(c,on)=>{ const cats=on?V.settings.cats.filter(x=>x!==c):[...V.settings.cats,c]; if(cats.length) toHost({t:'g-settings',...V.settings,cats}) },V.settings.cats.length+' de '+CATS.length));
       U.opts.append(Setup.seg('Rodadas',[1,2,3,4,5,6].map(x=>[x,String(x)]),V.settings.rounds,v=>toHost({t:'g-settings',...V.settings,rounds:+v})));
       U.opts.append(Setup.seg('Tempo para desenhar',[40,60,80,100,120,150].map(x=>[x,x+'s']),V.settings.time,v=>toHost({t:'g-settings',...V.settings,time:+v})));
-      U.side.append(Setup.rules('Como funciona',['Na sua vez, escolha uma de três palavras e desenhe.','Os outros escrevem os palpites no chat. O palpite certo fica escondido para quem ainda não acertou.','Quanto mais rápido acertar, mais pontos. Quem desenha ganha pontos a cada acerto.','Não vale escrever a palavra no desenho.']));
+      U.side.append(Setup.rules('Como funciona',['Na sua vez, escolha uma de três palavras e desenhe.','Os outros escrevem os palpites no chat, ou embaixo da lousa no celular. O palpite certo fica escondido para quem ainda não acertou.','Quanto mais rápido acertar, mais pontos. Quem desenha ganha pontos a cada acerto.','Não vale escrever a palavra no desenho.']));
       U.foot.append(Setup.players(2),Setup.go('Começar jogo',()=>toHost({t:'g-start'})));
       ov.append(U.w);
     } else if(V.phase==='choose'){
@@ -7773,6 +7884,16 @@ function draw(tm) {
   });
   addEventListener('keyup', e => { if (!KMAP[e.code]) return; keys.order = keys.order.filter(k => k !== e.code); if (running && String(keyDir()) !== sentDir) sendIn(); });
   addEventListener('blur', () => { keys.order = []; if (running && sentDir !== 'null') sendIn(); });
+  { // no toque: um direcional que segue o dedo, a bomba e o item
+    const pad = $('bvPad'), solta = () => { keys.order = []; pad.dataset.d = ''; if (running && String(keyDir()) !== sentDir) sendIn(); };
+    const anda = e => { const r = pad.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; if (Math.hypot(x, y) < r.width * .1) return;
+      const k = Math.abs(x) > Math.abs(y) ? (x < 0 ? 'ArrowLeft' : 'ArrowRight') : (y < 0 ? 'ArrowUp' : 'ArrowDown'); if (keys.order[0] === k && keys.order.length === 1) return; keys.order = [k]; pad.dataset.d = k; if (running && String(keyDir()) !== sentDir) sendIn(); };
+    pad.addEventListener('pointerdown', e => { e.preventDefault(); audio(); try { pad.setPointerCapture(e.pointerId); } catch {} anda(e); });
+    pad.addEventListener('pointermove', e => { if (keys.order.length || e.buttons) anda(e); });
+    for (const x of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(x, solta);
+    $('bvBomba').addEventListener('pointerdown', e => { e.preventDefault(); audio(); if (running) sendIn({ f: 1 }); });
+    $('bvItem').addEventListener('pointerdown', e => { e.preventDefault(); if (running) sendIn({ e: 1 }); });
+  }
   muted = !!store.get('pavio-mudo');
 
   /* ---- tela ---- */
@@ -8271,7 +8392,7 @@ function View(root,h){
     for(const p of parts){ p.t-=dt; if(p.ring){ x.globalAlpha=Math.max(0,p.t/p.m); x.strokeStyle='#ffd27a'; x.lineWidth=6; x.beginPath(); x.arc(p.x,p.y,16+(1-p.t/p.m)*52,0,7); x.stroke() } else if(p.zap){ x.globalAlpha=Math.max(0,p.t/p.m); x.strokeStyle='#d8f3ff'; x.lineWidth=4; x.beginPath(); x.moveTo(p.x,0); p.z.forEach((d,i)=>x.lineTo(p.x+d,(i+1)*p.y/8)); x.lineTo(p.x,p.y); x.stroke() } else { p.vy+=620*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; x.globalAlpha=clamp(p.t*3,0,1); x.fillStyle=p.c; x.fillRect(p.x-p.s/2,p.y-p.s/2,p.s,p.s*.7) } } x.globalAlpha=1; parts=parts.filter(p=>p.t>0);
     if(S.fallT>0&&S.fallT<=4&&S.phase==='play'){ x.textAlign='center'; x.font='800 15px "DM Sans",system-ui,sans-serif'; x.fillStyle='#ffb37a'; x.fillText('A parede desce em '+Math.ceil(S.fallT),W/2,28) }
     x.textAlign='center'; for(const f of flo){ f.t-=dt; f.y-=26*dt; x.globalAlpha=clamp(f.t*2,0,1); x.font=(f.big?'400 26px Bungee,"Arial Black"':'800 17px "DM Sans",system-ui')+',sans-serif'; const w=x.measureText(f.s).width/2+6, X0=clamp(f.x,w,W-w); x.lineWidth=4; x.strokeStyle='rgba(0,0,0,.75)'; x.strokeText(f.s,X0,f.y); x.fillStyle=f.c; x.fillText(f.s,X0,f.y) } x.globalAlpha=1; flo=flo.filter(f=>f.t>0);
-    if(m&&S.phase==='play'&&S.balls.some(b=>b.st===m.id)){ x.font='700 17px "DM Sans",system-ui,sans-serif'; x.fillStyle='#fff'; x.fillText('Clique ou aperte Espaço para lançar',W/2,H*.76) }
+    if(m&&S.phase==='play'&&S.balls.some(b=>b.st===m.id)){ x.font='700 17px "DM Sans",system-ui,sans-serif'; x.fillStyle='#fff'; x.fillText(matchMedia('(pointer:coarse)').matches?'Toque para lançar':'Clique ou aperte Espaço para lançar',W/2,H*.76) }
     x.restore();
   }
   const el=(t,c,s)=>{ const e=document.createElement(t); if(c) e.className=c; if(s!=null) e.textContent=s; return e };
@@ -11148,7 +11269,7 @@ if(hm){$('joinCode').value=hm[1].toUpperCase();$('nick').focus()}
     else addEventListener('beforeinstallprompt',e=>{ if(!/Android/i.test(navigator.userAgent)) return; e.preventDefault(); pedido=e; b.classList.remove('hidden'); b.onclick=async()=>{ if(!pedido) return; const p=pedido; pedido=null; p.prompt(); await p.userChoice.catch(()=>{}); b.classList.add('hidden') } });
   }
 }
-if(!navigator.mediaDevices?.getDisplayMedia){$('share').disabled=true;$('share').title='Este navegador só assiste. Para compartilhar use Chrome, Edge ou Firefox no computador.'}
+if(!navigator.mediaDevices?.getDisplayMedia||/Android|iPhone|iPad|iPod/.test(navigator.userAgent)){ $('empty').querySelector('.mute').textContent='Vocês já podem conversar por voz. Quando alguém compartilhar a tela pelo computador, ela aparece aqui.';$('share').disabled=true;$('share').title='Este navegador só assiste. Para compartilhar use Chrome, Edge ou Firefox no computador.'}
 window.__telao={RT,telas:screens,get aponta(){return Aponta},get fixas(){return Fixas},get pttDown(){return pttDown},linkSala,get roster(){return roster},get S(){return S},get sysGain(){return sysGain},get T(){return T},get direct(){return direct},get voices(){return voices},get micTrack(){return micTrack},me};
 }
 </script>
