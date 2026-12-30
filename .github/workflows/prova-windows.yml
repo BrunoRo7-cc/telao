@@ -1,0 +1,14 @@
+name: Prova no Windows
+on: { push: { paths: ['prova/**', '.github/workflows/prova-windows.yml'] } }
+permissions: { contents: read }
+jobs:
+  prova:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" .
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd testes && npm ci --no-audit --no-fund && cd ../app && cp ../docs/telao.html . && npm i --no-audit --no-fund --no-save electron@45.8.2 && node node_modules/electron/install.js && g++ -O2 -static -o native/telao-audio.exe native/telao-audio.cpp -lole32 -lmmdevapi -luuid
+      - run: node prova/windows.js
