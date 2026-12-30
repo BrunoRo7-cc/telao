@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('telaoNative', {
   checkUpdate: () => ipcRenderer.invoke('telao:update-check'),
   installUpdate: () => ipcRenderer.invoke('telao:update-install'),
   ajustes: a => ipcRenderer.invoke('telao:ajustes', a),
+  chama: x => ipcRenderer.send('telao:chama', x),
   avisa: x => ipcRenderer.send('telao:avisa', x),
   naSala: v => ipcRenderer.send('telao:na-sala', !!v),
   pronto: () => ipcRenderer.send('telao:pronto'),

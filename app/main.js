@@ -50,6 +50,13 @@ ipcMain.on('telao:avisa', (e, x) => {
   const n = new Notification({ title: String(x.n || 'Sala da turma').slice(0, 24), body: String(x.t || 'Tem gente na sala agora').slice(0, 120) });
   n.on('click', () => { mostra(); entregaConvite({ c: x.c, n: String(x.n || '').slice(0, 24) }); }); n.show();
 });
+// alguém chamou para um jogo e a pessoa está em outro programa: pisca na barra de tarefas e mostra um aviso
+let aviso = null;
+ipcMain.on('telao:chama', (e, x) => {
+  if (!win || e.sender !== win.webContents || win.isFocused() || !x) return;
+  win.flashFrame(true); win.once('focus', () => { if (win) win.flashFrame(false); if (aviso) { aviso.close(); aviso = null; } });
+  if (aviso) aviso.close(); aviso = new Notification({ title: String(x.t || 'Chamaram você para um jogo').slice(0, 60), body: 'Você está na sala. Quer jogar?', silent: true }); aviso.on('click', mostra); aviso.show();
+});
 ipcMain.handle('telao:ajustes', (e, a) => {
   if (!win || e.sender !== win.webContents) return {};
   if (a && typeof a === 'object') {
