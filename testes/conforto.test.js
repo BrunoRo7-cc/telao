@@ -87,11 +87,22 @@ roda('conforto', {
     // só a transmissão, e a transmissão que acaba no meio
     await a.evaluate(() => { navigator.mediaDevices.getDisplayMedia = async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); setInterval(() => { x.fillStyle = '#28' + (Date.now() % 90 + 10); x.fillRect(0, 0, 640, 360); }, 50); return c.captureStream(20); }; });
     await a.click('#share'); await p.waitForSelector('#mainBox .scr', { timeout: 15000 });
-    await p.tap('#mainBox .scrfs'); await ate(() => cobre('.scr'), 3000, 'transmissão na janela toda'); assert.equal((await p.textContent('.scrfs span')).trim(), 'Sair da tela cheia');
+    
+    // com uma transmissão só, o botão da barra leva à tela cheia; a saída fica escrita e ao alcance, em pé e deitado
+    assert(!await p.isVisible('#mainBox .scrfs:not(.scrap)'), 'dois botões de tela cheia');
+    for (const [width, height] of [[430, 775], [320, 568], [844, 342], [667, 325]]) {
+      await p.setViewportSize({ width, height }); await p.tap('#full'); await ate(() => cobre('#stage'), 3000, 'palco ' + width);
+      const s = await p.evaluate(() => { const f = document.getElementById('full'), r = f.getBoundingClientRect(), v = document.querySelector('#mainBox video').getBoundingClientRect(); return { nome: getComputedStyle(f, '::after').content, w: r.width, h: r.height, dentro: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, naFrente: f.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)), tapa: r.left < v.right && r.top < v.bottom }; });
+      assert(/Sair da tela cheia/.test(s.nome) && s.w >= 70 && s.h >= 48 && s.dentro && s.naFrente && !s.tapa, width + ': ' + JSON.stringify(s));
+      await p.tap('#full'); assert(!await cobre('#stage'), 'não saiu ' + width);
+    }
+    await p.setViewportSize({ width: 430, height: 775 });
+    const solo = () => p.dispatchEvent('#mainBox .scr', 'dblclick');
+    await solo(); await ate(() => cobre('.scr'), 3000, 'transmissão na janela toda'); assert.equal((await p.textContent('.scrfs span')).trim(), 'Sair da tela cheia');
     if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO + '-tela.png' });
     await p.tap('#mainBox .scrfs'); assert(!await cobre('.scr'), 'a transmissão não saiu da tela cheia');
-    await p.tap('#pip'); await ate(() => p.evaluate(() => document.getElementById('toast').textContent.includes('janela flutuante')), 3000, 'aviso da janela flutuante');
-    await p.tap('#mainBox .scrfs'); await a.click('#stop'); await ate(() => p.evaluate(() => !document.querySelector('.scr')), 10000, 'fim da transmissão');
+    await p.tap('#maisBtn'); await p.tap('#maisDlg #pip'); assert(!await p.evaluate(() => document.getElementById('maisDlg').open), 'a folha ficou aberta'); await ate(() => p.evaluate(() => document.getElementById('toast').textContent.includes('janela flutuante')), 3000, 'aviso da janela flutuante');
+    await solo(); await a.click('#stop'); await ate(() => p.evaluate(() => !document.querySelector('.scr')), 10000, 'fim da transmissão');
     await p.tap('#full'); await ate(() => cobre('#stage'), 3000, 'palco depois da transmissão'); await p.tap('#full'); assert(!await cobre('#stage'));
   },
   'computador: tela cheia de verdade continua entrando e saindo': async b => {

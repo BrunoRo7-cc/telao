@@ -66,7 +66,22 @@ roda('novidades', {
     const mede = () => p.evaluate(() => { const v = document.querySelector('#view').getBoundingClientRect(), fora = [...document.querySelectorAll('#room button')].filter(e => { const r = e.getBoundingClientRect(); return r.width && e.checkVisibility() && (r.left < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1); }).map(e => e.id || e.textContent); return { alto: v.height / innerHeight, largo: v.width / innerWidth, rola: document.documentElement.scrollHeight - innerHeight, fora }; });
     const gira = async (width, height) => { await p.setViewportSize({ width, height }); await espera(200); };
     for (const [w, h] of [[390, 664], [360, 560], [844, 342], [667, 325]]) { await gira(w, h); const m = await mede(); assert(m.alto > (w > h ? .8 : .6) && m.largo > (w > h ? .75 : .99), w + ': ' + JSON.stringify(m)); assert(m.rola <= 0 && !m.fora.length, w + ': ' + JSON.stringify(m)); assert.equal(await p.isVisible('#share'), false, 'o celular não transmite'); }
+    // a barra tem seis botões do mesmo tamanho; o resto mora em Mais e volta para a barra quando a janela cresce
+    for (const [w, h] of [[430, 775], [320, 568], [844, 342]]) {
+      await gira(w, h); const bt = await p.evaluate(() => [...document.querySelectorAll('#bar button.icon')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(); return { id: e.id, w: r.width, h: r.height, sobra: e.scrollWidth - e.clientWidth }; }));
+      assert.deepEqual(bt.map(x => x.id).sort(), ['chatCel', 'deafBtn', 'full', 'maisBtn', 'micBtn', 'rxBtn']); assert(bt.every(x => x.w >= 44 && x.h >= 44 && x.sobra <= 0), w + ': ' + JSON.stringify(bt));
+      await p.tap('#maisBtn'); for (const id of ['fxBtn', 'fixBtn', 'codeEye', 'setBtn']) assert(await p.isVisible('#maisDlg #' + id), w + ': falta ' + id); await foto(p, 'mais-' + w); await p.tap('#maisDlg #setBtn'); assert(await p.evaluate(() => document.getElementById('setDlg').open && !document.getElementById('maisDlg').open), w + ': configurações'); await p.evaluate(() => document.getElementById('setDlg').close());
+    }
+    await gira(1280, 800); assert(await p.isVisible('#bar #setBtn') && await p.isVisible('header #fixBtn') && !await p.isVisible('#maisBtn'), 'os botões não voltaram'); await gira(844, 342);
     await p.tap('#chatCel'); await p.fill('#chatIn', 'oi'); await gira(390, 664); assert.equal(await p.inputValue('#chatIn'), 'oi', 'girar apagou a mensagem'); await p.tap('#sendBtn'); await ate(() => pc.evaluate(() => /oi/.test(document.getElementById('msgs').textContent)), 5000, 'mensagem'); await p.tap('#chatClose');
+    // todo jogo abre pelo menu com a tela de opções à vista: em pé, a do Rabisco ficava com altura zero
+    for (const [w, h] of [[430, 775], [390, 664], [844, 342]]) { await gira(w, h);
+      for (const v of ['gameView', 'stopView', 'cardView', 'pokerView', 'pavioView', 'tijoloView', 'quizView', 'buracoView']) {
+        if (await p.isVisible('.gback:visible')) await p.tap('.gback:visible'); await p.tap('#gameBtn'); if (!await p.evaluate(v => document.querySelector('#gamesDlg [data-game=' + v + ']').getAttribute('aria-pressed') === 'true', v)) await p.tap('#gamesDlg [data-game=' + v + ']'); if (await p.evaluate(() => document.getElementById('gamesDlg').open)) await p.tap('#gmAbre');
+        const go = p.locator('#' + v + ' .su-go').first(); if (v !== 'quizView' && v !== 'buracoView') await go.tap({ trial: true, timeout: 3000 }).catch(() => { throw new Error(v + ' não abriu em ' + w); });
+        assert(await p.evaluate(v => { const e = document.querySelector('#' + v), a = [...e.querySelectorAll('.gwrap,.gpanel,.pkbody,.bvbody,#tjLobby,#qzLobby,#bqLobby')][0].getBoundingClientRect(); return a.height > 150 && a.right <= innerWidth + 1; }, v), v + ' sem altura em ' + w); if (v === 'gameView') await foto(p, 'rabisco-' + w);
+      } }
+    await gira(390, 664);
     // Rabisco: a lousa e o palpite aparecem juntos, sem abrir o chat
     await p.evaluate(() => document.querySelector('#gamesDlg [data-game=gameView]').onclick()); await pc.evaluate(() => document.querySelector('#gamesDlg [data-game=gameView]').onclick()); await manda(pc, { t: 'g-start' });
     await ate(async () => { for (const x of [pc, p]) await x.evaluate(() => { const e = document.querySelector('#gOverlay .row button'); if (e && !document.getElementById('gOverlay').classList.contains('hidden')) e.click(); }); return p.evaluate(() => document.getElementById('gOverlay').classList.contains('hidden')); }, 20000, 'desenhar');
