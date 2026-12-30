@@ -388,6 +388,8 @@ button.stop{background:#b3263a}
 #jogoTira.hidden{display:none}#jogoTira b{overflow:hidden;text-overflow:ellipsis}#jogoTira button{min-height:36px;padding:4px 14px;border-radius:99px;flex:none}#jogoTira button.ghost{padding:4px 11px}
 .mesa{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;width:100%;justify-content:flex-end}.mesa .su-count{margin:0 auto 0 0}
 .mesal{display:flex;flex-wrap:wrap;gap:8px;width:100%}.mesap{display:flex;align-items:center;gap:6px;background:#0003;border-radius:99px;padding:3px 12px 3px 3px;font-weight:700}.mesab{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.mesac{font-size:1.3em}
+@media(max-width:700px){ #jogoTira{top:auto;bottom:190px}.ginv[popover]{inset:auto auto 190px 50%;width:calc(100vw - 24px)}.ginvr button{flex:1;min-height:48px}.mesa{gap:6px 10px}.mesab{width:100%}.mesab button:not(.su-go){font-size:14px;padding:6px 12px;min-height:44px} }
+@media(max-height:480px){ #jogoTira{top:8px;bottom:auto}.ginv[popover]{inset:8px auto auto 50%} }
 .ginv.out{opacity:0;transform:translate(-50%,-14px);transition:.25s}
 .ginvt{font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.ginvav{width:34px;height:34px;font-size:15px;margin-right:4px}.ginvt b{color:var(--acc)}.ginvs{color:var(--mute);font-size:13px;margin:4px 0 10px}
 .ginvr{display:flex;gap:8px;justify-content:center}
@@ -5466,7 +5468,7 @@ const cleanK=v=>/^[a-z0-9]{8,24}$/.test(v||'')?v:'';
 /* quem saiu do jogo em andamento (continua na sala, só assiste até a próxima partida) */
 let gameOut=new Set();
 const TOQUE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
-function setGameOut(ids){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&gameOut.has(me.id)) toast('Você saiu do jogo. Para voltar, clique em "Entrar no jogo".'); window.updateQuitBtns&&updateQuitBtns() }
+function setGameOut(ids,quieto){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&!quieto&&gameOut.has(me.id)) toast('Você saiu do jogo. Para voltar, clique em "Entrar no jogo".'); window.updateQuitBtns&&updateQuitBtns() }
 function resetGameOut(){ if(!gameOut.size) return; gameOut.clear(); T&&T.toAll({t:'gout',ids:[]}) }
 /* ---- a partida sobrevive às pessoas ----
    Cada conexão nova tem outro id; a chave pública da pessoa (k) diz quem é quem. Quem cai e volta recebe de volta os pontos, as cartas e as fichas.
@@ -5651,7 +5653,7 @@ const Mesa=(()=>{
     if(!M) return; const v=M.v, mod=mods()[v], [min,max]=mod.mesa(), ids=M.ids.filter(id=>id===me.id||roster.some(p=>p.id===id));
     if(ids.length<min){ if(from) diz(from,'Para '+GAME_NAMES[v]+' faltam '+(min-ids.length===1?'mais uma pessoa':'mais '+(min-ids.length)+' pessoas')+'.'); M.ini=0; manda(); return }
     acabaVelho(); if(activeGameMod()){ fecha('Já tem um jogo rolando. A mesa fechou.'); return }
-    const dentro=ids.slice(0,max), by=dentro.includes(M.by)?M.by:dentro[0]; gameOut=new Set(roster.map(p=>p.id).filter(id=>!dentro.includes(id))); T.toAll({t:'gout',ids:[...gameOut]}); M=null;
+    const dentro=ids.slice(0,max), by=dentro.includes(M.by)?M.by:dentro[0]; gameOut=new Set(roster.map(p=>p.id).filter(id=>!dentro.includes(id))); T.toAll({t:'gout',ids:[...gameOut],q:1}); M=null;
     hostReceive({t:INI[v],by,ja:1,__ok:1},me.id); if(!mod.hostBusy()){ T.toAll({t:'mesa',n:++n,m:null}); return }
     if(v==='tijoloView') for(const id of dentro) if(id!==by) Tijolo.hostJoin(id);
     gameOpener=by; Presenca.convite('',by); Placar.comeca(v); Partida.limpa(); partida={v,ks:new Set(roster.map(p=>chave(p.id)))}; ult={v,ks:new Set(dentro.map(chave)),h:Date.now()}; T.toAll({t:'mesa',n:++n,m:null,jogo:v,by,ids:dentro});
@@ -5671,7 +5673,7 @@ const Mesa=(()=>{
   function velho(m,from){ if(!M||from===me.id||novo(from)||!/^(gvou|gjoin|gquit)$/.test(m.t)||m.t==='gquit'&&m.id&&m.id!==from) return false; if(m.t!=='gvou'||Date.now()-M.h<60000) senta(from,m.t!=='gquit'); return true }
   function onJoin(id){
     if(M){ const k=chave(id); if(M.volta.delete(k)) senta(id,true); chamaVelho(id); confere(); return }
-    if(partida&&activeGameMod()){ if(!partida.ks.has(chave(id))&&!gameOut.has(id)&&id!==me.id){ gameOut.add(id); T.toAll({t:'gout',ids:[...gameOut]}) } } else partida=null; // chegou no meio: assiste, e entra pelo botão
+    if(partida&&activeGameMod()){ if(!partida.ks.has(chave(id))&&!gameOut.has(id)&&id!==me.id){ gameOut.add(id); T.toAll({t:'gout',ids:[...gameOut],q:1}) } } else partida=null; // chegou no meio: assiste, e entra pelo botão
     T.toPeer(id,{t:'mesa',n:++n,m:null});
   }
   function onLeave(id){ if(!M||roster.some(p=>p.id===id)) return; M.vendo.delete(id); if(M.ids.includes(id)){ M.volta.add(chave(id)); M.ids=M.ids.filter(x=>x!==id); if(M.by===id) M.by=M.ids[0]||''; if(!M.ids.length){ fecha(GAME_NAMES[M.v]+': a mesa fechou, porque não ficou ninguém.'); return } } confere() }
@@ -5848,7 +5850,7 @@ function clientReceive(m){
   if(m.t==='mesa-toc'){ Mesa.toc(); return }
   if(m.t==='ginvite'){ gameOpener=m.by; if(m.by!==me.id) showGameInvite(m); return }
   if(m.t==='chat') chatLine(m);
-  else if(m.t==='gout') setGameOut((Array.isArray(m.ids)?m.ids:[]).map(String));
+  else if(m.t==='gout') setGameOut((Array.isArray(m.ids)?m.ids:[]).map(String),!!m.q);
   else if(m.t==='sys'){ sys(String(m.text||'')); if(m.av) toast(String(m.text||'').slice(0,200)) } // av: resposta a um clique, então aparece na tela também
   else if(m.t==='passe') Passe.recebe(m);
   else if(m.t==='ap') Aponta.recebe(m);

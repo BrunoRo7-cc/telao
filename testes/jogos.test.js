@@ -18,7 +18,7 @@ const SEGUE = {
 async function segueSemChefe(b, nome) {
   const j = SEGUE[nome], g = await trio(b), [a, c, d] = g; await manda(a, j.comeca); if (!j.entra) await ate(() => j.le(a), 20000, nome + ' começar'); else await espera(600); if (j.entra) for (const p of [c, d]) await manda(p, { t: 'gjoin' });
   await ate(async () => { for (const p of g) if ((await j.le(p) || {}).n !== 3) return false; return true; }, 20000, nome + ' com três'); await j.poe(a);
-  const antes = await ate(async () => { const x = await j.le(a), y = await j.le(d); return y && x.v === y.v && y; }, 8000, nome + ' pontos na tela');
+  const antes = await ate(async () => { const x = await j.le(a), y = await j.le(d); return y && y.v && x.v === y.v && y; }, 8000, nome + ' pontos na tela');
   if (nome === 'quiz') { await a.evaluate(() => { window.__telao.T.bye = () => {}; }); await a.close(); } else await a.click('#leave'); // o quiz também prova a queda sem aviso
   await ate(async () => { for (const p of [c, d]) if (!/continua, com os pontos/.test(await msgsDe(p))) return false; return true; }, 90000, nome + ' continuar');
   const fim = await ate(async () => { const x = await j.le(c), y = await j.le(d); return x && y && x.n === 2 && y.n === 2 && x.v === y.v && y; }, 15000, nome + ' com dois'); if (nome !== 'quiz') assert.equal(fim.v, antes.v, nome); else assert(fim.v >= 20, 'medalhas sumiram: ' + fim.v); if (antes.f) assert.equal(fim.f, antes.f);
