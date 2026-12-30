@@ -98,4 +98,22 @@ roda('entrada', {
     await d.waitForSelector('.scrmsg:not(:empty)', { state: 'attached' }); for (const [p, n] of [[c, 'Caio'], [d, 'Beto']]) { await ate(async () => /sem conexão com você/.test(await texto(p, '#people')), 60000, 'aviso em ' + p.nome); assert((await msgs(p)).includes('Você e ' + n + ' não conseguem se ligar')); }
     await ate(async () => /não está chegando/.test(await texto(d, '.scrmsg')), 30000, 'texto na tela'); await foto(d, 'sem-ligacao'); r.passa = passa; await ate(async () => !/sem conexão com você/.test(await texto(d, '#people')) && /voltaram a se ouvir/.test(await msgs(c)), 60000, 'voltar');
   },
+  'servidor da turma: uma pessoa com a chave divide a passagem com a sala, a chave não sai do aparelho e o upload é medido': async b => {
+    const http = require('http'), { pathToFileURL } = require('url'), fs = require('fs'), os = require('os'), path = require('path');
+    const copia = path.join(os.tmpdir(), 'telao-servidor-' + process.pid + '.mjs'); fs.copyFileSync(path.join(__dirname, '..', 'servidor', 'telao-servidor.js'), copia); const srv = (await import(pathToFileURL(copia))).default; fs.unlinkSync(copia);
+    const env = { TURN_KEY_ID: 'id1', TURN_KEY_API_TOKEN: 'tok1', CHAVE_DA_TURMA: 'uma-chave-bem-longa' }, pedidos = [], fora = global.fetch;
+    global.fetch = async (u, o) => { pedidos.push([String(u), o.headers.authorization]); return new Response(JSON.stringify({ iceServers: [{ urls: ['stun:stun.cloudflare.com:3478'] }, { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:3478?transport=tcp', 'turns:turn.cloudflare.com:5349?transport=tcp', 'turn:turn.cloudflare.com:80?transport=tcp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'passe-u', credential: 'passe-c' }] }), { status: 201 }); };
+    const w = http.createServer(async (q, r) => { const c = []; for await (const x of q) c.push(x); const h = new Headers(q.headers), p = new Request('http://x' + q.url, { method: q.method, headers: h, ...(q.method === 'POST' ? { body: Buffer.concat(c) } : {}) }); if (q.method === 'POST') p.headers.set('content-length', String(Buffer.concat(c).length)); const a = await srv.fetch(p, env); r.writeHead(a.status, Object.fromEntries(a.headers)); r.end(Buffer.from(await a.arrayBuffer())); });
+    await new Promise(r => w.listen(0, '127.0.0.1', r)); const u = 'http://127.0.0.1:' + w.address().port;
+    try {
+      const ana = await b.pessoa('Ana'), beto = await b.pessoa('Beto', { guardado: { 'telao-servidor': JSON.stringify({ u, k: 'uma-chave-bem-longa' }) } }), caio = await b.pessoa('Caio');
+      await ana.click('#create'); const cod = await ate(() => ana.evaluate(() => document.getElementById('code').dataset.v), 8000, 'código');
+      for (const p of [beto, caio]) { await p.fill('#joinCode', cod); await p.click('#join'); }
+      for (const p of [ana, beto, caio]) { const l = await ate(async () => { const l = await p.evaluate(() => window.__telao.Passe.lista()); return l.length && l; }, 20000, 'passe em ' + p.nome); assert.equal(l[0].username, 'passe-u'); assert.equal(l[0].urls.length, 3); }
+      assert.equal(await caio.evaluate(() => JSON.stringify(localStorage).includes('uma-chave')), false, 'a chave vazou'); assert.deepEqual(pedidos[0], ['https://rtc.live.cloudflare.com/v1/turn/keys/id1/credentials/generate-ice-servers', 'Bearer tok1']);
+      const d = await b.pessoa('Duda'), diz = () => d.evaluate(() => document.getElementById('srvDiz').textContent); await d.evaluate(u => { document.getElementById('srvUrl').value = u; document.getElementById('srvKey').value = 'errada'; document.getElementById('srvOk').click(); }, u); await ate(async () => /a chave não é essa/.test(await diz()), 8000, 'chave errada');
+      await d.evaluate(() => { document.getElementById('srvKey').value = 'uma-chave-bem-longa'; document.getElementById('srvOk').click(); }); await ate(async () => /Funcionou/.test(await diz()), 8000, 'chave certa');
+      await d.click('#testaBtn'); await ate(() => d.evaluate(() => /Upload de [\d,]+ Mbps/.test((document.getElementById('tR3') || {}).textContent || '')), 15000, 'upload');
+    } finally { global.fetch = fora; w.close(); w.closeAllConnections(); }
+  },
 });

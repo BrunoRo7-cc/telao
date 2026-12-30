@@ -383,6 +383,13 @@ button.stop{background:#b3263a}
 .seal{position:absolute;right:40px;bottom:34px;width:150px;height:150px;transform:rotate(-12deg);pointer-events:none;filter:drop-shadow(0 8px 10px #000b)}
 @media (max-width:900px){.seal{display:none}#lobby .marq h1{font-size:96px;padding-top:24px}.bulbs i:nth-child(n+19){display:none}}
 .ginv{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:14px 18px;box-shadow:0 18px 50px #000a;min-width:280px;text-align:center;animation:ginvIn .3s cubic-bezier(.2,.9,.3,1.3)}
+.ginv[popover]{margin:0;inset:18px auto auto 50%;color:var(--ink);max-width:calc(100vw - 24px);box-sizing:border-box;overflow:visible}
+#jogoTira{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--acc);border-radius:99px;padding:5px 6px 5px 16px;box-shadow:0 8px 26px #0007;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:nowrap}
+#jogoTira.hidden{display:none}#jogoTira b{overflow:hidden;text-overflow:ellipsis}#jogoTira button{min-height:36px;padding:4px 14px;border-radius:99px;flex:none}#jogoTira button.ghost{padding:4px 11px}
+.mesa{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;width:100%;justify-content:flex-end}.mesa .su-count{margin:0 auto 0 0}
+.mesal{display:flex;flex-wrap:wrap;gap:8px;width:100%}.mesap{display:flex;align-items:center;gap:6px;background:#0003;border-radius:99px;padding:3px 12px 3px 3px;font-weight:700}.mesab{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.mesac{font-size:1.3em}
+@media(max-width:700px){ #jogoTira{top:auto;bottom:190px}.ginv[popover]{inset:auto auto 190px 50%;width:calc(100vw - 24px)}.ginvr button{flex:1;min-height:48px}.mesa{gap:6px 10px}.mesab{width:100%}.mesab button:not(.su-go){font-size:14px;padding:6px 12px;min-height:44px} }
+@media(max-height:480px){ #jogoTira{top:8px;bottom:auto}.ginv[popover]{inset:8px auto auto 50%} }
 .ginv.out{opacity:0;transform:translate(-50%,-14px);transition:.25s}
 .ginvt{font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.ginvav{width:34px;height:34px;font-size:15px;margin-right:4px}.ginvt b{color:var(--acc)}.ginvs{color:var(--mute);font-size:13px;margin:4px 0 10px}
 .ginvr{display:flex;gap:8px;justify-content:center}
@@ -673,7 +680,7 @@ html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro
 .pkfelt{position:absolute;left:9%;right:9%;top:12%;bottom:18%;border-radius:999px;background:radial-gradient(ellipse at 50% 40%,var(--felt,#1f7a50),#0f3d2a 75%);box-shadow:0 0 0 14px #5b3a22,0 0 0 16px #3a2414,0 30px 70px #000a,inset 0 0 50px #0008}
 .pkmid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
 .pkpot{background:#0007;border-radius:99px;padding:5px 16px;font-weight:800;color:#f5d36b}
-.pkboard{display:flex;gap:8px}.pkstreet{font-size:13px;color:#cfe3d7}
+.pkboard{display:flex;gap:8px}.pkstreet{font-size:calc(13px*var(--pkf,1));color:#cfe3d7}
 .pkc{width:56px;height:80px;border-radius:8px;background:#fbf8f1;color:#1b1b1b;display:flex;flex-direction:column;justify-content:space-between;padding:4px 6px;box-sizing:border-box;box-shadow:0 3px 8px #0006;font-weight:800;flex:none;user-select:none}
 .pkc b{font-size:20px;line-height:1}.pkc span{font-size:22px;align-self:flex-end;line-height:1}.pkc.red{color:#c0283c}
 .pkc.back{background:repeating-linear-gradient(45deg,#7a2232 0 6px,#8e2a3c 6px 12px);box-shadow:0 0 0 2px #fbf8f1,0 3px 8px #0006}
@@ -684,9 +691,9 @@ html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro
 .pkseat.fold{opacity:.45}.pkav{width:48px;height:48px;border-radius:50%;background:#cfe3d7;color:#10201a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;box-shadow:0 6px 16px #0007}
 .pkseat.turn .pkav{box-shadow:0 0 0 4px #10201a,0 0 0 8px var(--acc),0 0 24px var(--acc)}
 .pkdealer{position:absolute;top:0;right:30px;width:22px;height:22px;border-radius:50%;background:#fff;color:#111;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
-.pktag{background:#0a1611;border-radius:10px;padding:3px 10px;text-align:center;display:flex;flex-direction:column;min-width:90px}.pktag b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}.pktag small{color:#f5d36b;font-size:12px}
-.pkhole{display:flex;gap:3px}.pkact{font-size:12px;background:#cfe3d7;color:#10201a;border-radius:99px;padding:1px 8px;font-weight:700}
-.pkbet{font-size:12px;color:#f5d36b;font-weight:800}
+.pktag{background:#0a1611;border-radius:10px;padding:3px 10px;text-align:center;display:flex;flex-direction:column;min-width:90px}.pktag b{font-size:calc(13px*var(--pkf,1));line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px}.pktag small{color:#f5d36b;font-size:calc(12px*var(--pkf,1));line-height:1.25}
+.pkhole{display:flex;gap:3px}.pkact{font-size:calc(12px*var(--pkf,1));white-space:nowrap;line-height:1.3;background:#cfe3d7;color:#10201a;border-radius:99px;padding:1px 8px;font-weight:700}
+.pkbet{line-height:1.2;font-size:calc(12px*var(--pkf,1));color:#f5d36b;font-weight:800}
 .pkres{margin-left:auto;background:#0a1611;border:1px solid #f5d36b66;border-radius:12px;padding:10px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-weight:700;max-width:520px}.pkres button{align-self:flex-end}
 .pkme{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#0007;border-radius:14px;padding:10px 14px}
 .pkmine{display:flex;gap:8px}.pkinfo{display:flex;flex-direction:column;gap:6px;min-width:150px}.pkyour{color:var(--acc);font-weight:800}
@@ -712,6 +719,7 @@ html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro
 .pkseat.turn{transform:translate(-50%,-50%) scale(1.12);z-index:2}
 .pkseat.turn .pkav{animation:pkpulse 1.1s ease-in-out infinite}
 .pkseat.turn .kplaying{color:var(--acc)}
+@media(max-height:720px) and (min-width:821px){.pkmine{zoom:.72}.pkme{padding:6px 12px}.pkbody{gap:6px;padding:8px}}
 @keyframes pkpulse{0%,100%{box-shadow:0 0 0 4px #10201a,0 0 0 8px var(--acc),0 0 18px var(--acc)}50%{box-shadow:0 0 0 4px #10201a,0 0 0 11px var(--acc),0 0 44px var(--acc)}}
 .pkme.mine{box-shadow:0 0 0 3px var(--acc),0 0 30px color-mix(in srgb,var(--acc) 33%,transparent)}
 .kbody{flex:1;position:relative}
@@ -1184,6 +1192,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
 
    <div id="paneRoom">
     <p id="convidado" class="hidden">Você foi convidado para a sala <b></b></p>
+    <p id="convJogo" class="hidden"></p>
     <div class="row roomrow" style="margin-top:16px"><button id="create" class="main">Abrir sala</button><span class="mute ou">ou</span><label for="joinCode" class="sr">Código da sala</label><input id="joinCode" maxlength="6" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:.15em"><button id="join" style="flex:0 0 auto">Entrar</button></div>
     <button id="soOuvir" class="ghost hidden" type="button">Entrar só ouvindo</button>
     <button id="noApp" class="ghost hidden" type="button" style="margin-top:10px">Abrir no app do Windows</button>
@@ -1209,8 +1218,12 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
    </div>
 
    <details>
-    <summary>Avançado: servidor TURN próprio</summary>
-    <p class="mute" style="font-size:13px">Se voz ou imagem não chegarem entre duas redes muito fechadas (4G de algumas operadoras, redes corporativas), um servidor TURN resolve. Deixe em branco se não tiver.</p>
+    <summary>Avançado: servidor da turma</summary>
+    <p class="mute" style="font-size:13px">Algumas redes, como a do 4G e a de empresas, não deixam duas pessoas se ligarem. O servidor da turma faz a ponte. Basta uma pessoa da sala ter a chave.</p>
+    <label for="srvUrl">Endereço do servidor</label><input id="srvUrl" placeholder="telao.seunome.workers.dev" autocomplete="off" spellcheck="false">
+    <label for="srvKey">Chave da turma</label><input id="srvKey" type="password" autocomplete="off">
+    <div class="row" style="margin-top:8px"><button id="srvOk" type="button">Salvar e testar</button></div><p id="srvDiz" class="mute" role="status" style="font-size:13px"></p>
+    <p class="mute" style="font-size:13px">Já tem um servidor TURN comum? Preencha aqui. Se não tem, deixe em branco.</p>
     <label for="turnUrl">Endereço</label><input id="turnUrl" placeholder="turn:meuservidor.com:3478">
     <div class="row"><div><label for="turnUser">Usuário</label><input id="turnUser"></div><div><label for="turnPass">Senha</label><input id="turnPass" type="password"></div></div>
    </details>
@@ -1434,6 +1447,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li>dois códigos aleatórios do seu app: um para voltar à sala depois de uma queda e outro para juntar os seus pontos no placar e reconhecer você nas salas fixas;</li>
     <li>no app para Windows, se você quer avisos da turma e versões de teste;</li>
     <li>a chave do TMDB e o endereço e usuário do servidor TURN, se você preencher (a senha do TURN não é salva);</li>
+    <li>o endereço e a chave do servidor da turma, se você preencher;</li>
     <li>o reconhecimento de voz do ditado, depois do primeiro uso.</li>
    </ul>
    <p>Para apagar tudo no navegador, limpe os dados deste site. No Windows, feche o Telão e apague a pasta Telão dentro de %APPDATA%. Desinstalar o app não apaga essa pasta.</p>
@@ -1446,7 +1460,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li><b>AniList, TVmaze, TMDB e Wikidata:</b> recebem o que você digita na busca de personagens. Se alguém usa uma dessas imagens como foto, o app de cada pessoa da sala baixa a imagem direto do site de origem. Fotos escolhidas em versões antigas podem vir do MyAnimeList.</li>
     <li><b>Lendalua e Metro Quadrado:</b> quando você entra num desses jogos, ele é baixado do endereço do Telão no GitHub, do jsDelivr e do Google Fonts. Esses serviços recebem o seu endereço de internet, como em qualquer site. O jogo não recebe a voz, a tela nem o chat.</li>
      <li><b>Ditado:</b> no Chrome e no Edge, o reconhecimento é do próprio navegador, que pode enviar a sua voz para a empresa dele. No app para Windows, a fala é transformada em texto no seu computador, e o programa que faz isso é baixado do jsDelivr e do Hugging Face no primeiro uso.</li>
-    <li><b>Servidor TURN:</b> só se você configurar um. Nesse caso, a conexão pode passar por ele.</li>
+    <li><b>Servidor da turma e TURN:</b> só se você ou alguém da sala configurar um. Nesse caso, a voz e a tela podem passar por ele, cifradas, e ele recebe o seu endereço de internet. No servidor da turma quem faz a ponte é a Cloudflare. O teste antes de entrar também manda dados aleatórios para ele, para medir o upload.</li>
    </ul>
    <h3>Teclado (app para Windows)</h3><p>Para a tecla de falar, o mudo e o ensurdecer funcionarem com outro programa na frente, o app verifica se essas teclas estão apertadas enquanto você está numa sala. Ele não lê as outras teclas e não guarda nem envia nada. Dá para desligar em Configurações, Atalhos de teclado.</p>
    <h3>Microfone e tela</h3><p>O microfone é usado na sala, no teste de microfone, no ditado e nas mensagens de voz. A tela só é compartilhada quando você escolhe o que mostrar.</p>
@@ -1561,6 +1575,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
   <label for="outDev">Dispositivo de saída</label><select id="outDev"></select>
   <label for="outVol">Volume geral das vozes: <span id="outVolV"></span></label><input id="outVol" type="range" min="0" max="200">
   <label class="chk"><input id="sounds" type="checkbox">Sons de entrada, saída e microfone</label>
+  <label class="chk"><input id="avisaChama" type="checkbox">Avisar quando me chamarem para um jogo e eu estiver em outro programa</label>
   <label class="chk"><input id="msgTela" type="checkbox">Mostrar a última mensagem sobre a tela quando o chat estiver fechado</label>
   <p class="mute" style="font-size:13px;margin:4px 0">Clique no nome de alguém na lista para mudar o volume só daquela pessoa.</p>
 
@@ -1629,6 +1644,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
  <h3>O que você ouve</h3><label for="sbVol">Volume da soundboard: <span id="sbVolV"></span></label><input id="sbVol" type="range" min="0" max="150"><label class="chk"><input id="sbOn" type="checkbox">Ouvir os sons tocados pelos outros</label><p class="mute sbtip">Silenciar alguém na lista da sala também silencia os sons dessa pessoa.</p>
  <h3>Modificador de voz</h3><p class="mute sbtip">Muda a sua voz para todos da sala.</p><div id="vfxGrid" class="chips"></div><div id="vtoneBox" class="hidden"><label for="vtone">Tom: <span id="vtoneV"></span></label><input id="vtone" type="range" min="-12" max="12" step="1"></div><div class="row" style="margin-top:10px"><button id="vfxTest" class="ghost"></button></div>
 </div></dialog>
+<div id="jogoTira" class="hidden" role="status"><b></b><button type="button" class="main"></button><button type="button" class="ghost" aria-label="Esconder este aviso">×</button></div>
 <dialog id="gamesDlg" aria-label="Jogos"><div class="dh"><h2>Jogos</h2><button id="rkBtn" class="ghost">Placar da turma</button><button id="gamesClose" class="ghost">Fechar</button></div><div class="gmenu">
  <div class="gmtopo"><div class="gmluz"><div class="gmcena" id="gmCena"></div></div>
  <div class="gminfo"><h3><span id="gmNome"></span></h3><p id="gmTxt"></p><dl><dt>Quantos jogam</dt><dd id="gmGente"></dd><dt>Jogar sozinho</dt><dd id="gmSo"></dd></dl><button id="gmAbre" class="main"></button></div></div>
@@ -1738,6 +1754,7 @@ const Falhas=(()=>{
 })();
 window.__falhas=Falhas;
 const PREFIX = 'telao-v1-';
+const SERVIDOR = ''; // endereço do servidor da turma para todo mundo medir o upload; a chave nunca vem aqui
 const QUALITY = {
   max:  {w:3840,h:2160,fps:60,kbps:25000,hint:'motion',pref:'maintain-resolution'},
   hd60: {w:1920,h:1080,fps:60,kbps:12000,hint:'motion',pref:'balanced'},
@@ -1784,9 +1801,36 @@ function toast(t){
 function color(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
 function iceServers(){
   const s=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+  s.push(...Passe.lista());
   const u=$('turnUrl').value.trim();
   if(u) s.push({urls:u,username:$('turnUser').value,credential:$('turnPass').value});
   return s;
+}
+/* ---- servidor da turma: quem tem a chave pega uma senha de passagem de 24 h e divide com a sala, para ligar também quem está em rede fechada ---- */
+const Passe=(()=>{
+  let l=[], ate=0, meu=false, estado='', dado=null, pedindo=null; const RE=/^turns?:(turn\.cloudflare\.com|127\.0\.0\.1):\d+(\?transport=(udp|tcp))?$/;
+  const cfg=()=>{ try{ const c=JSON.parse(store.get('telao-servidor')||'null'); return c&&/^(https:\/\/[^\s/]+|http:\/\/127\.0\.0\.1:\d+)$/.test(c.u)?c:null }catch{ return null } };
+  /* no máximo três endereços: com muitos, o navegador demora para achar o caminho */
+  function limpa(x){ const o=[]; for(const s of Array.isArray(x)?x.slice(0,4):[]){ const us=[].concat(s&&s.urls||[]).map(String).filter(u=>RE.test(u)), bom=[u=>/^turn:.*:3478\?transport=udp/.test(u),u=>/^turns:.*:443/.test(u),u=>/^turn:.*:80\?/.test(u)].map(f=>us.find(f)).filter(Boolean); if(us.length&&typeof s.username==='string'&&typeof s.credential==='string'&&s.username.length<600&&s.credential.length<600) o.push({urls:bom.length?bom:us.slice(0,3),username:s.username,credential:s.credential}) } return o.slice(0,1) }
+  const vale=()=>l.length&&Date.now()<ate-60000;
+  function busca(){
+    const c=cfg(); if(!c||!c.k) return Promise.resolve(false); if(pedindo) return pedindo; const x=new AbortController(), h=setTimeout(()=>x.abort(),6000);
+    return pedindo=fetch(c.u+'/passe',{method:'POST',headers:{authorization:'Bearer '+c.k},signal:x.signal}).then(async r=>{ const j=await r.json().catch(()=>({})); if(!r.ok){ estado=r.status===403?'chave':'falhou'; return false } const n=limpa(j.servidores); if(!n.length){ estado='falhou'; return false } l=n; ate=Date.now()+Math.min(172800,+j.vale||0)*1000; meu=true; dado=null; estado='ok'; return true }).catch(()=>{ estado='falhou'; return false }).finally(()=>{ clearTimeout(h); pedindo=null });
+  }
+  const recado=()=>({t:'passe',s:l,falta:Math.round((ate-Date.now())/1000)});
+  function recebe(m){ if(vale()&&meu) return false; const n=limpa(m.s), f=Math.min(172800,+m.falta||0); if(!n.length||f<120) return false; l=n; ate=Date.now()+f*1000; meu=false; return true }
+  setInterval(()=>{ if(cfg()&&meu&&ate-Date.now()<3*36e5||cfg()&&!vale()&&estado!=='chave'&&T) busca(); if(T&&meu&&vale()&&dado!==T&&roster.some(p=>p.id===me.id)){ dado=T; T.toHost(recado()) } },4000);
+  return {lista:()=>vale()?l:[],cfg,busca,recebe,recado,vale,
+    pronto:()=>cfg()&&!vale()?Promise.race([busca(),new Promise(r=>setTimeout(r,3000))]):Promise.resolve(),
+    guarda(u,k){ u=u.trim().replace(/\/+$/,''); if(u&&!/^https?:/.test(u)) u='https://'+u; store.set('telao-servidor',u?JSON.stringify({u,k:k.trim()}):''); l=[]; meu=false; estado='' },
+    noHost(m,from){ if(recebe(m)||from===me.id&&meu) T.toAll(recado(),me.id) },onJoin(id){ if(vale()&&T.isHost) T.toPeer(id,recado()) },get estado(){ return estado }};
+})();
+/* manda um pouco de dado ao servidor da turma e devolve os Mbps de subida */
+async function medeSubida(u){
+  const lixo=new Uint8Array(1.5e6); for(let i=0;i<lixo.length;i+=65536) crypto.getRandomValues(lixo.subarray(i,i+65536)); const x=new AbortController(), h=setTimeout(()=>x.abort(),12000);
+  const manda=async n=>{ const t=performance.now(), r=await fetch(u+'/teste',{method:'POST',headers:{'content-type':'text/plain'},body:lixo.subarray(0,n),signal:x.signal}); if(!r.ok) throw new Error('teste '+r.status); return performance.now()-t };
+  try{ await manda(2000); const ida=await manda(2000), t1=Math.max(5,await manda(2e5)-ida), por=2e5*8/t1/1000; if(por<1) return por;
+    const n=por<6?6e5:1.5e6, q=por>30?4:por>12?3:2, t=performance.now(); await Promise.all(Array.from({length:q},()=>manda(n))); return n*q*8/Math.max(5,performance.now()-t-ida)/1000 } finally { clearTimeout(h) }
 }
 function q(){return QUALITY[$('quality').value]}
 const nameOf = id => (roster.find(p=>p.id===id)||{}).name || '';
@@ -1862,6 +1906,7 @@ $('micComo').onclick=()=>{
 $('micDlgX').onclick=()=>$('micDlg').close(); $('micDlgT').onclick=()=>{ $('micDlg').close(); $('micTenta').onclick() };
 /* entrar na sala: enquanto o navegador pergunta do microfone, o botão diz o que falta e dá para entrar só ouvindo */
 async function comMic(btn){
+  await Passe.pronto();
   if(ctx){ retomaSom(); return }
   const era=btn.textContent, so=$('soOuvir'); let vai; const pula=new Promise(r=>vai=r);
   const mostra=()=>{ btn.textContent=window.telaoNative?'Ligando o microfone…':'Permita o microfone no aviso do navegador'; so.classList.remove('hidden') };
@@ -1948,7 +1993,7 @@ function beep(kind){
     for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
     const src=ctx.createBufferSource(), f=ctx.createBiquadFilter(), g=ctx.createGain(); src.buffer=buf; f.type='bandpass'; f.frequency.value=1800; f.Q.value=.8; g.gain.value=.5;
     src.connect(f); f.connect(g); g.connect(master); src.start(); return }
-  const seq = {join:[523,784], leave:[784,523], mute:[440], unmute:[660], ptt:[880], myturn:[659,880,1319], turn:[392,523]}[kind] || [600];
+  const seq = {join:[523,784], leave:[784,523], mute:[440], unmute:[660], ptt:[880], myturn:[659,880,1319], turn:[392,523], chama:[523,659,880,659,880]}[kind] || [600];
   let t = ctx.currentTime;
   for(const f of seq){
     const o = ctx.createOscillator(), g = ctx.createGain();
@@ -2388,7 +2433,7 @@ const semLig=new Map(); // id -> tentativas seguidas que não fecharam
 function ligou(id){ if(semLig.delete(id)){ sys('Você e '+(nameOf(id)||'a outra pessoa')+' voltaram a se ouvir.'); render() } }
 function naoLigou(id,vezes){
   if(vezes<2||semLig.has(id)||!nameOf(id)) return; semLig.set(id,vezes); const n=nameOf(id);
-  sys('Você e '+n+' não conseguem se ligar: um não ouve o outro nem vê a tela. O chat e os jogos continuam. Um dos dois pode trocar de internet (por exemplo, do 4G para o Wi-Fi) ou usar um servidor TURN (Avançado, na entrada).');
+  sys('Você e '+n+' não conseguem se ligar: um não ouve o outro nem vê a tela. O chat e os jogos continuam. Um dos dois pode trocar de internet (por exemplo, do 4G para o Wi-Fi) ou alguém usa o servidor da turma (Avançado, na entrada).');
   toast('Sem conexão com '+n+': vocês não se ouvem'); render();
 }
 function textoTela(id,s){ if(!s.msg) return; s.msg.textContent=s.own||s.viva?'':s.falhou>1||semLig.has(id)?'A tela de '+(nameOf(id)||'outra pessoa')+' não está chegando aqui. Continuo tentando.':'Conectando à tela de '+(nameOf(id)||'outra pessoa')+'…' }
@@ -2697,14 +2742,14 @@ function enterRoom(codeText){
 function aindaLa(code){
   return new Promise(res=>{
     let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{}
-    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{iceServers:iceServers()},debug:0}); let fim=false;
+    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{get iceServers(){ return iceServers() }},debug:0}); let fim=false;
     const ok=v=>{ if(fim) return; fim=true; clearTimeout(h); try{ p.destroy() }catch{} res(v) }, h=setTimeout(()=>ok(false),5000);
     p.on('open',()=>p.connect(PREFIX+code,{reliable:true}).on('open',()=>ok(true))); p.on('error',()=>ok(false));
   });
 }
 /* quem comandava saiu: esta pessoa assume o mesmo código de sala */
 function takeOverRoom(code){
-  Partida.prepara();
+  Partida.prepara(); Mesa.eu=me.id;
   const old=T, sala=old&&old.sala; T=null; try{ old&&old.close() }catch{}
   clearScreens(true); setNet('Assumindo a sala…'); sys('Quem comandava a sala saiu. Você vai comandar a sala agora…');
   let tries=0;
@@ -2728,16 +2773,16 @@ function turmaConhece(code,ks){ if(!Fixas.acha(code)) return; const o=conhecidos
 function respondeQuem(c,sala){
   const fecha=setTimeout(()=>{ try{c.close()}catch{} },4000);
   c.on('data',m=>{ if(!m||m.t!=='quem') return; clearTimeout(fecha); const k=cleanK(m.k), sabe=k&&(sala.ks.has(k)||(conhecidos()[c.metadata&&c.metadata.c]||[]).includes(k));
-    try{ c.send({t:'quem',n:sabe?roster.map(p=>p.name):[],q:sabe?roster.length:0,tr:sala.tr}) }catch{} setTimeout(()=>{ try{c.close()}catch{} },1500) });
+    try{ c.send({t:'quem',n:sabe?roster.map(p=>p.name):[],q:sabe?roster.length:0,tr:sala.tr,j:sabe?jogoAgora():''}) }catch{} setTimeout(()=>{ try{c.close()}catch{} },1500) });
 }
 /* pergunta a várias salas de uma vez; devolve codigo -> {n:nomes,q:quantos} ou null (vazia) */
 function quemEsta(codes){
   return new Promise(res=>{
     const r=new Map(); let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{}
-    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{iceServers:iceServers()},debug:0}); let fim=false;
+    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{get iceServers(){ return iceServers() }},debug:0}); let fim=false;
     const acaba=()=>{ if(fim) return; fim=true; clearTimeout(h); try{ p.destroy() }catch{} res(r) }, h=setTimeout(acaba,9000), poe=(c,v)=>{ r.set(c,v); if(r.size>=codes.length) setTimeout(acaba,100) };
     p.on('open',()=>{ for(const c of codes){ const d=p.connect(PREFIX+c,{label:'quem',reliable:true,metadata:{c}}); d.on('open',()=>{ if(!r.has(c)) r.set(c,{n:[],q:0}); d.send({t:'quem',k:PUB_KEY}) });
-      d.on('data',m=>{ if(m&&m.t==='quem') poe(c,{n:(Array.isArray(m.n)?m.n:[]).slice(0,20).map(x=>String(x).slice(0,24)),q:+m.q||0,tr:!!m.tr}) }) } });
+      d.on('data',m=>{ if(m&&m.t==='quem') poe(c,{n:(Array.isArray(m.n)?m.n:[]).slice(0,20).map(x=>String(x).slice(0,24)),q:+m.q||0,tr:!!m.tr,j:GAME_NAMES[m.j]?m.j:''}) }) } });
     p.on('error',e=>{ if(e.type==='peer-unavailable'){ const c=codes.find(c=>String(e.message).includes(PREFIX+c)); if(c&&!r.has(c)) poe(c,null) } else acaba() });
   });
 }
@@ -2755,8 +2800,11 @@ function showCode(){
   $('codeEye').innerHTML=hid?ICON.eyeOff:ICON.eye; $('codeEye').setAttribute('aria-label',hid?'Mostrar código da sala':'Esconder código da sala'); $('codeEye').title=hid?'Mostrar código':'Esconder código (para transmitir sem mostrar)';
 }
 $('codeEye').onclick=()=>{ S.hideCode=!S.hideCode; saveS(); showCode(); pintaVazio() };
-const linkSala=()=>{ const c=$('code').dataset.v||'', f=Fixas.acha(c); return (/^https?:/.test(location.href)?location.href.split('#')[0]:SITE+'telao.html')+(f?'#turma-'+c+'-'+encodeURIComponent(f.n):'#sala-'+c) };
-const textoConvite=()=>'Entra no meu Telão: '+linkSala()+' (código '+($('code').dataset.v||'')+')';
+/* o link do convite leva o nome do jogo quando há mesa aberta ou partida: a prévia no WhatsApp mostra o jogo, e quem chega já entra na mesa */
+const JOGO_URL={gameView:'rabisco',stopView:'stop',cardView:'cartada',pokerView:'poker',pavioView:'pavio-curto',tijoloView:'tijolada',quizView:'ta-sabendo',buracoView:'buraqueira',lendaView:'lendalua',metroView:'metro-quadrado'};
+const jogoAgora=()=>T&&!direct?Mesa.jogo()||Mesa.rolando():'';
+const linkSala=jogo=>{ const c=$('code').dataset.v||'', f=Fixas.acha(c), u=/^https?:/.test(location.href)?location.href.split(/[?#]/)[0]:SITE+'telao.html', j=JOGO_URL[jogo]; return (!j?u:/telao\.html$/.test(u)?u.replace(/telao\.html$/,'j/'+j+'.html'):u+'?jogo='+j)+(f?'#turma-'+c+'-'+encodeURIComponent(f.n):'#sala-'+c) };
+const textoConvite=()=>(jogoAgora()?'Bora jogar '+GAME_NAMES[jogoAgora()]+'? Entra no meu Telão: ':'Entra no meu Telão: ')+linkSala(jogoAgora())+' (código '+($('code').dataset.v||'')+')';
 $('copyCode').onclick=$('convCopia').onclick=()=>{
   navigator.clipboard.writeText(textoConvite()).then(()=>toast('Convite copiado'+(S.hideCode?' (o código continua escondido na tela)':'')),()=>toast(S.hideCode?'Não consegui copiar. Mostre o código no olho ao lado.':'Código: '+($('code').dataset.v||'')));
 };
@@ -2766,12 +2814,12 @@ function desenhaQR(cv,txt){
 }
 function mostraConvite(ver){
   $('qrBox').classList.toggle('hidden',!ver); $('convLink').classList.toggle('hidden',!ver); $('convOculto').classList.toggle('hidden',ver); $('convLink').textContent='';
-  if(ver){ desenhaQR($('qrCv'),linkSala()); $('convLink').textContent=linkSala() }
+  if(ver){ const l=linkSala(jogoAgora()); desenhaQR($('qrCv'),l); $('convLink').textContent=l }
 }
 $('qrBtn').onclick=()=>{ mostraConvite(!S.hideCode); $('convEnvia').classList.toggle('hidden',!navigator.share); $('convDlg').showModal() };
 $('convMostra').onclick=()=>mostraConvite(true); $('convClose').onclick=()=>$('convDlg').close();
 $('convDlg').addEventListener('close',()=>{ $('convLink').textContent=''; $('qrCv').width=0 });
-$('convEnvia').onclick=()=>navigator.share({title:'Telão',text:'Entra no meu Telão',url:linkSala()}).catch(()=>{});
+$('convEnvia').onclick=()=>navigator.share({title:'Telão',text:jogoAgora()?'Bora jogar '+GAME_NAMES[jogoAgora()]+'? Entra no meu Telão':'Entra no meu Telão',url:linkSala(jogoAgora())}).catch(()=>{});
 /* ---- senha da sala: ninguém manda a senha; cada lado prova que sabe com um sorteio que muda toda vez ---- */
 const Senha=(()=>{
   const enc=t=>new TextEncoder().encode(t), hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''), acaso=n=>hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -2832,7 +2880,7 @@ function syncSetUI(){
   document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===S.mode);
   $('vadBox').classList.toggle('hidden',S.mode!=='vad');$('pttBox').classList.toggle('hidden',S.mode!=='ptt');
   $('pttKeyV').textContent=S.pttName;$('pttRel').value=S.pttRel;$('pttRelV').textContent=S.pttRel+' ms';
-  $('ns').checked=S.ns;$('ec').checked=S.ec;$('agc').checked=S.agc;$('sounds').checked=S.sounds;$('msgTela').checked=S.msgTela!==false;
+  $('ns').checked=S.ns;$('ec').checked=S.ec;$('agc').checked=S.agc;$('sounds').checked=S.sounds;$('avisaChama').checked=window.telaoNative?S.avisaChama!==false:!!S.avisaChama;$('msgTela').checked=S.msgTela!==false;
   $('streamVol').value=S.streamVol;$('streamVolV').textContent=S.streamVol+'%';$('streamVolBar').value=S.streamVol;
   $('sysSend').value=S.sysSend;$('sysSendV').textContent=S.sysSend+'%';$('sysSendBar').value=S.sysSend;
   $('upMbps').value=S.upMbps;
@@ -2858,7 +2906,8 @@ onSet('pttRel',t=>{S.pttRel=+t.value});
 onSet('ns',t=>{S.ns=t.checked;openMic()},'change');
 onSet('ec',t=>{S.ec=t.checked;openMic()},'change');
 onSet('agc',t=>{S.agc=t.checked;openMic()},'change');
-onSet('sounds',t=>{S.sounds=t.checked},'change'); onSet('msgTela',t=>{S.msgTela=t.checked},'change');
+onSet('sounds',t=>{S.sounds=t.checked},'change');
+onSet('avisaChama',t=>{ S.avisaChama=t.checked; if(!t.checked||window.telaoNative) return; if(!window.Notification){ t.checked=S.avisaChama=false; toast('Este navegador não mostra avisos.'); return } if(Notification.permission!=='granted') Notification.requestPermission().then(p=>{ if(p!=='granted'){ t.checked=S.avisaChama=false; saveS(); toast('O navegador não deixou mostrar avisos. Libere no cadeado ao lado do endereço.') } }) },'change'); onSet('msgTela',t=>{S.msgTela=t.checked},'change');
 onSet('inDev',t=>{S.inDev=t.value;openMic()},'change');
 onSet('outDev',t=>{S.outDev=t.value;setSink()},'change');
 onSet('streamVol',t=>{S.streamVol=+t.value;streamMuted=false;applyVolumes()});
@@ -3077,14 +3126,16 @@ const cleanK=v=>/^[a-z0-9]{8,24}$/.test(v||'')?v:'';
 /* quem saiu do jogo em andamento (continua na sala, só assiste até a próxima partida) */
 let gameOut=new Set();
 const TOQUE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
-function setGameOut(ids){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&gameOut.has(me.id)) toast('Você saiu do jogo. Para voltar, clique em "Entrar no jogo".'); window.updateQuitBtns&&updateQuitBtns() }
+function setGameOut(ids,quieto){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&!quieto&&gameOut.has(me.id)) toast('Você saiu do jogo. Para voltar, clique em "Entrar no jogo".'); window.updateQuitBtns&&updateQuitBtns() }
 function resetGameOut(){ if(!gameOut.size) return; gameOut.clear(); T&&T.toAll({t:'gout',ids:[]}) }
 /* ---- a partida sobrevive às pessoas ----
    Cada conexão nova tem outro id; a chave pública da pessoa (k) diz quem é quem. Quem cai e volta recebe de volta os pontos, as cartas e as fichas.
    Quando quem comanda sai avisando, o estado do jogo vai junto para quem assume; se a queda é seca, o placar parcial é guardado. */
 const Partida=(()=>{
-  const ch=new Map(); let guardada=null, parcial=null, aviso='', avisoAte=0, pausa=null;
-  const MODS=()=>({gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker}), COD={gameView:'rabisco',stopView:'stop',cardView:'cartada',pokerView:'poker'};
+  const ch=new Map(); let guardada=null, parcial=null, aviso='', avisoAte=0, pausa=null, sumida=null, volta=0;
+  /* nos jogos de ação não viaja pacote nenhum: cada tela já tem os pontos, então quem assume refaz a mesa com o que estava vendo (leva) e segue dali (segue) */
+  const ACAO=()=>({pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco});
+  const MODS=()=>({gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker}), COD={gameView:'rabisco',stopView:'stop',cardView:'cartada',pokerView:'poker',pavioView:'pavio',tijoloView:'tijolada',quizView:'quiz',buracoView:'buraco'};
   const lembra=()=>{ for(const p of roster) if(p.k) ch.set(p.id,p.k) };
   const texto=o=>JSON.stringify(o,(n,v)=>n==='timer'?undefined:v instanceof Set?{$s:[...v]}:v instanceof Map?{$m:[...v]}:v), objeto=t=>JSON.parse(t,(n,v)=>v&&v.$s?new Set(v.$s):v&&v.$m?new Map(v.$m):v);
   const troca=(t,de,para)=>t.replaceAll(JSON.stringify(de),JSON.stringify(para));
@@ -3101,18 +3152,21 @@ const Partida=(()=>{
   }
   /* quem comanda está saindo: empacota a partida */
   function empacota(saiu){
-    const v=ocupado(); if(!v) return null; lembra(); const mod=MODS()[v], eu='x'+PUB_KEY; let t=texto({...mod.passa.st,strokes:undefined}); t=troca(t,me.id,eu);
+    const v=ocupado(); if(!v){ const m=ACAO(), w=Object.keys(m).find(v=>m[v].hostBusy()); return w?{v:w,leve:1,saiu:!!saiu}:null } lembra(); const mod=MODS()[v], eu='x'+PUB_KEY; let t=texto({...mod.passa.st,strokes:undefined}); t=troca(t,me.id,eu);
     return {v,t,h:Date.now(),saiu:!!saiu,eu,k:[...ch].map(([i,k])=>[i===me.id?eu:i,k]).slice(-60),op:gameOpener===me.id?eu:gameOpener,out:[...gameOut].map(i=>i===me.id?eu:i)};
   }
-  function recebe(j){ guardada=null; if(j&&typeof j.t==='string'&&j.t.length<400000&&MODS()[j.v]) guardada=j }
+  function recebe(j){ guardada=null; if(j&&j.leve&&ACAO()[j.v]) guardada={v:j.v,leve:1,saiu:!!j.saiu}; else if(j&&typeof j.t==='string'&&j.t.length<400000&&MODS()[j.v]) guardada=j }
   /* antes de assumir: guarda o que dá para ver daqui, caso a partida não tenha vindo */
   function prepara(){
-    lembra(); parcial=null; const m={...MODS(),pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco}, v=Object.keys(m).find(v=>m[v].active()&&!(m[v].solo&&m[v].solo())); if(!v) return;
+    lembra(); parcial=null; const m={...MODS(),...ACAO()}, v=Object.keys(m).find(v=>m[v].active()&&!(m[v].solo&&m[v].solo()));
+    for(const [w,mod] of Object.entries(ACAO())){ const l=w===v&&mod.leva()||(!v&&sumida&&sumida.v===w&&Date.now()-sumida.h<60000?sumida.l:null); if(l){ parcial={v:w,leva:l,l:l.pts,eu:me.id,ch:new Map(ch)}; return } }
+    if(!v) return;
     parcial={v,l:m[v].parcial?m[v].parcial().map(x=>({...x,k:ch.get(x.id)||''})):[],eu:me.id};
   }
   function assume(){
-    lembra(); const j=guardada, pc=parcial; guardada=parcial=null;
-    if(j) try{
+    lembra(); const j=guardada, pc=parcial; guardada=parcial=sumida=null;
+    if(pc&&pc.leva){ retoma(pc,!!(j&&j.saiu)); return }
+    if(j&&!j.leve) try{
       const mod=MODS()[j.v]; for(const [i,k] of Array.isArray(j.k)?j.k:[]) ch.set(String(i),cleanK(k)); let t=j.t; const meu=[...ch].filter(([i,k])=>k===PUB_KEY&&i!==me.id).map(x=>x[0]); for(const i of meu) t=troca(t,i,me.id);
       const s=objeto(t), d=Date.now()-j.h; for(const n of ['endsAt','nextAt','nextUp']) if(s[n]) s[n]+=d; Object.assign(mod.passa.st,s); mod.passa.liga(); gameOut=new Set((j.out||[]).map(i=>meu.includes(i)?me.id:String(i))); gameOpener=meu.includes(j.op)?me.id:String(j.op||'');
       const nomes=Object.keys(mod.passa.st.names||{}).filter(i=>i!==me.id), todos=nomes.filter(i=>!roster.some(p=>p.id===i)&&t.includes(JSON.stringify(i)));
@@ -3121,8 +3175,20 @@ const Partida=(()=>{
     if(pc){
       if(COD[pc.v]&&pc.l.some(x=>x.pts)) Placar.fim(COD[pc.v],pc.l);
       aviso='A partida de '+GAME_NAMES[pc.v]+' parou, porque quem comandava a sala caiu.'+(COD[pc.v]&&pc.l.some(x=>x.pts)?' Os pontos feitos até aqui foram para o placar da turma.':''); avisoAte=Date.now()+40000; sys(aviso);
-      const mod=MODS()[pc.v]; if(mod) mod.onJoin(me.id);
+      MODS()[pc.v].onJoin(me.id);
     }
+  }
+  /* espera a turma se reencontrar por até 12 s e refaz a mesa; quem não voltou fica de fora, e pode entrar depois */
+  function retoma(pc,saiu){
+    const mod=ACAO()[pc.v], nome=GAME_NAMES[pc.v], t0=Date.now(), chefe=PREFIX+(T.code||''), foi=T;
+    const quem=id=>{ if(id===pc.eu) return me.id; const k=pc.ch.get(id), p=k&&roster.find(p=>p.k===k&&p.id!==me.id); return p?p.id:'' };
+    aviso='A partida de '+nome+' continua assim que a turma voltar.'; avisoAte=t0+20000; sys(aviso); gameOut=new Set([...gameOut].map(quem).filter(Boolean)); clearInterval(volta);
+    volta=setInterval(()=>{
+      if(T!==foi){ clearInterval(volta); return } if(Date.now()-t0<12000&&pc.leva.ids.some(i=>!quem(i)&&!(saiu&&i===chefe))) return; clearInterval(volta); aviso='';
+      let ok=false; try{ const o=activeGameMod(); ok=(!o||o===mod)&&mod.segue(pc.leva,quem) }catch(e){ console.warn('partida',e) }
+      if(ok){ gameOpener=me.id; T.toAll({t:'sys',text:'A partida de '+nome+' continua, com os pontos que cada um já tinha.'}) }
+      else { if(mod.larga) mod.larga(); const vale=pc.l.some(x=>x.pts); if(vale) Placar.fim(COD[pc.v],pc.l.map(x=>({...x,k:pc.ch.get(x.id)||''}))); T.toAll({t:'sys',text:'A partida de '+nome+' parou, porque não sobrou gente para continuar.'+(vale?' Os pontos feitos até aqui foram para o placar da turma.':'')}) }
+    },300);
   }
   /* enquanto a turma se reencontra, o relógio do jogo fica parado */
   function segura(st){
@@ -3130,7 +3196,7 @@ const Partida=(()=>{
     if(pausa.falta.size&&n<pausa.ate){ for(const x of ['endsAt','nextAt','nextUp']) if(st[x]) st[x]+=d; return true }
     const f=[...pausa.falta,...(pausa.saiu?[pausa.saiu]:[])], mod=pausa.mod; pausa=null; for(const i of f) mod.onLeave(i); mod.passa.manda(); return false;
   }
-  return {chegou,lembra,empacota,recebe,prepara,assume,segura,chave:id=>ch.get(id)||'',limpa(){ aviso='' }};
+  return {chegou,lembra,empacota,recebe,prepara,assume,segura,chave:id=>ch.get(id)||'',limpa(){ aviso='' },sumiu(v,l){ if(l) sumida={v,l,h:Date.now()} }};
 })();
 /* ---- quem não responde ao convite, ou deixa a vez passar duas vezes, sai do jogo e pode voltar quando quiser ---- */
 const Presenca=(()=>{
@@ -3189,35 +3255,191 @@ const Setup={
   go(text,onclick){ const b=Setup.el('button','su-go',text); b.type='button'; b.onclick=onclick; return b },
 };
 function showGameInvite(m){
-  const old=document.querySelector('.ginv'); if(old) old.remove();
   const who=roster.find(p=>p.id===m.by)||{id:m.by,name:m.name};
-  const nm=String(who.name||m.name||'Alguém').slice(0,24), game=GAME_NAMES[m.v]||'um jogo'; // o nome que a pessoa escolheu no perfil
-  const box=document.createElement('div'); box.className='ginv';
-  const t=document.createElement('div'); t.className='ginvt'; const av=avatar(who); av.classList.add('ginvav');
-  const b=document.createElement('b'); b.textContent=nm; t.append(av,b,' abriu uma partida de ',Object.assign(document.createElement('b'),{textContent:game}));
-  const sub=document.createElement('div'); sub.className='ginvs'; sub.textContent=/^(gameView|stopView|cardView|pokerView)$/.test(m.v)?'Quer participar? Sem resposta, você fica só assistindo.':'Quer participar?';
-  const row=document.createElement('div'); row.className='ginvr';
-  const yes=document.createElement('button'); yes.type='button'; yes.className='main'; yes.textContent='Participar';
-  const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='Negar';
   const send=msg=>{ if(!T||m.v==='lendaView'&&Lendalua.recado(msg)||m.v==='metroView'&&Metro.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
-  const close=()=>{ clearTimeout(tm); box.classList.add('out'); setTimeout(()=>box.remove(),250) };
-  yes.onclick=()=>{ close(); send({t:'gvou'}); if(m.v==='tijoloView') Tijolo.accept(); if(gameOut.has(me.id)||m.v==='tijoloView'||m.v==='lendaView'||m.v==='metroView') send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick(); };
-  no.onclick=()=>{ close(); if(!gameOut.has(me.id)) send({t:'gquit',id:me.id}) };
+  Chama.abre({tipo:'jogo',v:m.v,de:who,frase:' abriu uma partida de ',sub:/^(gameView|stopView|cardView|pokerView)$/.test(m.v)?'Quer participar? Sem resposta, você fica só assistindo.':'Quer participar?',sim:'Participar',nao:'Agora não',
+    vai(){ send({t:'gvou'}); if(m.v==='tijoloView') Tijolo.accept(); if(gameOut.has(me.id)||m.v==='tijoloView'||m.v==='lendaView'||m.v==='metroView') send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick() },
+    nega(){ if(!gameOut.has(me.id)) send({t:'gquit',id:me.id,nao:1}) }});
   const view=$(m.v); if(view) view.addEventListener('pointerdown',()=>send({t:'gvou'}),{once:true});
-  row.append(yes,no); box.append(t,sub,row); document.body.append(box);
-  try{ beep('turn') }catch(e){}
-  const tm=setTimeout(close,30000);
 }
+/* ================= mesa de espera =================
+   Primeiro a turma se junta, depois o jogo começa. Quem abre chama; cada pessoa entra na mesa ou fica assistindo; quem não
+   respondeu assiste e entra quando quiser. Quem comanda a sala guarda a mesa (M) e manda para todos (V). Lendalua e Metro
+   Quadrado já esperam dentro do próprio jogo e não passam por aqui. */
+const Mesa=(()=>{
+  const INI={gameView:'g-start',stopView:'s-start',cardView:'k-start',pokerView:'pk-start',pavioView:'b-start',tijoloView:'tj-start',quizView:'qz-start',buracoView:'bq-start'}, FIM={pavioView:'b-end',tijoloView:'tj-end',quizView:'qz-end',buracoView:'bq-end'};
+  const mods=()=>({gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco});
+  const CONTA=5000, novo=id=>{ const v=((roster.find(p=>p.id===id)||{}).v||'').split('.').map(Number); return v[0]>1||v[0]===1&&v[1]>=35 };
+  let M=null, V=null, ult=null, partida=null, n=0, recebida=0, chamado='', dispensa='', prontos=new Map();
+  const vale=()=>!!T&&!direct&&roster.length>1&&(T.isHost||!!roster[0]&&novo(roster[0].id));
+  const chave=id=>Partida.chave(id)||(roster.find(p=>p.id===id)||{}).k||id, junta=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];
+  const nomes=ids=>junta(ids.map(id=>id===me.id?'você':nameOf(id)).filter(Boolean)), pede=m=>{ if(T) T.isHost?hostReceive(m,me.id):T.toHost(m) }, diz=(id,t)=>T.toPeer(id,{t:'sys',text:t,av:1});
+
+  /* ---- quem comanda ---- */
+  const faltam=()=>roster.map(p=>p.id).filter(id=>!M.ids.includes(id)&&!M.vendo.has(id));
+  const podeCutucar=()=>M.toques<2&&Date.now()-M.tocou>20000&&faltam().some(novo);
+  function manda(id){
+    if(!M) return; M.toca=podeCutucar(); const m={t:'mesa',n:++n,m:{v:M.v,by:M.by,ids:M.ids,falta:faltam(),ini:M.ini?Math.max(0,M.ini-Date.now()):0,toca:M.toca,sug:M.sug}}; id?T.toPeer(id,m):T.toAll(m);
+  }
+  /* todo mundo respondeu e tem gente bastante: conta cinco segundos e começa */
+  function confere(){
+    if(!M) return; const [min]=mods()[M.v].mesa(), pronto=M.ids.length>=Math.max(2,min)&&!faltam().length;
+    if(pronto&&!M.ini&&!M.segura) M.ini=Date.now()+CONTA; else if(!pronto) M.ini=0; manda();
+  }
+  function chamaVelho(id){ if(!novo(id)&&id!==me.id&&!M.ids.includes(id)) T.toPeer(id,{t:'ginvite',v:M.v,by:M.by,name:nameOf(M.by)||'Alguém'}) }
+  function abre(v,from){
+    if(!INI[v]) return; const o=activeGameMod(), n0=nameOf(from)||'Alguém';
+    if(o&&!(o.acabou&&o.acabou())){ diz(from,'Já tem um jogo rolando. Espere ele acabar para abrir outro.'); return }
+    if(M){
+      if(M.v===v){ senta(from,true); return }
+      if(from!==M.by&&from!==me.id){ M.sug={v,nome:n0}; T.toAll({t:'sys',text:n0+' sugeriu trocar '+GAME_NAMES[M.v]+' por '+GAME_NAMES[v]+'.'}); manda(); return }
+      M.v=v; M.sug=null; M.ini=0; M.segura=false; T.toAll({t:'sys',text:n0+' trocou a mesa para '+GAME_NAMES[v]+'.'}); for(const p of roster) chamaVelho(p.id); confere(); return
+    }
+    // de novo o mesmo jogo: quem jogou a última já começa sentado
+    const outra=ult&&ult.v===v&&Date.now()-ult.h<9e5, ids=[from,...(outra?roster.filter(p=>p.id!==from&&novo(p.id)&&ult.ks.has(chave(p.id))&&!gameOut.has(p.id)).map(p=>p.id):[])];
+    M={v,by:from,ids,vendo:new Set(),ini:0,segura:false,toques:0,tocou:Date.now(),sug:null,volta:new Set(),h:Date.now()};
+    T.toAll({t:'sys',text:n0+(outra&&ids.length>1?' quer jogar '+GAME_NAMES[v]+' de novo.':' está chamando para '+GAME_NAMES[v]+'.')}); for(const p of roster) chamaVelho(p.id); confere();
+  }
+  function senta(id,sim){
+    if(!M||!roster.some(p=>p.id===id)&&id!==me.id) return; const era=M.ids.includes(id);
+    if(sim){ if(era) return; const max=mods()[M.v].mesa()[1]; M.vendo.delete(id); if(M.ids.length>=max){ M.vendo.add(id); diz(id,'A mesa de '+GAME_NAMES[M.v]+' está cheia: cabem '+max+'. Você assiste a esta e entra na próxima.'); manda(); return } M.ids.push(id) }
+    else { M.ids=M.ids.filter(x=>x!==id); M.vendo.add(id); if(id===M.by) M.by=M.ids[0]||''; if(!M.ids.length){ fecha(GAME_NAMES[M.v]+': a mesa fechou, porque não ficou ninguém.'); return } }
+    confere();
+  }
+  function fecha(t){ M=null; if(t) T.toAll({t:'sys',text:t}); T.toAll({t:'mesa',n:++n,m:null}) }
+  function comeca(from){
+    if(!M) return; const v=M.v, mod=mods()[v], [min,max]=mod.mesa(), ids=M.ids.filter(id=>id===me.id||roster.some(p=>p.id===id));
+    if(ids.length<min){ if(from) diz(from,'Para '+GAME_NAMES[v]+' faltam '+(min-ids.length===1?'mais uma pessoa':'mais '+(min-ids.length)+' pessoas')+'.'); M.ini=0; manda(); return }
+    acabaVelho(); if(activeGameMod()){ fecha('Já tem um jogo rolando. A mesa fechou.'); return }
+    const dentro=ids.slice(0,max), by=dentro.includes(M.by)?M.by:dentro[0]; gameOut=new Set(roster.map(p=>p.id).filter(id=>!dentro.includes(id))); T.toAll({t:'gout',ids:[...gameOut],q:1}); M=null;
+    hostReceive({t:INI[v],by,ja:1,__ok:1},me.id); if(!mod.hostBusy()){ T.toAll({t:'mesa',n:++n,m:null}); return }
+    if(v==='tijoloView') for(const id of dentro) if(id!==by) Tijolo.hostJoin(id);
+    gameOpener=by; Presenca.convite('',by); Placar.comeca(v); Partida.limpa(); partida={v,ks:new Set(roster.map(p=>chave(p.id)))}; ult={v,ks:new Set(dentro.map(chave)),h:Date.now()}; T.toAll({t:'mesa',n:++n,m:null,jogo:v,by,ids:dentro});
+  }
+  /* partida que já terminou mas ficou com o resultado na tela não segura a sala */
+  function acabaVelho(){ const o=activeGameMod(); if(o&&o.acabou&&o.acabou()){ const v=Object.keys(FIM).find(v=>mods()[v]===o); hostReceive({t:FIM[v],by:me.id,__ok:1},me.id) } }
+  function noHost(m,from){
+    if(direct||!roster.some(p=>p.id===from)&&from!==me.id) return; const manda1=()=>M&&(from===M.by||from===me.id);
+    if(m.t==='mesa-abre') abre(String(m.v||''),from);
+    else if(m.t==='mesa-senta') senta(from,!!m.s);
+    else if(m.t==='mesa-vai'){ if(manda1()) comeca(from) }
+    else if(m.t==='mesa-espera'){ if(M&&M.ids.includes(from)){ M.segura=true; M.ini=0; manda() } }
+    else if(m.t==='mesa-fecha'){ if(manda1()) fecha((nameOf(from)||'Alguém')+' fechou a mesa de '+GAME_NAMES[M.v]+'.') }
+    else if(m.t==='mesa-toca'&&manda1()&&podeCutucar()){ M.toques++; M.tocou=Date.now(); for(const id of faltam()) if(novo(id)) T.toPeer(id,{t:'mesa-toc'}); manda() }
+  }
+  /* quem está numa versão antiga responde pelo convite antigo */
+  function velho(m,from){ if(!M||from===me.id||novo(from)||!/^(gvou|gjoin|gquit)$/.test(m.t)||m.t==='gquit'&&m.id&&m.id!==from) return false; if(m.t!=='gvou'||Date.now()-M.h<60000) senta(from,m.t!=='gquit'); return true }
+  function onJoin(id){
+    if(M){ const k=chave(id); if(M.volta.delete(k)) senta(id,true); chamaVelho(id); confere(); return }
+    if(partida&&activeGameMod()){ if(!partida.ks.has(chave(id))&&!gameOut.has(id)&&id!==me.id){ gameOut.add(id); T.toAll({t:'gout',ids:[...gameOut],q:1}) } } else partida=null; // chegou no meio: assiste, e entra pelo botão
+    T.toPeer(id,{t:'mesa',n:++n,m:null});
+  }
+  function onLeave(id){ if(!M||roster.some(p=>p.id===id)) return; M.vendo.delete(id); if(M.ids.includes(id)){ M.volta.add(chave(id)); M.ids=M.ids.filter(x=>x!==id); if(M.by===id) M.by=M.ids[0]||''; if(!M.ids.length){ fecha(GAME_NAMES[M.v]+': a mesa fechou, porque não ficou ninguém.'); return } } confere() }
+  /* quem comandava a sala saiu com a mesa aberta: a cópia desta tela vira a mesa, e cada um retoma o lugar ao voltar */
+  function assume(eu){
+    const v=V; V=null; if(!v||!INI[v.v]||activeGameMod()) return; const ks=new Set(v.ids.filter(i=>i!==eu).map(i=>prontos.get(i)).filter(Boolean));
+    M={v:v.v,by:me.id,ids:[me.id],vendo:new Set(),ini:0,segura:!v.ids.includes(eu),toques:0,tocou:Date.now(),sug:null,volta:ks,h:Date.now()}; const m0=M; if(!v.ids.includes(eu)) M.vendo.add(me.id), M.ids=[];
+    setTimeout(()=>{ if(M===m0&&!M.ids.length) fecha(''); else if(M===m0){ M.segura=false; confere() } },8000); manda();
+  }
+  setInterval(()=>{ if(!T||!T.isHost){ M=null; return } if(!M) return; if(M.ini&&Date.now()>=M.ini){ comeca(); return } if(M.toca!==podeCutucar()) manda() },250);
+
+  /* ---- todos ---- */
+  function recebe(m){
+    const x=m.m, antes=V; if(x&&(!INI[x.v]||!Array.isArray(x.ids))) return; const l=a=>(Array.isArray(a)?a:[]).slice(0,60).map(String);
+    V=x?{v:x.v,by:String(x.by||''),ids:l(x.ids),falta:l(x.falta),fim:x.ini?Date.now()+Math.min(CONTA,+x.ini||0):0,toca:!!x.toca,sug:x.sug&&INI[x.sug.v]?{v:x.sug.v,nome:String(x.sug.nome||'').slice(0,24)}:null}:null;
+    if(V) prontos=new Map(roster.map(p=>[p.id,p.k||'']));
+    if(m.jogo&&INI[m.jogo]){ gameOpener=String(m.by); dispensa=''; Chama.fecha(); if(l(m.ids).includes(me.id)) window.abreJogo&&abreJogo(m.jogo) }
+    if(V&&(!antes||antes.v!==V.v)){ dispensa=''; if(V.ids.includes(me.id)){ if(V.by!==me.id) Chama.sinal(nameOf(V.by)||'Alguém',GAME_NAMES[V.v]); if($(V.v).classList.contains('hidden')) abreJogo(V.v) }
+      else if(chamado===V.v){ chamado=''; responde(true) } else convida() }
+    if(!V||V.ids.includes(me.id)||!V.falta.includes(me.id)) if(!m.jogo) Chama.fecha('mesa');
+    pinta();
+  }
+  function convida(){ if(!V||!V.falta.includes(me.id)) return; const de=roster.find(p=>p.id===V.by)||{id:V.by,name:'Alguém'}, v=V.v;
+    Chama.abre({tipo:'mesa',v,de,frase:' está chamando para ',sub:junta2()+'O jogo só começa depois das respostas. Sem você, sua tela continua como está.',sim:'Tô dentro',nao:'Agora não',vai:()=>responde(true),nega:()=>responde(false)}) }
+  const junta2=()=>{ const l=V.ids.filter(i=>i!==V.by); return l.length?nomes(l)+(l.length>1?' já toparam. ':' já topou. '):'' };
+  function responde(sim){ pede({t:'mesa-senta',s:sim?1:0}); if(sim&&V) abreJogo(V.v) }
+  function toc(){ convida() }
+  function denovo(v,volta){ volta(); if(vale()) pede({t:'mesa-abre',v}) } // a turma da última partida já fica sentada
+  /* o pé da tela de opções de cada jogo: sozinho começa direto, com gente vira a mesa */
+  function pe(v,conta,texto,comeca,som){
+    if(!vale()) return [conta,Setup.go(texto,()=>{ som&&som(); comeca() })];
+    const d=mk('div','mesa'); d.dataset.v=v; d._som=som; desenha(d); return [d];
+  }
+  const bt=(a,cls,txt,fn,d)=>{ const b=mk('button',cls,txt); b.type='button'; b.dataset.a=a; b.onclick=()=>{ d._som&&d._som(); fn() }; return b };
+  /* partida em andamento na sala, sem contar a que já mostrou o resultado nem a Tijolada de quem joga sozinho */
+  const rolando=()=>{ const m={...mods(),lendaView:Lendalua,metroView:Metro}; return Object.keys(m).find(v=>m[v].active&&m[v].active()&&!(m[v].solo&&m[v].solo())&&!(m[v].acabou&&m[v].acabou()))||'' };
+  function desenha(d){
+    const v=d.dataset.v, foco=d.contains(document.activeElement)&&document.activeElement.dataset.a, o=[], ac=mk('div','mesab');
+    if(!V){ const jogo=rolando(); o.push(mk('p','su-count',jogo?GAME_NAMES[jogo]+' está rolando agora. Dá para abrir este quando acabar.':roster.length+' pessoas na sala. Todas recebem o convite.')); const b=bt('abre','su-go','Chamar a turma',()=>pede({t:'mesa-abre',v}),d); b.disabled=!!jogo; ac.append(b) }
+    else if(V.v!==v){ const minha=V.by===me.id||T.isHost; o.push(mk('p','su-count','A mesa aberta agora é de '+GAME_NAMES[V.v]+'.')); ac.append(bt('ir','ghost','Ver a mesa',()=>abreJogo(V.v),d),bt('troca','su-go',minha?'Trocar para '+GAME_NAMES[v]:'Sugerir '+GAME_NAMES[v],()=>{ pede({t:'mesa-abre',v}); if(!minha) toast('Sugestão enviada') },d)) }
+    else {
+      const [min,max]=mods()[v].mesa(), eu=V.ids.includes(me.id), manda=V.by===me.id||T.isHost, falta=min-V.ids.length, l=mk('div','mesal');
+      for(const id of V.ids){ const p=roster.find(p=>p.id===id)||{id,name:'?'}, s=mk('span','mesap'); s.append(avatar(p),mk('span',null,id===me.id?'Você':p.name)); l.append(s) }
+      const esp=V.falta.filter(id=>id!==me.id), t=mk('p','su-count'); t.setAttribute('role','status');
+      if(V.fim){ t.append('Começa em ',Object.assign(mk('b','mesac'),{textContent:Math.max(0,Math.ceil((V.fim-Date.now())/1000))}),' s') }
+      else t.textContent=(falta>0?(falta===1?'Falta 1 pessoa para começar.':'Faltam '+falta+' pessoas para começar.'):V.ids.length>=max?'Mesa cheia.':'')+(esp.length?' Esperando '+nomes(esp)+'.':falta>0?'':' Todo mundo respondeu.');
+      o.push(l,t); if(V.sug&&manda) ac.append(bt('sug','ghost','Trocar para '+GAME_NAMES[V.sug.v],()=>pede({t:'mesa-abre',v:V.sug.v}),d));
+      if(V.toca&&manda&&esp.length) ac.append(bt('toca','ghost','Chamar de novo',()=>{ pede({t:'mesa-toca'}); toast('Chamei de novo') },d));
+      if(eu&&!V.fim) ac.append(bt('fora','ghost','Chamar alguém de fora',()=>$('qrBtn').onclick(),d));
+      if(manda) ac.append(bt('fecha','ghost','Fechar a mesa',()=>pede({t:'mesa-fecha'}),d)); else if(eu) ac.append(bt('sai','ghost','Sair da mesa',()=>responde(false),d));
+      if(V.fim&&eu) ac.append(bt('espera','ghost','Esperar',()=>pede({t:'mesa-espera'}),d));
+      if(!eu) ac.append(bt('senta','su-go','Tô dentro',()=>responde(true),d)); else if(manda){ const b=bt('vai','su-go','Começar agora',()=>pede({t:'mesa-vai'}),d); b.disabled=falta>0; ac.append(b) }
+    }
+    o.push(ac); d.replaceChildren(...o); if(foco){ const b=d.querySelector('[data-a="'+foco+'"]')||d.querySelector('.su-go'); if(b) b.focus({preventScroll:true}) }
+  }
+  /* a tira que fica à vista de quem não está vendo o jogo: a mesa aberta ou a partida rolando */
+  function tira(){
+    const c=$('jogoTira'); let t='', b='', v='', k='';
+    if(T&&!document.querySelector('.ginv')){
+      if(V){ v=V.v; const eu=V.ids.includes(me.id), n0=V.ids.length; if($(v).classList.contains('hidden')){ t=GAME_NAMES[v]+': '+(V.fim?'começa já':n0+(n0===1?' pessoa na mesa':' pessoas na mesa')); b=eu?'Ver a mesa':'Entrar'; k='m'+v+eu } }
+      else { const m={...mods(),lendaView:Lendalua,metroView:Metro}; v=rolando(); if(v&&$(v).classList.contains('hidden')){ t=GAME_NAMES[v]+' rolando'; b=m[v].isPlayer(me.id)&&!gameOut.has(me.id)?'Voltar ao jogo':'Ver e entrar'; k='j'+v } }
+    }
+    const casa=Chama.casa(); if(c.parentNode!==casa) casa.append(c); const mostra=!!t&&dispensa!==k; c.classList.toggle('hidden',!mostra); if(!mostra) return; if(c.dataset.k===t+b) return; c.dataset.k=t+b;
+    c.firstChild.textContent=t; const [,x,y]=c.children; x.textContent=b; x.onclick=()=>{ if(V&&!V.ids.includes(me.id)) responde(true); else abreJogo(v) }; y.onclick=()=>{ dispensa=k; tira() };
+  }
+  function pinta(){ for(const d of document.querySelectorAll('.mesa')) desenha(d); tira() }
+  let ocupado=''; setInterval(()=>{ const o=T?rolando():''; if(o!==ocupado){ ocupado=o; pinta() } if(o&&o===chamado){ chamado=''; if(VIEWS.every(v=>$(v).classList.contains('hidden'))) abreJogo(o) } if(!T&&V){ V=null; pinta() } if(V&&roster.length&&!vale()){ V=null; pinta() } for(const c of document.querySelectorAll('.mesac')) if(V&&V.fim) c.textContent=Math.max(0,Math.ceil((V.fim-Date.now())/1000)); tira() },400);
+  return {jogando:v=>mods()[v].hostBusy(),rolando,denovo,pe,noHost,recebe,toc,velho,onJoin,onLeave,assume,pinta,comeca,acabaVelho,get M(){ return M },get V(){ return V },jogo:()=>V?V.v:'',INI,set chamado(v){ chamado=v },get chamado(){ return chamado },nova:novo};
+})();
+/* ---- o cartão do convite: fica por cima da tela cheia e de janelas abertas, com som e aviso para quem está em outro programa ---- */
+const Chama=(()=>{
+  let box=null, o=null, tm=0, pisca=0, titulo='';
+  /* em tela cheia o navegador só aceita clique no que está dentro dela */
+  const casa=()=>{ const f=document.fullscreenElement; return f&&!/^(VIDEO|IFRAME|HTML)$/.test(f.tagName)?f:document.body };
+  function lugar(){ if(!box) return; const d=[...document.querySelectorAll('dialog[open]')].pop(), onde=d||casa(); if(box.parentNode!==onde){ onde.append(box); sobe() } }
+  function sobe(){ try{ if(box.matches(':popover-open')) box.hidePopover(); box.showPopover() }catch{} }
+  function fecha(tipo){ if(!box||tipo&&o.tipo!==tipo) return; const b=box; box=null; o=null; clearTimeout(tm); quieto(); b.classList.add('out'); setTimeout(()=>b.remove(),250) }
+  function abre(x){
+    fecha(); document.querySelectorAll('.ginv').forEach(e=>e.remove()); o=x; const nm=String(x.de.name||'Alguém').slice(0,24), jogo=GAME_NAMES[x.v]||'um jogo';
+    const b=box=mk('div','ginv'); b.setAttribute('role','alertdialog'); b.setAttribute('aria-label',nm+x.frase+jogo); if('popover' in b) b.popover='manual';
+    const t=mk('div','ginvt'), av=avatar(x.de); av.classList.add('ginvav'); t.append(av,mk('b',null,nm),x.frase,mk('b',null,jogo));
+    const r=mk('div','ginvr'), s=mk('button','main',x.sim), n=mk('button','ghost',x.nao); s.type=n.type='button'; s.onclick=()=>{ fecha(); x.vai() }; n.onclick=()=>{ fecha(); x.nega() };
+    r.append(s,n); b.append(t,mk('div','ginvs',x.sub),r); casa().append(b); lugar(); sobe(); sinal(nm,jogo); tm=setTimeout(()=>fecha(),30000); // depois disso fica a tira
+  }
+  /* fora da janela: título piscando, vibração e o aviso do sistema, se a pessoa deixou */
+  function sinal(nm,jogo){
+    beep('chama'); if(!document.hidden&&document.hasFocus()) return; const t=nm+' chamou: '+jogo; quieto(); titulo=document.title; let x=0; const troca=()=>{ document.title=x++%2?titulo:t }; troca(); pisca=setInterval(troca,1200);
+    if(S.avisaChama===false) return; try{ navigator.vibrate&&MOVEL&&navigator.vibrate([120,80,120]) }catch{}
+    if(window.telaoNative){ telaoNative.chama&&telaoNative.chama({t:nm+' chamou para '+jogo}); return }
+    try{ if(S.avisaChama&&window.Notification&&Notification.permission==='granted'){ const a=new Notification(nm+' chamou para '+jogo,{body:'Você está na sala. Quer jogar?',tag:'telao-chama',silent:true}); a.onclick=()=>{ window.focus(); a.close() } } }catch{}
+  }
+  function quieto(){ if(pisca){ clearInterval(pisca); pisca=0; document.title=titulo } }
+  addEventListener('focus',quieto); document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&document.hasFocus()) quieto() });
+  document.addEventListener('fullscreenchange',()=>{ if(box) sobe() }); setInterval(lugar,400);
+  return {abre,fecha,sinal,casa};
+})();
 function canEndGame(){ return !!(T&&T.isHost)||gameOpener===me.id }
 function hostReceive(m, from){
   const ctlOk=!!(m&&m.__ok); if(ctlOk){ m={...m}; delete m.__ok }
   const fromName = nameOf(from) || 'Alguém';
+  if(typeof m.t==='string'&&m.t.startsWith('mesa-')){ Mesa.noHost(m,from); return }
+  if(Mesa.velho(m,from)) return;
   if(m.t==='gquit'){
     const target=String(m.id||from); if(target!==from&&from!==me.id) return; // só a própria pessoa ou quem comanda a sala
     if(gameOut.has(target)) return; gameOut.add(target);
     const n=nameOf(target)||'Alguém';
     T.toAll({t:'gout',ids:[...gameOut]});
-    T.toAll({t:'sys',text:m.por&&from===me.id?n+String(m.por):target===from?n+' saiu do jogo (continua na sala).':n+' foi tirado do jogo por quem comanda a sala.'});
+    if(!m.nao) T.toAll({t:'sys',text:m.por&&from===me.id?n+String(m.por):target===from?n+' saiu do jogo (continua na sala).':n+' foi tirado do jogo por quem comanda a sala.'});
     Game.onLeave(target); return;
   }
   if(m.t==='gvou'){ Presenca.vivo(from); return }
@@ -3238,12 +3460,15 @@ function hostReceive(m, from){
     if(kind==='end'&&from!==me.id&&from!==gameOpener) return;
     const busy=activeGameMod();
     if(kind==='start'){
-      if(busy&&busy!==mod){ T.toPeer(from,{t:'sys',text:'Já tem um jogo rolando. Espere ele acabar para abrir outro.'}); return }
+      if(Mesa.M){ if(Mesa.M.v===v) Mesa.comeca(from); else T.toPeer(from,{t:'sys',text:'A mesa de '+GAME_NAMES[Mesa.M.v]+' está aberta. Feche antes de abrir outro jogo.'}); return }
+      if(busy&&busy!==mod&&busy.acabou&&busy.acabou()) Mesa.acabaVelho();
+      else if(busy&&busy!==mod){ T.toPeer(from,{t:'sys',text:'Já tem um jogo rolando. Espere ele acabar para abrir outro.'}); return }
       if(busy===mod) return;
     }
-    const wasBusy=!!(mod.hostBusy&&mod.hostBusy());
+    const wasBusy=!!(mod.hostBusy&&mod.hostBusy()&&!(mod.acabou&&mod.acabou()));
     hostReceive({...m,by:from,__ok:1},me.id);
     if(kind==='start'&&!wasBusy&&mod.hostBusy&&mod.hostBusy()){ gameOpener=from; Placar.comeca(v); Partida.limpa(); T.toAll({t:'ginvite',v,by:from,name:fromName}); Presenca.convite(v,from) }
+    else if(/-next$/.test(m.t)&&!wasBusy&&mod.hostBusy&&mod.hostBusy()) Placar.comeca(v); // outra partida: o tempo conta do zero
     return;
   }
   if(m.t==='chat'||/^(g-(pick|seg|obj)|s-(ans|vote|ok)|k-(play|draw|call|catch)|pk-(act|rebuy|show))$/.test(m.t)) Presenca.agiu(from);
@@ -3258,6 +3483,7 @@ function hostReceive(m, from){
     const msg={...m,from,name:fromName}; if(m.t==='file-start'){ msg.fname=String(m.fname||'arquivo').slice(0,120); msg.mime=String(m.mime||'').slice(0,100); msg.size=+m.size||0; msg.fid=String(m.fid||'').slice(0,12); if(m.para) Files.para(msg.fid).so=String(m.para) }
     const so=(Files.rotas.get(String(m.fid||''))||{}).so; if(so) T.toPeer(so,msg); else T.toAll(msg, from); return;
   }
+  if(m.t==='passe'){ Passe.noHost(m, from); return }
   if(m.t==='ap'){ Aponta.noHost(m, from); return }
   if(m.t==='rx'){ Reacao.noHost(m, from); return }
   if(m.t==='quer'){ const x={t:'quer',v:String(m.v||'').slice(0,1),from}; if(m.para===me.id) recebeQuer(x); else T.toPeer(String(m.para||''),x); return }
@@ -3278,10 +3504,13 @@ function hostReceive(m, from){
 }
 function clientReceive(m){
   if(!m||typeof m.t!=='string') return;
+  if(m.t==='mesa'){ Mesa.recebe(m); return }
+  if(m.t==='mesa-toc'){ Mesa.toc(); return }
   if(m.t==='ginvite'){ gameOpener=m.by; if(m.by!==me.id) showGameInvite(m); return }
   if(m.t==='chat') chatLine(m);
-  else if(m.t==='gout') setGameOut((Array.isArray(m.ids)?m.ids:[]).map(String));
-  else if(m.t==='sys') sys(String(m.text||''));
+  else if(m.t==='gout') setGameOut((Array.isArray(m.ids)?m.ids:[]).map(String),!!m.q);
+  else if(m.t==='sys'){ sys(String(m.text||'')); if(m.av) toast(String(m.text||'').slice(0,200)) } // av: resposta a um clique, então aparece na tela também
+  else if(m.t==='passe') Passe.recebe(m);
   else if(m.t==='ap') Aponta.recebe(m);
   else if(m.t==='rx') Reacao.mostra(m);
   else if(m.t==='quer') recebeQuer(m);
@@ -3310,7 +3539,7 @@ function roomTransport(code,isHost,opts){
   opts=opts||{};
   const hostId=PREFIX+code;
   let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{} // servidor de sinalização próprio (opcional)
-  const peer=new Peer(isHost?hostId:undefined,{...(po&&typeof po==='object'?po:{}),config:{iceServers:iceServers()},debug:1});
+  const peer=new Peer(isHost?hostId:undefined,{...(po&&typeof po==='object'?po:{}),config:{get iceServers(){ return iceServers() }},debug:1});
   const conns=new Map(), info=new Map(), qs=new Map(), lastSeen=new Map(), banned=new Set();
   const screenCalls=new Map(), voiceCalls=new Map();
   let hostConn=null, lastHost=Date.now(), reconnecting=false, ended=false, kicked=false, wasConnected=!!opts.rejoin, tries=0, handing=false, closing=false, heir=null;
@@ -3514,7 +3743,7 @@ function roomTransport(code,isHost,opts){
     me.id=id; updateMe();
     espServ=1000; if(caiuServ){ caiuServ=false; sys('O servidor de salas voltou. Já dá para entrar gente nova.') }
     if(abriu){ if(!isHost&&!hostConn) connectHost(); return } abriu=true;
-    if(isHost){ keepLast(); setNet('Conectado','ok'); broadcast(); sys(opts.trocou?'A sala mudou para o código novo. Mande o convite de novo para quem não está aqui.':opts.takeover?'Agora você comanda a sala. O código continua o mesmo.':'Sala criada. Mande o código para seus amigos.'); if(opts.takeover&&!opts.trocou) Partida.assume() }
+    if(isHost){ keepLast(); setNet('Conectado','ok'); broadcast(); sys(opts.trocou?'A sala mudou para o código novo. Mande o convite de novo para quem não está aqui.':opts.takeover?'Agora você comanda a sala. O código continua o mesmo.':'Sala criada. Mande o código para seus amigos.'); if(opts.takeover&&!opts.trocou) { Partida.assume(); Mesa.assume(Mesa.eu) } }
     else if(!hostConn) connectHost();
   });
   peer.on('connection',c=>{
@@ -3567,7 +3796,7 @@ function roomTransport(code,isHost,opts){
       sendC(hostConn,{t:'hb'}); RT.send(rts.get(hostConn),'{"t":"hb"}');
       if(now-lastHost>10000&&!pedindo) reconnect();
     } else if(!isHost&&!wasConnected&&hostConn&&!reconnecting&&!ended&&!kicked&&!closing&&desde&&now-desde>12000){
-      if(++insiste>4){ desde=0; setNet('Sem resposta','bad'); sys('Não consegui chegar até a sala. A rede de alguém pode estar bloqueando a conexão: tente outra internet ou um servidor TURN (Avançado, na entrada).') }
+      if(++insiste>4){ desde=0; setNet('Sem resposta','bad'); sys('Não consegui chegar até a sala. A rede de alguém pode estar bloqueando a conexão: tente outra internet ou o servidor da turma (Avançado, na entrada).') }
       else { if(insiste===1) sys('Está demorando para conectar. Tentando de novo…'); const old=hostConn; hostConn=null; try{ old.close() }catch{} connectHost() }
     }
     soltaEspera(); syncVoice(); syncScreen();
@@ -4014,7 +4243,7 @@ const Game = (()=>{
   let V={phase:'lobby',settings:G.settings,scores:{},names:{},guessed:[],drawer:null,hint:'',round:0,rounds:3,word:''};
   let localEnds=0, myWord='', myChoices=null, strokes=[], tool={c:'#f2efe6',s:6,mode:'pen',fillShape:false}, snap=null, shape=null, cur=null, sid=0, pendingPts=[], flushT=null;
   const isHost=()=>!!(T&&T.isHost);
-  const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
+  const toHost=m=>{ if(!T) return; if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
   const ids=()=>roster.map(p=>p.id).filter(id=>!gameOut.has(id));
 
   /* ---------- anfitrião ---------- */
@@ -4139,6 +4368,7 @@ const Game = (()=>{
   }
   function onLeave(id){
     if(!isHost()) return;
+    if((G.phase==='draw'||G.phase==='choose')&&roster.filter(p=>p.id!==id&&!gameOut.has(p.id)).length<2){ onHost({t:'g-stop'},me.id); T.toAll({t:'sys',av:1,text:'Ficou só uma pessoa no Rabisco. Chame a turma de novo quando quiser.'}); return }
     if((G.phase==='draw'||G.phase==='choose')&&id===G.drawer){ T.toAll({t:'sys',text:'Quem estava desenhando saiu. Próxima vez!'}); endTurn() }
   }
 
@@ -4241,7 +4471,7 @@ const Game = (()=>{
       U.opts.append(Setup.seg('Rodadas',[1,2,3,4,5,6].map(x=>[x,String(x)]),V.settings.rounds,v=>toHost({t:'g-settings',...V.settings,rounds:+v})));
       U.opts.append(Setup.seg('Tempo para desenhar',[40,60,80,100,120,150].map(x=>[x,x+'s']),V.settings.time,v=>toHost({t:'g-settings',...V.settings,time:+v})));
       U.side.append(Setup.rules('Como funciona',['Na sua vez, escolha uma de três palavras e desenhe.','Os outros escrevem os palpites no chat, ou embaixo da lousa no celular. O palpite certo fica escondido para quem ainda não acertou.','Quanto mais rápido acertar, mais pontos. Quem desenha ganha pontos a cada acerto.','Não vale escrever a palavra no desenho.']));
-      U.foot.append(Setup.players(2),Setup.go('Começar jogo',()=>toHost({t:'g-start'})));
+      U.foot.append(...Mesa.pe('gameView',Setup.players(2),'Começar jogo',()=>toHost({t:'g-start'})));
       ov.append(U.w);
     } else if(V.phase==='choose'){
       if(V.drawer===me.id&&myChoices){
@@ -4262,7 +4492,7 @@ const Game = (()=>{
       ov.append(el('h2',null,'Fim de jogo!'));
       const top=Object.keys(V.scores).sort((a,b)=>(V.scores[b]||0)-(V.scores[a]||0));
       const pod=el('ol','podium'); top.slice(0,3).forEach((id,i)=>{ const li=el('li','p'+(i+1)); li.append(el('b',null,nm(id)),el('span',null,(V.scores[id]||0)+' pontos')); pod.append(li) }); ov.append(pod);
-      if(true){ const b=el('button','main','Jogar de novo'); b.type='button'; b.onclick=()=>toHost({t:'g-settings',...V.settings}); ov.append(b) }
+      if(true){ const b=el('button','main','Jogar de novo'); b.type='button'; b.onclick=()=>Mesa.denovo('gameView',()=>toHost({t:'g-settings',...V.settings})); ov.append(b) }
     }
     $('gStop').classList.toggle('hidden',!(canEndGame()&&V.phase!=='lobby'&&V.phase!=='over'));
     $('chatIn').placeholder = V.phase==='draw' ? (V.drawer===me.id?'Você está desenhando: não diga a palavra':V.guessed.includes(me.id)?'Você acertou! Só quem já sabe vê suas mensagens':'Escreva seu palpite') : 'Mensagem';
@@ -4303,7 +4533,7 @@ const Game = (()=>{
   function hostJoin(id){ if(!G.order.includes(id)&&!['lobby','over'].includes(G.phase)){ G.order.push(id); if(!(id in G.scores)) G.scores[id]=0; sendState() } return 'ok' }
   const passa={st:G,manda:()=>sendState(),liga(){ G.strokes=strokes.slice(); clearInterval(G.timer); G.timer=setInterval(tick,400); if(G.word&&G.drawer===me.id) myWord=G.word }};
   const parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
-  return {_G:G,_send:()=>sendState(),naVez:()=>V.phase==='choose'||V.phase==='draw'?V.drawer:'',passa,parcial,vez:()=>G.phase==='choose'||G.phase==='draw'?G.drawer:'',pula:()=>endTurn(),voltou(id){ if(G.phase==='draw'&&id===G.drawer) T.toPeer(id,{t:'g-word',word:G.word}); if(G.phase==='choose'&&id===G.drawer) T.toPeer(id,{t:'g-choices',choices:G.choices}) },onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostJoin,isPlayer:id=>!gameOut.has(id),hostBusy:()=>!['lobby','over'].includes(G.phase),active:()=>!['lobby','over'].includes(V.phase)};
+  return {mesa:()=>[2,99],_G:G,_send:()=>sendState(),naVez:()=>V.phase==='choose'||V.phase==='draw'?V.drawer:'',passa,parcial,vez:()=>G.phase==='choose'||G.phase==='draw'?G.drawer:'',pula:()=>endTurn(),voltou(id){ if(G.phase==='draw'&&id===G.drawer) T.toPeer(id,{t:'g-word',word:G.word}); if(G.phase==='choose'&&id===G.drawer) T.toPeer(id,{t:'g-choices',choices:G.choices}) },onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostJoin,isPlayer:id=>!gameOut.has(id),hostBusy:()=>!['lobby','over'].includes(G.phase),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 /* ================= central de jogos ================= */
 const VIEWS=['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'];
@@ -4347,7 +4577,7 @@ const Stop=(()=>{
   const S={phase:'lobby',settings:{cats:STOP_CATS.slice(0,8),rounds:5,time:120,hard:false},round:0,letter:'',used:new Set(),endsAt:0,stopper:null,answers:{},players:[],names:{},scores:{},review:0,votes:{},roundPts:{},cell:{},pronto:new Set(),timer:null};
   let V={phase:'lobby',settings:S.settings,scores:{},names:{},players:[]}, localEnds=0, mine={}, sendT=null, myLetter='';
   const isHost=()=>!!(T&&T.isHost);
-  const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
+  const toHost=m=>{ if(!T) return; if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
   const ids=()=>roster.map(p=>p.id).filter(id=>!gameOut.has(id));
   const hostBusy=()=>!['lobby','over'].includes(S.phase);
   const firstOk=(txt,L)=>{ const n=norm(txt); return !!n && n[0]===norm(L) };
@@ -4462,7 +4692,7 @@ const Stop=(()=>{
       U.opts.append(Setup.seg('Tempo por rodada',[60,90,120,180,240,0].map(x=>[x,x?x+'s':'Livre']),V.settings.time,v=>toHost({t:'s-settings',...V.settings,time:+v})));
       U.opts.append(Setup.sw('Letras difíceis','Inclui K, Q, W, X, Y e Z no sorteio',V.settings.hard,v=>toHost({t:'s-settings',...V.settings,hard:v})));
       U.side.append(Setup.rules('Pontos',['Resposta única: 10 pontos.','Resposta repetida: 5 pontos.','Inválida ou em branco: 0.','No fim da rodada todos conferem as respostas e podem marcar as inválidas.']));
-      U.foot.append(Setup.players(2),Setup.go('Começar Stop',()=>toHost({t:'s-start'})));
+      U.foot.append(...Mesa.pe('stopView',Setup.players(2),'Começar Stop',()=>toHost({t:'s-start'})));
       b.append(U.w);
       return;
     }
@@ -4534,7 +4764,7 @@ const Stop=(()=>{
     const was=V.phase, wasRound=V.round;
     V={...V,...m,players:(m.players||[]).map(String),scores:m.scores||{},names:m.names||{},answers:m.answers||{},votes:m.votes||{},cell:m.cell||{},roundPts:m.roundPts||{}};
     localEnds=m.left?Date.now()+m.left:0;
-    if(V.phase==='play'&&(was!=='play'||wasRound!==V.round)){ mine={}; showView('stopView'); setTimeout(()=>spinLetter(V.letter,V.round),30) }
+    if(V.phase==='play'&&(was!=='play'||wasRound!==V.round)){ mine={}; if(!gameOut.has(me.id)) showView('stopView'); setTimeout(()=>spinLetter(V.letter,V.round),30) }
     if(V.phase==='stopping'&&was==='play') pushAns(false);
     // não redesenha os campos enquanto a pessoa digita
     if(V.phase==='play'&&was==='play'&&wasRound===V.round&&document.activeElement&&$('sBody').contains(document.activeElement)){ scoreList($('sScores'),V.scores,V.names,id=>({note:(V.filled&&V.filled[id]||0)+' de '+V.settings.cats.length+' preenchidas'})); return }
@@ -4544,7 +4774,7 @@ const Stop=(()=>{
   render();
   function hostJoin(id){ if(S.players.includes(id)) return ''; if(S.phase==='play'){ S.players.push(id); S.answers[id]={}; if(!(id in S.scores)) S.scores[id]=0; S.names[id]=nameOf(id); send(); return 'ok' } return S.phase==='lobby'||S.phase==='over'?'ok':'nextround' }
   const passa={st:S,manda:()=>send(),liga(){ clearInterval(S.timer); S.timer=setInterval(tick,300) }}, parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
-  return {_S:S,passa,parcial,onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.players||[]).includes(id)||(!['play','stopping','review'].includes(V.phase)&&!gameOut.has(id)),active:()=>!['lobby','over'].includes(V.phase)};
+  return {mesa:()=>[2,99],_S:S,passa,parcial,onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.players||[]).includes(id)||(!['play','stopping','review'].includes(V.phase)&&!gameOut.has(id)),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 
 /* ================= CARTADA (jogo de cartas) ================= */
@@ -4556,7 +4786,7 @@ const Cards=(()=>{
   const C={phase:'lobby',settings:{stack:true,seven0:false,goal:0,turn:30},deck:[],discard:[],hands:{},order:[],cur:0,dir:1,color:'r',pending:0,drew:null,called:new Set(),vuln:null,scores:{},names:{},endsAt:0,log:[],winner:null,roundPts:{},fora:{},timer:null};
   let V={phase:'lobby',settings:C.settings,order:[],counts:{},scores:{},names:{},log:[],called:[]}, hand=[], localEnds=0, wildPick=null, swapPick=null, pileHist=[], shownTurn=null, lastPlay=null;
   const isHost=()=>!!(T&&T.isHost);
-  const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
+  const toHost=m=>{ if(!T) return; if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
   const ids=()=>roster.map(p=>p.id).filter(id=>!gameOut.has(id));
   const hostBusy=()=>C.phase==='play'||C.phase==='roundover';
   const top=()=>C.discard[C.discard.length-1];
@@ -4727,7 +4957,7 @@ const Cards=(()=>{
       U.opts.append(Setup.sw('Acumular +2 e +4','Quem recebe pode jogar outro em cima e passar a compra adiante',V.settings.stack,v=>toHost({t:'k-settings',...V.settings,stack:v})));
       U.opts.append(Setup.sw('Modo 7-0','O 7 troca a sua mão com a de quem você escolher. O 0 gira todas as mãos no sentido do jogo.',V.settings.seven0,v=>toHost({t:'k-settings',...V.settings,seven0:v})));
       U.side.append(Setup.rules('Como joga',['Cada um recebe 7 cartas. Jogue uma carta da mesma cor ou do mesmo símbolo da carta da mesa.','Sem carta para jogar? Compre uma. Se ela servir, pode jogar na hora.','⊘ Pula: o próximo perde a vez. ⇄ Inverte: muda o sentido. +2: o próximo compra 2.','★ Curinga: você escolhe a cor. +4: escolhe a cor e o próximo compra 4.','Ficou com 1 carta? Aperte "Última!" antes que alguém te pegue, ou compra 2.','Quem acabar com as cartas primeiro ganha os pontos das cartas dos outros.']));
-      U.foot.append(Setup.players(2,10),Setup.go('Distribuir cartas',()=>toHost({t:'k-start'})));
+      U.foot.append(...Mesa.pe('cardView',Setup.players(2,10),'Distribuir cartas',()=>toHost({t:'k-start'})));
       b.append(U.w);
       return;
     }
@@ -4778,7 +5008,7 @@ const Cards=(()=>{
     if(V.phase==='roundover'||V.phase==='over'){
       const ov=mk('div','kover'); ov.append(mk('h2',null,V.winner?nmv(V.winner)+' bateu! +'+(V.roundPts[V.winner]||0)+' pontos':'Fim de jogo'));
       if(V.phase==='over') ov.append(podium(V.scores,V.names));
-      if(host){ const nb=mk('button','main',V.phase==='over'?'Voltar às opções':'Próxima mão'); nb.type='button'; nb.onclick=()=>toHost(V.phase==='over'?{t:'k-settings',...V.settings}:{t:'k-next'}); ov.append(nb) }
+      if(host){ const nb=mk('button','main',V.phase==='over'?'Jogar de novo':'Próxima mão'); nb.type='button'; nb.onclick=()=>V.phase==='over'?Mesa.denovo('cardView',()=>toHost({t:'k-settings',...V.settings})):toHost({t:'k-next'}); ov.append(nb) }
       round.append(ov);
     }
     b.append(round);
@@ -4899,7 +5129,7 @@ const Cards=(()=>{
     const was=V.phase, wasCur=V.cur, wasTop=V.top&&V.top.id, wasCounts={...(V.counts||{})}, deckR0=rectOf('.kcenter .deck'), wasCalled=[...(V.called||[])], wasLog=(V.log||[])[(V.log||[]).length-1]||'';
     V={...V,...m,order:(m.order||[]).map(String),counts:m.counts||{},scores:m.scores||{},names:m.names||{},log:(m.log||[]).map(String),called:m.called||[],roundPts:m.roundPts||{}};
     localEnds=m.left?Date.now()+m.left:0;
-    if(V.phase==='play'&&was!=='play') showView('cardView');
+    if(V.phase==='play'&&was!=='play'&&!gameOut.has(me.id)) showView('cardView'); // quem disse que agora não fica com a tela como estava
     if(V.phase==='play'&&V.cur!==wasCur&&was==='play') beep(V.cur===me.id?'myturn':'turn');
     else if(V.phase==='play'&&V.cur===me.id&&wasCur!==me.id) beep('myturn');
     if(V.cur!==me.id){ wildPick=null; swapPick=null }
@@ -4935,7 +5165,7 @@ const Cards=(()=>{
     L(nm(id)+' entrou na partida com 7 cartas.'); send(); return 'ok';
   }
   const passa={st:C,manda:()=>send(),liga(){ clearInterval(C.timer); C.timer=setInterval(tick,400) }}, parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
-  return {naVez:()=>V.phase==='play'?V.cur:'',passa,parcial,vez:()=>C.phase==='play'?C.order[C.cur]:'',pula(){ doDraw(C.order[C.cur],true) },voltou:id=>volta(id),onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.phase!=='play'&&!gameOut.has(id)),_C:C,_send:()=>send(),active:()=>!['lobby','over'].includes(V.phase)};
+  return {mesa:()=>[2,10],naVez:()=>V.phase==='play'?V.cur:'',passa,parcial,vez:()=>C.phase==='play'?C.order[C.cur]:'',pula(){ doDraw(C.order[C.cur],true) },voltou:id=>volta(id),onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.phase!=='play'&&!gameOut.has(id)),_C:C,_send:()=>send(),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 
 /* ================= POKER (Texas Hold'em, fichas de brincadeira) ================= */
@@ -4975,7 +5205,7 @@ const Poker=(()=>{
     deck:[],board:[],street:0,dealer:-1,cur:-1,curBet:0,minRaise:0,sbNow:10,nextUp:0,endsAt:0,log:[],results:null,shown:{},timer:null,nextAt:0,handNo:0,lastAct:{},rebuys:{},pending:new Set()};
   let V={phase:'lobby',settings:P.settings,order:[],chips:{},names:{},bet:{},folded:[],allin:[],board:[],log:[],shown:{}}, hole=[], localEnds=0, raiseTo=0;
   const isHost=()=>!!(T&&T.isHost);
-  const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
+  const toHost=m=>{ if(!T) return; if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
   const hostBusy=()=>P.phase==='hand'||P.phase==='showdown';
   const L=t=>{ P.log.push(t); if(P.log.length>10) P.log.shift() };
   const nm=id=>P.names[id]||nameOf(id)||'?';
@@ -5159,6 +5389,16 @@ const Poker=(()=>{
     return e;
   }
   const myTurn=()=>V.phase==='hand'&&V.cur===me.id; let shownTurn=null;
+  /* janela baixa: a mesa inteira encolhe, ninguém passa da borda de cima e as cartas do meio descem para não cobrir a aposta de quem senta em frente */
+  function ajeita(){
+    const t=document.querySelector('#pkBody .pktable')||document.querySelector('#pokerView .pktable'); if(!t||!t.offsetParent) return; const meio=t.querySelector('.pkmid'), gente=[...t.querySelectorAll('.pkseat')];
+    t.style.zoom=t.style.minHeight=meio.style.marginTop=''; t.style.removeProperty('--pkf'); for(const s of gente) s.style.marginTop='';
+    if(!matchMedia('(max-width:820px),(max-height:520px) and (pointer:coarse)').matches){ t.style.minHeight='0'; const h=Math.max(300,t.getBoundingClientRect().height), z=Math.max(.5,Math.min(1,h/(gente.length%2?560:640))); t.style.zoom=z; t.style.setProperty('--pkf',Math.min(1.4,Math.max(1,.9/z))); t.style.minHeight=300/z+'px' }
+    const z=t.getBoundingClientRect().height/t.offsetHeight||1, y0=t.getBoundingClientRect().top, cx=e=>{ const r=e.getBoundingClientRect(); return {l:r.left,r:r.right,t:(r.top-y0)/z,b:(r.bottom-y0)/z} };
+    for(const s of gente){ const c=cx(s); if(c.t<4) s.style.marginTop=4-c.t+'px' }
+    const m=cx(meio); let desce=0; for(const s of gente){ const c=cx(s); if(c.r>m.l&&c.l<m.r&&c.t<m.t) desce=Math.max(desce,c.b+8-m.t) } if(desce>0) meio.style.marginTop=desce+'px';
+  }
+  addEventListener('resize',()=>{ if(!$('pokerView').classList.contains('hidden')) ajeita() });
   function seatPos(k,n){ const a=Math.PI/2+(k)*2*Math.PI/n; return {x:50+43*Math.cos(a),y:47+37*Math.sin(a)} }
   function render(){
     const nmv=id=>V.names[id]||nameOf(id)||'?';
@@ -5179,7 +5419,7 @@ const Poker=(()=>{
       U.opts.append(Setup.seg('Tempo por jogada',[20,30,45,60].map(x=>[x,x+'s']),V.settings.turn,v=>toHost({t:'pk-settings',...V.settings,turn:+v})));
       U.opts.append(Setup.sw('Recompra','Quem ficar sem fichas pode comprar de novo',V.settings.rebuy,v=>toHost({t:'pk-settings',...V.settings,rebuy:v})));
       U.side.append(Setup.rules('Como joga',['Cada um recebe 2 cartas fechadas. Na mesa saem 5 cartas abertas: flop (3), turn (1) e river (1).','Monte a melhor mão de 5 cartas com as suas 2 e as 5 da mesa.','Em cada rodada de apostas: passar, pagar, aumentar, desistir ou all-in. Quem fica sozinho leva o pote.','All-in com menos fichas cria potes paralelos automaticamente.','Fichas de brincadeira, sem dinheiro de verdade.']));
-      U.foot.append(Setup.players(2,10),Setup.go('Sentar e distribuir',()=>toHost({t:'pk-start'})));
+      U.foot.append(...Mesa.pe('pokerView',Setup.players(2,10),'Sentar e distribuir',()=>toHost({t:'pk-start'})));
       box.append(U.w);
       b.append(box); return;
     }
@@ -5259,7 +5499,7 @@ const Poker=(()=>{
       bar.append(acts);
     }
     b.append(bar);
-    const lg=mk('ul','klog pklog'); for(const t of V.log.slice(-3)) lg.append(mk('li',null,t)); b.append(lg);
+    const lg=mk('ul','klog pklog'); for(const t of V.log.slice(-3)) lg.append(mk('li',null,t)); b.append(lg); ajeita();
   }
   setInterval(()=>{ if($('pokerView').classList.contains('hidden')) return; const s=localEnds?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; $('pkTimer').textContent=V.phase==='hand'&&localEnds?s+'s':''; $('pkTimer').classList.toggle('low',V.phase==='hand'&&s<=8&&V.cur===me.id) },250);
   function onClient(m){
@@ -5268,7 +5508,7 @@ const Poker=(()=>{
     const was=V.phase, wasCur=V.cur;
     V={...V,...m,order:(m.order||[]).map(String),seated:(m.seated||[]).map(String),chips:m.chips||{},names:m.names||{},bet:m.bet||{},folded:m.folded||[],allin:m.allin||[],board:(m.board||[]).filter(c=>c&&PK_SUIT[c.s]),log:(m.log||[]).map(String),shown:m.shown||{},lastAct:m.lastAct||{},pending:m.pending||[]};
     localEnds=m.left?Date.now()+m.left:0;
-    if(V.phase==='hand'&&was!=='hand'&&was!=='showdown') showView('pokerView');
+    if(V.phase==='hand'&&was!=='hand'&&was!=='showdown'&&!gameOut.has(me.id)) showView('pokerView');
     if(V.phase==='hand'&&V.cur&&V.cur!==wasCur){ beep(V.cur===me.id?'myturn':'turn'); if(V.cur===me.id) raiseTo=0 }
     if(V.phase==='lobby') hole=[];
     render();
@@ -5283,7 +5523,7 @@ const Poker=(()=>{
     P.joining.add(id); P.names[id]=nameOf(id); send(); return 'next';
   }
   const passa={st:P,manda:()=>send(),liga(){ clearInterval(P.timer); P.timer=setInterval(tick,400); if(P.phase==='hand'&&P.cur<0&&!P.endsAt) setTimeout(()=>{ if(P.phase==='hand'&&P.cur<0) nextStreet() },1400) }}, parcial=()=>V.handNo>1||V.phase==='showdown'?Object.keys(V.chips).map(id=>({id,name:V.names[id],pts:(V.chips[id]||0)+(V.phase==='hand'&&V.total&&V.total[id]||0)-V.settings.stack*(1+((V.rebuys||{})[id]||0))})):[];
-  return {naVez:()=>V.phase==='hand'?V.cur:'',passa,parcial,vez:()=>P.phase==='hand'&&P.cur>=0?P.order[P.cur]:'',pula(){ const id=P.order[P.cur]; act(id,{a:(P.bet[id]||0)>=P.curBet?'check':'fold',auto:true}) },voltou(id){ if(!P.order.includes(id)&&id in P.chips) hostJoin(id) },onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.joining||[]).includes(id)||(['lobby','over'].includes(V.phase)&&!gameOut.has(id)),_P:P,active:()=>!['lobby','over'].includes(V.phase)};
+  return {mesa:()=>[2,10],naVez:()=>V.phase==='hand'?V.cur:'',passa,parcial,vez:()=>P.phase==='hand'&&P.cur>=0?P.order[P.cur]:'',pula(){ const id=P.order[P.cur]; act(id,{a:(P.bet[id]||0)>=P.curBet?'check':'fold',auto:true}) },voltou(id){ if(!P.order.includes(id)&&id in P.chips) hostJoin(id) },onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.joining||[]).includes(id)||(['lobby','over'].includes(V.phase)&&!gameOut.has(id)),_P:P,active:()=>!['lobby','over'].includes(V.phase)};
 })();
 window.__poker=Poker; window.__cards=Cards; window.__game=Game; window.__stop=Stop;
 /* ================= Pavio Curto: bombas no labirinto, tema de guerra (prefixo b-) =================
@@ -5362,7 +5602,7 @@ const SPIRAL = [];
   const IKEYS = Object.keys(ITEMS), ICODE = Object.fromEntries(IKEYS.map((k, i) => [k, String.fromCharCode(97 + i)]));
   const note = t => window.toast(t);
   const isHost = () => !!(T && T.isHost);
-  const toHost = m => { if (!T) return; if (isHost()) onHost(m, me.id); else T.toHost(m); };
+  const toHost = m => { if (!T) return; if (isHost()) hostReceive(m, me.id); else T.toHost(m); };
   let settings = { diff: 'Normal', bots: true };
   let diff = 'Normal';
   let ROSTER = [];            // [{pid, name, color, must}] uma por vaga (pid vazio = bot)
@@ -5843,6 +6083,12 @@ function updateBot(p, dt) {
     T.toAll({ t: 'sys', text: 'Pavio Curto: ' + ROSTER[k].name + ' assumiu o soldado ' + (k + 1) + ' no lugar do bot.' });
     return 'ok';
   }
+  /* quem comandava saiu: a rodada recomeça, com as mesmas vitórias */
+  const leva = () => running && S && S.phase !== 'match' && ROSTER.length ? { ids: ROSTER.filter(r => r.pid).map(r => r.pid), r: ROSTER.map(r => ({ ...r })), w: wins.slice(), n: roundNo - (S.phase === 'round' ? 0 : 1), pts: ROSTER.map((r, k) => ({ id: r.pid, name: r.name, pts: wins[k] || 0, bot: !r.pid })) } : null;
+  function segue(l, quem) {
+    stopLoop(); running = false; S = null; ROSTER = l.r.map(r => ({ ...r, pid: r.pid && quem(r.pid) || null })); if (!ROSTER.some(r => r.pid)) { finish(); return false; }
+    diff = settings.diff; wins = l.w.slice(); roundNo = l.n; running = true; out = RT.out(); pressed.clear(); newRound(); startLoop(); render(); return true;
+  }
   function onLeave(id) { if (!isHost() || !running) return; if (gameOut.has(id)) toBot(id, 'saiu do jogo'); else if (!roster.some(p => p.id === id)) toBot(id, 'saiu da sala'); }
 
   /* ---- quem não é anfitrião: monta a cena com o que chega ---- */
@@ -6148,10 +6394,10 @@ function draw(tm) {
       card.append(mk('h2', null, title), mk('p', null, w ? w.name + (ph === 'match' ? ' levou a partida' : ' venceu a rodada') : 'Ninguém sobrou de pé'));
       card.append(mk('p', null, S.players.map((p, k) => p.name + ' ' + stars(k)).join(' · ')));
       const row = mk('div', 'bvrow');
-      if (isHost()) {
+      if (isHost() || canEndGame() || myK() >= 0) {
         const b = mk('button', 'main', ph === 'match' ? 'Nova partida' : 'Próxima rodada'); b.type = 'button'; b.onclick = () => { audio(); toHost({ t: 'b-next' }); b.blur(); }; row.append(b);
-        if (ph === 'match') { const e = mk('button', 'ghost', 'Voltar ao início'); e.type = 'button'; e.onclick = () => toHost({ t: 'b-end' }); row.append(e); }
-      } else row.append(mk('p', 'mute', 'Esperando quem comanda a sala seguir.'));
+        if (ph === 'match' && canEndGame()) { const e = mk('button', 'ghost', 'Voltar ao início'); e.type = 'button'; e.onclick = () => toHost({ t: 'b-end' }); row.append(e); }
+      } else row.append(mk('p', 'mute', 'Esperando alguém do jogo seguir.'));
       card.append(row);
     }
     ov.append(card);
@@ -6177,7 +6423,7 @@ function draw(tm) {
     const leg = mk('div', 'su-rules bvlegend'); leg.append(mk('h3', null, 'Itens do campo'));
     const ul = mk('ul'); for (const it of Object.values(ITEMS)) { const li = mk('li', it.k === 'r' ? 'bad' : null); li.append(mk('b', null, it.n), ' ' + it.d); ul.append(li); } leg.append(ul);
     U.side.append(leg);
-    U.foot.append(Setup.players(1, 4), Setup.go('Começar partida', () => { audio(); toHost({ t: 'b-start' }); }));
+    U.foot.append(...Mesa.pe('pavioView', Setup.players(1, 4), 'Começar partida', () => toHost({ t: 'b-start' }), audio));
     b.append(U.w);
   }
   let raf = 0, lastF = 0, hudAcc = 0;
@@ -6196,12 +6442,12 @@ function draw(tm) {
     $('bvGame').classList.toggle('hidden', !running);
     $('bvEnd').classList.toggle('hidden', !(running && canEndGame()));
     if (!running) { lobby(); ovKey = ''; return; }
-    if (document.activeElement && document.activeElement.blur && viewOn()) document.activeElement.blur();
+    if (document.activeElement && document.activeElement.blur && viewOn() && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) document.activeElement.blur(); // quem está escrevendo no chat continua escrevendo
     hud(); if (!raf && viewOn()) { lastF = 0; raf = requestAnimationFrame(frame); }
   }
   $('bvEnd').onclick = () => toHost({ t: 'b-end' });
-  return { onHost, onClient, onJoin, onLeave, render, hostJoin, isPlayer: id => running ? ROSTER.some(r => r.pid === id) : !gameOut.has(id), hostBusy: () => running && isHost(), active: () => running,
-    _test: { get S() { return S; }, get ROSTER() { return ROSTER; }, INP, hostStep, get running() { return running; }, open: () => { showView('pavioView'); render(); }, people: () => roster.map(p => p.name), meId: () => me.id } };
+  return { mesa: () => [settings.bots ? 1 : 2, 4], acabou: () => running && !!S && S.phase === 'match', leva, segue, larga() { if (running && !loop) finish(); }, onHost, onClient, onJoin, onLeave, render, hostJoin, isPlayer: id => running ? ROSTER.some(r => r.pid === id) : !gameOut.has(id), hostBusy: () => running && isHost(), active: () => running,
+    _test: { get S() { return S; }, get ROSTER() { return ROSTER; }, INP, hostStep, get running() { return running; }, get wins() { return wins; }, open: () => { showView('pavioView'); render(); }, people: () => roster.map(p => p.name), meId: () => me.id } };
 })();
 window.__pavio = Pavio;
 /*TJ-CORE*/
@@ -6667,6 +6913,9 @@ const Tijolo=(()=>{
     },16);
     C=null; render();
   }
+  /* quem comandava saiu: a fase recomeça, com os pontos e as vidas de antes */
+  const leva=()=>{ const S=net(); return S&&S.phase!=='over'&&S.seats.length?{ids:S.seats.map(s=>s.pid),lvl:S.lvl,lives:S.lives,x:S.lvl+1,pts:S.seats.map(s=>({id:s.pid,name:s.name,pts:s.score}))}:null };
+  function segue(l,quem){ const pts=new Map(l.pts.map(p=>[quem(p.id),p.pts])); pts.delete(''); H=C=null; if(!pts.size) return false; startMatch([...pts.keys()][0],l.lvl,[...pts.keys()]); if(!H) return false; H.lives=Math.max(1,l.lives); for(const s of H.seats) s.score=pts.get(s.pid)||0; return true }
   function finish(msg){ loop&&loop(); H=null; if(msg) T.toAll({t:'sys',text:msg}); T.toAll({...lobbyMsg(),mi:out&&out.mi}); render() }
   function onHost(m,from){
     if(m.t==='tj-in'){ if(!H) return; const s=H.seats.find(q=>q.pid===from); if(!s) return; let f=!!m.f; if('k' in m){ const w=fireOf.get(from); f=w!=null&&m.k>w||w==null&&f; if(w==null||m.k>w) fireOf.set(from,m.k|0) } TJ.input(H,s.id,typeof m.x==='number'?m.x:null,f); return }
@@ -6689,7 +6938,7 @@ const Tijolo=(()=>{
     const was=!!C, my=mySeat(); if(C) C.lag=(T&&pings.get((roster[0]||{}).id)||100)/1000; C=TJ.apply(C,m,gate.late); lastSnap=performance.now(); if(!C) return;
     if(!solo&&viewOn()){ if(!was){ render() } else if(!my!==!mySeat()) chrome(); if(view) view.events(C,ev.filter(Array.isArray).slice(0,60)) }
   }
-  setInterval(()=>{ if(C&&(isHost()||!T||performance.now()-lastSnap>5000)){ C=null; if(!solo) render() } if(!T&&(solo||H)){ solo=null; H=null; loop&&loop() } },1000);
+  setInterval(()=>{ if(C&&(isHost()||!T||performance.now()-lastSnap>5000)){ Partida.sumiu('tijoloView',leva()); C=null; if(!solo) render() } if(!T&&(solo||H)){ solo=null; H=null; loop&&loop() } },1000);
 
   /* ---- solo: roda só neste computador, não ocupa a sala ---- */
   function startSolo(lvl){ solo=TJ.create({mode:'solo',diff:soloDiff,lvl:lvl||0,seats:[{name:me.name||'Você',pid:me.id}]}); solo.saved=false; render() }
@@ -6724,7 +6973,7 @@ const Tijolo=(()=>{
       U.opts.append(g);
     } else { const r=recs()[soloDiff], g=Setup.group('Seu recorde'); g.append(mk('p','tjbn',r?r.s.toLocaleString('pt-BR')+' pontos, até a fase '+r.f:'Nenhum ainda neste nível.')); U.opts.append(g) }
     U.side.append(Setup.rules('Como jogar',[TOQUE?'Arraste o dedo para mover a raquete.':'Mouse ou setas movem a raquete.',TOQUE?'Toque para lançar a bola e atirar com o laser.':'Clique ou Espaço lança a bola e atira com o laser.','Cápsula verde ajuda, vermelha atrapalha.','Tijolo com faixa amarela e preta explode os vizinhos.',team?'Cada pessoa tem uma raquete e uma cor. O time precisa manter uma bola por jogador; cada bola perdida abaixo disso custa uma vida de todos.':'A vida só cai quando a última bola cai.',...(team?['O placar mostra quem quebrou mais.']:TOQUE?[]:['P pausa.']),...(TOQUE?[]:['M liga e desliga o som.'])]));
-    U.foot.append(mk('p','su-count',team?'Todos na sala recebem o convite. Cabem até '+TJ.MAXP+' jogadores.':'Só você joga; a sala continua normal.'),Setup.go(team?'Começar em equipe':'Jogar solo',()=>{ TJ.audio(); if(team) toHost({t:'tj-start'}); else startSolo(0) }));
+    const conta=mk('p','su-count',team?'Todos na sala recebem o convite. Cabem até '+TJ.MAXP+' jogadores.':'Só você joga; a sala continua normal.'),solo1=()=>{ TJ.audio(); startSolo(0) }; U.foot.append(...(team?Mesa.pe('tijoloView',conta,'Começar em equipe',()=>toHost({t:'tj-start'}),()=>TJ.audio()):[conta,Setup.go('Jogar solo',solo1)]));
     b.append(U.w);
   }
   function chrome(){ $('tjEnd').classList.toggle('hidden',!(!solo&&net()&&canEndGame())); $('tjQuit').classList.toggle('hidden',!solo); window.updateQuitBtns&&updateQuitBtns() }
@@ -6738,7 +6987,7 @@ const Tijolo=(()=>{
   /* quem aceita o convite larga o solo e entra no time */
   function accept(){ solo=null; mode='eq'; render() }
   $('tjEnd').onclick=()=>toHost({t:'tj-end'}); $('tjQuit').onclick=()=>{ solo=null; render() };
-  return {onHost,onClient,onJoin,onLeave,hostJoin,render,accept,solo:()=>!!solo,hostBusy:()=>!!H&&isHost(),active:()=>!!net(),
+  return {mesa:()=>[1,TJ.MAXP],acabou:()=>{ const S=net(); return !!S&&S.phase==='over' },leva,segue,onHost,onClient,onJoin,onLeave,hostJoin,render,accept,solo:()=>!!solo,hostBusy:()=>!!H&&isHost(),active:()=>!!net(),
     isPlayer:id=>{ const S=net(); return S?S.seats.some(s=>s.pid===id):!gameOut.has(id) },
     _test:{TJ,get H(){return H},get C(){return C},get solo(){return solo},scene,mySeat,open:()=>{ showView('tijoloView'); render() },set mode(v){mode=v}}};
 })();
@@ -7712,7 +7961,10 @@ const Quiz=(()=>{
     H={v:0,seats:[],gone:[],usadas:new Set(),turn:0,ph:'wait',end:0,...settings,mi:Math.random().toString(36).slice(2,9)};
     H.seats=shuffle([...ids.map(seatFor),...Array.from({length:nb},(_,i)=>botSeat(i))]);
     T.toAll({t:'sys',text:'Tá Sabendo? começou! Vence quem juntar '+settings.goal+' medalhas primeiro.'});
-    go('wait',again||ids.length<2?2500:8000); loop&&loop(); let sent=now();
+    go('wait',again||ids.length<2?2500:8000); rodaTudo();
+  }
+  function rodaTudo(){
+    loop&&loop(); let sent=now();
     loop=gameLoop(()=>{ if(!H||!isHost()){ loop&&loop(); loop=null; H=null; return } tick(); if(H&&(H.dirty||now()-sent>2000)){ sent=now(); send() } },60);
   }
   function go(ph,ms,x){ Object.assign(H,{ph,end:ms?now()+ms:0,v:H.v+1,dirty:true},x||{}) }
@@ -7784,7 +8036,7 @@ const Quiz=(()=>{
     if(m.t==='qz-set'){ if(H&&H.ph!=='over') return; H=null; const n={...settings};
       if(Number.isInteger(m.bots)) n.bots=Math.max(0,Math.min(MAXB,m.bots)); if(GOALS.includes(m.goal)) n.goal=m.goal; if(TIMES.includes(m.time)) n.time=m.time; if(typeof m.lvl==='string'&&Object.hasOwn(HIT,m.lvl)) n.lvl=m.lvl;
       settings=n; T.toAll(lobbyMsg()) }
-    else if(m.t==='qz-start'){ if(!hostBusy()) start(by) }
+    else if(m.t==='qz-start'){ if(!hostBusy()) start(by,!!m.ja) }
     else if(m.t==='qz-next'){ if(H&&H.ph==='over') start(by,true) }
     else if(m.t==='qz-end'){ if(H) finish(H.ph==='over'?'':'O Tá Sabendo? foi encerrado.') }
   }
@@ -7804,6 +8056,16 @@ const Quiz=(()=>{
     if(!out&&s.k){ const p=roster.find(p=>p.k===s.k&&!gameOut.has(p.id)&&!H.seats.some(q=>q.pid===p.id)); if(p) hostJoin(p.id) } // já tinha voltado por outra conexão
   }
 
+  /* quem comandava saiu: segue da vez em que estava, com as luzes e medalhas de cada um */
+  const leva=()=>C&&C.ph!=='over'?{ids:C.s.filter(s=>!s.b).map(s=>s.p),c:C,pts:C.s.map(s=>({id:s.p,name:s.n,pts:s.m.length,bot:s.b}))}:null;
+  function segue(l,quem){
+    const c=l.c, todos=c.s.map((s,i)=>({pid:s.b?s.p:quem(s.p)||s.p,velho:!s.b&&!quem(s.p),bot:s.b,k:s.b?'':Partida.chave(quem(s.p)||s.p),name:s.n,l:s.l,m:s.m.slice(),hp:i===c.tn&&c.ph==='ask'?{cut:+c.hp.cut,swap:+c.hp.swap,more:+c.hp.more}:{cut:1,swap:1,more:1},ok:s.o,asked:s.q,miss:0}));
+    const seats=todos.filter(s=>!s.velho); if(seats.length<2||!seats.some(s=>!s.bot)) return false; loop&&loop();
+    H={v:0,seats,gone:todos.filter(s=>s.velho).map(s=>({...s,caiu:true})),usadas:new Set(),turn:0,ph:'wait',end:0,...settings,goal:c.g,mi:Math.random().toString(36).slice(2,9)};
+    for(let i=0;i<todos.length;i++){ const s=todos[(c.tn+i)%todos.length]; if(!s.velho){ H.turn=seats.indexOf(s); break } }
+    go('wait',3000); rodaTudo(); return true;
+  }
+
   /* ---- todos ---- */
   let lastAt=0, shown='', rot=0, endAt=0, minha={n:-1,i:-1}, secs=-1, som=!store.get('quiz-mudo');
   const int=(v,a,b)=>{ v=Math.round(+v); return v>=a?Math.min(b,v):a };
@@ -7820,7 +8082,7 @@ const Quiz=(()=>{
     if(m.t!=='qz-st') return; const c=limpa(m); if(!c) return; if(c.ph==='show'&&!(C&&C.ph==='show'&&C.qn===c.qn)&&BANCO[c.k]){ const x=BANCO[c.k].find(x=>x.q===c.q); if(x) viu(x.id) } // quem abrir o próximo jogo também não repete
     C=c; lastAt=performance.now(); endAt=lastAt+c.left/speed; if(viewOn()) render();
   }
-  setInterval(()=>{ if(C&&(!T||isHost()&&!H||performance.now()-lastAt>9000)){ C=null; render() } if(!T&&H){ loop&&loop(); loop=null; H=null } },1000);
+  setInterval(()=>{ if(C&&(!T||isHost()&&!H||performance.now()-lastAt>9000)){ Partida.sumiu('quizView',leva()); C=null; render() } if(!T&&H){ loop&&loop(); loop=null; H=null } },1000);
   const mySeat=()=>C?C.s.findIndex(s=>s.p===me.id):-1, dono=()=>C.s[C.tn], minhaVez=()=>dono().p===me.id;
   function nota(fs,d,type,v){ if(!som||!ctx||!S.sounds||me.deaf||!viewOn()) return; fs.forEach((f,i)=>{ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*d; o.type=type||'triangle'; o.frequency.value=f; g.gain.setValueAtTime(v||.12,t); g.gain.exponentialRampToValueAtTime(.001,t+d*1.6); o.connect(g).connect(master); o.start(t); o.stop(t+d*1.7) }) }
   const avDe=(s,cls)=>avFor(s.p,s.n,cls);
@@ -7922,10 +8184,10 @@ const Quiz=(()=>{
     U.opts.append(Setup.seg('Adversários do computador',[0,1,2,3,4,5,6,7].map(n=>[n,n?String(n):'Nenhum']),settings.bots,v=>set({bots:v})));
     if(settings.bots) U.opts.append(Setup.seg('Nível dos adversários',Object.keys(HIT).map(k=>[k,k]),settings.lvl,v=>set({lvl:v})));
     U.side.append(Setup.rules('Como joga',['Cada acerto acende uma luz e você gira de novo. Errou, passa a vez.','Com três luzes, ou caindo na estrela, você escolhe uma categoria e disputa a medalha dela.','Todo mundo responde junto. Se o dono da vez errar, quem acertou ganha uma luz.','Você tem três ajudas por partida: cortar duas alternativas, trocar a pergunta e mais 15 segundos.','As teclas 1 a 4 também respondem.']));
-    U.foot.append(Setup.players(settings.bots?1:2,MAXP),Setup.go('Começar',()=>toHost({t:'qz-start'}))); b.append(U.w); b.scrollTop=y;
+    U.foot.append(...Mesa.pe('quizView',Setup.players(settings.bots?1:2,MAXP),'Começar',()=>toHost({t:'qz-start'}))); b.append(U.w); b.scrollTop=y;
   }
   $('qzEnd').onclick=()=>toHost({t:'qz-end'}); $('qzSom').onclick=()=>{ som=!som; store.set('quiz-mudo',som?'':'1'); $('qzSom').textContent=som?'Som ligado':'Som desligado' };
-  return {onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!C&&C.ph!=='over',isPlayer:id=>C?C.s.some(s=>s.p===id):!gameOut.has(id),
+  return {mesa:()=>[settings.bots?1:2,MAXP],leva,segue,onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!C&&C.ph!=='over',isPlayer:id=>C?C.s.some(s=>s.p===id):!gameOut.has(id),
     _test:{BANCO,SLICES,draw(k){ if(!H) H={usadas:new Set()}; const x=draw(k); if(!H.seats) H=null; return x },get H(){return H},get C(){return C},get rot(){return rot},set speed(v){speed=v}}};
 })();
 window.__quiz=Quiz;
@@ -8505,7 +8767,7 @@ const Buraco=(()=>{
   function vira(ini){
     const S=P.S; if(P.host&&!ini) confereParado(); manda(); P.v=S.nv; P.pos=0; P.saida=[]; P.n0=0; P.enche=performance.now(); P.parou=0; for(const v of [...P.logs.keys()]) if(v<P.v) P.logs.delete(v); for(const v of [...P.marcas.keys()]) if(v<P.v) P.marcas.delete(v);
     P.src=naVez(); hist[P.v]=BQ.marca(S);
-    if(P.host){ P.foto=BQ.foto(S); T.toAll({t:'bq-h',mi:P.mi,v:P.v,h:BQ.marca(S),src:P.src},me.id); const f=P.fila; P.fila=[]; for(const x of f) if(x.m.v>=P.v) recebe(x.m,x.from) }
+    P.foto=BQ.foto(S); if(P.host){ T.toAll({t:'bq-h',mi:P.mi,v:P.v,h:BQ.marca(S),src:P.src},me.id); const f=P.fila; P.fila=[]; for(const x of f) if(x.m.v>=P.v) recebe(x.m,x.from) }
     else confere();
   }
   function confere(){ const x=P.marcas.get(P.v); if(!x||P.pos>0&&P.src===x.src) return; if(P.pos===0&&x.h!==BQ.marca(P.S)){ pede(); return } if(x.src!==P.src){ if(P.src===me.id&&P.pos>0) pede(); else P.src=x.src } }
@@ -8589,12 +8851,12 @@ const Buraco=(()=>{
     if(m.t==='bq-quer'){ if(from===me.id) return; if(P&&P.host) retrato(from); else T.toPeer(from,E?espera():lobbyMsg()); return }
     if(from!==me.id) return; const by=String(m.by||me.id); // os comandos já passaram pelo filtro de hostReceive
     if(m.t==='bq-set'){ if(hostBusy()) return; P=null; settings=valida(m,settings); T.toAll(lobbyMsg()); render() }
-    else if(m.t==='bq-start'){ if(!hostBusy()) start(by) }
+    else if(m.t==='bq-start'){ if(!hostBusy()) start(by,!!m.ja) }
     else if(m.t==='bq-next'){ if(P&&P.S.fase==='fim') start(by,true) }
     else if(m.t==='bq-end'){ if(P||E) finish(P&&P.S.fase==='fim'?'':'A Buraqueira foi encerrada.') }
   }
   function onJoin(id){
-    if(!isHost()) return; if(E){ T.toPeer(id,espera()); return } if(!P||!P.host){ T.toPeer(id,lobbyMsg()); return }
+    if(!isHost()) return; if(E){ T.toPeer(id,espera()); return } if(!P||!P.host){ if(!P) T.toPeer(id,lobbyMsg()); return }
     const k=chave(id), s=k&&!gameOut.has(id)&&P.seats.find(s=>s.k===k&&s.f&&s.caiu); if(s){ Object.assign(s,{p:id,f:0,caiu:0,miss:0}); mandaCadeiras() } retrato(id);
   }
   function hostJoin(id){
@@ -8614,6 +8876,14 @@ const Buraco=(()=>{
   }
 
   /* ---- todos ---- */
+  /* cada computador já tem a partida inteira: quem assume só passa a mandar. Partida com nome novo, para não misturar com entradas atrasadas da antiga */
+  const leva=()=>{ if(!P||P.S.fase==='fim'||!P.foto) return null; return {P,ids:P.seats.filter(joga).map(s=>s.p),pts:P.seats.map(s=>({id:s.p,name:s.n,bot:!!s.b,pts:0}))} };
+  function segue(l,quem){
+    const o=l.P, src=o.src, L=(o.logs.get(o.v)||[]).slice(), seats=o.seats.map(s=>{ if(s.b||s.f) return {...s,k:''}; const id=quem(s.p); return {...s,p:id||s.p,k:Partida.chave(id||s.p),f:id?0:1,caiu:id?0:1,miss:0} }); if(!seats.some(joga)) return false;
+    E=null; P=Object.assign(o,{mi:Math.random().toString(36).slice(2,9),host:true,seats,logs:new Map([[o.v,L]]),marcas:new Map(),fila:[],saida:[],n0:L.length,marcaFim:null,nivel:settings.nivel,ult:performance.now(),acum:0,enche:performance.now(),parou:0,fim:false});
+    P.src=src==='pc'?'pc':quem(src)||'pc'; loop&&loop(); loop=gameLoop(()=>{ if(!P){ loop&&loop(); loop=null; return } if(performance.now()-P.ult>100) roda(); manda() },33);
+    for(const p of roster) if(p.id!==me.id) retrato(p.id); render(); if(viewOn()) V.papel(); return true;
+  }
   const lePessoas=l=>(Array.isArray(l)?l.slice(0,16):[]).map(s=>({p:String(s.p),n:String(s.n||'Jogador').slice(0,24),b:s.b?1:0,t:Math.max(0,Math.min(MAXT-1,s.t|0)),f:s.f?1:0}));
   const leCfg=c=>{ if(!c||!Array.isArray(c.times)||c.times.length<2||c.times.length>MAXT||!Object.hasOwn(V.MAPAS,c.mapa)||!Number.isInteger(c.seed)||!(c.porTime>=1&&c.porTime*c.times.length<=MAXB)) return null;
     const {modo,bots,nivel,...r}=valida(c,settings); return {...r,seed:c.seed,mapa:c.mapa,porTime:c.porTime|0,times:c.times.map((t,i)=>({nome:String(t&&t.nome||BQ.TIMES[i].nome).slice(0,24),cor:BQ.TIMES[i].cor}))} };
@@ -8652,7 +8922,7 @@ const Buraco=(()=>{
       sw('Vento','Empurra o rojão','vento'),sw('Caixas de ajuda','Caem de paraquedas com vida ou armas','caixas'),sw('Mostrar o começo do tiro','Pontinhos enquanto a força carrega','mira'));
     U.side.append(Setup.rules('Como jogar',['Na sua vez, ande com A e D ou setas, e pule com W ou Enter.','Mire com o mouse ou com as setas para cima e para baixo.','Segure o clique ou Espaço para dar força e solte. Depois do tiro você tem 3 segundos para fugir.','Troque de arma na barra de baixo ou com as teclas 1 a 9, 0, - e =. F muda o pavio.','No cipó, A e D balançam, W e S sobem e descem, e o clique solta.','Arraste com o botão direito para olhar o mapa, e use a roda para aproximar.','Quem cai na água está fora.','Em dois times, cada pessoa cuida dos seus tatus. Se alguém sair, o computador continua por essa pessoa.']));
     const n=roster.filter(p=>!gameOut.has(p.id)).length, max=s.modo==='equipes'?MAXP:MAXT;
-    U.foot.append(Setup.players(1,max),Setup.go('Começar a peleja',()=>{ V.acorda(); toHost({t:'bq-start'}) })); b.append(U.w); b.scrollTop=y;
+    U.foot.append(...Mesa.pe('buracoView',Setup.players(1,max),'Começar a peleja',()=>toHost({t:'bq-start'}),()=>V.acorda())); b.append(U.w); b.scrollTop=y;
   }
   function telaEspera(){ const b=$('bqLobby'); b.textContent=''; const c=mk('div','bqcard'), nomes=E.nomes||E.ids.map(id=>nameOf(id)||'Jogador'), s=mk('p','verso'), tk=E, conta=()=>{ if(E!==tk||!s.isConnected) return; s.textContent='Começa em '+Math.max(0,Math.ceil((tk.fim-performance.now())/1000))+' s'; setTimeout(conta,200) };
     c.append(mk('h2',null,'Juntando os tatus'),s); const l=mk('div','bqgente'); E.ids.forEach((id,i)=>{ const d=mk('div'); d.append(avFor(id,nomes[i]),mk('b',null,nomes[i])); l.append(d) }); c.append(l); b.append(c); conta() }
@@ -8670,7 +8940,7 @@ const Buraco=(()=>{
   addEventListener('keydown',e=>tecla(e,true)); addEventListener('keyup',e=>tecla(e,false)); addEventListener('blur',()=>V.solta());
   const som=()=>{ $('bqSom').textContent=V.mudo?'Som desligado':'Som ligado' }; $('bqSom').onclick=()=>{ V.mudo=!V.mudo; som(); $('bqSom').blur() }; som();
   $('bqEnd').onclick=()=>toHost({t:'bq-end'});
-  return {onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!E||!!P&&P.S.fase!=='fim',isPlayer:id=>E?E.ids.includes(id):P?P.seats.some(s=>s.p===id&&joga(s)):!gameOut.has(id),
+  return {mesa:()=>[settings.modo==='equipes'||settings.bots?1:2,settings.modo==='equipes'?MAXP:MAXT],leva,segue,onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!E||!!P&&P.S.fase!=='fim',isPlayer:id=>E?E.ids.includes(id):P?P.seats.some(s=>s.p===id&&joga(s)):!gameOut.has(id),
     _test:{get P(){return P},get E(){return E},get settings(){return settings},get fotos(){return fotos},hist,BQ,V,log,pede}};
 })();
 window.__buraco=Buraco;
@@ -9129,8 +9399,8 @@ window.__placar=Placar;
 /* ---- ligação com a sala ---- */
 {
   const gj=Game.onJoin, gl=Game.onLeave;
-  Game.onJoin=id=>{ Partida.chegou(id); gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Metro.onJoin(id); Placar.onJoin(id) };
-  Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id); Pavio.onLeave(id); Tijolo.onLeave(id); Quiz.onLeave(id); Buraco.onLeave(id); Lendalua.onLeave(id); Metro.onLeave(id) };
+  Game.onJoin=id=>{ Passe.onJoin(id); Partida.chegou(id); Mesa.onJoin(id); gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Metro.onJoin(id); Placar.onJoin(id) };
+  Game.onLeave=id=>{ Mesa.onLeave(id); gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id); Pavio.onLeave(id); Tijolo.onLeave(id); Quiz.onLeave(id); Buraco.onLeave(id); Lendalua.onLeave(id); Metro.onLeave(id) };
   $('gameBtn').onclick=abreJogos;
   // botão "Sair do jogo" em cada jogo
   for(const v of ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView']){
@@ -9151,7 +9421,7 @@ window.__placar=Placar;
         q.title=mode==='join'?'Entra neste jogo; se a partida já começou, você entra do jeito que o jogo permite':'Sai só do jogo: você continua na sala e assiste' }
       q.classList.toggle('hidden',!T||!!(mod.solo&&mod.solo())) } };
   setInterval(()=>{ updateQuitBtns(); const M={gameView:Game,cardView:Cards,pokerView:Poker}; for(const v in M) if(!$(v).classList.contains('hidden')) updatePula(v,M[v].naVez(),''); },700);
-  const abreJogo=v=>{ $('gamesDlg').close(); jogoVisto=v; try{ localStorage.setItem('telao-jogo',v) }catch{} showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else if(v==='tijoloView') Tijolo.render(); else if(v==='quizView') Quiz.render(); else if(v==='buracoView') Buraco.render(); else if(v==='lendaView') Lendalua.render(); else if(v==='metroView') Metro.render(); else Cards.render() };
+  const abreJogo=window.abreJogo=v=>{ $('gamesDlg').close(); jogoVisto=v; try{ localStorage.setItem('telao-jogo',v) }catch{} showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else if(v==='tijoloView') Tijolo.render(); else if(v==='quizView') Quiz.render(); else if(v==='buracoView') Buraco.render(); else if(v==='lendaView') Lendalua.render(); else if(v==='metroView') Metro.render(); else Cards.render() };
   $('gmAbre').onclick=()=>abreJogo(jogoVisto);
   // mouse e teclado mostram a cena antes, então clicar já abre; no toque, o primeiro toque mostra e o segundo abre
   document.querySelectorAll('#gamesDlg [data-game]').forEach(b=>{ const v=b.dataset.game; let so=false;
@@ -9339,7 +9609,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.34.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.35.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
@@ -9441,7 +9711,7 @@ Falhas.liga(()=>['Versão: '+APP_VERSION+(window.telaoNative?' (app para Windows
   'Ping: '+([...pings.values()].map(x=>x+' ms').join(', ')||'sem dados'), 'Transmitindo: '+(localStream?'sim':'não')+', telas abertas: '+screens.size,
   'Jogo: '+(['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'].filter(v=>!$(v).classList.contains('hidden')).map(v=>GAME_NAMES[v]).join()||'nenhum'),
   'Microfone: '+(hasMic?'sim':'não')],
-  ()=>[me.name,...roster.map(p=>p.name),$('code').dataset.v,(lastRoom()||{}).c,...Fixas.lista().flatMap(f=>[f.c,f.n]),$('turnUrl').value,$('turnUser').value]);
+  ()=>[me.name,...roster.map(p=>p.name),$('code').dataset.v,(lastRoom()||{}).c,...Fixas.lista().flatMap(f=>[f.c,f.n]),$('turnUrl').value,$('turnUser').value,(Passe.cfg()||{}).u,(Passe.cfg()||{}).k]);
 if(window.telaoNative&&telaoNative.onFault) telaoNative.onFault(t=>Falhas.add({message:t,stack:t},'programa'));
 $('errDlgClose').onclick=()=>$('errDlg').close(); $('errDlgCopy').onclick=()=>Falhas.copia(); $('setReport').onclick=()=>Falhas.ver();
 
@@ -9476,7 +9746,7 @@ let gente=new Map(), vigiando=false, soubeEm=0; // antes do primeiro showLast, q
 showLast();
 /* ---- tem gente na sala? pergunta uma vez ao abrir e depois de tempos em tempos, sem entrar ---- */
 function frase(x){ if(!x) return ''; const n=x.n; return !n.length?'Tem gente na sala agora':n.length===1?n[0]+' está aqui':n.length<4?n.slice(0,-1).join(', ')+' e '+n[n.length-1]+' estão aqui':n.slice(0,2).join(', ')+' e mais '+(n.length-2)+' estão aqui' }
-function pintaGente(){ for(const b of document.querySelectorAll('#fixas .fxgo')){ const x=gente&&gente.get(b.dataset.c); let s=b.querySelector('small'); if(!x){ if(s) s.remove(); b.classList.remove('tem'); continue } if(!s){ s=document.createElement('small'); b.append(s) } s.textContent=frase(x)+(x.tr?' (sala trancada)':''); b.classList.add('tem') } }
+function pintaGente(){ for(const b of document.querySelectorAll('#fixas .fxgo')){ const x=gente&&gente.get(b.dataset.c); let s=b.querySelector('small'); if(!x){ if(s) s.remove(); b.classList.remove('tem'); continue } if(!s){ s=document.createElement('small'); b.append(s) } s.textContent=frase(x)+(x.j?', '+(x.n.length===1?'chamando para ':'jogando ')+GAME_NAMES[x.j]:'')+(x.tr?' (sala trancada)':''); b.classList.add('tem') } }
 async function vigia(){
   const l=Fixas.lista(); if(vigiando||T||!l.length||!window.Peer||document.hidden&&!S.avisaTurma||$('lobby').classList.contains('hidden')) return; vigiando=true; soubeEm=Date.now();
   try{ const antes=gente, r=await quemEsta(l.map(f=>f.c)); if(T) return; const novo=new Map(antes); for(const f of l) if(r.has(f.c)) novo.set(f.c,r.get(f.c)); gente=novo; pintaGente();
@@ -9503,6 +9773,9 @@ $('tabRoom').onclick=()=>{$('tabRoom').classList.add('on');$('tabDirect').classL
 $('tabDirect').onclick=()=>{$('tabDirect').classList.add('on');$('tabRoom').classList.remove('on');$('paneDirect').classList.remove('hidden');$('paneRoom').classList.add('hidden')};
 
 $('nick').value=store.get('telao-nick');
+{ const c=Passe.cfg(); if(c){ $('srvUrl').value=c.u.replace('https://',''); $('srvKey').value=c.k; Passe.busca() }
+  $('srvOk').onclick=async()=>{ Passe.guarda($('srvUrl').value,$('srvKey').value); const d=$('srvDiz'); if(!$('srvUrl').value.trim()){ d.textContent='Servidor removido deste aparelho.'; return } if(!Passe.cfg()){ d.textContent='Esse endereço não parece certo. Copie de novo, sem nada depois de .dev.'; return }
+    d.textContent='Testando…'; d.textContent=await Passe.busca()?'Funcionou. As salas em que você estiver já usam o servidor.':Passe.estado==='chave'?'O servidor respondeu, mas a chave não é essa.':'O servidor não respondeu como devia. Confira o endereço e os três segredos.' } }
 try{const t=JSON.parse(store.get('telao-turn')||'{}');$('turnUrl').value=t.u||'';$('turnUser').value=t.n||''}catch{}
 if(store.get('telao-q'))$('quality').value=store.get('telao-q');
 syncSetUI();
@@ -9519,10 +9792,15 @@ const hm=location.hash.match(/^#sala-([A-Z0-9]{6})$/i);
     const fim=new Promise(r=>{ pc.onicecandidate=e=>{ if(!e.candidate) return r(); const f=e.candidate.candidate.split(' '); if(/ typ relay/.test(e.candidate.candidate)) relay=true; if(!/ typ srflx/.test(e.candidate.candidate)||f[4].includes(':')) return; const i=f.indexOf('raddr'), base=f[i+1]+f[i+3]; if(!portas.has(base)) portas.set(base,new Set()); portas.get(base).add(f[5]) }; setTimeout(r,7000) });
     try{ await pc.setLocalDescription(await pc.createOffer()); await fim }catch{} pc.close();
     const muda=[...portas].some(([b,s])=>s.size>1&&!/0\.0\.0\.00$|\.local/.test(b));
-    linha('tR2',portas.size&&!muda||relay?'ok':'ruim',relay?'O seu servidor TURN respondeu. Voz e tela passam mesmo em rede fechada.':!portas.size?'A sua rede bloqueia ligações diretas. Voz e tela podem não funcionar aqui. Tente outra internet, como a do celular, ou um servidor TURN.':muda?'A sua rede dificulta ligações diretas, o que é comum no 4G e em empresas. Com algumas pessoas a voz pode não ligar. No Wi-Fi de casa costuma dar certo.':'A sua rede deixa ligar direto com as pessoas.');
+    linha('tR2',portas.size&&!muda||relay?'ok':'ruim',relay?'O servidor da turma respondeu. Voz e tela passam mesmo em rede fechada.':!portas.size?'A sua rede bloqueia ligações diretas. Voz e tela podem não funcionar aqui. Tente outra internet, como a do celular, ou o servidor da turma.':muda?'A sua rede dificulta ligações diretas, o que é comum no 4G e em empresas. Com algumas pessoas a voz pode não ligar. No Wi-Fi de casa costuma dar certo.':'A sua rede deixa ligar direto com as pessoas.');
+  }
+  async function sobe(){ // só com o servidor da turma: sem ele não há para onde mandar
+    const u=(Passe.cfg()||{}).u||SERVIDOR; if(!u) return; await new Promise(r=>setTimeout(r,300)); linha('tR3','','Medindo a velocidade de upload…');
+    try{ const m=await medeSubida(u), n=m<10?m.toFixed(1).replace('.',','):Math.round(m), g=Math.floor(m*.8/3); linha('tR3',m>=4?'ok':'ruim','Upload de '+n+' Mbps. '+(m<4?'É pouco para compartilhar a tela em 720p. Assistir, falar e jogar funciona.':g<2?'Dá para compartilhar a tela em 720p para uma pessoa.':g<8?'Dá para compartilhar a tela em 720p para '+g+' pessoas.':'Dá para compartilhar a tela para a turma toda.')) }
+    catch{ linha('tR3','ruim','Não consegui medir o upload agora. O servidor da turma não respondeu.') }
   }
   $('testaBtn').onclick=async()=>{
-    $('testaDlg').showModal(); pico=0; $('tMic').textContent='Ligando o microfone…'; rede(); if(ctx) retomaSom(); else await prepareAudio(); if(!hasMic) await openMic(); await fillDevices();
+    $('testaDlg').showModal(); pico=0; sobe(); $('tMic').textContent='Ligando o microfone…'; rede(); if(ctx) retomaSom(); else await prepareAudio(); if(!hasMic) await openMic(); await fillDevices();
     clearInterval(laco); if($('testaDlg').open) laco=setInterval(()=>{ const n=hasMic?levelDb(micAn):-100; pico=Math.max(pico-.4,n+80,0); $('tNivel').firstChild.style.width=Math.max(0,Math.min(100,(n+80)/70*100))+'%';
       if(!hasMic) $('tMic').textContent='O Telão não consegue usar o microfone. Confira a permissão e se ele está conectado.'; else if(pico>80+S.thresh) $('tMic').textContent='Seu microfone está funcionando.'; else if(!/funcionando/.test($('tMic').textContent)) $('tMic').textContent='Fale alguma coisa. Se a barra não mexer, escolha outro microfone.' },60);
   };
@@ -9534,8 +9812,9 @@ const hm=location.hash.match(/^#sala-([A-Z0-9]{6})$/i);
 function convidado(c,n){
   $('joinCode').value=c; $('convidado').lastChild.textContent=n||c; $('convidado').classList.remove('hidden'); $('outraSala').classList.remove('hidden'); $('join').textContent='Entrar na sala'; $('join').classList.add('main'); document.querySelector('.card').classList.add('convite'); if(!$('nick').value) $('nick').focus();
 }
-$('outraSala').onclick=()=>{ document.querySelector('.card').classList.remove('convite'); $('convidado').classList.add('hidden'); $('outraSala').classList.add('hidden'); $('join').textContent='Entrar'; $('join').classList.remove('main'); $('joinCode').value=''; turma=null; history.replaceState(null,'',location.pathname+location.search); $('create').focus() };
+$('outraSala').onclick=()=>{ document.querySelector('.card').classList.remove('convite'); $('convidado').classList.add('hidden'); $('convJogo').classList.add('hidden'); Mesa.chamado=''; $('outraSala').classList.add('hidden'); $('join').textContent='Entrar'; $('join').classList.remove('main'); $('joinCode').value=''; turma=null; history.replaceState(null,'',location.pathname+location.search); $('create').focus() };
 $('nick').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.isComposing&&$('joinCode').value.length===6) $('join').click() });
+{ const q=/[?&]jogo=([a-z-]{3,20})/.exec(location.search), v=q&&Object.keys(JOGO_URL).find(v=>JOGO_URL[v]===q[1]); if(v&&/^#(sala|turma)-/i.test(location.hash)){ Mesa.chamado=v; $('convJogo').textContent='A turma está te chamando para jogar '+GAME_NAMES[v]+'.'; $('convJogo').classList.remove('hidden') } if(q) history.replaceState(null,'',location.pathname+location.hash) }
 if(hm) convidado(hm[1].toUpperCase());
 function conviteDoApp(x){ // vem do Windows, pelo endereço telao://; só preenche a entrada, quem entra é a pessoa
   const c=String(x&&x.c||''), n=String(x&&x.n||'').replace(/[\u0000-\u001f]/g,'').trim().slice(0,24); if(!/^[A-Z0-9]{6}$/.test(c)) return;
@@ -9567,7 +9846,7 @@ if(window.telaoNative&&telaoNative.pronto) telaoNative.pronto();
 document.documentElement.classList.toggle('movel',MOVEL);
 $('shareCel').onclick=semShare; $('semShareClose').onclick=()=>$('semShareDlg').close(); $('shareCel').classList.toggle('hidden',TRANSMITE);
 if(!TRANSMITE){ $('share').disabled=true;$('share').title='Este navegador só assiste. Para compartilhar use Chrome, Edge ou Firefox no computador.'}
-window.__telao={RT,telas:screens,get aponta(){return Aponta},get fixas(){return Fixas},get pttDown(){return pttDown},linkSala,get roster(){return roster},get S(){return S},get sysGain(){return sysGain},get T(){return T},get direct(){return direct},get voices(){return voices},get micTrack(){return micTrack},me};
+window.__telao={RT,Passe,Mesa,telas:screens,get aponta(){return Aponta},get fixas(){return Fixas},get pttDown(){return pttDown},linkSala,get roster(){return roster},get S(){return S},get sysGain(){return sysGain},get T(){return T},get direct(){return direct},get voices(){return voices},get micTrack(){return micTrack},me};
 }
 </script>
 <style>/*CAPAS*/</style>
