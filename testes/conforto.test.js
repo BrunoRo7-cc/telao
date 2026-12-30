@@ -7,13 +7,13 @@ roda('conforto', {
     const [p] = await b.sala(['Ana']); await ate(() => p.evaluate(() => !document.getElementById('meMode').textContent.includes('Sem microfone')), 5000, 'microfone');
     await p.keyboard.press('Control+Shift+KeyM'); assert(await mudo(p), 'Ctrl+Shift+M'); await p.keyboard.press('Control+Shift+KeyM'); assert(!await mudo(p));
     await p.keyboard.press('KeyH'); assert(await p.evaluate(() => document.getElementById('stage').classList.contains('nobar'))); await p.keyboard.press('KeyH');
-    await p.click('#setBtn'); await p.click('[data-atalho=mic]'); await p.keyboard.press('F8'); assert.equal(await txt(p, 'mic'), 'F8');
+    await p.click('#maisBtn'); await p.click('#maisDlg #setBtn'); await p.click('[data-atalho=mic]'); await p.keyboard.press('F8'); assert.equal(await txt(p, 'mic'), 'F8');
     await p.click('[data-atalho=chat]'); await p.keyboard.press('KeyT'); await p.click('[data-atalho=games]'); await p.keyboard.press('KeyT'); assert.equal(await txt(p, 'games'), 'T'); assert.equal(await txt(p, 'chat'), 'Sem atalho');
     await p.click('[data-atalho=bar]'); await p.keyboard.press('Escape'); assert(await p.isVisible('#setDlg'), 'Esc fechou a janela'); assert.equal(await txt(p, 'bar'), 'H');
     await p.click('#setClose'); await p.keyboard.press('F8'); assert(await mudo(p), 'F8 não silenciou'); await p.keyboard.press('Control+Shift+KeyM'); assert(await mudo(p), 'o atalho antigo ainda funciona');
-    await p.evaluate(() => document.getElementById('chatOpen').onclick()); await p.fill('#chatIn', ''); await p.type('#chatIn', 'that'); assert.equal(await p.inputValue('#chatIn'), 'that'); assert(!await p.isVisible('#gamesDlg'), 'abriu jogos enquanto digitava');
+    await p.click('#chatCel'); assert(await p.evaluate(() => document.activeElement.id === 'chatIn'), 'o chat abre pronto para escrever'); await p.fill('#chatIn', ''); await p.type('#chatIn', 'that'); assert.equal(await p.inputValue('#chatIn'), 'that'); assert(!await p.isVisible('#gamesDlg'), 'abriu jogos enquanto digitava');
     await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('KeyT'); assert(await p.isVisible('#gamesDlg')); await p.click('#gamesClose');
-    await p.reload(); await p.click('#create'); await p.waitForSelector('#setBtn:visible'); await p.click('#setBtn'); assert.equal(await txt(p, 'mic'), 'F8', 'não lembrou'); await p.click('#atlReset'); assert.equal(await txt(p, 'mic'), 'Ctrl+Shift+M');
+    await p.reload(); await p.click('#create'); await p.waitForSelector('#maisBtn:visible'); await p.click('#maisBtn'); await p.click('#maisDlg #setBtn'); assert.equal(await txt(p, 'mic'), 'F8', 'não lembrou'); await p.click('#atlReset'); assert.equal(await txt(p, 'mic'), 'Ctrl+Shift+M');
   },
   'tema: claro, escuro, o do aparelho e todas as cores, com contraste de leitura': async b => {
     const p = await b.pessoa('Ana', { contexto: { colorScheme: 'light' } }); const tema = () => p.evaluate(() => document.documentElement.dataset.tema), fundo = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
@@ -39,7 +39,7 @@ roda('conforto', {
     await p.reload(); assert.equal(await fundo(), f, 'não lembrou a cor'); const [cedo, bg, meta] = await p.evaluate(() => [window.__cedo, getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), document.querySelector('meta[name=theme-color]').content]); assert.equal(cedo, bg, 'piscou o vinho'); assert.equal(meta, bg, 'barra do celular');
     await p.click('#lobTema'); assert.equal(await p.inputValue('#corF'), '#1144cc'); await usa('cor', 'vinho'); await usa('tema', 'escuro'); assert.equal(await fundo(), 'rgb(46, 4, 16)'); await p.click('#temaClose');
     // dentro da sala, por Configurações, seguindo o aparelho
-    await p.click('#create'); await p.waitForSelector('#setBtn:visible'); await p.click('#setBtn'); await p.click('#setTema'); await usa('tema', 'sistema'); assert.equal(await tema(), 'claro'); await p.emulateMedia({ colorScheme: 'dark' }); await ate(async () => await tema() === 'escuro', 3000, 'seguir o aparelho');
+    await p.click('#create'); await p.waitForSelector('#maisBtn:visible'); await p.click('#maisBtn'); await p.click('#maisDlg #setBtn'); await p.click('#setTema'); await usa('tema', 'sistema'); assert.equal(await tema(), 'claro'); await p.emulateMedia({ colorScheme: 'dark' }); await ate(async () => await tema() === 'escuro', 3000, 'seguir o aparelho');
   },
   'falha: aviso, relatório sem dados pessoais e sem repetir': async b => {
     const g = await b.sala(['Anastácia', 'Bernardo']); const [p] = g; assert(!await p.isVisible('#errBar'));
@@ -109,6 +109,34 @@ roda('conforto', {
     const [p] = await b.sala(['Ana']), cheio = () => p.evaluate(() => document.fullscreenElement && document.fullscreenElement.id);
     await p.click('#full'); await ate(async () => await cheio() === 'stage', 4000, 'entrar'); assert(!await p.evaluate(() => document.querySelector('.cheia')));
     await p.evaluate(() => document.getElementById('full').click()); await ate(async () => !await cheio(), 4000, 'sair');
+  },
+  'computador: barra com nomes em uma linha só, Mais guarda o resto e a saída da tela cheia fica à vista': async b => {
+    const foto = async n => { if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO + '-' + n + '.png' }); };
+    const [p, c] = await b.sala(['Ana', 'Beto', 'Caio', 'Duda']);
+    await c.evaluate(() => { navigator.mediaDevices.getDisplayMedia = async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); setInterval(() => { x.fillStyle = '#28' + (Date.now() % 90 + 10); x.fillRect(0, 0, 640, 360); }, 50); return c.captureStream(20); }; });
+    await c.click('#share'); await p.waitForSelector('#mainBox .scr', { timeout: 15000 });
+    for (const [width, height] of [[1920, 1000], [1440, 860], [1200, 760], [1024, 700], [900, 600], [830, 600]]) for (const chat of [false, true]) {
+      await p.setViewportSize({ width, height }); if (await p.isVisible('aside') !== chat) await p.click('#chatCel'); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
+      const m = await p.evaluate(() => { const bar = document.getElementById('bar').getBoundingClientRect(), bs = [...document.querySelectorAll('#bar button[id]')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(); return { id: e.id, y: r.y + r.height / 2, h: r.height, l: r.left, r: r.right, sobra: e.scrollWidth - e.clientWidth, nome: e.classList.contains('icon') ? getComputedStyle(e, '::after').content : e.textContent }; }); return { alto: bar.height, fim: bar.right, bs }; });
+      const onde = width + (chat ? ' com chat: ' : ': ') + JSON.stringify(m); assert(m.alto < 80, onde);
+      for (const id of ['micBtn', 'deafBtn', 'share', 'shareOptBtn', 'chatCel', 'rxBtn', 'full', 'maisBtn']) assert(m.bs.some(x => x.id === id), 'falta ' + id + ' em ' + onde);
+      const o = [...m.bs].sort((a, b) => a.l - b.l); assert(o.every((x, i) => Math.abs(x.y - o[0].y) < 2 && x.h >= 44 && x.r - x.l >= 48 && x.sobra <= 0 && x.nome.length > 4 && x.nome !== 'none' && x.r <= m.fim && (!i || x.l >= o[i - 1].r)), onde);
+      const cab = await p.evaluate(() => { const h = document.querySelector('header'); return { alto: h.clientHeight, sobra: h.scrollWidth - h.clientWidth }; }); assert(cab.alto < 70 && cab.sobra <= 0, 'topo ' + onde + JSON.stringify(cab)); await foto('pc-' + width + (chat ? '-chat' : ''));
+    }
+    // Mais: tudo o que saiu da barra está lá, dentro da janela, e o volume da tela continua funcionando
+    await p.click('#maisBtn'); for (const id of ['streamMute', 'streamVolBar', 'fxBtn', 'pip', 'qrBtn', 'fixBtn', 'hideBar', 'setBtn']) assert(await p.isVisible('#maisDlg #' + id), 'falta ' + id + ' em Mais');
+    const d = await p.locator('#maisDlg').boundingBox(); assert(d.x >= 0 && d.y >= 0 && d.x + d.width <= 830 && d.y + d.height <= 600, JSON.stringify(d)); await foto('pc-mais');
+    await p.click('#maisDlg #hideBar'); assert(!await p.isVisible('#bar') && !await p.isVisible('#maisDlg')); await p.click('#showBar'); assert(await p.isVisible('#bar'));
+    for (const [bt, e] of [['#rxBtn', '#rxOpts'], ['#shareOptBtn', '#shareOpts']]) { await p.click(bt); const r = await p.locator(e).boundingBox(); assert(r.x >= 0 && r.x + r.width <= 830 && r.y >= 0, e + JSON.stringify(r)); await p.keyboard.press('Escape'); }
+    await p.setViewportSize({ width: 1440, height: 860 }); if (await p.isVisible('aside')) await p.click('#chatClose'); await ate(() => p.isVisible('#bar #streamVolBar'), 3000, 'o volume volta para a barra');
+    await c.click('#chatCel'); await c.fill('#chatIn', 'oi'); await c.press('#chatIn', 'Enter'); await ate(async () => (await p.textContent('#chatCel b')) === '1' && await p.isVisible('#chatCel b'), 5000, 'contador do chat');
+    // tela cheia: a saída aparece ao mexer o mouse, some com ele parado e funciona
+    const cheio = () => p.evaluate(() => document.fullscreenElement && document.fullscreenElement.id), op = () => p.evaluate(() => +getComputedStyle(document.getElementById('sairCheia')).opacity);
+    await p.click('#full'); await ate(async () => await cheio() === 'stage', 4000, 'entrar'); await p.mouse.move(700, 400); await ate(async () => await op() === 1, 3000, 'saída à vista'); assert(!await p.isVisible('#bar #chatCel'), 'o chat não abre na tela cheia'); await foto('pc-cheia');
+    await ate(async () => await op() === 0, 9000, 'some com o mouse parado'); await p.mouse.move(720, 420); await ate(async () => await op() === 1, 3000, 'volta ao mexer');
+    await p.click('#sairCheia'); await ate(async () => !await cheio(), 4000, 'sair'); assert(!await p.isVisible('#sairCheia'));
+    // com um jogo aberto ela não tapa a partida: só perto da borda de cima
+    await p.evaluate(() => document.querySelector('#gamesDlg [data-game=stopView]').onclick()); await p.click('#full'); await ate(async () => await cheio() === 'stage' && await p.isVisible('#sairCheia'), 4000, 'entrar no jogo'); await ate(async () => await op() === 1, 3500, 'aparece ao entrar no jogo'); await foto('pc-cheia-jogo'); await p.mouse.move(700, 400); await ate(async () => await op() === 0, 7000, 'some no jogo'); await p.mouse.move(700, 20, { steps: 3 }); await ate(async () => await op() === 1, 3000, 'borda de cima'); await p.click('#sairCheia'); await ate(async () => !await cheio(), 4000, 'sair do jogo');
   },
   'falha do Safari: o relatório traz o texto do erro': async b => {
     const p = await b.pessoa('Ana'); // no Safari a pilha não repete a mensagem
