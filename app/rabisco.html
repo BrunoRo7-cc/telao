@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Telão</title>
+<style>html,body{margin:0;height:100%;background:transparent;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style></head>
+<body><canvas id="c"></canvas>
+<script src="marcas.js"></script>
+<script>
+// janela transparente por cima da tela que você transmite: mostra o que os outros apontam. Ela não aparece na transmissão.
+{ const m=Marcas(document.getElementById('c'),(W,H)=>({x:0,y:0,w:W,h:H})); telaoNative.onMarca(x=>x&&x.limpa?m.limpa():m.poe(x)); }
+</script></body></html>

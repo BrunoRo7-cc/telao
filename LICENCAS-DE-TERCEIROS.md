@@ -8,6 +8,7 @@
 | webrtc-adapter | embutido no PeerJS | BSD de 3 cláusulas |
 | @msgpack/msgpack | embutido no PeerJS | ISC |
 | three.js 0.149.0 | desenho em 3D do Lendalua e do Metro Quadrado, baixado quando alguém abre um desses jogos | MIT |
+| qrcode-generator 2.0.4 | QR code do convite, embutido no app | MIT |
 | transformers.js 3 | ditado, baixado no primeiro uso | Apache 2.0 |
 | ONNX Runtime Web, @huggingface/jinja | usados pelo transformers.js | MIT |
 | Whisper base (OpenAI, onnx-community) | ditado, baixado no primeiro uso | Apache 2.0 |
@@ -25,6 +26,7 @@ peerjs-js-binarypack: Copyright (c) 2012 Eric Zhang, http://binaryjs.com
 eventemitter3: Copyright (c) 2014 Arnout Kazemier
 sdp: Copyright (c) 2017 Philipp Hancke
 three.js: Copyright © 2010-2023 three.js authors
+qrcode-generator: Copyright (c) 2009 Kazuhiko Arase, http://www.d-project.com/
 
 The MIT License (MIT)
 
