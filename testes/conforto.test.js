@@ -15,20 +15,31 @@ roda('conforto', {
     await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press('KeyT'); assert(await p.isVisible('#gamesDlg')); await p.click('#gamesClose');
     await p.reload(); await p.click('#create'); await p.waitForSelector('#setBtn:visible'); await p.click('#setBtn'); assert.equal(await txt(p, 'mic'), 'F8', 'não lembrou'); await p.click('#atlReset'); assert.equal(await txt(p, 'mic'), 'Ctrl+Shift+M');
   },
-  'tema: claro, escuro e o do computador, com contraste de leitura': async b => {
-    const p = await b.pessoa('Ana', { contexto: { colorScheme: 'light' } }); const tema = () => p.evaluate(() => document.documentElement.dataset.tema);
-    assert.equal(await tema(), 'escuro'); await p.click('#lobTema'); assert.equal(await tema(), 'claro'); await p.reload(); assert.equal(await tema(), 'claro', 'não lembrou');
-    // contraste das cores de texto do tema (WCAG AA: 4,5)
-    for (const t of ['claro', 'escuro']) {
-      const ruins = await p.evaluate(t => {
-        document.documentElement.dataset.tema = t; const st = getComputedStyle(document.documentElement), v = n => st.getPropertyValue('--' + n).trim();
+  'tema: claro, escuro, o do aparelho e todas as cores, com contraste de leitura': async b => {
+    const p = await b.pessoa('Ana', { contexto: { colorScheme: 'light' } }); const tema = () => p.evaluate(() => document.documentElement.dataset.tema), fundo = () => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const usa = (n, v) => p.check('input[name=' + n + '][value=' + v + ']', { force: true });
+    assert.equal(await tema(), 'escuro'); assert.equal(await fundo(), 'rgb(46, 4, 16)', 'o vinho original mudou'); await p.click('#lobTema'); await usa('tema', 'claro'); assert.equal(await tema(), 'claro'); await p.reload(); assert.equal(await tema(), 'claro', 'não lembrou');
+    // contraste das cores de texto do tema (WCAG AA: 4,5), nos temas prontos e em escolhas difíceis de fundo e botões
+    await p.click('#lobTema'); const ids = await p.evaluate(() => [...document.querySelectorAll('input[name=cor]')].map(r => r.value)); assert.equal(ids.length, 9); const fundos = new Set();
+    const poe = (id, v) => p.evaluate(([id, v]) => { const e = document.getElementById(id); e.value = v; e.oninput(); }, [id, v]);
+    const casos = ids.slice(0, -1).map(c => [c]); for (const x of [['#ffff00', '#ffff00'], ['#0000ff', '#0000ff'], ['#ffffff', '#ffffff'], ['#000000', '#000000'], ['#00ff00', '#ff00ff'], ['#ff0000', '#00ffff']]) casos.push(['minha', ...x]);
+    for (const [c, f, d] of casos) for (const t of ['claro', 'escuro']) {
+      await usa('cor', c); if (f) { await poe('corF', f); await poe('corD', d); } await usa('tema', t); if (!f) fundos.add(await fundo());
+      const ruins = await p.evaluate(() => {
         const lum = h => { h = h.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(c => c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
         const razao = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); }, o = [];
-        for (const f of ['bg', 'panel', 'panel2', 'field', 'seat']) for (const c of ['ink', 'mute', 'acc', 'dim']) if (!(c === 'dim' && f === 'seat')) { const r = razao(v(c), v(f)); if (!(r >= 4.5)) o.push(c + ' em ' + f + ': ' + r.toFixed(2)); }
-        for (const [c, f] of [['onacc', 'acc'], ['ink', 'line'], ['ink', 'sel'], ['ok', 'bg'], ['bad', 'panel']]) { const r = razao(v(c), v(f)); if (!(r >= 4.5)) o.push(c + ' em ' + f + ': ' + r.toFixed(2)); } return o;
-      }, t); assert.deepEqual(ruins, [], 'tema ' + t);
+        for (const el of [document.documentElement, document.getElementById('view')]) { const st = getComputedStyle(el), v = n => st.getPropertyValue('--' + n).trim();
+          for (const f of ['bg', 'panel', 'panel2', 'field', 'seat']) for (const c of ['ink', 'mute', 'acc', 'dim']) if (!(c === 'dim' && f === 'seat')) { const r = razao(v(c), v(f)); if (!(r >= 4.5)) o.push(c + ' em ' + f + ': ' + r.toFixed(2)); }
+          for (const [c, f] of [['onacc', 'acc'], ['ink', 'line'], ['ink', 'sel'], ['ok', 'bg'], ['bad', 'panel'], ['sub', 'panel']]) { const r = razao(v(c), v(f)); if (!(r >= 4.5)) o.push(c + ' em ' + f + ': ' + r.toFixed(2)); } } return o;
+      }); assert.deepEqual(ruins, [], [c, f, d, t].join(' '));
     }
-    await p.click('#create'); await p.waitForSelector('#setBtn:visible'); await p.click('#setBtn'); await p.click('input[name=tema][value=sistema]'); assert.equal(await tema(), 'claro'); await p.emulateMedia({ colorScheme: 'dark' }); await ate(async () => await tema() === 'escuro', 3000, 'seguir o computador');
+    assert.equal(fundos.size, 16, 'dois temas com o mesmo fundo');
+    // a cor própria volta ao abrir de novo, e entra antes de o corpo da página existir
+    await poe('corF', '#1144cc'); await poe('corD', '#33ddaa'); const f = await fundo(); await p.addInitScript(() => { new MutationObserver((_, o) => { if (document.body) { window.__cedo = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); o.disconnect(); } }).observe(document, { childList: true, subtree: true }); });
+    await p.reload(); assert.equal(await fundo(), f, 'não lembrou a cor'); const [cedo, bg, meta] = await p.evaluate(() => [window.__cedo, getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(), document.querySelector('meta[name=theme-color]').content]); assert.equal(cedo, bg, 'piscou o vinho'); assert.equal(meta, bg, 'barra do celular');
+    await p.click('#lobTema'); assert.equal(await p.inputValue('#corF'), '#1144cc'); await usa('cor', 'vinho'); await usa('tema', 'escuro'); assert.equal(await fundo(), 'rgb(46, 4, 16)'); await p.click('#temaClose');
+    // dentro da sala, por Configurações, seguindo o aparelho
+    await p.click('#create'); await p.waitForSelector('#setBtn:visible'); await p.click('#setBtn'); await p.click('#setTema'); await usa('tema', 'sistema'); assert.equal(await tema(), 'claro'); await p.emulateMedia({ colorScheme: 'dark' }); await ate(async () => await tema() === 'escuro', 3000, 'seguir o aparelho');
   },
   'falha: aviso, relatório sem dados pessoais e sem repetir': async b => {
     const g = await b.sala(['Anastácia', 'Bernardo']); const [p] = g; assert(!await p.isVisible('#errBar'));
