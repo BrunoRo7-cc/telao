@@ -777,8 +777,10 @@ html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro
 @media(max-width:820px){.gview .gmain{grid-template-columns:1fr}.srev li{grid-template-columns:1fr 50px}.kc{width:64px;height:96px}}
 #fxDlg{width:min(720px,calc(100% - 24px))}
 #codeWrap{display:inline-flex;align-items:center;gap:6px}#codeEye{width:36px;height:36px;min-height:0;padding:6px}.code.hid{letter-spacing:.2em;color:var(--mute)}
-#updBar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:50;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px #000a;max-width:calc(100% - 20px);flex-wrap:wrap}
+#updBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:var(--panel);border:2px solid var(--acc);border-radius:12px;padding:8px 10px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px #000a;width:max-content;max-width:calc(100% - 20px);flex-wrap:wrap}
 #updBar button{min-height:36px;padding:6px 14px}
+body:has(#room:not(.hidden)) #updBar.naweb{display:none}
+@media(max-width:480px){#updBar span{flex-basis:100%}}
 .sbtip{font-size:13px;margin:0 0 8px}
 .sbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
 .sbb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 6px;min-height:78px;font-size:13px;font-weight:600;background:var(--field);border:1px solid var(--line);border-radius:12px;text-align:center;overflow-wrap:anywhere;width:100%}
@@ -1351,7 +1353,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li><b>PeerJS:</b> ajuda as pessoas a se acharem pelo código da sala. Não recebe a voz, a tela nem o chat.</li>
     <li><b>Google e Cloudflare (STUN):</b> informam ao app o seu endereço na internet, para a conexão direta.</li>
     <li><b>Google Fonts:</b> envia as letras usadas no visual.</li>
-    <li><b>GitHub:</b> hospeda a página e as versões novas. O app instalado procura atualizações sozinho.</li>
+    <li><b>GitHub:</b> hospeda a página e as versões novas. O Telão procura versões novas sozinho.</li>
     <li><b>AniList, TVmaze, TMDB e Wikidata:</b> recebem o que você digita na busca de personagens. Se alguém usa uma dessas imagens como foto, o app de cada pessoa da sala baixa a imagem direto do site de origem. Fotos escolhidas em versões antigas podem vir do MyAnimeList.</li>
     <li><b>Lendalua e Metro Quadrado:</b> quando você entra num desses jogos, ele é baixado do endereço do Telão no GitHub, do jsDelivr e do Google Fonts. Esses serviços recebem o seu endereço de internet, como em qualquer site. O jogo não recebe a voz, a tela nem o chat.</li>
      <li><b>Ditado:</b> no Chrome e no Edge, o reconhecimento é do próprio navegador, que pode enviar a sua voz para a empresa dele. No app para Windows, a fala é transformada em texto no seu computador, e o programa que faz isso é baixado do jsDelivr e do Hugging Face no primeiro uso.</li>
@@ -8828,7 +8830,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.29.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.30.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
@@ -8852,6 +8854,23 @@ if(window.telaoNative&&telaoNative.onUpdate){
     if(!rel||!verNewer(rel.tag_name,APP_VERSION)) return;
     updBar('Saiu a versão '+String(rel.tag_name).replace(/^v/,'')+' do Telão.',[['Baixar','main',()=>window.open(SITE,'_blank')],['Fechar','ghost',()=>$('updBar').classList.add('hidden')]]);
   }).catch(()=>{}),5000);
+} else {
+  // navegador e ícone do celular: relê a própria página, que já fica guardada para o recarregar. Só na entrada: sair da sala já recarrega
+  let ultima=0; $('updBar').classList.add('naweb');
+  const confere=async()=>{
+    if(document.hidden||$('lobby').classList.contains('hidden')||Date.now()-ultima<3e5) return;
+    ultima=Date.now();
+    try{
+      const r=await fetch(location.pathname,{cache:'no-cache'}); if(!r.ok) return;
+      const v=((await r.text()).match(/const APP_VERSION='([\d.]+)'/)||[])[1];
+      if(!v||!verNewer(v,APP_VERSION)||sessionStorage.getItem('telao-upd-later')===v) return;
+      updBar('Saiu a versão '+v+' do Telão.',[
+        ['Atualizar','main',()=>{ updBar('Atualizando…'); location.reload() }],
+        ['Depois','ghost',()=>{ sessionStorage.setItem('telao-upd-later',v); $('updBar').classList.add('hidden') }]]);
+    }catch{ ultima=0 } // sem internet: tenta de novo na próxima volta
+  };
+  setTimeout(confere,3000); setInterval(confere,18e5);
+  document.addEventListener('visibilitychange',confere);
 }
 
 /* ---- sobre, termos, privacidade e licenças (abre também por #sobre, #termos, #privacidade e #licencas) ---- */
