@@ -10,6 +10,22 @@ async function guardou(g, jogo, gente) {
 }
 const trio = (b, r) => b.sala(['Ana', 'Beto', 'Caio'], { rede: r });
 
+const SEGUE = {
+  pavio: { comeca: { t: 'b-start' }, poe: p => p.evaluate(() => { const t = window.__pavio._test; t.wins[t.ROSTER.findIndex(r => r.name === 'Caio')] = 2; }), le: p => p.evaluate(() => { const t = window.__pavio._test; return t.running && t.S ? { v: t.wins[t.ROSTER.findIndex(r => r.name === 'Caio')], n: t.ROSTER.filter(r => r.pid).length } : null; }) },
+  tijolada: { comeca: { t: 'tj-start' }, entra: 1, poe: p => p.evaluate(() => { const H = window.__tijolo._test.H; H.seats.find(s => s.name === 'Caio').score = 777; H.lvl = 2; H.lives = 4; }), le: p => p.evaluate(() => { const S = window.__tijolo._test.H || window.__tijolo._test.C; const s = S && S.seats.find(s => s.name === 'Caio'); return s ? { v: s.score, n: S.seats.length, f: S.lvl } : null; }) },
+  quiz: { comeca: { t: 'qz-start' }, poe: p => p.evaluate(() => { const H = window.__quiz._test.H, s = H.seats.find(s => s.name === 'Caio'); s.m = ['geo', 'his']; s.l = 2; H.dirty = true; }), le: p => p.evaluate(() => { const C = window.__quiz._test.C, s = C && C.s.find(s => s.n === 'Caio'); return s ? { v: s.m.length * 10 + s.l, n: C.s.length } : null; }) },
+  buraco: { comeca: { t: 'bq-start' }, espera: 9500, poe: async () => {}, le: p => p.evaluate(() => { const P = window.__buraco._test.P; return P ? { v: P.S.nv >= 0 ? 1 : 0, n: P.seats.filter(s => !s.b && !s.f).length } : null; }) } };
+async function segueSemChefe(b, nome) {
+  const j = SEGUE[nome], g = await trio(b), [a, c, d] = g; await manda(a, j.comeca); if (!j.entra) await ate(() => j.le(a), 20000, nome + ' começar'); else await espera(600); if (j.entra) for (const p of [c, d]) await manda(p, { t: 'gjoin' });
+  await ate(async () => { for (const p of g) if ((await j.le(p) || {}).n !== 3) return false; return true; }, 20000, nome + ' com três'); await j.poe(a);
+  const antes = await ate(async () => { const x = await j.le(a), y = await j.le(d); return y && x.v === y.v && y; }, 8000, nome + ' pontos na tela');
+  if (nome === 'quiz') { await a.evaluate(() => { window.__telao.T.bye = () => {}; }); await a.close(); } else await a.click('#leave'); // o quiz também prova a queda sem aviso
+  await ate(async () => { for (const p of [c, d]) if (!/continua, com os pontos/.test(await msgsDe(p))) return false; return true; }, 90000, nome + ' continuar');
+  const fim = await ate(async () => { const x = await j.le(c), y = await j.le(d); return x && y && x.n === 2 && y.n === 2 && x.v === y.v && y; }, 15000, nome + ' com dois'); if (nome !== 'quiz') assert.equal(fim.v, antes.v, nome); else assert(fim.v >= 20, 'medalhas sumiram: ' + fim.v); if (antes.f) assert.equal(fim.f, antes.f);
+  if (nome === 'buraco') { const nv = p => p.evaluate(() => window.__buraco._test.P.S.nv), n0 = await nv(c); await ate(async () => await nv(c) > n0 && await nv(c) === await nv(d), 70000, 'a vez seguinte'); const v = Math.min(await nv(c), await nv(d)), h = p => p.evaluate(v => window.__buraco._test.hist[v], v); assert.equal(await h(c), await h(d), 'partidas diferentes'); }
+  console.log(nome + ' continuou');
+}
+
 roda('jogos', {
   'Rabisco: desenho chega, palpite pontua e o resultado é guardado': async b => {
     const r = b.rede(PERFIS.ruim), g = await trio(b, r); await manda(g[1], { t: 'g-settings', cats: ['Animais'], rounds: 1, time: 30 }); await manda(g[1], { t: 'g-start' }); const ditas = [];
@@ -187,6 +203,10 @@ roda('jogos', {
     await a.evaluate(() => { window.__telao.T.bye = () => {}; }); await a.close(); await ate(async () => { for (const p of [c, d]) if (await p.evaluate(() => { const T = window.__telao.T; return T && T.isHost; })) return true; }, 90000, 'alguém assumir'); await ate(async () => /parou, porque quem comandava a sala caiu/.test(await msgsDe(d)), 40000, 'aviso em Caio');
     await ate(async () => (await placar(d, 'rabisco')).length === 1, 15000, 'placar'); const [x] = await placar(d, 'rabisco'); assert.deepEqual(x.p.map(l => [l[1], l[2]]).sort(), [['Ana', 10], ['Beto', 200], ['Caio', 90]]); assert(x.p.every(l => /^[a-z0-9]{16}$/.test(l[0])));
   },
+  'quem comanda sai no meio: o Pavio Curto continua com as vitórias': async b => segueSemChefe(b, 'pavio'),
+  'quem comanda sai no meio: a Tijolada continua com os pontos': async b => segueSemChefe(b, 'tijolada'),
+  'quem comanda cai sem avisar: o Tá Sabendo? continua com as medalhas': async b => segueSemChefe(b, 'quiz'),
+  'quem comanda sai no meio: a Buraqueira continua igual para todos': async b => segueSemChefe(b, 'buraco'),
   'sair e voltar não dá vantagem: mesma mão na Cartada, sem fichas de graça no Poker, e quem recarrega volta ao lugar': async b => {
     const g = await trio(b), [a, c, d] = g; await manda(a, { t: 'k-start' }); await ate(() => a.evaluate(() => window.__cards._C.phase === 'play'), 5000, 'começar');
     const mao = n => a.evaluate(n => { const C = window.__cards._C, i = C.order.find(x => C.names[x] === n); return i ? C.hands[i].length : -1; }, n);
