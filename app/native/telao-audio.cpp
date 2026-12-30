@@ -1,5 +1,6 @@
 // Telão: captura o áudio de um processo (ou de tudo menos um processo) no Windows 10 2004+ / 11.
 // Uso: telao-audio.exe window <hwnd> | include <pid> | exclude <pid>
+//      telao-audio.exe keys <id>:<mods>:<s|v><hex> ...   avisa quando essas teclas descem (+id) e sobem (-id), com qualquer programa na frente
 // Saída: PCM 16 bits, 48 kHz, estéreo, intercalado, no stdout. Termina quando o stdin fecha.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -40,7 +41,38 @@ static DWORD WINAPI watchStdin(LPVOID) {
 }
 static void fail(const char* what, HRESULT hr) { fprintf(stderr, "ERR %s 0x%08lx\n", what, (unsigned long)hr); fflush(stderr); ExitProcess(2); }
 
+// ---- teclas: olha só as pedidas, sem gancho no teclado e sem tirar a tecla de ninguém ----
+// mods: * vale com qualquer uma junto; senão a soma exata de 1 Ctrl, 2 Shift, 4 Alt. s = posição física da tecla, v = código virtual.
+struct Key { char id[8]; int mods; bool scan; UINT code, vk; bool on; };
+static bool held(int vk) { return vk && (GetAsyncKeyState(vk) & 0x8000) != 0; }
+static int keys(int argc, char** argv) {
+  Key k[8]; int n = 0;
+  for (int i = 2; i < argc && n < 8; i++) {
+    char mods[4], kind; unsigned code;
+    if (sscanf(argv[i], "%7[a-z]:%3[0-9*]:%c%x", k[n].id, mods, &kind, &code) != 4 || (kind != 's' && kind != 'v')) { fprintf(stderr, "ERR tecla\n"); return 1; }
+    k[n].mods = mods[0] == '*' ? -1 : atoi(mods); k[n].scan = kind == 's'; k[n].code = code; k[n].vk = kind == 'v' ? code : 0; k[n].on = false; n++;
+  }
+  if (!n) { fprintf(stderr, "ERR uso\n"); return 1; }
+  CreateThread(nullptr, 0, watchStdin, nullptr, 0, nullptr);
+  HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+  for (unsigned t = 0;; t++) {
+    if (t % 100 == 0) { // a mesma posição tem outro código em cada layout de teclado: vale o do programa da frente
+      HKL lay = GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), nullptr));
+      for (int i = 0; i < n; i++) if (k[i].scan) { UINT v = MapVirtualKeyExW(k[i].code, 3 /* MAPVK_VSC_TO_VK_EX */, lay); if (v) k[i].vk = v; }
+    }
+    const int mods = (held(VK_CONTROL) ? 1 : 0) | (held(VK_SHIFT) ? 2 : 0) | (held(VK_MENU) ? 4 : 0);
+    for (int i = 0; i < n; i++) {
+      const bool key = held((int)k[i].vk), on = key && (k[i].on || k[i].mods < 0 || k[i].mods == mods);
+      if (on == k[i].on) continue;
+      k[i].on = on; char b[16]; DWORD w; int l = snprintf(b, sizeof b, "%c%s\n", on ? '+' : '-', k[i].id);
+      if (!WriteFile(out, b, (DWORD)l, &w, nullptr)) return 0;
+    }
+    Sleep(10);
+  }
+}
+
 int main(int argc, char** argv) {
+  if (argc >= 3 && !strcmp(argv[1], "keys")) return keys(argc, argv);
   if (argc < 3) { fprintf(stderr, "ERR uso\n"); return 1; }
   DWORD pid = 0, mode = 0; // 0 = incluir árvore do processo, 1 = excluir
   if (!strcmp(argv[1], "window")) { HWND h = (HWND)(UINT_PTR)_strtoui64(argv[2], nullptr, 10); GetWindowThreadProcessId(h, &pid); }

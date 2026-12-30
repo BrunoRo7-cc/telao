@@ -277,3 +277,13 @@
 .partida .olhando { margin: 0; font-size: .88rem; } .partida .aguarda { margin: 0; min-height: 4rem; display: grid; place-content: center; text-align: center; font-size: 1.1rem; border: .15rem dashed rgb(255 230 168 / .75); border-radius: 1rem; padding: .3rem .8rem; }
 .espera small { display: block; font-size: .8em; opacity: .85; }
 .mq .lugar.vago span { padding: 0 .4rem; text-align: center; }
+/* celular em pé (fino) e deitado (baixo) */
+.fino .cidade { left: .5rem; right: .5rem; top: .5rem; width: auto; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: .4rem; } .fino .ferrs { gap: .3rem; padding: 0; order: 0; } .fino .cidade > :not(.ferrs) { white-space: nowrap; } .fino .bai, .fino .vistas { display: none; }
+.fino .placas { left: .5rem; right: .5rem; top: 5.4rem; width: auto; display: grid; grid-template-columns: 1fr 1fr; gap: .5rem .6rem; } .fino .placa.vez { transform: none; }
+.fino .bt { padding-inline: .5rem !important; font-size: .92rem; } .fino .barra { left: .5rem; right: .5rem; transform: none; max-width: none; } .fino .trilho { width: 100%; box-sizing: border-box; justify-content: center; gap: .4rem; } .fino .registro:not(.aberto) { bottom: 6rem; left: .5rem; } .fino .registro.aberto { bottom: 6rem; left: .5rem; right: .5rem; width: auto; }
+.fino .avisos { width: calc(100% - 1rem); bottom: 10.4rem; } .fino .balcao { left: .5rem; right: .5rem; width: auto; top: auto; bottom: 6.6rem; max-height: 62%; }
+.fino .letreiro { width: auto; left: .8rem; right: .8rem; top: 3.9rem; } .fino .letreiro h1 { --lado: 17rem; } .fino .letreiro .selo-postal { display: none; } .fino .vistas .ponto { height: 3.6rem; }
+.fino .prateleira { flex-direction: column; gap: .6rem; } .fino .lugares:not(dl) { display: flex; overflow: auto hidden; padding: .9rem .4rem .5rem; margin: -.6rem -.4rem 0; scroll-snap-type: x proximity; scrollbar-width: none; } .fino .lugar { flex: 0 0 8.2rem; scroll-snap-align: center; min-height: 11.6rem; }
+.fino .partida { width: auto; } .fino .dois, .fino .obra-op { grid-template-columns: minmax(0, 1fr); } .fino .janela { padding: .7rem; }
+.baixo .placas { gap: .4rem; width: 11rem; } .baixo .placa { padding-block: .05rem; } .baixo .bai { display: none; } .baixo .registro:not(.aberto) { bottom: .5rem; } .baixo .registro.aberto { bottom: .5rem; z-index: 3; } .baixo .registro ol { height: 8rem; }
+.baixo .letreiro .vistas, .baixo .selo-postal { display: none; } .baixo .letreiro { padding: .3rem .7rem .5rem; top: .5rem; } .baixo .letreiro h1 { margin-top: .3rem; --lado: 11rem; } .baixo .letreiro p { display: none; } .baixo .balcao { top: .5rem; bottom: 4.6rem; }

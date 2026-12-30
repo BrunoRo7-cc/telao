@@ -1,5 +1,5 @@
 // Telão para Windows: janela do app, seletor de telas e captura de áudio por aplicativo.
-const { app, BrowserWindow, ipcMain, desktopCapturer, session, shell, net, dialog, clipboard } = require('electron');
+const { app, BrowserWindow, ipcMain, desktopCapturer, session, shell, net, dialog, clipboard, screen } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
@@ -24,7 +24,7 @@ process.on('unhandledRejection', fault);
 let caindo = false;
 async function pageGone(d) {
   if (d.reason === 'clean-exit' || caindo || !win || win.isDestroyed()) return;
-  caindo = true; stopAudio();
+  caindo = true; stopAudio(); paraTeclas(); fechaRisco();
   const txt = ['Relatório do Telão', 'Data: ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', 'Versão: ' + app.getVersion() + ', Electron ' + process.versions.electron,
     'Sistema: ' + process.platform + ' ' + os.release() + ', memória livre ' + Math.round(os.freemem() / 1048576) + ' MB', '', 'A janela parou: ' + d.reason + ' (código ' + d.exitCode + ')', ...faults].join('\n');
   const r = await dialog.showMessageBox(win, { type: 'error', title: 'Telão', message: 'O Telão parou de responder.', detail: 'Reabra para voltar. O relatório não leva nomes, mensagens nem o código da sala.', buttons: ['Copiar relatório e reabrir', 'Reabrir'], defaultId: 0, cancelId: 1, noLink: true });
@@ -51,7 +51,7 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); } });
   win.webContents.on('render-process-gone', (e, d) => { pageGone(d).catch(fault); });
-  win.on('closed', () => { stopAudio(); win = null; });
+  win.on('closed', () => { stopAudio(); paraTeclas(); fechaRisco(); win = null; });
 }
 
 app.whenReady().then(() => {
@@ -60,7 +60,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((wc, perm) => allowed.has(perm));
   createWindow();
 });
-app.on('window-all-closed', () => { stopAudio(); app.quit(); });
+app.on('window-all-closed', () => { stopAudio(); paraTeclas(); app.quit(); });
 
 // lista de janelas e telas para o seletor próprio
 ipcMain.handle('telao:sources', async () => {
@@ -68,7 +68,7 @@ ipcMain.handle('telao:sources', async () => {
   const ownTitle = win ? win.getTitle() : '';
   return list
     .filter(s => !(s.id.startsWith('window:') && (s.name === ownTitle || s.name === 'Telão')))
-    .map(s => ({ id: s.id, name: s.name, kind: s.id.startsWith('screen:') ? 'screen' : 'window', thumb: s.thumbnail.toDataURL(), icon: s.appIcon ? s.appIcon.toDataURL() : null }));
+    .map(s => ({ id: s.id, name: s.name, kind: s.id.startsWith('screen:') ? 'screen' : 'window', display: s.display_id || '', thumb: s.thumbnail.toDataURL(), icon: s.appIcon ? s.appIcon.toDataURL() : null }));
 });
 
 // áudio: janela -> só aquele app (e processos filhos); tela inteira -> tudo menos o próprio Telão
@@ -93,6 +93,52 @@ ipcMain.handle('telao:audio-start', (event, sourceId) => new Promise(resolve => 
   setTimeout(() => done({ ok: false, error: 'tempo esgotado' }), 6000);
 }));
 ipcMain.handle('telao:audio-stop', () => { stopAudio(); });
+
+// ---------- teclas com outro programa na frente ----------
+// O atalho global do Electron não avisa quando a tecla sobe e ainda tira a tecla dos outros programas.
+// O ajudante só olha as teclas pedidas aqui e escreve +id quando descem e -id quando sobem.
+const VARRE = Object.assign({}, ...[['Digit', '1234567890', 0x02], ['Key', 'QWERTYUIOP', 0x10], ['Key', 'ASDFGHJKL', 0x1e], ['Key', 'ZXCVBNM', 0x2c]].map(([p, l, n]) => Object.fromEntries([...l].map((c, i) => [p + c, n + i]))),
+  Object.fromEntries([...Array(10).keys()].map(i => ['F' + (i + 1), 0x3b + i])), Object.fromEntries([...Array(12).keys()].map(i => ['F' + (i + 13), i < 11 ? 0x64 + i : 0x76])),
+  { F11: 0x57, F12: 0x58, Escape: 0x01, Minus: 0x0c, Equal: 0x0d, Backspace: 0x0e, Tab: 0x0f, BracketLeft: 0x1a, BracketRight: 0x1b, Enter: 0x1c, Semicolon: 0x27, Quote: 0x28, Backquote: 0x29, Backslash: 0x2b, Comma: 0x33, Period: 0x34, Slash: 0x35, IntlBackslash: 0x56, IntlRo: 0x73,
+    Space: 0x39, CapsLock: 0x3a, ShiftLeft: 0x2a, ShiftRight: 0x36, ControlLeft: 0x1d, ControlRight: 0xe01d, AltLeft: 0x38, AltRight: 0xe038, MetaLeft: 0xe05b, MetaRight: 0xe05c, ContextMenu: 0xe05d,
+    Insert: 0xe052, Delete: 0xe053, Home: 0xe047, End: 0xe04f, PageUp: 0xe049, PageDown: 0xe051, ArrowUp: 0xe048, ArrowDown: 0xe050, ArrowLeft: 0xe04b, ArrowRight: 0xe04d });
+const VIRTUAL = Object.assign({ NumpadMultiply: 0x6a, NumpadAdd: 0x6b, NumpadSubtract: 0x6d, NumpadDecimal: 0x6e, NumpadDivide: 0x6f, NumpadComma: 0xc2 }, Object.fromEntries([...Array(10).keys()].map(i => ['Numpad' + i, 0x60 + i])));
+let teclasProc = null;
+function paraTeclas() { if (teclasProc) { const p = teclasProc; teclasProc = null; try { p.stdin.end(); p.kill(); } catch {} } }
+function argTecla({ id, c }) { // Ctrl+Shift+KeyM -> mic:3:s32 (1 Ctrl, 2 Shift, 4 Alt); a tecla de falar vale com qualquer uma delas junto
+  const partes = String(c).split('+'), tecla = partes.pop(), n = VARRE[tecla], v = VIRTUAL[tecla]; if (!/^(ptt|mic|deaf)$/.test(id) || partes.includes('Meta') || (n === undefined && v === undefined)) return null;
+  return id + ':' + (id === 'ptt' ? '*' : (partes.includes('Ctrl') ? 1 : 0) + (partes.includes('Shift') ? 2 : 0) + (partes.includes('Alt') ? 4 : 0)) + ':' + (n !== undefined ? 's' + n.toString(16) : 'v' + v.toString(16));
+}
+ipcMain.handle('telao:teclas', (event, lista) => {
+  paraTeclas(); const args = (Array.isArray(lista) ? lista.slice(0, 3) : []).map(argTecla).filter(Boolean); if (!args.length) return;
+  let p; try { p = spawn(helperPath(), ['keys', ...args], { stdio: ['pipe', 'pipe', 'ignore'], windowsHide: true }); } catch { return; }
+  teclasProc = p; let resto = '';
+  const avisa = (id, on) => { if (!event.sender.isDestroyed()) event.sender.send('telao:tecla', { id, on }); };
+  p.stdin.on('error', () => {}); p.on('error', () => {});
+  p.stdout.on('data', b => { if (teclasProc !== p) return; const l = (resto + b).split('\n'); resto = l.pop(); for (const x of l) { const m = /^([+-])(ptt|mic|deaf)\r?$/.exec(x); if (m) avisa(m[2], m[1] === '+'); } });
+  p.on('exit', () => { if (teclasProc === p) { teclasProc = null; avisa('ptt', false); } });
+});
+
+// ---------- o que os outros apontam, por cima da tela transmitida ----------
+// Janela transparente que não recebe cliques e não entra na captura. Some depois de um tempo sem ninguém apontar.
+let risco = null, riscoPronto = false, riscoTela = '', riscoFila = [], riscoH = null;
+function fechaRisco() { clearTimeout(riscoH); if (risco && !risco.isDestroyed()) risco.destroy(); risco = null; riscoPronto = false; riscoFila = []; }
+function abreRisco(tela) {
+  if (risco && !risco.isDestroyed() && riscoTela === tela) return true;
+  fechaRisco(); const d = screen.getAllDisplays().find(x => String(x.id) === tela); if (!d) return false;
+  riscoTela = tela;
+  const w = risco = new BrowserWindow({ ...d.bounds, transparent: true, frame: false, focusable: false, skipTaskbar: true, resizable: false, movable: false, hasShadow: false, show: false, title: 'Telão',
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, backgroundThrottling: false } });
+  w.setContentProtection(true); w.setIgnoreMouseEvents(true); w.setAlwaysOnTop(true, 'screen-saver');
+  w.webContents.on('did-finish-load', () => { if (risco !== w) return; riscoPronto = true; w.setBounds(d.bounds); w.showInactive(); for (const m of riscoFila) w.webContents.send('telao:marca', m); riscoFila = []; });
+  w.loadFile('rabisco.html'); return true;
+}
+ipcMain.on('telao:marca', (event, tela, m) => {
+  if (!win || event.sender !== win.webContents || !m || typeof m !== 'object' || !abreRisco(String(tela))) return;
+  if (riscoPronto) risco.webContents.send('telao:marca', m); else if (riscoFila.length < 300) riscoFila.push(m);
+  clearTimeout(riscoH); riscoH = setTimeout(fechaRisco, 15000);
+});
+ipcMain.on('telao:marca-fim', () => fechaRisco());
 
 // ---------- atualização automática (pelas versões publicadas no GitHub) ----------
 // Rápida: se só os arquivos do app mudaram, baixa o app.asar (pequeno) em segundo plano e troca ao reiniciar.

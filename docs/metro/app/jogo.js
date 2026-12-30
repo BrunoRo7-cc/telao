@@ -131,10 +131,12 @@ async function abre() {
 
   let antes = performance.now();
   const quadro = agora => {
-    const dt = Math.min(0.1, (agora - antes) / 1000);
-    antes = agora;
-    if (!remontando) { mundo.atualiza(dt); if (mundo.fora() > 6) remonta(); }
-    requestAnimationFrame(quadro);
+    // com o vídeo ainda ocupado, este quadro é pulado e o tempo dele entra no próximo
+    if (remontando) antes = agora;
+    else if (!mundo.ocupado()) { const dt = Math.min(2, (agora - antes) / 1000); antes = agora; mundo.atualiza(dt); }
+    if (!remontando && mundo.fora() > 6) remonta();
+    if (!remontando && mundo.arrasta()) requestAnimationFrame(() => setTimeout(() => requestAnimationFrame(quadro), 90));
+    else requestAnimationFrame(quadro);
   };
   requestAnimationFrame(quadro);
 
