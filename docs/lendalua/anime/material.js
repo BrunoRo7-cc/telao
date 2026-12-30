@@ -271,6 +271,7 @@ export function normaisSoldadas(g) {
 const imgs = new WeakMap();
 function pixels(tex) {
   const im = tex && tex.image; if (!im || !im.width || typeof document === 'undefined') return null;
+  if (im.data) return { d: im.data, w: im.width, h: im.height, flip: false }; // textura pintada: já são bytes
   if (imgs.has(im)) return imgs.get(im);
   const c = document.createElement('canvas'), w = c.width = Math.min(256, im.width), h = c.height = Math.min(256, im.height);
   const x = c.getContext('2d', { willReadFrequently: true }); let r = null;

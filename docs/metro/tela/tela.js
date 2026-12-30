@@ -202,7 +202,8 @@ export function criaTela({ raiz, dados, regras, som }) {
       const vez = E.fase !== 'fim' && (E.leilao ? E.leilao.agora : E.vez) === p.id;
       r.el.classList.toggle('vez', vez); r.el.classList.toggle('falido', !!p.falido); r.el.classList.toggle('eu', p.id === eu);
       vez ? r.el.setAttribute('aria-current', 'true') : r.el.removeAttribute('aria-current');
-      r.pat.textContent = p.falido ? 'faliu' : 'patrimônio ' + num(A.patrimonio(E, p.id));
+      const t = E.sorteio?.tiros[p.id];
+      r.pat.textContent = t ? t.length ? 'tirou ' + t.join(' e ') : 'vai rolar' : p.falido ? 'faliu' : 'patrimônio ' + num(A.patrimonio(E, p.id));
       BAIRROS.forEach(b => {
         const el = r.b[b.id], cs = A.casasBairro(b.id); let n = 0;
         cs.forEach((i, q) => { const m = E.casas[i].dono === p.id; if (m) n++; el.children[q].className = m ? E.casas[i].penhor ? 'penhor' : 'tem' : ''; });
@@ -301,6 +302,7 @@ export function criaTela({ raiz, dados, regras, som }) {
       return [f && { rot: 'Declarar falência', classe: 'grave', f: () => confirma('Declarar falência', 'Você sai da partida e entrega tudo o que tem. Não dá para voltar atrás.', 'Declarar falência', () => agir(f)) }, q ? acao(q, 'Pagar a dívida', { sub: contos(E.divida.valor), principal: 1 }) : { rot: 'Pagar a dívida', sub: `faltam ${contos(Math.max(0, falta))}`, desab: 1 }];
     }
     if (E.fase === 'troca' && E.troca) return [{ rot: 'Ver a proposta', ico: 'troca', f: abreResposta }, acao(pode('negar'), 'Recusar'), acao(pode('aceitar'), 'Aceitar a troca', { principal: 1 })];
+    if (E.fase === 'ordem') return [acao(pode('sortear'), 'Rolar os dados', { ico: 'dado', principal: 1, sub: 'para ver quem começa' })];
     const r = pode('rolar'), fim = pode('encerrar'), ps = pode('pagar_saida'), up = pode('usar_passe');
     return [up && acao(up, 'Usar um passe', { ico: 'passe' }), ps && acao(ps, custoSaida() ? 'Pagar e sair' : 'Sair de graça', { sub: custoSaida() ? contos(custoSaida()) : 'poder da peça' }),
       fim && acao(fim, 'Encerrar a vez', { ico: 'encerrar', principal: !r }),
@@ -324,7 +326,7 @@ export function criaTela({ raiz, dados, regras, som }) {
     const p = meu(); if (!p || !op) return;
     const quem = pessoas().length > 1 && !sala ? [nome(eu), ', '] : [], M = s => quem.length ? s : s.charAt(0).toUpperCase() + s.slice(1);
     const c = CASAS[p.pos];
-    const t = { rolar: p.preso ? M(`você está no Engarrafamento, tentativa ${p.preso} de 3`) : M('é a sua vez'), compra: M(`${c.nome} está à venda`), leilao: E.leilao && M(E.leilao.lider ? 'cubra o lance ou saia do leilão' : 'abra os lances ou saia do leilão'), festa: M('escolha o bairro da festa'), voo: M('para onde vamos voar?'), divida: E.divida && M(`pague ${contos(E.divida.valor)} para continuar`), troca: E.troca && [nome(E.troca.de), ' quer trocar com você'], livre: M('construa, troque ou encerre a vez') }[E.fase];
+    const t = { ordem: M(E.sorteio?.tiros[eu]?.length ? 'deu empate: role de novo' : 'role os dados para ver quem começa'), rolar: p.preso ? M(`você está no Engarrafamento, tentativa ${p.preso} de 3`) : M('é a sua vez'), compra: M(`${c.nome} está à venda`), leilao: E.leilao && M(E.leilao.lider ? 'cubra o lance ou saia do leilão' : 'abra os lances ou saia do leilão'), festa: M('escolha o bairro da festa'), voo: M('para onde vamos voar?'), divida: E.divida && M(`pague ${contos(E.divida.valor)} para continuar`), troca: E.troca && [nome(E.troca.de), ' quer trocar com você'], livre: M('construa, troque ou encerre a vez') }[E.fase];
     if (t) { falaEl.replaceChildren(); poe(falaEl, [quem, t]); }
   }
 
@@ -585,6 +587,12 @@ export function criaTela({ raiz, dados, regras, som }) {
     vez(ev) { escolha = {}; fichaFixa = null; pintaPlacas(); const p = jog(ev.j); if (camera === 'peao') pedirFn({ t: 'camera', modo: 'peao', alvo: ev.j }); fala([{ j: ev.j }, ehBot(p) ? ' vai jogar' : ' é a vez de jogar']); if (sala ? ev.j === eu : !ehBot(p) && pessoas().length > 1) { anuncio([medalha(p, 'grande'), h('strong', null, p.nome), h('span', null, 'é a sua vez')], 'da-vez', 1700); S.toca('vez'); return espera(700); } return espera(120); },
     rodada() { pintaCidade(); S.toca('rodada'); return espera(200); },
     async dados(ev) { S.toca('dados'); await (ev.pronto ?? espera(1050)); anuncio([face(ev.a), face(ev.b), h('strong', null, ev.a + ev.b), ev.dupla && h('span', null, 'dupla')], 'dos-dados', 1500); if (ev.dupla) S.toca('dupla'); await espera(250); },
+    empate(ev) { S.toca('nao'); pintaPlacas(); anuncio([h('strong', null, 'Empate'), h('span', null, 'Quem empatou rola de novo')], '', 1800); return espera(1300); },
+    ordem(ev) {
+      criaPlacas(); pintaPlacas(); S.toca('vez');
+      anuncio([h('strong', null, 'Quem joga primeiro'), h('ol', null, ev.lista.map(({ j, tiros }) => h('li', null, medalha(jog(j)), h('b', null, jog(j).nome), h('span', null, tiros.join(' e ')))))], 'da-ordem', 3400);
+      return espera(3300);
+    },
     async anda(ev) { const n = Math.min(40, Math.abs(ev.passos ?? 0)); for (let k = 0; k < n; k++) { S.toca('passo', { k }); await espera(190); } },
     voa() { S.toca('helicoptero'); return espera(1600); },
     repasse(ev) { mexe(ev.j, ev.valor); voaNota(null, ev.j); S.toca('moedas'); return espera(450); },
@@ -617,7 +625,7 @@ export function criaTela({ raiz, dados, regras, som }) {
       E = estado; op = null; tiraDica();
       if (!Object.keys(refs).length) criaPlacas();
       const f = A.frase(ev, E);
-      if (f) { const eco = ev.t === 'paga' && ['obra', 'venda', 'penhor', 'resgate'].includes(ev.motivo); if (!eco && !['dados', 'lance', 'passa'].includes(ev.t) || registro.classList.contains('aberto')) anota(f, ev.t === 'rodada' ? 'marca' : '', ev); if (ev.t !== 'dados' && !eco) fala(f); }
+      if (f) { const eco = ev.t === 'paga' && ['obra', 'venda', 'penhor', 'resgate'].includes(ev.motivo); if (!eco && !['dados', 'lance', 'passa'].includes(ev.t) || registro.classList.contains('aberto')) anota(f, ev.t === 'rodada' ? 'marca' : '', ev); if (!['dados', 'ordem'].includes(ev.t) && !eco) fala(f); }
       if (ev.t === 'paga' && ev.motivo === 'aluguel' && ev.para) { const s = stats(ev.para); s.recebeu += ev.valor; }
       if (ev.t === 'paga' && ev.de && !['obra', 'resgate', 'falencia'].includes(ev.motivo)) stats(ev.de).maior = Math.max(stats(ev.de).maior, ev.valor);
       if (ev.t === 'obra') stats(ev.j).obras++;

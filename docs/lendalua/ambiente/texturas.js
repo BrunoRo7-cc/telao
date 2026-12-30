@@ -1,10 +1,10 @@
 // Tudo pintado por código, em canvas. Nada é baixado.
 import * as THREE from 'three';
 import {sorteio,lim,suave} from './util.js';
-const tela=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:false})]};
+import {folha as tela,pintada} from './pinta.js';
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return`rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
 const cinza=(k,a=1)=>{k=Math.round(lim(k)*255);return`rgba(${k},${k},${k},${a})`};
-function tex(c,{srgb=true,rep=false,espelha=false,aniso=4,mip=true}={}){const t=new THREE.CanvasTexture(c);t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(espelha)t.wrapS=THREE.MirroredRepeatWrapping;t.anisotropy=aniso;t.generateMipmaps=mip;t.minFilter=mip?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;return t}
+function tex(c,{srgb=true,rep=false,espelha=false,aniso=4,mip=true}={}){const t=pintada(c,{srgb,aniso,mip});if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;if(espelha)t.wrapS=THREE.MirroredRepeatWrapping;return t}
 const folha=(g,x,y,c,l,a)=>{g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(c*.45,-l,c,0);g.quadraticCurveTo(c*.45,l,0,0);g.fill();g.restore()};
 
 // R: pincelada larga | G: pincelada fina | B: teia (borda de células, para a água) | A: 1. Repete sem emenda.

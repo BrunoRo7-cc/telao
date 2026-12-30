@@ -84,7 +84,9 @@ export function ajudantes(dados, regras) {
     const c = i => CASAS[i]?.nome;
     switch (ev.t) {
       case 'rodada': return [`Começa a rodada ${ev.n}`];
-      case 'dados': return [J(ev.j), ` tirou ${ev.a} e ${ev.b}${ev.dupla ? ', dupla' : ''}`];
+      case 'empate': return ['Empate: ', ...ev.js.flatMap((id, i) => [i ? i === ev.js.length - 1 ? ' e ' : ', ' : '', J(id)]), ' rolam de novo'];
+      case 'ordem': return ['Ordem da partida: ', ...ev.lista.flatMap((x, i) => [i ? ', ' : '', J(x.j)])];
+      case 'dados': if (ev.ordem) return [J(ev.j), ` tirou ${ev.a + ev.b} para a ordem`]; return [J(ev.j), ` tirou ${ev.a} e ${ev.b}${ev.dupla ? ', dupla' : ''}`];
       case 'voa': return [J(ev.j), ` voou para ${c(ev.ate)}`];
       case 'repasse': return [J(ev.j), ` recebeu ${contos(ev.valor)} da Prefeitura`];
       case 'paga': return motivo(ev);
@@ -129,7 +131,7 @@ export function ajudantes(dados, regras) {
     const tecla = (k, t) => h('div', null, h('dt', null, h('kbd', null, k)), h('dd', null, t));
     return [
       sec('ideia', 'A ideia', p(`Compre pontos turísticos ${ONDE}, feche bairros, construa e cobre aluguel. Vence quem sobrar sozinho na mesa ou quem tiver o maior patrimônio quando as rodadas acabarem.`)),
-      sec('vez', 'Sua vez', p('Role os dois dados e ande. Uma dupla dá direito a rolar de novo, mas a terceira dupla seguida leva ao Engarrafamento.'),
+      sec('vez', 'Sua vez', p('No começo, cada um rola os dois dados. Quem tira mais joga primeiro, e quem empata rola de novo. Quem joga depois começa com um pouco mais de dinheiro.'), p('Role os dois dados e ande. Uma dupla dá direito a rolar de novo, mas a terceira dupla seguida leva ao Engarrafamento.'),
         p('Antes de encerrar a vez você pode construir, penhorar e propor trocas.')),
       sec('comprar', 'Comprar e leiloar', p('Parou em um terreno, estação ou companhia sem dono? Compre pelo preço da escritura ou mande a leilão. No leilão, todos dão lances em rodízio e quem passa não volta.')),
       sec('obras', 'Bairros e obras', p('Ter os três terrenos de um bairro dobra o aluguel e libera as obras. Elas sobem por igual: nenhum terreno fica dois níveis à frente dos vizinhos.'),

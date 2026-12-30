@@ -109,7 +109,7 @@ export class Sala {
   }
   livre(L) { const q = this.dados.PEOES.filter(p => !L.some(l => l?.peao === p.id)), poder = id => this.dados.PEOES.find(p => p.id === id)?.poder?.nome, n = q.filter(p => !L.some(l => l && poder(l.peao) === p.poder?.nome)), v = n.length ? n : q; return v[this.sorte() % v.length].id; }
   mesaNova() { const L = [null, null, null, null, null, null]; for (let i = 0; i < 4; i++) L[i] = { peao: this.livre(L), nome: '', bot: 1, dono: null }; return { lugares: L, rodadas: 20, poderes: true }; }
-  mesaDe(c) { const L = c.estado.jogadores.map((j, i) => ({ peao: j.peao, nome: '', bot: c.donos[i] ? null : j.bot ?? 1, dono: c.donos[i] })); while (L.length < 6) L.push(null); return { ...c.mesa, lugares: L }; }
+  mesaDe(c) { const L = c.estado.jogadores.map((j, i) => ({ id: j.id, peao: j.peao, nome: '', bot: c.donos[i] ? null : j.bot ?? 1, dono: c.donos[i] })).sort((a, b) => a.id < b.id ? -1 : 1).map(({ id, ...l }) => l); while (L.length < 6) L.push(null); return { ...c.mesa, lugares: L }; }
   nomePeca(id) { return this.dados.PEOES.find(p => p.id === id).nome; }
   comeca(mesa) {
     const { em } = acomoda(mesa.lugares.map(l => l?.dono || null), this.gente), L = mesa.lugares.map((l, i) => l && { ...l, dono: em[i], cor: this.dados.CORES[i] }).filter(Boolean);
@@ -138,7 +138,10 @@ export class Sala {
   }
   aplica(a) {
     const r = this.motor.aplica(this.cena.estado, a);
-    if (r.ok) this.poe({ estado: r.estado, n: this.cena.n + 1 }, r.eventos);
+    if (r.ok) { // os dados do começo trocam a ordem dos lugares: cada dono acompanha o seu
+      const c = this.cena, donos = r.estado.jogadores.map(j => c.donos[c.estado.jogadores.findIndex(k => k.id === j.id)]);
+      this.poe({ estado: r.estado, donos, n: c.n + 1 }, r.eventos);
+    }
     return r;
   }
   presente(id) { const i = this.cena.estado.jogadores.findIndex(j => j.id === id), d = this.cena.donos[i]; return !!d && this.gente.some(p => mesmaPessoa(d, p)); }
@@ -146,15 +149,15 @@ export class Sala {
   agenda() {
     const vez = ++this.vez, c = this.cena; if (c.modo !== 'jogo') return;
     if (c.estado.fase === 'fim') return this.resultado();
-    const id = this.motor.quemAge(c.estado)[0], gente = this.presente(id);
+    const id = this.motor.quemAge(c.estado)[0], gente = this.presente(id), ordem = c.estado.fase === 'ordem';
     this.exibido().then(() => {
       if (vez !== this.vez) return;
       const joga = () => {
         if (vez !== this.vez || !this.conduz) return;
-        if (gente) { if (this.gente.length < 2) return; this.lentos.add(id); }
+        if (gente) { if (this.gente.length < 2) return; if (!ordem) this.lentos.add(id); }
         const r = this.aplica(this.decide(this.cena.estado, id)); if (!r.ok) console.error('Computador tentou jogada inválida', r.erro);
       };
-      setTimeout(joga, gente ? this.lentos.has(id) ? LENTO2 : LENTO : 450 / this.ritmo());
+      setTimeout(joga, gente ? ordem || this.lentos.has(id) ? LENTO2 : LENTO : 450 / this.ritmo());
     });
   }
   resultado() {

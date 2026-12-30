@@ -1,6 +1,7 @@
 // Olhos e bocas pintados por nós em canvas. Um atlas por personagem; a malha `olho_*` compõe fundo + íris + brilho + pálpebra.
 import * as THREE from 'three';
 import { cor } from './material.js';
+import { folha, pintada } from '../ambiente/pinta.js';
 export const EXPR = ['normal', 'feliz', 'bravo', 'susto', 'tonto', 'fechado', 'meio', 'triste'];
 export const PISCADELA = 'piscadela'; // um olho sorri fechado, o outro fica aberto
 const C = 256, COL = 5, LIN = 4;
@@ -31,7 +32,7 @@ ESTILO.tanuki = novo('curupira', { arco: '#FFE3B0', semCilio: true, iris: ['#8A3
 ESTILO.padrao = ESTILO.curupira;
 
 function pinta(st, asp) {
-  const cv = document.createElement('canvas'); cv.width = C * COL; cv.height = C * LIN; const x = cv.getContext('2d'), k = 1 / asp;
+  const [cv, x] = folha(C * COL, C * LIN), k = 1 / asp;
   const cel = (i, f) => { x.save(); x.beginPath(); x.rect(i % COL * C, (i / COL | 0) * C, C, C); x.clip(); x.translate(i % COL * C, (i / COL | 0) * C); x.scale(C, C); x.lineCap = x.lineJoin = 'round'; if (st.fresta) { x.shadowColor = '#5A0A14'; x.shadowBlur = C * .055; f(); f(); f(); f(); } f(); /* fresta: aro escuro, para a luz do olho aparecer sobre a chama clara */ x.restore(); };
   const E = .13, D = .87; // cantos
   const topo = (f, dy = 0) => { x.moveTo(E, f[0] + dy); x.bezierCurveTo(E + .10, f[1] - .05 + dy, D - .26, f[1] - .07 + dy, D, f[2] + dy); };
@@ -77,7 +78,7 @@ function pinta(st, asp) {
   cel(2 * N + 2, () => { x.strokeStyle = st.cilio; x.lineWidth = .052; x.beginPath(); for (let a = 0; a < 15.5; a += .2) { const r = .018 * a; x.lineTo(cx + Math.cos(a) * r * k, cy + Math.sin(a) * r); } x.stroke(); });
   // brilhos: sempre do mesmo lado nos dois olhos (a lua é uma só)
   if (!st.fresta) cel(2 * N + 3, () => { x.fillStyle = '#fff'; const r = st.raio; el(r * .36, cx - r * k * .42, cy - r * .42, .9); x.fill(); el(r * .16, cx + r * k * .42, cy + r * .46); x.fill(); x.globalAlpha = .8; el(r * .08, cx + r * k * .18, cy + r * .70); x.fill(); });
-  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.premultiplyAlpha = true; t.flipY = false; return t;
+  return pintada(cv, { vira: false, premult: true });
 }
 
 const V = /* glsl */`
@@ -142,7 +143,7 @@ export function aspecto(mesh) { // largura/altura da placa medidas sobre a super
 // ---------- boca ----------
 function pintaBoca(id) {
   const presas = id === 'curupira' || id === 'tanuki', pele = { caipora: '#4A1712', kappa: '#33443A', tanuki: '#23101A' }[id];
-  const cv = document.createElement('canvas'); cv.width = C * 4; cv.height = C * 2; const x = cv.getContext('2d'), T = pele || '#3A0F18', L = '#E2546A', W = '#FFF8EA', I = '#7E1428';
+  const [cv, x] = folha(C * 4, C * 2), T = pele || '#3A0F18', L = '#E2546A', W = '#FFF8EA', I = '#7E1428';
   const cel = (i, f) => { x.save(); x.translate(i % 4 * C, (i / 4 | 0) * C); x.scale(C, C); x.lineCap = x.lineJoin = 'round'; x.lineWidth = .05; x.strokeStyle = T; f(); x.restore(); };
   const cur = (...p) => { x.beginPath(); x.moveTo(p[0], p[1]); x.bezierCurveTo(...p.slice(2)); };
   const aberta = (path, dente) => { path(); x.fillStyle = I; x.fill(); x.save(); path(); x.clip(); x.fillStyle = L; x.beginPath(); x.ellipse(.5, .92, .24, .24, 0, 0, 7); x.fill(); dente(); x.restore(); path(); x.stroke(); };
@@ -156,7 +157,6 @@ function pintaBoca(id) {
   cel(5, () => { cur(.34, .52, .44, .58, .56, .58, .66, .50); x.stroke(); });
   cel(6, () => { x.beginPath(); x.moveTo(.24, .66); x.bezierCurveTo(.34, .42, .44, .52, .5, .47); x.bezierCurveTo(.58, .42, .68, .44, .76, .66); x.stroke(); x.lineWidth = .03; cur(.42, .76, .46, .80, .54, .80, .58, .76); x.stroke(); }); // beiço
   const bico = () => { x.beginPath(); x.ellipse(.5, .54, .10, .15, 0, 0, 7); }; cel(7, () => { aberta(bico, () => {}); x.lineWidth = .03; cur(.32, .40, .27, .5, .27, .6, .32, .70); x.stroke(); cur(.68, .40, .73, .5, .73, .6, .68, .70); x.stroke(); }); // sopro
-  const t = new THREE.CanvasTexture(cv); t.encoding = THREE.sRGBEncoding; t.flipY = false; t.premultiplyAlpha = true; t.anisotropy = 4;
-  return t;
+  return pintada(cv, { vira: false, premult: true });
 }
 export const BOCA = { normal: 0, feliz: 1, bravo: 2, susto: 3, tonto: 4, fechado: 5, meio: 0, triste: 6, sopra: 7 };
