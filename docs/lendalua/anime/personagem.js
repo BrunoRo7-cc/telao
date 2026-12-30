@@ -5,6 +5,7 @@ import { materialAnime, materialContorno, normaisSoldadas, coresTraco, CHAMAS } 
 import { criaRosto, aspecto, EXPR, BOCA, PISCADELA } from './olhos.js';
 import { Rig, Tocador, compilaMov, passadaDe, POS } from './mecanismo.js';
 import { criaFogo } from './fogo.js';
+import { folha, pintada } from '../ambiente/pinta.js';
 import { criaVara, criaAr, criaCentelhas } from './aderecos.js';
 import { abre, apruma } from './poses/comum.js';
 import PISO from './poses/piso.js';
@@ -94,7 +95,7 @@ function normaisLisas(g) {
   return o;
 }
 let _disco = null, _tx = null; const discoSombra = () => _disco || (_disco = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2));
-function matPisa() { if (!_tx) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), G = g.createRadialGradient(64, 64, 4, 64, 64, 64); G.addColorStop(0, 'rgba(8,16,38,1)'); G.addColorStop(.45, 'rgba(8,16,38,.72)'); G.addColorStop(1, 'rgba(8,16,38,0)'); g.fillStyle = G; g.fillRect(0, 0, 128, 128); _tx = new THREE.CanvasTexture(c); _tx.encoding = THREE.sRGBEncoding; } return new THREE.MeshBasicMaterial({ map: _tx, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); }
+function matPisa() { if (!_tx) { const [c, g] = folha(128), G = g.createRadialGradient(64, 64, 4, 64, 64, 64); G.addColorStop(0, 'rgba(8,16,38,1)'); G.addColorStop(.45, 'rgba(8,16,38,.72)'); G.addColorStop(1, 'rgba(8,16,38,0)'); g.fillStyle = G; g.fillRect(0, 0, 128, 128); _tx = pintada(c, { aniso: 1 }); } return new THREE.MeshBasicMaterial({ map: _tx, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); }
 // proporção de personagem de jogo: cabeça, mãos e pés maiores que no modelo
 const PORTE = { curupira: [1.20, 1.18], mula: [1.16, 1], caipora: [1.20, 1.16], kitsune: [1.17, 1.16], tengu: [1.14, 1.14], boitata: [1.16, 1], kappa: [1.12, 1.14], tanuki: [1.12, 1.16] };
 let semente = 7;
