@@ -116,8 +116,11 @@ body:has(.cheia){overflow:hidden}
 #stage:is(.cheia,:fullscreen) .faixa{display:none}
 .pr .sit{font-size:12px;color:var(--bad);flex:none;max-width:9.5em;text-align:right;line-height:1.2}
 .scrmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#fff;font-size:16px;pointer-events:none}.scrmsg:empty{display:none}#grid .scrmsg{font-size:12px;padding:6px}
+#tNivel{height:14px;border-radius:99px;background:var(--field);border:1px solid var(--line);overflow:hidden;margin:6px 0}#tNivel i{display:block;height:100%;width:0;background:var(--ok)}
+#tRede{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}#tRede li{display:grid;grid-template-columns:22px 1fr;gap:8px}#tRede li::before{content:"…";font-weight:700}#tRede li.ok::before{content:"✓";color:var(--ok)}#tRede li.ruim::before{content:"!";color:var(--bad)}
+#ultMsg{position:absolute;left:12px;bottom:12px;z-index:6;max-width:min(420px,70%);background:#000c;color:#fff;border:0;border-radius:12px;padding:8px 12px;font-size:15px;font-weight:400;line-height:1.35;text-align:left;min-height:0;overflow-wrap:anywhere}#ultMsg.hidden{display:none}#ultMsg b{color:#f5b041}
 #cadeado{color:var(--acc);display:inline-flex;align-items:center;gap:6px;font-size:13px}#cadeado.hidden{display:none}#cadeado svg{width:18px;height:18px}
-#convidado{margin:16px 0 0;font-size:18px}#convidado.hidden{display:none}#outraSala,#soOuvir{display:block;margin-top:12px}#outraSala.hidden,#soOuvir.hidden{display:none}
+#convidado{margin:16px 0 0;font-size:18px}#convidado.hidden{display:none}#outraSala,#soOuvir,#testaBtn{display:block;margin-top:12px}#outraSala.hidden,#soOuvir.hidden{display:none}
 .convite .roomrow :is(#create,.ou,#joinCode),.convite :is(#fixas,#lastRoom,.tabs,.semconv){display:none}.convite .roomrow #join{flex:1!important;min-height:52px;font-size:18px}
 #tiles{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:22px}
 .tile{width:92px;text-align:center;font-size:13px}
@@ -1187,6 +1190,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <p id="convidado" class="hidden">Você foi convidado para a sala <b></b></p>
     <div class="row roomrow" style="margin-top:16px"><button id="create" class="main">Abrir sala</button><span class="mute ou">ou</span><label for="joinCode" class="sr">Código da sala</label><input id="joinCode" maxlength="6" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:.15em"><button id="join" style="flex:0 0 auto">Entrar</button></div>
     <button id="soOuvir" class="ghost hidden" type="button">Entrar só ouvindo</button>
+    <button id="testaBtn" class="linkbtn" type="button">Testar microfone, som e conexão</button>
     <button id="outraSala" class="linkbtn hidden" type="button">Abrir outra sala</button>
     <p class="mute semconv" style="font-size:13px;margin:12px 0 0">Usa um servidor público gratuito (PeerJS) só para as pessoas se acharem. Se ele não abrir na sua rede, use a aba Conexão direta.</p>
     <div id="fixas" class="hidden"></div>
@@ -1237,6 +1241,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
   <div id="screens" class="hidden"><div id="mainBox"></div><div id="grid" class="hidden"></div></div>
   <div id="stats" class="hidden"></div>
   <div id="rxLayer" aria-hidden="true"></div>
+  <button id="ultMsg" class="hidden" type="button" title="Abrir o chat"></button>
   <button id="sairCheia" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>Sair da tela cheia <kbd>Esc</kbd></button>
   <button id="showBar" title="Mostrar controles">Mostrar controles</button>
   <div id="gameView" class="hidden">
@@ -1555,6 +1560,7 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
   <label for="outDev">Dispositivo de saída</label><select id="outDev"></select>
   <label for="outVol">Volume geral das vozes: <span id="outVolV"></span></label><input id="outVol" type="range" min="0" max="200">
   <label class="chk"><input id="sounds" type="checkbox">Sons de entrada, saída e microfone</label>
+  <label class="chk"><input id="msgTela" type="checkbox">Mostrar a última mensagem sobre a tela quando o chat estiver fechado</label>
   <p class="mute" style="font-size:13px;margin:4px 0">Clique no nome de alguém na lista para mudar o volume só daquela pessoa.</p>
 
   <h3>Transmissão de tela</h3>
@@ -1631,6 +1637,10 @@ THE SOFTWARE IS PROVIDED &quot;AS IS&quot; AND THE AUTHOR DISCLAIMS ALL WARRANTI
  <p class="mute">Qualquer pessoa da sala pode abrir e começar. Um jogo de cada vez.</p>
 </div></dialog>
 <dialog id="rkDlg"><div class="dh"><h2>Placar da turma</h2><button id="rkClose" class="ghost" type="button">Fechar</button></div><div class="db" id="rkBody"></div></dialog>
+<dialog id="testaDlg" aria-label="Testar antes de entrar"><div class="dh"><h2>Testar antes de entrar</h2><button id="tX" class="ghost" type="button">Fechar</button></div><div class="db">
+ <h3>Microfone</h3><label for="tIn">Qual microfone usar</label><select id="tIn"></select><div id="tNivel" aria-hidden="true"><i></i></div><p id="tMic" role="status">Fale alguma coisa.</p>
+ <h3>Som</h3><label for="tOut">Por onde ouvir</label><select id="tOut"></select><div class="row" style="margin-top:8px"><button id="tSom" type="button">Tocar um som</button></div>
+ <h3>Conexão</h3><ul id="tRede" role="status"></ul></div></dialog>
 <dialog id="micDlg" aria-label="Liberar o microfone"><div class="dh"><h2>Liberar o microfone</h2><button id="micDlgX" class="ghost" type="button">Fechar</button></div><div class="db"><p id="micTxt"></p><div class="row"><button id="micDlgT" class="main" type="button">Tentar de novo</button></div></div></dialog>
 <dialog id="senhaDlg" aria-label="Sala com senha"><div class="dh"><h2>Sala com senha</h2></div><form class="db" id="senhaForm"><p id="senhaTxt"></p><label for="senhaIn">Senha da sala</label><input id="senhaIn" type="password" maxlength="60" autocomplete="off"><div class="row" style="margin-top:14px"><button class="main" type="submit">Entrar</button><button id="senhaX" class="ghost" type="button">Voltar ao início</button></div></form></dialog>
 <dialog id="kickDlg" aria-label="Você saiu da sala"><div class="dh"><h2 id="kickT">Você saiu da sala</h2></div><div class="db"><p id="kickMsg"></p><div class="row"><button id="kickDe" class="hidden" type="button"></button><button id="kickOk" class="main">Voltar ao início</button></div></div></dialog>
@@ -4671,7 +4681,7 @@ function rosterChanged(){
   }
   prevIds = ids;
   for(const id of voices.keys()) applyPeerVol(id);
-  render();
+  confereVersoes(); render();
 }
 function picOf(p){ return validPic(p.id===me.id?me.pic:p.pic) }
 /* enquadramento escolhido pela pessoa: z = zoom sobre "cobrir", x/y = posição em %, a = largura/altura da imagem */
@@ -4768,6 +4778,17 @@ function chatLine(m){
   }
   if(m.secret){ d.classList.add('secret'); t.textContent+=' · só quem já acertou vê' }
   d.append(b,t,p);$('msgs').append(d);$('msgs').scrollTop=1e9;
+  if(m.from!==me.id&&S.msgTela!==false&&($('room').classList.contains('chatoff')||document.fullscreenElement||$('stage').classList.contains('cheia'))){
+    const u=$('ultMsg'); u.textContent=''; const n=document.createElement('b'); n.textContent=b.textContent+': '; const txt=String(m.text); u.append(n,txt.length>140?txt.slice(0,140)+'…':txt); u.classList.remove('hidden'); clearTimeout(chatLine.h); chatLine.h=setTimeout(()=>u.classList.add('hidden'),6000);
+  }
+}
+$('ultMsg').onclick=()=>{ $('ultMsg').classList.add('hidden'); if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); escreveChat() };
+/* versões diferentes na mesma sala: avisa uma vez por pessoa */
+const versaoDita=new Set();
+function confereVersoes(){
+  const nu=v=>v.split('.').slice(0,2).reduce((a,x)=>a*1000+ +x,0), eu=nu(APP_VERSION);
+  for(const p of roster){ if(p.id===me.id||!p.v||versaoDita.has(p.id)) continue; const x=nu(p.v); if(x===eu) continue; versaoDita.add(p.id);
+    if(x<eu) sys(p.name+' está numa versão antiga do Telão ('+p.v+'). Alguma novidade pode não funcionar entre vocês.'); else if(!versaoDita.has('eu')){ versaoDita.add('eu'); sys('Seu Telão está numa versão antiga ('+APP_VERSION+'; '+p.name+' usa a '+p.v+'). Ao sair da sala, atualize.') } }
 }
 // no celular o chat fica escondido: o Rabisco tem o próprio campo de palpite, que escreve no mesmo chat e mostra as últimas falas
 $('gPalpite').onsubmit=e=>{ e.preventDefault(); const i=$('gPalpite').firstChild, t=i.value.trim(); if(!t) return; const rasc=$('chatIn').value; $('chatIn').value=t; $('chatf').onsubmit(e); $('chatIn').value=rasc; i.value='' };
@@ -5142,7 +5163,7 @@ function syncSetUI(){
   document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===S.mode);
   $('vadBox').classList.toggle('hidden',S.mode!=='vad');$('pttBox').classList.toggle('hidden',S.mode!=='ptt');
   $('pttKeyV').textContent=S.pttName;$('pttRel').value=S.pttRel;$('pttRelV').textContent=S.pttRel+' ms';
-  $('ns').checked=S.ns;$('ec').checked=S.ec;$('agc').checked=S.agc;$('sounds').checked=S.sounds;
+  $('ns').checked=S.ns;$('ec').checked=S.ec;$('agc').checked=S.agc;$('sounds').checked=S.sounds;$('msgTela').checked=S.msgTela!==false;
   $('streamVol').value=S.streamVol;$('streamVolV').textContent=S.streamVol+'%';$('streamVolBar').value=S.streamVol;
   $('sysSend').value=S.sysSend;$('sysSendV').textContent=S.sysSend+'%';$('sysSendBar').value=S.sysSend;
   $('upMbps').value=S.upMbps;
@@ -5152,8 +5173,8 @@ async function fillDevices(){
     const ds=await navigator.mediaDevices.enumerateDevices();
     const fill=(sel,kind,cur)=>{sel.textContent='';const o=document.createElement('option');o.value='';o.textContent='Padrão do sistema';sel.append(o);
       ds.filter(d=>d.kind===kind&&d.deviceId!=='default'&&d.deviceId!=='communications').forEach((d,i)=>{const x=document.createElement('option');x.value=d.deviceId;x.textContent=d.label||((kind==='audioinput'?'Microfone ':'Saída ')+(i+1));sel.append(x)});sel.value=cur};
-    fill($('inDev'),'audioinput',S.inDev); fill($('outDev'),'audiooutput',S.outDev);
-    if(!(ctx&&ctx.setSinkId)&&!HTMLMediaElement.prototype.setSinkId){$('outDev').disabled=true;$('outDev').title='Seu navegador não deixa escolher a saída'}
+    fill($('inDev'),'audioinput',S.inDev); fill($('outDev'),'audiooutput',S.outDev); fill($('tIn'),'audioinput',S.inDev); fill($('tOut'),'audiooutput',S.outDev);
+    if(!(ctx&&ctx.setSinkId)&&!HTMLMediaElement.prototype.setSinkId){$('outDev').disabled=$('tOut').disabled=true;$('outDev').title='Seu navegador não deixa escolher a saída'}
   }catch{}
 }
 function openSettings(){ syncSetUI(); fillDevices(); $('setDlg').showModal() }
@@ -5168,7 +5189,7 @@ onSet('pttRel',t=>{S.pttRel=+t.value});
 onSet('ns',t=>{S.ns=t.checked;openMic()},'change');
 onSet('ec',t=>{S.ec=t.checked;openMic()},'change');
 onSet('agc',t=>{S.agc=t.checked;openMic()},'change');
-onSet('sounds',t=>{S.sounds=t.checked},'change');
+onSet('sounds',t=>{S.sounds=t.checked},'change'); onSet('msgTela',t=>{S.msgTela=t.checked},'change');
 onSet('inDev',t=>{S.inDev=t.value;openMic()},'change');
 onSet('outDev',t=>{S.outDev=t.value;setSink()},'change');
 onSet('streamVol',t=>{S.streamVol=+t.value;streamMuted=false;applyVolumes()});
@@ -11698,6 +11719,30 @@ try{const t=JSON.parse(store.get('telao-turn')||'{}');$('turnUrl').value=t.u||''
 if(store.get('telao-q'))$('quality').value=store.get('telao-q');
 syncSetUI();
 const hm=location.hash.match(/^#sala-([A-Z0-9]{6})$/i);
+/* ---- testar antes de entrar ---- */
+{
+  let laco=0, pico=0;
+  const linha=(id,cls,t)=>{ let l=$(id); if(!l){ l=document.createElement('li'); l.id=id; const s=document.createElement('span'); l.append(s); $('tRede').append(l) } l.className=cls; l.firstChild.textContent=t };
+  async function rede(){
+    $('tRede').textContent=''; linha('tR1','','Procurando o servidor de salas…'); linha('tR2','','Vendo se a sua rede deixa ligar direto com as pessoas…');
+    if(!window.Peer) linha('tR1','ruim','O módulo de salas não carregou. Recarregue a página.');
+    else { let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{} const p=new Peer({...(po&&typeof po==='object'?po:{}),debug:0}); let foi=false; const diz=ok=>{ if(foi) return; foi=true; linha('tR1',ok?'ok':'ruim',ok?'O servidor de salas respondeu.':'O servidor de salas não respondeu. Confira a internet. Se ela estiver boa, a sua rede pode estar bloqueando: use a Conexão direta.'); try{ p.destroy() }catch{} }; p.on('open',()=>diz(true)); p.on('error',()=>diz(false)); setTimeout(()=>diz(false),8000) }
+    const pc=new RTCPeerConnection({iceServers:iceServers()}), portas=new Map(); let relay=false; pc.createDataChannel('x');
+    const fim=new Promise(r=>{ pc.onicecandidate=e=>{ if(!e.candidate) return r(); const f=e.candidate.candidate.split(' '); if(/ typ relay/.test(e.candidate.candidate)) relay=true; if(!/ typ srflx/.test(e.candidate.candidate)||f[4].includes(':')) return; const i=f.indexOf('raddr'), base=f[i+1]+f[i+3]; if(!portas.has(base)) portas.set(base,new Set()); portas.get(base).add(f[5]) }; setTimeout(r,7000) });
+    try{ await pc.setLocalDescription(await pc.createOffer()); await fim }catch{} pc.close();
+    const muda=[...portas].some(([b,s])=>s.size>1&&!/0\.0\.0\.00$|\.local/.test(b));
+    linha('tR2',portas.size&&!muda||relay?'ok':'ruim',relay?'O seu servidor TURN respondeu. Voz e tela passam mesmo em rede fechada.':!portas.size?'A sua rede bloqueia ligações diretas. Voz e tela podem não funcionar aqui. Tente outra internet, como a do celular, ou um servidor TURN.':muda?'A sua rede dificulta ligações diretas, o que é comum no 4G e em empresas. Com algumas pessoas a voz pode não ligar. No Wi-Fi de casa costuma dar certo.':'A sua rede deixa ligar direto com as pessoas.');
+  }
+  $('testaBtn').onclick=async()=>{
+    $('testaDlg').showModal(); pico=0; $('tMic').textContent='Ligando o microfone…'; rede(); if(ctx) retomaSom(); else await prepareAudio(); if(!hasMic) await openMic(); await fillDevices();
+    clearInterval(laco); if($('testaDlg').open) laco=setInterval(()=>{ const n=hasMic?levelDb(micAn):-100; pico=Math.max(pico-.4,n+80,0); $('tNivel').firstChild.style.width=Math.max(0,Math.min(100,(n+80)/70*100))+'%';
+      if(!hasMic) $('tMic').textContent='O Telão não consegue usar o microfone. Confira a permissão e se ele está conectado.'; else if(pico>80+S.thresh) $('tMic').textContent='Seu microfone está funcionando.'; else if(!/funcionando/.test($('tMic').textContent)) $('tMic').textContent='Fale alguma coisa. Se a barra não mexer, escolha outro microfone.' },60);
+  };
+  $('tIn').onchange=async()=>{ S.inDev=$('tIn').value; saveS(); pico=0; $('tMic').textContent=''; await openMic() };
+  $('tOut').onchange=async()=>{ S.outDev=$('tOut').value; saveS(); await setSink() };
+  $('tSom').onclick=()=>{ const s=S.sounds; S.sounds=true; beep('myturn'); S.sounds=s };
+  $('tX').onclick=()=>$('testaDlg').close(); $('testaDlg').addEventListener('close',()=>clearInterval(laco));
+}
 function convidado(c,n){
   $('joinCode').value=c; $('convidado').lastChild.textContent=n||c; $('convidado').classList.remove('hidden'); $('outraSala').classList.remove('hidden'); $('join').textContent='Entrar na sala'; $('join').classList.add('main'); document.querySelector('.card').classList.add('convite'); if(!$('nick').value) $('nick').focus();
 }
