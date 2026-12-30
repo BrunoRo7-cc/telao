@@ -1210,8 +1210,12 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
    </div>
 
    <details>
-    <summary>Avançado: servidor TURN próprio</summary>
-    <p class="mute" style="font-size:13px">Se voz ou imagem não chegarem entre duas redes muito fechadas (4G de algumas operadoras, redes corporativas), um servidor TURN resolve. Deixe em branco se não tiver.</p>
+    <summary>Avançado: servidor da turma</summary>
+    <p class="mute" style="font-size:13px">Algumas redes, como a do 4G e a de empresas, não deixam duas pessoas se ligarem. O servidor da turma faz a ponte. Basta uma pessoa da sala ter a chave.</p>
+    <label for="srvUrl">Endereço do servidor</label><input id="srvUrl" placeholder="telao.seunome.workers.dev" autocomplete="off" spellcheck="false">
+    <label for="srvKey">Chave da turma</label><input id="srvKey" type="password" autocomplete="off">
+    <div class="row" style="margin-top:8px"><button id="srvOk" type="button">Salvar e testar</button></div><p id="srvDiz" class="mute" role="status" style="font-size:13px"></p>
+    <p class="mute" style="font-size:13px">Já tem um servidor TURN comum? Preencha aqui. Se não tem, deixe em branco.</p>
     <label for="turnUrl">Endereço</label><input id="turnUrl" placeholder="turn:meuservidor.com:3478">
     <div class="row"><div><label for="turnUser">Usuário</label><input id="turnUser"></div><div><label for="turnPass">Senha</label><input id="turnPass" type="password"></div></div>
    </details>
@@ -1435,6 +1439,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li>dois códigos aleatórios do seu app: um para voltar à sala depois de uma queda e outro para juntar os seus pontos no placar e reconhecer você nas salas fixas;</li>
     <li>no app para Windows, se você quer avisos da turma e versões de teste;</li>
     <li>a chave do TMDB e o endereço e usuário do servidor TURN, se você preencher (a senha do TURN não é salva);</li>
+    <li>o endereço e a chave do servidor da turma, se você preencher;</li>
     <li>o reconhecimento de voz do ditado, depois do primeiro uso.</li>
    </ul>
    <p>Para apagar tudo no navegador, limpe os dados deste site. No Windows, feche o Telão e apague a pasta Telão dentro de %APPDATA%. Desinstalar o app não apaga essa pasta.</p>
@@ -1447,7 +1452,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li><b>AniList, TVmaze, TMDB e Wikidata:</b> recebem o que você digita na busca de personagens. Se alguém usa uma dessas imagens como foto, o app de cada pessoa da sala baixa a imagem direto do site de origem. Fotos escolhidas em versões antigas podem vir do MyAnimeList.</li>
     <li><b>Lendalua e Metro Quadrado:</b> quando você entra num desses jogos, ele é baixado do endereço do Telão no GitHub, do jsDelivr e do Google Fonts. Esses serviços recebem o seu endereço de internet, como em qualquer site. O jogo não recebe a voz, a tela nem o chat.</li>
      <li><b>Ditado:</b> no Chrome e no Edge, o reconhecimento é do próprio navegador, que pode enviar a sua voz para a empresa dele. No app para Windows, a fala é transformada em texto no seu computador, e o programa que faz isso é baixado do jsDelivr e do Hugging Face no primeiro uso.</li>
-    <li><b>Servidor TURN:</b> só se você configurar um. Nesse caso, a conexão pode passar por ele.</li>
+    <li><b>Servidor da turma e TURN:</b> só se você ou alguém da sala configurar um. Nesse caso, a voz e a tela podem passar por ele, cifradas, e ele recebe o seu endereço de internet. No servidor da turma quem faz a ponte é a Cloudflare. O teste antes de entrar também manda dados aleatórios para ele, para medir o upload.</li>
    </ul>
    <h3>Teclado (app para Windows)</h3><p>Para a tecla de falar, o mudo e o ensurdecer funcionarem com outro programa na frente, o app verifica se essas teclas estão apertadas enquanto você está numa sala. Ele não lê as outras teclas e não guarda nem envia nada. Dá para desligar em Configurações, Atalhos de teclado.</p>
    <h3>Microfone e tela</h3><p>O microfone é usado na sala, no teste de microfone, no ditado e nas mensagens de voz. A tela só é compartilhada quando você escolhe o que mostrar.</p>
@@ -1739,6 +1744,7 @@ const Falhas=(()=>{
 })();
 window.__falhas=Falhas;
 const PREFIX = 'telao-v1-';
+const SERVIDOR = ''; // endereço do servidor da turma para todo mundo medir o upload; a chave nunca vem aqui
 const QUALITY = {
   max:  {w:3840,h:2160,fps:60,kbps:25000,hint:'motion',pref:'maintain-resolution'},
   hd60: {w:1920,h:1080,fps:60,kbps:12000,hint:'motion',pref:'balanced'},
@@ -1785,9 +1791,36 @@ function toast(t){
 function color(id){let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLORS[h%COLORS.length]}
 function iceServers(){
   const s=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.cloudflare.com:3478'}];
+  s.push(...Passe.lista());
   const u=$('turnUrl').value.trim();
   if(u) s.push({urls:u,username:$('turnUser').value,credential:$('turnPass').value});
   return s;
+}
+/* ---- servidor da turma: quem tem a chave pega uma senha de passagem de 24 h e divide com a sala, para ligar também quem está em rede fechada ---- */
+const Passe=(()=>{
+  let l=[], ate=0, meu=false, estado='', dado=null, pedindo=null; const RE=/^turns?:(turn\.cloudflare\.com|127\.0\.0\.1):\d+(\?transport=(udp|tcp))?$/;
+  const cfg=()=>{ try{ const c=JSON.parse(store.get('telao-servidor')||'null'); return c&&/^(https:\/\/[^\s/]+|http:\/\/127\.0\.0\.1:\d+)$/.test(c.u)?c:null }catch{ return null } };
+  /* no máximo três endereços: com muitos, o navegador demora para achar o caminho */
+  function limpa(x){ const o=[]; for(const s of Array.isArray(x)?x.slice(0,4):[]){ const us=[].concat(s&&s.urls||[]).map(String).filter(u=>RE.test(u)), bom=[u=>/^turn:.*:3478\?transport=udp/.test(u),u=>/^turns:.*:443/.test(u),u=>/^turn:.*:80\?/.test(u)].map(f=>us.find(f)).filter(Boolean); if(us.length&&typeof s.username==='string'&&typeof s.credential==='string'&&s.username.length<600&&s.credential.length<600) o.push({urls:bom.length?bom:us.slice(0,3),username:s.username,credential:s.credential}) } return o.slice(0,1) }
+  const vale=()=>l.length&&Date.now()<ate-60000;
+  function busca(){
+    const c=cfg(); if(!c||!c.k) return Promise.resolve(false); if(pedindo) return pedindo; const x=new AbortController(), h=setTimeout(()=>x.abort(),6000);
+    return pedindo=fetch(c.u+'/passe',{method:'POST',headers:{authorization:'Bearer '+c.k},signal:x.signal}).then(async r=>{ const j=await r.json().catch(()=>({})); if(!r.ok){ estado=r.status===403?'chave':'falhou'; return false } const n=limpa(j.servidores); if(!n.length){ estado='falhou'; return false } l=n; ate=Date.now()+Math.min(172800,+j.vale||0)*1000; meu=true; dado=null; estado='ok'; return true }).catch(()=>{ estado='falhou'; return false }).finally(()=>{ clearTimeout(h); pedindo=null });
+  }
+  const recado=()=>({t:'passe',s:l,falta:Math.round((ate-Date.now())/1000)});
+  function recebe(m){ if(vale()&&meu) return false; const n=limpa(m.s), f=Math.min(172800,+m.falta||0); if(!n.length||f<120) return false; l=n; ate=Date.now()+f*1000; meu=false; return true }
+  setInterval(()=>{ if(cfg()&&meu&&ate-Date.now()<3*36e5||cfg()&&!vale()&&estado!=='chave'&&T) busca(); if(T&&meu&&vale()&&dado!==T&&roster.some(p=>p.id===me.id)){ dado=T; T.toHost(recado()) } },4000);
+  return {lista:()=>vale()?l:[],cfg,busca,recebe,recado,vale,
+    pronto:()=>cfg()&&!vale()?Promise.race([busca(),new Promise(r=>setTimeout(r,3000))]):Promise.resolve(),
+    guarda(u,k){ u=u.trim().replace(/\/+$/,''); if(u&&!/^https?:/.test(u)) u='https://'+u; store.set('telao-servidor',u?JSON.stringify({u,k:k.trim()}):''); l=[]; meu=false; estado='' },
+    noHost(m,from){ if(recebe(m)||from===me.id&&meu) T.toAll(recado(),me.id) },onJoin(id){ if(vale()&&T.isHost) T.toPeer(id,recado()) },get estado(){ return estado }};
+})();
+/* manda um pouco de dado ao servidor da turma e devolve os Mbps de subida */
+async function medeSubida(u){
+  const lixo=new Uint8Array(1.5e6); for(let i=0;i<lixo.length;i+=65536) crypto.getRandomValues(lixo.subarray(i,i+65536)); const x=new AbortController(), h=setTimeout(()=>x.abort(),12000);
+  const manda=async n=>{ const t=performance.now(), r=await fetch(u+'/teste',{method:'POST',headers:{'content-type':'text/plain'},body:lixo.subarray(0,n),signal:x.signal}); if(!r.ok) throw new Error('teste '+r.status); return performance.now()-t };
+  try{ await manda(2000); const ida=await manda(2000), t1=Math.max(5,await manda(2e5)-ida), por=2e5*8/t1/1000; if(por<1) return por;
+    const n=por<6?6e5:1.5e6, q=por>30?4:por>12?3:2, t=performance.now(); await Promise.all(Array.from({length:q},()=>manda(n))); return n*q*8/Math.max(5,performance.now()-t-ida)/1000 } finally { clearTimeout(h) }
 }
 function q(){return QUALITY[$('quality').value]}
 const nameOf = id => (roster.find(p=>p.id===id)||{}).name || '';
@@ -1863,6 +1896,7 @@ $('micComo').onclick=()=>{
 $('micDlgX').onclick=()=>$('micDlg').close(); $('micDlgT').onclick=()=>{ $('micDlg').close(); $('micTenta').onclick() };
 /* entrar na sala: enquanto o navegador pergunta do microfone, o botão diz o que falta e dá para entrar só ouvindo */
 async function comMic(btn){
+  await Passe.pronto();
   if(ctx){ retomaSom(); return }
   const era=btn.textContent, so=$('soOuvir'); let vai; const pula=new Promise(r=>vai=r);
   const mostra=()=>{ btn.textContent=window.telaoNative?'Ligando o microfone…':'Permita o microfone no aviso do navegador'; so.classList.remove('hidden') };
@@ -2389,7 +2423,7 @@ const semLig=new Map(); // id -> tentativas seguidas que não fecharam
 function ligou(id){ if(semLig.delete(id)){ sys('Você e '+(nameOf(id)||'a outra pessoa')+' voltaram a se ouvir.'); render() } }
 function naoLigou(id,vezes){
   if(vezes<2||semLig.has(id)||!nameOf(id)) return; semLig.set(id,vezes); const n=nameOf(id);
-  sys('Você e '+n+' não conseguem se ligar: um não ouve o outro nem vê a tela. O chat e os jogos continuam. Um dos dois pode trocar de internet (por exemplo, do 4G para o Wi-Fi) ou usar um servidor TURN (Avançado, na entrada).');
+  sys('Você e '+n+' não conseguem se ligar: um não ouve o outro nem vê a tela. O chat e os jogos continuam. Um dos dois pode trocar de internet (por exemplo, do 4G para o Wi-Fi) ou alguém usa o servidor da turma (Avançado, na entrada).');
   toast('Sem conexão com '+n+': vocês não se ouvem'); render();
 }
 function textoTela(id,s){ if(!s.msg) return; s.msg.textContent=s.own||s.viva?'':s.falhou>1||semLig.has(id)?'A tela de '+(nameOf(id)||'outra pessoa')+' não está chegando aqui. Continuo tentando.':'Conectando à tela de '+(nameOf(id)||'outra pessoa')+'…' }
@@ -2698,7 +2732,7 @@ function enterRoom(codeText){
 function aindaLa(code){
   return new Promise(res=>{
     let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{}
-    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{iceServers:iceServers()},debug:0}); let fim=false;
+    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{get iceServers(){ return iceServers() }},debug:0}); let fim=false;
     const ok=v=>{ if(fim) return; fim=true; clearTimeout(h); try{ p.destroy() }catch{} res(v) }, h=setTimeout(()=>ok(false),5000);
     p.on('open',()=>p.connect(PREFIX+code,{reliable:true}).on('open',()=>ok(true))); p.on('error',()=>ok(false));
   });
@@ -2735,7 +2769,7 @@ function respondeQuem(c,sala){
 function quemEsta(codes){
   return new Promise(res=>{
     const r=new Map(); let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{}
-    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{iceServers:iceServers()},debug:0}); let fim=false;
+    const p=new Peer({...(po&&typeof po==='object'?po:{}),config:{get iceServers(){ return iceServers() }},debug:0}); let fim=false;
     const acaba=()=>{ if(fim) return; fim=true; clearTimeout(h); try{ p.destroy() }catch{} res(r) }, h=setTimeout(acaba,9000), poe=(c,v)=>{ r.set(c,v); if(r.size>=codes.length) setTimeout(acaba,100) };
     p.on('open',()=>{ for(const c of codes){ const d=p.connect(PREFIX+c,{label:'quem',reliable:true,metadata:{c}}); d.on('open',()=>{ if(!r.has(c)) r.set(c,{n:[],q:0}); d.send({t:'quem',k:PUB_KEY}) });
       d.on('data',m=>{ if(m&&m.t==='quem') poe(c,{n:(Array.isArray(m.n)?m.n:[]).slice(0,20).map(x=>String(x).slice(0,24)),q:+m.q||0,tr:!!m.tr}) }) } });
@@ -3276,6 +3310,7 @@ function hostReceive(m, from){
     const msg={...m,from,name:fromName}; if(m.t==='file-start'){ msg.fname=String(m.fname||'arquivo').slice(0,120); msg.mime=String(m.mime||'').slice(0,100); msg.size=+m.size||0; msg.fid=String(m.fid||'').slice(0,12); if(m.para) Files.para(msg.fid).so=String(m.para) }
     const so=(Files.rotas.get(String(m.fid||''))||{}).so; if(so) T.toPeer(so,msg); else T.toAll(msg, from); return;
   }
+  if(m.t==='passe'){ Passe.noHost(m, from); return }
   if(m.t==='ap'){ Aponta.noHost(m, from); return }
   if(m.t==='rx'){ Reacao.noHost(m, from); return }
   if(m.t==='quer'){ const x={t:'quer',v:String(m.v||'').slice(0,1),from}; if(m.para===me.id) recebeQuer(x); else T.toPeer(String(m.para||''),x); return }
@@ -3300,6 +3335,7 @@ function clientReceive(m){
   if(m.t==='chat') chatLine(m);
   else if(m.t==='gout') setGameOut((Array.isArray(m.ids)?m.ids:[]).map(String));
   else if(m.t==='sys') sys(String(m.text||''));
+  else if(m.t==='passe') Passe.recebe(m);
   else if(m.t==='ap') Aponta.recebe(m);
   else if(m.t==='rx') Reacao.mostra(m);
   else if(m.t==='quer') recebeQuer(m);
@@ -3328,7 +3364,7 @@ function roomTransport(code,isHost,opts){
   opts=opts||{};
   const hostId=PREFIX+code;
   let po=null; try{ po=JSON.parse(store.get('telao-peer')||'null') }catch{} // servidor de sinalização próprio (opcional)
-  const peer=new Peer(isHost?hostId:undefined,{...(po&&typeof po==='object'?po:{}),config:{iceServers:iceServers()},debug:1});
+  const peer=new Peer(isHost?hostId:undefined,{...(po&&typeof po==='object'?po:{}),config:{get iceServers(){ return iceServers() }},debug:1});
   const conns=new Map(), info=new Map(), qs=new Map(), lastSeen=new Map(), banned=new Set();
   const screenCalls=new Map(), voiceCalls=new Map();
   let hostConn=null, lastHost=Date.now(), reconnecting=false, ended=false, kicked=false, wasConnected=!!opts.rejoin, tries=0, handing=false, closing=false, heir=null;
@@ -3585,7 +3621,7 @@ function roomTransport(code,isHost,opts){
       sendC(hostConn,{t:'hb'}); RT.send(rts.get(hostConn),'{"t":"hb"}');
       if(now-lastHost>10000&&!pedindo) reconnect();
     } else if(!isHost&&!wasConnected&&hostConn&&!reconnecting&&!ended&&!kicked&&!closing&&desde&&now-desde>12000){
-      if(++insiste>4){ desde=0; setNet('Sem resposta','bad'); sys('Não consegui chegar até a sala. A rede de alguém pode estar bloqueando a conexão: tente outra internet ou um servidor TURN (Avançado, na entrada).') }
+      if(++insiste>4){ desde=0; setNet('Sem resposta','bad'); sys('Não consegui chegar até a sala. A rede de alguém pode estar bloqueando a conexão: tente outra internet ou o servidor da turma (Avançado, na entrada).') }
       else { if(insiste===1) sys('Está demorando para conectar. Tentando de novo…'); const old=hostConn; hostConn=null; try{ old.close() }catch{} connectHost() }
     }
     soltaEspera(); syncVoice(); syncScreen();
@@ -9187,7 +9223,7 @@ window.__placar=Placar;
 /* ---- ligação com a sala ---- */
 {
   const gj=Game.onJoin, gl=Game.onLeave;
-  Game.onJoin=id=>{ Partida.chegou(id); gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Metro.onJoin(id); Placar.onJoin(id) };
+  Game.onJoin=id=>{ Passe.onJoin(id); Partida.chegou(id); gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Metro.onJoin(id); Placar.onJoin(id) };
   Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id); Pavio.onLeave(id); Tijolo.onLeave(id); Quiz.onLeave(id); Buraco.onLeave(id); Lendalua.onLeave(id); Metro.onLeave(id) };
   $('gameBtn').onclick=abreJogos;
   // botão "Sair do jogo" em cada jogo
@@ -9499,7 +9535,7 @@ Falhas.liga(()=>['Versão: '+APP_VERSION+(window.telaoNative?' (app para Windows
   'Ping: '+([...pings.values()].map(x=>x+' ms').join(', ')||'sem dados'), 'Transmitindo: '+(localStream?'sim':'não')+', telas abertas: '+screens.size,
   'Jogo: '+(['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'].filter(v=>!$(v).classList.contains('hidden')).map(v=>GAME_NAMES[v]).join()||'nenhum'),
   'Microfone: '+(hasMic?'sim':'não')],
-  ()=>[me.name,...roster.map(p=>p.name),$('code').dataset.v,(lastRoom()||{}).c,...Fixas.lista().flatMap(f=>[f.c,f.n]),$('turnUrl').value,$('turnUser').value]);
+  ()=>[me.name,...roster.map(p=>p.name),$('code').dataset.v,(lastRoom()||{}).c,...Fixas.lista().flatMap(f=>[f.c,f.n]),$('turnUrl').value,$('turnUser').value,(Passe.cfg()||{}).u,(Passe.cfg()||{}).k]);
 if(window.telaoNative&&telaoNative.onFault) telaoNative.onFault(t=>Falhas.add({message:t,stack:t},'programa'));
 $('errDlgClose').onclick=()=>$('errDlg').close(); $('errDlgCopy').onclick=()=>Falhas.copia(); $('setReport').onclick=()=>Falhas.ver();
 
@@ -9561,6 +9597,9 @@ $('tabRoom').onclick=()=>{$('tabRoom').classList.add('on');$('tabDirect').classL
 $('tabDirect').onclick=()=>{$('tabDirect').classList.add('on');$('tabRoom').classList.remove('on');$('paneDirect').classList.remove('hidden');$('paneRoom').classList.add('hidden')};
 
 $('nick').value=store.get('telao-nick');
+{ const c=Passe.cfg(); if(c){ $('srvUrl').value=c.u.replace('https://',''); $('srvKey').value=c.k; Passe.busca() }
+  $('srvOk').onclick=async()=>{ Passe.guarda($('srvUrl').value,$('srvKey').value); const d=$('srvDiz'); if(!$('srvUrl').value.trim()){ d.textContent='Servidor removido deste aparelho.'; return } if(!Passe.cfg()){ d.textContent='Esse endereço não parece certo. Copie de novo, sem nada depois de .dev.'; return }
+    d.textContent='Testando…'; d.textContent=await Passe.busca()?'Funcionou. As salas em que você estiver já usam o servidor.':Passe.estado==='chave'?'O servidor respondeu, mas a chave não é essa.':'O servidor não respondeu como devia. Confira o endereço e os três segredos.' } }
 try{const t=JSON.parse(store.get('telao-turn')||'{}');$('turnUrl').value=t.u||'';$('turnUser').value=t.n||''}catch{}
 if(store.get('telao-q'))$('quality').value=store.get('telao-q');
 syncSetUI();
@@ -9577,10 +9616,15 @@ const hm=location.hash.match(/^#sala-([A-Z0-9]{6})$/i);
     const fim=new Promise(r=>{ pc.onicecandidate=e=>{ if(!e.candidate) return r(); const f=e.candidate.candidate.split(' '); if(/ typ relay/.test(e.candidate.candidate)) relay=true; if(!/ typ srflx/.test(e.candidate.candidate)||f[4].includes(':')) return; const i=f.indexOf('raddr'), base=f[i+1]+f[i+3]; if(!portas.has(base)) portas.set(base,new Set()); portas.get(base).add(f[5]) }; setTimeout(r,7000) });
     try{ await pc.setLocalDescription(await pc.createOffer()); await fim }catch{} pc.close();
     const muda=[...portas].some(([b,s])=>s.size>1&&!/0\.0\.0\.00$|\.local/.test(b));
-    linha('tR2',portas.size&&!muda||relay?'ok':'ruim',relay?'O seu servidor TURN respondeu. Voz e tela passam mesmo em rede fechada.':!portas.size?'A sua rede bloqueia ligações diretas. Voz e tela podem não funcionar aqui. Tente outra internet, como a do celular, ou um servidor TURN.':muda?'A sua rede dificulta ligações diretas, o que é comum no 4G e em empresas. Com algumas pessoas a voz pode não ligar. No Wi-Fi de casa costuma dar certo.':'A sua rede deixa ligar direto com as pessoas.');
+    linha('tR2',portas.size&&!muda||relay?'ok':'ruim',relay?'O servidor da turma respondeu. Voz e tela passam mesmo em rede fechada.':!portas.size?'A sua rede bloqueia ligações diretas. Voz e tela podem não funcionar aqui. Tente outra internet, como a do celular, ou o servidor da turma.':muda?'A sua rede dificulta ligações diretas, o que é comum no 4G e em empresas. Com algumas pessoas a voz pode não ligar. No Wi-Fi de casa costuma dar certo.':'A sua rede deixa ligar direto com as pessoas.');
+  }
+  async function sobe(){ // só com o servidor da turma: sem ele não há para onde mandar
+    const u=(Passe.cfg()||{}).u||SERVIDOR; if(!u) return; await new Promise(r=>setTimeout(r,300)); linha('tR3','','Medindo a velocidade de upload…');
+    try{ const m=await medeSubida(u), n=m<10?m.toFixed(1).replace('.',','):Math.round(m), g=Math.floor(m*.8/3); linha('tR3',m>=4?'ok':'ruim','Upload de '+n+' Mbps. '+(m<4?'É pouco para compartilhar a tela em 720p. Assistir, falar e jogar funciona.':g<2?'Dá para compartilhar a tela em 720p para uma pessoa.':g<8?'Dá para compartilhar a tela em 720p para '+g+' pessoas.':'Dá para compartilhar a tela para a turma toda.')) }
+    catch{ linha('tR3','ruim','Não consegui medir o upload agora. O servidor da turma não respondeu.') }
   }
   $('testaBtn').onclick=async()=>{
-    $('testaDlg').showModal(); pico=0; $('tMic').textContent='Ligando o microfone…'; rede(); if(ctx) retomaSom(); else await prepareAudio(); if(!hasMic) await openMic(); await fillDevices();
+    $('testaDlg').showModal(); pico=0; sobe(); $('tMic').textContent='Ligando o microfone…'; rede(); if(ctx) retomaSom(); else await prepareAudio(); if(!hasMic) await openMic(); await fillDevices();
     clearInterval(laco); if($('testaDlg').open) laco=setInterval(()=>{ const n=hasMic?levelDb(micAn):-100; pico=Math.max(pico-.4,n+80,0); $('tNivel').firstChild.style.width=Math.max(0,Math.min(100,(n+80)/70*100))+'%';
       if(!hasMic) $('tMic').textContent='O Telão não consegue usar o microfone. Confira a permissão e se ele está conectado.'; else if(pico>80+S.thresh) $('tMic').textContent='Seu microfone está funcionando.'; else if(!/funcionando/.test($('tMic').textContent)) $('tMic').textContent='Fale alguma coisa. Se a barra não mexer, escolha outro microfone.' },60);
   };
@@ -9625,7 +9669,7 @@ if(window.telaoNative&&telaoNative.pronto) telaoNative.pronto();
 document.documentElement.classList.toggle('movel',MOVEL);
 $('shareCel').onclick=semShare; $('semShareClose').onclick=()=>$('semShareDlg').close(); $('shareCel').classList.toggle('hidden',TRANSMITE);
 if(!TRANSMITE){ $('share').disabled=true;$('share').title='Este navegador só assiste. Para compartilhar use Chrome, Edge ou Firefox no computador.'}
-window.__telao={RT,telas:screens,get aponta(){return Aponta},get fixas(){return Fixas},get pttDown(){return pttDown},linkSala,get roster(){return roster},get S(){return S},get sysGain(){return sysGain},get T(){return T},get direct(){return direct},get voices(){return voices},get micTrack(){return micTrack},me};
+window.__telao={RT,Passe,telas:screens,get aponta(){return Aponta},get fixas(){return Fixas},get pttDown(){return pttDown},linkSala,get roster(){return roster},get S(){return S},get sysGain(){return sysGain},get T(){return T},get direct(){return direct},get voices(){return voices},get micTrack(){return micTrack},me};
 }
 </script>
 <style>/*CAPAS*/</style>
