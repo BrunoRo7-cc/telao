@@ -1,5 +1,5 @@
 // 1.34.0: porta da sala (quem está de fora não ouve, cadeado, senha, código novo), convite, estados da tela vazia, sem microfone, servidor de salas fora do ar.
-const roda = require('./lib/teste'), assert = require('assert'); const { espera, ate, naSala } = require('./lib/sala'); const { PERFIS } = require('./lib/rede');
+const roda = require('./lib/teste'), assert = require('assert'); const { espera, ate, naSala, PAGINA } = require('./lib/sala'); const { PERFIS } = require('./lib/rede');
 const texto = (p, s) => p.evaluate(s => document.querySelector(s).textContent, s), msgs = p => texto(p, '#msgs'), cod = p => p.evaluate(() => document.getElementById('code').dataset.v);
 const foto = async (p, n) => { if (process.env.FOTO) await p.screenshot({ path: process.env.FOTO + '-' + n + '.png' }); };
 const entra = async (p, c) => { await p.fill('#joinCode', c); await p.click('#join'); };
@@ -65,10 +65,12 @@ roda('entrada', {
     await p.click('#create'); await ate(async () => await texto(p, '#net') === 'Conectado', 9000, 'entrar depois do teste');
   },
   'avisos pequenos: falando no mudo, última mensagem sobre a tela e versão antiga': async b => {
-    const [a, c] = await b.sala(['Ana', 'Beto']); await a.click('#micBtn'); await ate(async () => /microfone mudo/.test(await texto(a, '#toast')), 15000, 'falando no mudo');
+    const a = await b.pessoa('Ana'), c = await b.pessoa('Beto');
+    await a.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { const x = new AudioContext(), v = x.createOscillator(), g = x.createGain(), d = x.createMediaStreamDestination(); v.type = 'sawtooth'; v.frequency.value = 180; g.gain.value = .5; v.connect(g).connect(d); v.start(); await x.resume(); return d.stream; }; }); // voz contínua: o microfone de mentira só dá bipes curtos
+    await a.click('#create'); await entra(c, await cod(a)); await ate(async () => await naSala(a) === 2, 20000, 'os dois na sala'); await a.click('#micBtn'); await ate(async () => /microfone mudo/.test(await texto(a, '#toast')), 15000, 'falando no mudo');
     const diz = t => c.evaluate(t => { document.getElementById('chatIn').value = t; document.getElementById('chatf').requestSubmit(); }, t); if (!await a.evaluate(() => document.getElementById('room').classList.contains('chatoff'))) await a.click('#chatCel'); await diz('olha isso'); await a.waitForSelector('#ultMsg:visible'); assert.equal(await texto(a, '#ultMsg'), 'Beto: olha isso'); await foto(a, 'ultima');
     await a.click('#ultMsg'); assert(!await a.evaluate(() => document.getElementById('room').classList.contains('chatoff')) && !await a.isVisible('#ultMsg')); await a.click('#chatCel'); await a.evaluate(() => { window.__telao.S.msgTela = false; }); await diz('de novo'); await espera(700); assert(!await a.isVisible('#ultMsg'), 'apareceu desligada');
-    const v = await b.pessoa('Caio'); await v.route(u => u.pathname === '/', async r => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace(/const APP_VERSION='[\d.]+'/, "const APP_VERSION='1.20.0'") }); }); await v.reload(); await entra(v, await cod(a)); await ate(async () => /Caio está numa versão antiga do Telão \(1\.20\.0\)/.test(await msgs(a)), 20000, 'versão antiga'); assert.match(await msgs(v), /Seu Telão está numa versão antiga/);
+    const velha = require('http').createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(require('fs').readFileSync(PAGINA, 'utf8').replace(/const APP_VERSION='[\d.]+'/, "const APP_VERSION='1.20.0'")); }); await new Promise(r => velha.listen(0, '127.0.0.1', r)); velha.unref(); const v = await b.pessoa('Caio', { url: 'http://127.0.0.1:' + velha.address().port + '/' }); await entra(v, await cod(a)); await ate(async () => /Caio está numa versão antiga do Telão \(1\.20\.0\)/.test(await msgs(a)), 20000, 'versão antiga'); assert.match(await msgs(v), /Seu Telão está numa versão antiga/);
   },
   'servidor de salas fora do ar: um aviso só, a sala continua, e depois entra gente nova': async b => {
     const { PeerServer } = require('peer'); let srv; const abre = () => new Promise(r => { srv = null; PeerServer({ port: porta, host: '127.0.0.1', path: '/t' }, s => { srv = s; r(); }); });

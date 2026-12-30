@@ -593,7 +593,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 #uHost .stop{width:100%}
 /* jogo */
 #gameBtn.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
-.gtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.gtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.gtop>.gmenu{display:none}
 .ghint{font:700 26px/1 ui-monospace,monospace;letter-spacing:.12em;color:var(--ink)}
 .ghint.known{color:var(--ok)}
 .gtimer{font:700 22px/1 ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-width:64px;text-align:center}
@@ -661,6 +661,7 @@ html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro
 .cp-tijoloView{background-image:url(data:image/webp;base64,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)}
 .sletter{font:800 40px/1 ui-monospace,monospace;color:#1a0d10;background:var(--acc);border-radius:12px;padding:4px 14px}.sletter:empty{display:none}
 .sform{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.sprontos{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:10px 0}.sprontos button{min-width:112px}
 .sfield{display:flex;flex-direction:column;gap:4px;margin:0;font-weight:600;font-size:14px}
 .sfield input{font-size:17px}.sfield.bad input{border-color:var(--bad);color:var(--bad)}
 .stopbig{align-self:center;font:800 26px/1 system-ui;padding:16px 40px;border-radius:14px;background:var(--bad);color:#fff;border:0;min-height:0}
@@ -1065,7 +1066,10 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
  #gameView,.gview{padding:6px;gap:6px}
  #gameView .gtop,.gview .gtop{flex-wrap:nowrap;gap:6px;min-height:40px}.gtop>b{font-size:20px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
  .gtop button{min-height:40px;padding:6px 12px;font-size:14px;white-space:nowrap;flex:none}
- .gtop button{padding:6px 10px;font-size:13px}#buracoView .gtop b,#quizView .gtop b{display:none}#buracoView .gtop .sp,#quizView .gtop .sp{flex:1}
+ .gtop button{padding:6px 10px;font-size:13px}.gtop>.gmenu{display:inline-flex;min-width:44px;font-size:18px;line-height:1;justify-content:center;align-items:center}
+ .gtop:not(.aberto)>button:not(.gmenu,.gback,.gpula,[data-mode=join]),.gtop:not(:has(>button:not(.hidden,.gmenu,.gback,.gpula,[data-mode=join])))>.gmenu{display:none}#gameView .gtop.aberto,.gview .gtop.aberto{flex-wrap:wrap}
+ #stopView .srev li{grid-template-columns:1fr auto auto}.srev li>b{grid-column:1/-1;font-size:14px}.srev small{grid-column:1/-1}
+ #buracoView .gtop b,#quizView .gtop b{display:none}#buracoView .gtop .sp,#quizView .gtop .sp{flex:1}
  .gtimer{font-size:18px;min-width:0;padding:4px 8px}#stopView .gtop :is(.sletter,.gtimer){font-size:30px;line-height:1;padding:2px 10px;min-width:0;height:auto;width:auto}
  .gscores{font-size:14px!important}.gscores .scav{width:22px;height:22px;font-size:11px}
  /* Rabisco: a lousa vem primeiro, o palpite logo abaixo dela, e as ferramentas rolam de lado */
@@ -4125,7 +4129,7 @@ const nameOf = id => (roster.find(p=>p.id===id)||{}).name || '';
 
 /* ================= motor de áudio ================= */
 let ctx, master, inGain, micAn, micDest, micSrc=null, micRaw=null, micTrack=null, hasMic=false;
-let atrasoMic=null, mudoDesde=0, mudoAviso=0;
+let atrasoMic=null, mudoDesde=0, mudoAviso=-60000;
 let speakingUntil=0, pttDown=false, pttTimer=null, testing=false, myLevel=-100;
 const voices = new Map(); // id -> {el,src,g,an,stream}
 /* No iPhone e no iPad, o Safari interrompe o AudioContext ligado em ctx.destination quando o navegador é minimizado, e aí param
@@ -5036,6 +5040,7 @@ function aindaLa(code){
 }
 /* quem comandava saiu: esta pessoa assume o mesmo código de sala */
 function takeOverRoom(code){
+  Partida.prepara();
   const old=T, sala=old&&old.sala; T=null; try{ old&&old.close() }catch{}
   clearScreens(true); setNet('Assumindo a sala…'); sys('Quem comandava a sala saiu. Você vai comandar a sala agora…');
   let tries=0;
@@ -5407,8 +5412,70 @@ const cleanK=v=>/^[a-z0-9]{8,24}$/.test(v||'')?v:'';
 // só o anfitrião roda esta função: ela decide para quem cada mensagem vai
 /* quem saiu do jogo em andamento (continua na sala, só assiste até a próxima partida) */
 let gameOut=new Set();
+const TOQUE=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
 function setGameOut(ids){ const was=gameOut.has(me.id); gameOut=new Set(ids); if(!was&&gameOut.has(me.id)) toast('Você saiu do jogo. Para voltar, clique em "Entrar no jogo".'); window.updateQuitBtns&&updateQuitBtns() }
 function resetGameOut(){ if(!gameOut.size) return; gameOut.clear(); T&&T.toAll({t:'gout',ids:[]}) }
+/* ---- a partida sobrevive às pessoas ----
+   Cada conexão nova tem outro id; a chave pública da pessoa (k) diz quem é quem. Quem cai e volta recebe de volta os pontos, as cartas e as fichas.
+   Quando quem comanda sai avisando, o estado do jogo vai junto para quem assume; se a queda é seca, o placar parcial é guardado. */
+const Partida=(()=>{
+  const ch=new Map(); let guardada=null, parcial=null, aviso='', avisoAte=0, pausa=null;
+  const MODS=()=>({gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker}), COD={gameView:'rabisco',stopView:'stop',cardView:'cartada',pokerView:'poker'};
+  const lembra=()=>{ for(const p of roster) if(p.k) ch.set(p.id,p.k) };
+  const texto=o=>JSON.stringify(o,(n,v)=>n==='timer'?undefined:v instanceof Set?{$s:[...v]}:v instanceof Map?{$m:[...v]}:v), objeto=t=>JSON.parse(t,(n,v)=>v&&v.$s?new Set(v.$s):v&&v.$m?new Map(v.$m):v);
+  const troca=(t,de,para)=>t.replaceAll(JSON.stringify(de),JSON.stringify(para));
+  const ocupado=()=>{ const m=MODS(); return Object.keys(m).find(v=>m[v].hostBusy()) };
+  function muda(mod,de,para){ const t=texto(mod.passa.st); if(!t.includes(JSON.stringify(de))||t.includes(JSON.stringify(para))) return false; const tm=mod.passa.st.timer; Object.assign(mod.passa.st,objeto(troca(t,de,para))); mod.passa.st.timer=tm; return true }
+  /* alguém entrou: se é a mesma pessoa de antes, o lugar dela passa para a conexão nova */
+  function chegou(id){
+    lembra(); if(!T||!T.isHost) return; if(aviso&&Date.now()<avisoAte) T.toPeer(id,{t:'sys',text:aviso});
+    if(pausa&&pausa.falta.delete(id)&&!gameOut.has(id)){ const mod=pausa.mod; if(mod.voltou) mod.voltou(id); mod.passa.manda() } // quem não perdeu a conexão com o servidor de salas volta com o mesmo id
+    const k=ch.get(id); if(!k) return;
+    for(const [velho,kv] of ch){ if(kv!==k||velho===id||roster.some(p=>p.id===velho)) continue;
+      if(gameOut.has(velho)){ gameOut.delete(velho); gameOut.add(id); T.toAll({t:'gout',ids:[...gameOut]}) } if(gameOpener===velho) gameOpener=id;
+      const v=ocupado(); if(v&&muda(MODS()[v],velho,id)){ if(pausa) pausa.falta.delete(velho); const mod=MODS()[v]; if(mod.voltou&&!gameOut.has(id)) mod.voltou(id); mod.passa.manda() } }
+  }
+  /* quem comanda está saindo: empacota a partida */
+  function empacota(saiu){
+    const v=ocupado(); if(!v) return null; lembra(); const mod=MODS()[v], eu='x'+PUB_KEY; let t=texto({...mod.passa.st,strokes:undefined}); t=troca(t,me.id,eu);
+    return {v,t,h:Date.now(),saiu:!!saiu,eu,k:[...ch].map(([i,k])=>[i===me.id?eu:i,k]).slice(-60),op:gameOpener===me.id?eu:gameOpener,out:[...gameOut].map(i=>i===me.id?eu:i)};
+  }
+  function recebe(j){ guardada=null; if(j&&typeof j.t==='string'&&j.t.length<400000&&MODS()[j.v]) guardada=j }
+  /* antes de assumir: guarda o que dá para ver daqui, caso a partida não tenha vindo */
+  function prepara(){
+    lembra(); parcial=null; const m={...MODS(),pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco}, v=Object.keys(m).find(v=>m[v].active()&&!(m[v].solo&&m[v].solo())); if(!v) return;
+    parcial={v,l:m[v].parcial?m[v].parcial().map(x=>({...x,k:ch.get(x.id)||''})):[],eu:me.id};
+  }
+  function assume(){
+    lembra(); const j=guardada, pc=parcial; guardada=parcial=null;
+    if(j) try{
+      const mod=MODS()[j.v]; for(const [i,k] of Array.isArray(j.k)?j.k:[]) ch.set(String(i),cleanK(k)); let t=j.t; const meu=[...ch].filter(([i,k])=>k===PUB_KEY&&i!==me.id).map(x=>x[0]); for(const i of meu) t=troca(t,i,me.id);
+      const s=objeto(t), d=Date.now()-j.h; for(const n of ['endsAt','nextAt','nextUp']) if(s[n]) s[n]+=d; Object.assign(mod.passa.st,s); mod.passa.liga(); gameOut=new Set((j.out||[]).map(i=>meu.includes(i)?me.id:String(i))); gameOpener=meu.includes(j.op)?me.id:String(j.op||'');
+      const nomes=Object.keys(mod.passa.st.names||{}).filter(i=>i!==me.id), todos=nomes.filter(i=>!roster.some(p=>p.id===i)&&t.includes(JSON.stringify(i)));
+      pausa={mod,ate:Date.now()+15000,falta:new Set(todos.filter(i=>!(j.saiu&&i===j.eu))),saiu:j.saiu?j.eu:'',u:Date.now()}; aviso='A partida de '+GAME_NAMES[j.v]+' continua de onde parou.'; avisoAte=Date.now()+40000; sys(aviso); mod.passa.manda(); return
+    }catch(e){ console.warn('partida',e) }
+    if(pc){
+      if(COD[pc.v]&&pc.l.some(x=>x.pts)) Placar.fim(COD[pc.v],pc.l);
+      aviso='A partida de '+GAME_NAMES[pc.v]+' parou, porque quem comandava a sala caiu.'+(COD[pc.v]&&pc.l.some(x=>x.pts)?' Os pontos feitos até aqui foram para o placar da turma.':''); avisoAte=Date.now()+40000; sys(aviso);
+      const mod=MODS()[pc.v]; if(mod) mod.onJoin(me.id);
+    }
+  }
+  /* enquanto a turma se reencontra, o relógio do jogo fica parado */
+  function segura(st){
+    if(!pausa||pausa.mod.passa.st!==st) return false; const n=Date.now(), d=n-pausa.u; pausa.u=n;
+    if(pausa.falta.size&&n<pausa.ate){ for(const x of ['endsAt','nextAt','nextUp']) if(st[x]) st[x]+=d; return true }
+    const f=[...pausa.falta,...(pausa.saiu?[pausa.saiu]:[])], mod=pausa.mod; pausa=null; for(const i of f) mod.onLeave(i); mod.passa.manda(); return false;
+  }
+  return {chegou,lembra,empacota,recebe,prepara,assume,segura,chave:id=>ch.get(id)||'',limpa(){ aviso='' }};
+})();
+/* ---- quem não responde ao convite, ou deixa a vez passar duas vezes, sai do jogo e pode voltar quando quiser ---- */
+const Presenca=(()=>{
+  let vivos=new Set(), h=0; const faltas=new Map(), VEZ=new Set(['gameView','stopView','cardView','pokerView']);
+  function convite(v,by){ vivos=new Set([by,me.id]); faltas.clear(); clearTimeout(h); if(!VEZ.has(v)) return;
+    h=setTimeout(()=>{ if(!T||!T.isHost||!activeGameMod()) return; for(const p of roster) if(p.v&&!vivos.has(p.id)&&!gameOut.has(p.id)) hostReceive({t:'gquit',id:p.id,por:' não respondeu ao convite e ficou de fora do jogo. Dá para entrar depois em "Entrar no jogo".'},me.id) },45000) }
+  return {convite,vivo(id){ vivos.add(id) },agiu(id){ vivos.add(id); faltas.delete(id) },
+    faltou(id){ const n=(faltas.get(id)||0)+1; faltas.set(id,n); if(n<2||!roster.some(p=>p.id===id)) return false; faltas.delete(id); setTimeout(()=>{ if(T&&T.isHost&&!gameOut.has(id)) hostReceive({t:'gquit',id,por:' deixou a vez passar duas vezes e saiu do jogo. Dá para voltar em "Entrar no jogo".'},me.id) },0); return true }};
+})();
 function activeGameMod(){ const m={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua,metroView:Metro}; for(const v in m){ if(m[v].hostBusy&&m[v].hostBusy()) return m[v] } return null }
 function anyGameActive(){ return ['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'].some(v=>{ const b=document.querySelector('#'+v+' .gquit'); return b&&b.dataset.active==='1' }) }
 const GAME_CTL={'g-settings':['gameView','set'],'g-start':['gameView','start'],'g-stop':['gameView','end'],
@@ -5452,7 +5519,7 @@ const Setup={
   rules(title,items){ const d=Setup.el('div','su-rules'); d.append(Setup.el('h3',null,title)); const ul=Setup.el('ul'); for(const t of items) ul.append(Setup.el('li',null,t)); d.append(ul); return d },
   players(min,max){
     const n=roster.filter(p=>!gameOut.has(p.id)).length; const ok=n>=min;
-    const p=Setup.el('p','su-count'+(ok?'':' low'),n+(n===1?' pessoa vai jogar':' pessoas vão jogar')+(ok?'':' · precisa de pelo menos '+min)+(max&&n>max?' · entram as primeiras '+max:''));
+    const p=Setup.el('p','su-count'+(ok?'':' low'),n+(n===1?' pessoa vai jogar':' pessoas vão jogar')+(ok?'':' · precisa de pelo menos '+min)+(max&&n>max?' · cabem '+max+(max===4?', e quem ficou de fora entra na próxima':''):''));
     return p;
   },
   go(text,onclick){ const b=Setup.el('button','su-go',text); b.type='button'; b.onclick=onclick; return b },
@@ -5464,14 +5531,15 @@ function showGameInvite(m){
   const box=document.createElement('div'); box.className='ginv';
   const t=document.createElement('div'); t.className='ginvt'; const av=avatar(who); av.classList.add('ginvav');
   const b=document.createElement('b'); b.textContent=nm; t.append(av,b,' abriu uma partida de ',Object.assign(document.createElement('b'),{textContent:game}));
-  const sub=document.createElement('div'); sub.className='ginvs'; sub.textContent='Quer participar?';
+  const sub=document.createElement('div'); sub.className='ginvs'; sub.textContent=/^(gameView|stopView|cardView|pokerView)$/.test(m.v)?'Quer participar? Sem resposta, você fica só assistindo.':'Quer participar?';
   const row=document.createElement('div'); row.className='ginvr';
   const yes=document.createElement('button'); yes.type='button'; yes.className='main'; yes.textContent='Participar';
   const no=document.createElement('button'); no.type='button'; no.className='ghost'; no.textContent='Negar';
   const send=msg=>{ if(!T||m.v==='lendaView'&&Lendalua.recado(msg)||m.v==='metroView'&&Metro.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
   const close=()=>{ clearTimeout(tm); box.classList.add('out'); setTimeout(()=>box.remove(),250) };
-  yes.onclick=()=>{ close(); if(m.v==='tijoloView') Tijolo.accept(); if(gameOut.has(me.id)||m.v==='tijoloView'||m.v==='lendaView'||m.v==='metroView') send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick(); };
+  yes.onclick=()=>{ close(); send({t:'gvou'}); if(m.v==='tijoloView') Tijolo.accept(); if(gameOut.has(me.id)||m.v==='tijoloView'||m.v==='lendaView'||m.v==='metroView') send({t:'gjoin'}); const btn=document.querySelector('#gamesDlg [data-game="'+m.v+'"]'); if(btn) btn.onclick(); };
   no.onclick=()=>{ close(); if(!gameOut.has(me.id)) send({t:'gquit',id:me.id}) };
+  const view=$(m.v); if(view) view.addEventListener('pointerdown',()=>send({t:'gvou'}),{once:true});
   row.append(yes,no); box.append(t,sub,row); document.body.append(box);
   try{ beep('turn') }catch(e){}
   const tm=setTimeout(close,30000);
@@ -5485,13 +5553,16 @@ function hostReceive(m, from){
     if(gameOut.has(target)) return; gameOut.add(target);
     const n=nameOf(target)||'Alguém';
     T.toAll({t:'gout',ids:[...gameOut]});
-    T.toAll({t:'sys',text:target===from?n+' saiu do jogo (continua na sala).':n+' foi tirado do jogo por quem comanda a sala.'});
+    T.toAll({t:'sys',text:m.por&&from===me.id?n+String(m.por):target===from?n+' saiu do jogo (continua na sala).':n+' foi tirado do jogo por quem comanda a sala.'});
     Game.onLeave(target); return;
   }
+  if(m.t==='gvou'){ Presenca.vivo(from); return }
+  if(m.t==='gpula'){ const mod=activeGameMod(); if(!mod||!mod.vez) return; const x=mod.vez(); if(!x||x!==from&&from!==me.id&&from!==gameOpener) return; T.toAll({t:'sys',text:fromName+(x===from?' passou a vez.':' pulou a vez de '+(nameOf(x)||'quem estava jogando')+'.')}); mod.pula(); return }
   if(m.t==='gjoin'){
-    const target=from; const mod=activeGameMod(); const n=nameOf(target)||'Alguém';
+    Presenca.vivo(from); const target=from; const mod=activeGameMod(); const n=nameOf(target)||'Alguém';
     const was=gameOut.has(target); gameOut.delete(target); if(was) T.toAll({t:'gout',ids:[...gameOut]});
     const res=mod&&mod.hostJoin?mod.hostJoin(target):(was?'ok':'');
+    if(res==='semfichas'){ gameOut.add(target); T.toAll({t:'gout',ids:[...gameOut]}); T.toPeer(target,{t:'sys',text:'Suas fichas acabaram e esta mesa não tem recompra. Você joga na próxima partida.'}); return }
     if(res==='full'){ T.toPeer(target,{t:'sys',text:'Esse jogo está cheio agora. Você entra na próxima partida.'}); return }
     if(res||was) T.toAll({t:'sys',text:n+' entrou no jogo'+(res==='next'?' (começa na próxima mão).':res==='nextround'?' (começa na próxima rodada).':'.')});
     return;
@@ -5508,9 +5579,10 @@ function hostReceive(m, from){
     }
     const wasBusy=!!(mod.hostBusy&&mod.hostBusy());
     hostReceive({...m,by:from,__ok:1},me.id);
-    if(kind==='start'&&!wasBusy&&mod.hostBusy&&mod.hostBusy()){ gameOpener=from; T.toAll({t:'ginvite',v,by:from,name:fromName}) }
+    if(kind==='start'&&!wasBusy&&mod.hostBusy&&mod.hostBusy()){ gameOpener=from; Placar.comeca(v); Partida.limpa(); T.toAll({t:'ginvite',v,by:from,name:fromName}); Presenca.convite(v,from) }
     return;
   }
+  if(m.t==='chat'||/^(g-(pick|seg|obj)|s-(ans|vote|ok)|k-(play|draw|call|catch)|pk-(act|rebuy|show))$/.test(m.t)) Presenca.agiu(from);
   if(m.t==='chat'){
     const msg={t:'chat',from,name:fromName,text:String(m.text||'').slice(0,500),ts:Date.now()};
     const route=Game.routeChat(msg, from);
@@ -5688,7 +5760,7 @@ function roomTransport(code,isHost,opts){
           Senha.prova(d.s,'h|'+d.base).then(ok=>{ if(ok!==m.p&&c===hostConn){ ended=true; showKicked(false,'aberta'); try{peer.destroy()}catch{} } }); return }
         case 'senhaK': { provou=true; sala.s=/^[0-9a-f]{16}:[0-9a-f]{64}$/.test(m.k||'')?m.k:''; const f=Fixas.acha(code); if(f) Fixas.poe(code,f.n,sala.s); return }
         case 'mudou': { const novo=String(m.c||''); if(!/^[A-Z0-9]{6}$/.test(novo)) return; ended=true; trocaDeCodigo(api,code,novo,false); return }
-        case 'migrate': { const to=String(m.to||''), n=String(m.name||'Outra pessoa').slice(0,24); heir={id:to,name:n}; hostGone(to,to===me.id?'':n); return }
+        case 'migrate': { const to=String(m.to||''), n=String(m.name||'Outra pessoa').slice(0,24); heir={id:to,name:n}; if(to===me.id&&m.jogo) Partida.recebe(m.jogo); hostGone(to,to===me.id?'':n); return }
         case 'end': ended=true; setNet('Sala encerrada','bad'); sys('Quem criou a sala encerrou a sala.'); clearScreens(true); roster=roster.filter(p=>p.id===me.id); afterRoster(); return;
         default: clientReceive(m);
       }
@@ -5778,7 +5850,7 @@ function roomTransport(code,isHost,opts){
     me.id=id; updateMe();
     espServ=1000; if(caiuServ){ caiuServ=false; sys('O servidor de salas voltou. Já dá para entrar gente nova.') }
     if(abriu){ if(!isHost&&!hostConn) connectHost(); return } abriu=true;
-    if(isHost){ keepLast(); setNet('Conectado','ok'); broadcast(); sys(opts.trocou?'A sala mudou para o código novo. Mande o convite de novo para quem não está aqui.':opts.takeover?'Agora você comanda a sala. O código continua o mesmo.':'Sala criada. Mande o código para seus amigos.') }
+    if(isHost){ keepLast(); setNet('Conectado','ok'); broadcast(); sys(opts.trocou?'A sala mudou para o código novo. Mande o convite de novo para quem não está aqui.':opts.takeover?'Agora você comanda a sala. O código continua o mesmo.':'Sala criada. Mande o código para seus amigos.'); if(opts.takeover&&!opts.trocou) Partida.assume() }
     else if(!hostConn) connectHost();
   });
   peer.on('connection',c=>{
@@ -5866,11 +5938,11 @@ function roomTransport(code,isHost,opts){
   };
   api.handOver=id=>{
     if(!isHost) return; const i=info.get(id); if(!i) return;
-    closing=true; conns.forEach(c=>{ try{c.send({t:'migrate',to:id,name:i.name})}catch{} });
+    closing=true; const j=Partida.empacota(false); conns.forEach((c,x)=>{ try{c.send({t:'migrate',to:id,name:i.name,...(x===id&&j?{jogo:j}:{})})}catch{} });
     sys('Você passou o comando da sala para '+i.name+'.');
     setTimeout(()=>{ api.close(); if(T===api){ T=null; clearScreens(true); setNet('Trocando…'); setTimeout(()=>{ T=roomTransport(code,false,{rejoin:true,sala}) },1500) } },400);
   };
-  api.bye=()=>{ try{ if(isHost){ const sc=successor(); conns.forEach(c=>{ try{c.send(sc?{t:'migrate',to:sc.id,name:sc.name}:{t:'end'})}catch{} }) } else if(hostConn&&hostConn.open) hostConn.send({t:'bye'}) }catch{} };
+  api.bye=()=>{ try{ if(isHost){ const sc=successor(), j=sc&&Partida.empacota(true); conns.forEach((c,x)=>{ try{c.send(sc?{t:'migrate',to:sc.id,name:sc.name,...(x===sc.id&&j?{jogo:j}:{})}:{t:'end'})}catch{} }) } else if(hostConn&&hostConn.open) hostConn.send({t:'bye'}) }catch{} };
   api.state=()=>{ if(isHost) broadcast(); else sendC(hostConn,{t:'state',muted:me.muted,deaf:me.deaf,pic:me.pic,name:me.name,sm:!hasMic,nr:!!S.semRab}) };
   api.startShare=()=>{ if(isHost) broadcast(); else { sendC(hostConn,{t:'share',on:true}); syncScreen() } };
   api.stopShare=()=>{ screenCalls.forEach(c=>c.close()); screenCalls.clear(); if(isHost) broadcast(); else sendC(hostConn,{t:'share',on:false}) };
@@ -6310,6 +6382,8 @@ const Game = (()=>{
     saveSeen(seen.filter(w=>!out.includes(w)).concat(out));
     return out;
   }
+  const hostBusyR=()=>!['lobby','over'].includes(G.phase);
+  function parou(){ if([...G.played||[]].some(id=>G.scores[id])) Placar.fim('rabisco',[...G.played].map(id=>({id,name:G.names[id],pts:G.scores[id]||0}))) }
   function start(){
     { const busy=hostBusyOther('rabisco'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return } }
     if(ids().length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
@@ -6348,8 +6422,8 @@ const Game = (()=>{
     G.phase='reveal'; G.endsAt=Date.now()+6000; sendState();
   }
   function tick(){
-    const now=Date.now();
-    if(G.phase==='choose'&&now>G.endsAt) pick(0);
+    if(Partida.segura(G)) return; const now=Date.now();
+    if(G.phase==='choose'&&now>G.endsAt){ if(Presenca.faltou(G.drawer)){ endTurn(); return } pick(0) }
     else if(G.phase==='draw'){
       const total=G.settings.time*1000, left=G.endsAt-now, letters=[...G.word].map((c,i)=>i).filter(i=>!/[\s-]/.test(G.word[i]));
       const want = left<total*0.25 ? 2 : left<total*0.5 ? 1 : 0;
@@ -6366,7 +6440,7 @@ const Game = (()=>{
         G.settings={cats:(m.cats||[]).filter(c=>CATS.includes(c)),rounds:Math.max(1,Math.min(10,m.rounds|0||3)),time:Math.max(30,Math.min(180,m.time|0||80))};
         if(G.phase==='over'){ G.phase='lobby' } sendState(); return;
       case 'g-start': if(from===me.id) start(); return;
-      case 'g-stop': if(from===me.id){ clearInterval(G.timer); G.phase='lobby'; G.drawer=null; G.word=''; sendState(); T.toAll({t:'g-clear'}); T.toAll({t:'sys',text:'O Rabisco foi encerrado.'}) } return;
+      case 'g-stop': if(from===me.id){ if(hostBusyR()) parou(); clearInterval(G.timer); G.phase='lobby'; G.drawer=null; G.word=''; sendState(); T.toAll({t:'g-clear'}); T.toAll({t:'sys',text:'O Rabisco foi encerrado.'}) } return;
       case 'g-pick': if(from===G.drawer) pick(m.i); return;
       case 'g-seg': if(from!==G.drawer||G.phase!=='draw') return; {
         const id=String(m.id).slice(0,40), p=(Array.isArray(m.p)?m.p:[]).slice(0,400).map(x=>Math.max(-5,Math.min(805,+x||0)));
@@ -6382,14 +6456,15 @@ const Game = (()=>{
     if(G.phase!=='draw'||!G.word) return 'all';
     if(from===G.drawer||G.guessed.has(from)) return 'secret';
     if(gameOut.has(from)) return 'all';
-    const g=norm(msg.text), w=norm(G.word);
-    if(g===w){
+    const limpa=t=>norm(t).replace(/[^a-z0-9]+/g,' ').trim(), g=norm(msg.text), w=norm(G.word), f=limpa(msg.text), wf=limpa(G.word);
+    // "é uma girafa!" também vale: a palavra inteira dentro de uma frase curta
+    if(g===w||(' '+f+' ').includes(' '+wf+' ')&&f.split(' ').length<=wf.split(' ').length+4){
       const total=G.settings.time*1000, left=Math.max(0,G.endsAt-Date.now());
       const pts=50+Math.round(50*left/total)+(G.guessed.size===0?20:0);
       G.guessed.set(from,pts); G.scores[from]=(G.scores[from]||0)+pts; G.turnPts[from]=pts;
-      T.toAll({t:'g-correct',id:from,name:nameOf(from),pts}); sendState(); return 'none';
+      T.toAll({t:'g-correct',id:from,name:nameOf(from),pts},from); T.toPeer(from,{t:'g-correct',id:from,name:nameOf(from),pts,w:G.word}); sendState(); return 'none';
     }
-    if(w.length>=4&&lev(g,w)===1){ T.toPeer(from,{t:'sys',text:'Quase! "'+String(msg.text).slice(0,40)+'" está muito perto.'}); return 'all' }
+    if(w.length>=4&&lev(g,w)===1){ T.toPeer(from,{t:'sys',text:'Quase! "'+String(msg.text).slice(0,40)+'" está muito perto. Só você viu este palpite.'}); return 'none' }
     return 'all';
   }
   function knowers(){ return G.drawer?[G.drawer,...G.guessed.keys()]:[] }
@@ -6551,7 +6626,7 @@ const Game = (()=>{
       case 'g-obj': { const o=cleanObj(m); if(o){ strokes.push(o); drawObj(o) } return; }
       case 'g-correct': {
         const d=document.createElement('p'); d.className='sys good'; d.textContent=(m.id===me.id?'Você':String(m.name||'Alguém'))+' acertou a palavra! +'+(m.pts|0); $('msgs').append(d); $('msgs').scrollTop=1e9;
-        if(m.id===me.id&&!myWord) myWord=$('chatIn').dataset.last||'';
+        if(m.id===me.id&&!myWord) myWord=String(m.w||$('chatIn').dataset.last||'');
         beep('unmute'); return;
       }
     }
@@ -6562,7 +6637,9 @@ const Game = (()=>{
   $('gStop').onclick=()=>toHost({t:'g-stop'});
   redraw();
   function hostJoin(id){ if(!G.order.includes(id)&&!['lobby','over'].includes(G.phase)){ G.order.push(id); if(!(id in G.scores)) G.scores[id]=0; sendState() } return 'ok' }
-  return {onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostJoin,isPlayer:id=>!gameOut.has(id),hostBusy:()=>!['lobby','over'].includes(G.phase),active:()=>!['lobby','over'].includes(V.phase)};
+  const passa={st:G,manda:()=>sendState(),liga(){ G.strokes=strokes.slice(); clearInterval(G.timer); G.timer=setInterval(tick,400); if(G.word&&G.drawer===me.id) myWord=G.word }};
+  const parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
+  return {_G:G,_send:()=>sendState(),naVez:()=>V.phase==='choose'||V.phase==='draw'?V.drawer:'',passa,parcial,vez:()=>G.phase==='choose'||G.phase==='draw'?G.drawer:'',pula:()=>endTurn(),voltou(id){ if(G.phase==='draw'&&id===G.drawer) T.toPeer(id,{t:'g-word',word:G.word}); if(G.phase==='choose'&&id===G.drawer) T.toPeer(id,{t:'g-choices',choices:G.choices}) },onHost,onClient,routeChat,knowers,onJoin,onLeave,render,hostJoin,isPlayer:id=>!gameOut.has(id),hostBusy:()=>!['lobby','over'].includes(G.phase),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 /* ================= central de jogos ================= */
 const VIEWS=['gameView','stopView','cardView','pokerView','pavioView','tijoloView','quizView','buracoView','lendaView','metroView'];
@@ -6603,7 +6680,7 @@ function scoreList(ol,scores,names,extra){
 /* ================= STOP ================= */
 const STOP_CATS=['Nome','Animal','CEP (cidade, estado ou país)','Cor','Fruta, verdura ou legume','Objeto','Comida','Profissão','Marca','Filme ou série','Carro','Parte do corpo','Esporte','Famoso(a)','Time de futebol','Cantor(a) ou banda','Novela ou desenho','Verbo','Adjetivo','Planta ou flor','Instrumento musical','Bebida','Minha sogra é…','Coisa que tem na cozinha'];
 const Stop=(()=>{
-  const S={phase:'lobby',settings:{cats:STOP_CATS.slice(0,8),rounds:5,time:120,hard:false},round:0,letter:'',used:new Set(),endsAt:0,stopper:null,answers:{},players:[],names:{},scores:{},review:0,votes:{},roundPts:{},cell:{},timer:null};
+  const S={phase:'lobby',settings:{cats:STOP_CATS.slice(0,8),rounds:5,time:120,hard:false},round:0,letter:'',used:new Set(),endsAt:0,stopper:null,answers:{},players:[],names:{},scores:{},review:0,votes:{},roundPts:{},cell:{},pronto:new Set(),timer:null};
   let V={phase:'lobby',settings:S.settings,scores:{},names:{},players:[]}, localEnds=0, mine={}, sendT=null, myLetter='';
   const isHost=()=>!!(T&&T.isHost);
   const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
@@ -6614,7 +6691,7 @@ const Stop=(()=>{
   /* ---- anfitrião ---- */
   function pub(){
     const o={t:'s-state',phase:S.phase,settings:S.settings,round:S.round,rounds:S.settings.rounds,letter:S.letter,left:S.endsAt?Math.max(0,S.endsAt-Date.now()):0,
-      stopper:S.stopper,players:S.players,names:S.names,scores:S.scores,review:S.review,roundPts:S.roundPts};
+      stopper:S.stopper,players:S.players,names:S.names,scores:S.scores,review:S.review,roundPts:S.roundPts,pronto:[...S.pronto]};
     if(S.phase==='review'||S.phase==='result'){ o.answers=S.answers; o.votes={}; for(const c in S.votes){ o.votes[c]={}; for(const t in S.votes[c]) o.votes[c][t]=[...S.votes[c][t]] } o.cell=S.cell }
     if(S.phase==='play'){ o.filled={}; for(const id of S.players) o.filled[id]=S.settings.cats.filter(c=>(S.answers[id]||{})[c]).length }
     return o;
@@ -6651,17 +6728,25 @@ const Stop=(()=>{
       const valid={};
       for(const id of S.players){
         const txt=(S.answers[id]||{})[c]||''; const v=S.votes[c]&&S.votes[c][id]; const voters=S.players.filter(x=>x!==id&&ids().includes(x)).length;
-        const killed=v&&v.size*2>voters&&voters>0;
+        // em dois, um voto só não derruba a resposta do outro: quem escreveu precisa concordar
+        const contra=v?[...v].filter(x=>x!==id).length:0, killed=v&&(voters>1?contra*2>voters:voters===1&&contra>0&&v.has(id));
         if(firstOk(txt,S.letter)&&!killed) valid[id]=norm(txt);
       }
       const count={}; for(const k in valid) count[valid[k]]=(count[valid[k]]||0)+1;
       for(const id of S.players){ const p= id in valid ? (count[valid[id]]>1?5:10) : 0; S.cell[id][c]=p; S.roundPts[id]+=p }
     }
   }
+  const ativos=()=>S.players.filter(x=>ids().includes(x));
+  /* a conferência anda sozinha: quando todo mundo aperta Pronto, ou quando o tempo da categoria acaba */
+  function conta(seg){ S.pronto=new Set(); S.endsAt=Date.now()+seg*1000 }
+  function mostraPontos(){ score(); for(const id of S.players){ S.scores[id]=(S.scores[id]||0)+S.roundPts[id]; S.played.add(id) } S.phase='result'; conta(30); send() }
+  function avanca(){ if(S.phase==='review'){ if(S.review<S.settings.cats.length-1){ S.review++; conta(25); send() } else mostraPontos() } else if(S.phase==='result') nextRound() }
+  function parou(){ if([...S.played||[]].some(id=>S.scores[id])) Placar.fim('stop',[...S.played].map(id=>({id,name:S.names[id],pts:S.scores[id]||0}))) }
   function tick(){
-    const now=Date.now();
+    if(Partida.segura(S)) return; const now=Date.now();
     if(S.phase==='play'&&S.endsAt&&now>S.endsAt) callStop(null);
-    else if(S.phase==='stopping'&&now>S.endsAt){ S.phase='review'; S.review=0; S.endsAt=0; score(); send() }
+    else if(S.phase==='stopping'&&now>S.endsAt){ S.phase='review'; S.review=0; conta(25); score(); send() }
+    else if((S.phase==='review'||S.phase==='result')&&S.endsAt&&(now>S.endsAt||ativos().length&&ativos().every(x=>S.pronto.has(x)))) avanca();
   }
   function onHost(m,from){
     switch(m.t){
@@ -6669,7 +6754,7 @@ const Stop=(()=>{
         S.settings={cats:(m.cats||[]).filter(c=>STOP_CATS.includes(c)).slice(0,16),rounds:Math.max(1,Math.min(15,m.rounds|0||5)),time:[0,60,90,120,180,240].includes(m.time|0)?m.time|0:120,hard:!!m.hard};
         if(S.phase==='over') S.phase='lobby'; send(); return;
       case 's-start': if(from===me.id) start(); return;
-      case 's-end': if(from===me.id){ clearInterval(S.timer); S.phase='lobby'; S.endsAt=0; send(); T.toAll({t:'sys',text:'O Stop foi encerrado.'}) } return;
+      case 's-end': if(from===me.id){ if(hostBusy()) parou(); clearInterval(S.timer); S.phase='lobby'; S.endsAt=0; send(); T.toAll({t:'sys',text:'O Stop foi encerrado.'}) } return;
       case 's-ans': if((S.phase!=='play'&&S.phase!=='stopping')||!S.players.includes(from)) return; {
         const a={}; for(const c of S.settings.cats){ const v=m.a&&m.a[c]; if(typeof v==='string'&&v.trim()) a[c]=v.trim().slice(0,40) }
         const before=S.settings.cats.filter(c=>(S.answers[from]||{})[c]).length; S.answers[from]=a;
@@ -6677,19 +6762,25 @@ const Stop=(()=>{
         else if(S.phase==='play'&&before!==Object.keys(a).length) send();
         return; }
       case 's-vote': if(S.phase!=='review'||!S.players.includes(from)) return; {
-        const c=String(m.c), t=String(m.target); if(!S.settings.cats.includes(c)||t===from||!S.players.includes(t)) return;
+        const c=String(m.c), t=String(m.target); if(!S.settings.cats.includes(c)||!S.players.includes(t)||t===from&&S.players.filter(x=>x!==from&&ids().includes(x)).length!==1) return;
         S.votes[c]=S.votes[c]||{}; const set=S.votes[c][t]=S.votes[c][t]||new Set(); if(m.v) set.add(from); else set.delete(from);
         score(); send(); return; }
       case 's-nav': if(from!==me.id||S.phase!=='review'&&S.phase!=='result') return;
-        if(m.to==='result'){ score(); for(const id of S.players) { S.scores[id]=(S.scores[id]||0)+S.roundPts[id]; S.played.add(id) } S.phase='result'; send(); return }
+        if(m.to==='result'){ if(S.phase==='review') mostraPontos(); return }
         if(m.to==='next'&&S.phase==='result'){ nextRound(); return }
-        if(S.phase==='review'){ S.review=Math.max(0,Math.min(S.settings.cats.length-1,(m.to|0))); send() } return;
+        if(S.phase==='review'){ S.review=Math.max(0,Math.min(S.settings.cats.length-1,(m.to|0))); conta(25); send() } return;
+      case 's-ok': if((S.phase!=='review'&&S.phase!=='result')||!S.players.includes(from)||m.r!=null&&(m.r|0)!==S.review) return; if(m.v===0) S.pronto.delete(from); else S.pronto.add(from); send(); return;
     }
   }
   function onJoin(id){ if(T&&isHost()) T.toPeer(id,pub()) }
-  function onLeave(id){ if(!isHost()) return; if(gameOut.has(id)&&S.players.includes(id)){ S.players=S.players.filter(x=>x!==id); send() } if(S.phase==='play'&&S.players.filter(x=>ids().includes(x)).length<2){ T.toAll({t:'sys',text:'Ficou só uma pessoa. Stop encerrado.'}); clearInterval(S.timer); S.phase='lobby'; send() } }
+  function onLeave(id){ if(!isHost()) return; if(gameOut.has(id)&&S.players.includes(id)){ S.players=S.players.filter(x=>x!==id); send() } if(S.phase==='play'&&S.players.filter(x=>ids().includes(x)).length<2){ T.toAll({t:'sys',text:'Ficou só uma pessoa. Stop encerrado.'}); parou(); clearInterval(S.timer); S.phase='lobby'; send() } }
 
   /* ---- cliente ---- */
+  function prontos(){
+    const d=mk('div','sprontos'), ps=V.pronto||[], eu=ps.includes(me.id), gente=V.players.filter(id=>roster.some(p=>p.id===id));
+    if(V.players.includes(me.id)&&V.pronto){ const x=mk('button',eu?'ghost':'main',eu?'Pronto ✓':'Pronto'); x.type='button'; x.setAttribute('aria-pressed',String(eu)); x.onclick=()=>toHost({t:'s-ok',r:V.review,v:eu?0:1}); d.append(x) }
+    if(V.pronto) d.append(mk('span','mute',ps.length+' de '+gente.length+' prontos. Passa sozinho quando todos estiverem ou o tempo acabar.')); return d;
+  }
   function pushAns(stop){ clearTimeout(sendT); sendT=null; toHost({t:'s-ans',a:mine,stop:!!stop}) }
   function render(){
     const nm=id=>V.names[id]||nameOf(id)||'?';
@@ -6734,30 +6825,31 @@ const Stop=(()=>{
       const cats=V.settings.cats;
       if(V.phase==='review'){
         const c=cats[V.review]; b.append(mk('h2',null,'Conferindo '+(V.review+1)+' de '+cats.length+': '+c));
-        b.append(mk('p','mute','Clique em "Inválida" se uma resposta não vale. Ela é cortada quando mais da metade dos outros jogadores marcar.'));
+        b.append(mk('p','mute',(V.players.length===2?'Clique em "Inválida" se uma resposta não vale. Em dois, ela só é cortada se quem escreveu concordar.':'Clique em "Inválida" se uma resposta não vale. Ela é cortada quando mais da metade dos outros jogadores marcar.')));
         const ul=mk('ul','srev');
         for(const id of V.players){
           const txt=(V.answers[id]||{})[c]||''; const votes=(V.votes[c]||{})[id]||[]; const pts=(V.cell[id]||{})[c]||0;
           const li=mk('li',pts?'':'zero'); li.append(mk('b',null,nm(id)),mk('span','sans',txt||'(em branco)'),mk('span','spts',pts?'+'+pts:'0'));
           if(txt&&id!==me.id&&V.players.includes(me.id)){ const on=votes.includes(me.id); const vb=mk('button','tb'+(on?' on':''),on?'Marcada inválida':'Inválida'); vb.type='button'; vb.onclick=()=>toHost({t:'s-vote',c,target:id,v:!on}); li.append(vb) }
+          else if(txt&&id===me.id&&V.players.length===2&&votes.some(x=>x!==me.id)){ const on=votes.includes(me.id), vb=mk('button','tb'+(on?' on':''),on?'Você concordou':'Concordo, não vale'); vb.type='button'; vb.onclick=()=>toHost({t:'s-vote',c,target:id,v:!on}); li.append(vb) }
           else li.append(mk('span'));
           if(votes.length) li.append(mk('small','mute',votes.length+(votes.length>1?' votos':' voto')+' contra'));
           ul.append(li);
         }
-        b.append(ul);
+        b.append(ul); b.append(prontos());
         if(isHost()){ const r=mk('div','row'); const pv=mk('button','ghost','← Anterior'); pv.type='button'; pv.disabled=V.review===0; pv.onclick=()=>toHost({t:'s-nav',to:V.review-1});
           const nx=mk('button','main',V.review<cats.length-1?'Próxima categoria →':'Ver pontos da rodada'); nx.type='button'; nx.onclick=()=>toHost({t:'s-nav',to:V.review<cats.length-1?V.review+1:'result'}); r.append(pv,nx); b.append(r) }
-        else b.append(mk('p','mute','Quem criou a sala avança as categorias.'));
+        
       } else {
         b.append(mk('h2',null,'Pontos da rodada '+V.round+' (letra '+V.letter+')'));
         const wrap=mk('div','stw'); const tb=mk('table','stab'); const hr=mk('tr'); hr.append(mk('th',null,'Jogador')); for(const c of cats) hr.append(mk('th',null,c)); hr.append(mk('th',null,'Total')); tb.append(hr);
         for(const id of V.players){ const tr=mk('tr'); tr.append(mk('td',null,nm(id))); for(const c of cats){ const p=(V.cell[id]||{})[c]||0; const td=mk('td','p'+p); td.append(mk('span',null,(V.answers[id]||{})[c]||'–'),mk('small',null,String(p))); tr.append(td) } tr.append(mk('td','tot',String(V.roundPts[id]||0))); tb.append(tr) }
-        wrap.append(tb); b.append(wrap);
+        wrap.append(tb); b.append(wrap,prontos());
         if(isHost()){ const nx=mk('button','main',V.round<V.rounds?'Próxima rodada':'Ver resultado final'); nx.type='button'; nx.onclick=()=>toHost({t:'s-nav',to:'next'}); b.append(nx) }
       }
     }
   }
-  setInterval(()=>{ if($('stopView').classList.contains('hidden')) return; const s=localEnds?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; $('sTimer').textContent=(V.phase==='play'&&localEnds)?s+'s':V.phase==='stopping'?'STOP':''; $('sTimer').classList.toggle('low',V.phase==='play'&&localEnds&&s<=10) },250);
+  setInterval(()=>{ if($('stopView').classList.contains('hidden')) return; const s=localEnds?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; $('sTimer').textContent=(/^(play|review|result)$/.test(V.phase)&&localEnds)?s+'s':V.phase==='stopping'?'STOP':''; $('sTimer').classList.toggle('low',V.phase==='play'&&localEnds&&s<=10) },250);
   /* roleta de início de rodada: as letras giram e param na sorteada */
   function spinLetter(letter,round){
     const view=$('stopView'); view.querySelector('.sroll')?.remove();
@@ -6787,7 +6879,8 @@ const Stop=(()=>{
   $('sEnd').onclick=()=>toHost({t:'s-end'});
   render();
   function hostJoin(id){ if(S.players.includes(id)) return ''; if(S.phase==='play'){ S.players.push(id); S.answers[id]={}; if(!(id in S.scores)) S.scores[id]=0; S.names[id]=nameOf(id); send(); return 'ok' } return S.phase==='lobby'||S.phase==='over'?'ok':'nextround' }
-  return {onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.players||[]).includes(id)||(!['play','stopping','review'].includes(V.phase)&&!gameOut.has(id)),active:()=>!['lobby','over'].includes(V.phase)};
+  const passa={st:S,manda:()=>send(),liga(){ clearInterval(S.timer); S.timer=setInterval(tick,300) }}, parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
+  return {_S:S,passa,parcial,onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.players||[]).includes(id)||(!['play','stopping','review'].includes(V.phase)&&!gameOut.has(id)),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 
 /* ================= CARTADA (jogo de cartas) ================= */
@@ -6796,7 +6889,7 @@ const CVAL={skip:'⊘',rev:'⇄',d2:'+2',wild:'★',w4:'+4'};
 const CNAME={skip:'Pula',rev:'Inverte',d2:'Compra 2',wild:'Curinga',w4:'Curinga Compra 4'};
 const cardLabel=c=>(c.c==='w'?'':CCOL[c.c].n+' ')+(CNAME[c.v]||c.v);
 const Cards=(()=>{
-  const C={phase:'lobby',settings:{stack:true,seven0:false,goal:0,turn:30},deck:[],discard:[],hands:{},order:[],cur:0,dir:1,color:'r',pending:0,drew:null,called:new Set(),vuln:null,scores:{},names:{},endsAt:0,log:[],winner:null,roundPts:{},timer:null};
+  const C={phase:'lobby',settings:{stack:true,seven0:false,goal:0,turn:30},deck:[],discard:[],hands:{},order:[],cur:0,dir:1,color:'r',pending:0,drew:null,called:new Set(),vuln:null,scores:{},names:{},endsAt:0,log:[],winner:null,roundPts:{},fora:{},timer:null};
   let V={phase:'lobby',settings:C.settings,order:[],counts:{},scores:{},names:{},log:[],called:[]}, hand=[], localEnds=0, wildPick=null, swapPick=null, pileHist=[], shownTurn=null, lastPlay=null;
   const isHost=()=>!!(T&&T.isHost);
   const toHost=m=>{ if(!T) return; if(isHost()) onHost(m,me.id); else T.toHost(m) };
@@ -6841,7 +6934,7 @@ const Cards=(()=>{
   }
   function deal(){
     C.order=shuffle(ids().slice(0,10)); for(const p of roster){ if(!(p.id in C.scores)) C.scores[p.id]=0; C.names[p.id]=p.name }
-    C.deck=deckNew(); C.discard=[]; C.hands={}; C.called=new Set(); C.vuln=null; C.pending=0; C.dir=1; C.cur=0; C.winner=null; C.roundPts={}; C.log=[];
+    C.deck=deckNew(); C.discard=[]; C.hands={}; C.called=new Set(); C.vuln=null; C.pending=0; C.dir=1; C.cur=0; C.winner=null; C.roundPts={}; C.log=[]; C.fora={};
     for(const id of C.order){ C.hands[id]=[]; draw(id,7) }
     let t; do{ t=C.deck.pop(); if(t.c==='w'){ C.deck.unshift(t); t=null } }while(!t);
     C.discard=[t]; C.color=t.c; C.phase='play';
@@ -6909,14 +7002,17 @@ const Cards=(()=>{
     else { L(nm(from)+' comprou uma carta e passou.'); step(1) }
     send();
   }
-  function tick(){ if(C.phase==='play'&&C.endsAt&&Date.now()>C.endsAt){ const id=C.order[C.cur]; L(nm(id)+' demorou demais.'); doDraw(id,true) } }
+  function parou(){ for(const id of C.order) if(C.played) C.played.add(id); if([...C.played||[]].some(id=>C.scores[id])) Placar.fim('cartada',[...C.played].map(id=>({id,name:C.names[id],pts:C.scores[id]||0}))) }
+  function tick(){ if(Partida.segura(C)) return; if(C.phase==='play'&&C.endsAt&&Date.now()>C.endsAt){ const id=C.order[C.cur]; L(nm(id)+' demorou demais.'); Presenca.faltou(id); doDraw(id,true) } }
+  /* quem saiu volta para o lugar com a mesma mão: sair não serve para trocar 20 cartas por 7 */
+  function volta(id){ const g=C.fora[id]; if(!g||C.phase!=='play') return false; delete C.fora[id]; C.hands[id]=g.h; const k=Math.min(g.i,C.order.length); C.order.splice(k,0,id); if(k<=C.cur) C.cur++; if(!(id in C.scores)) C.scores[id]=0; L(nm(id)+' voltou com as mesmas '+g.h.length+' cartas.'); return true }
   function onHost(m,from){
     switch(m.t){
       case 'k-settings': if(from!==me.id||hostBusy()) return;
         C.settings={stack:!!m.stack,seven0:!!m.seven0,goal:[0,200,300,500].includes(m.goal|0)?m.goal|0:0,turn:[20,30,45,60].includes(m.turn|0)?m.turn|0:30}; if(C.phase==='over') C.phase='lobby'; send(); return;
       case 'k-start': if(from===me.id) startGame(); return;
       case 'k-next': if(from===me.id&&C.phase==='roundover') deal(); return;
-      case 'k-end': if(from===me.id){ clearInterval(C.timer); C.phase='lobby'; C.order=[]; C.endsAt=0; send(); T.toAll({t:'sys',text:'A Cartada foi encerrada.'}) } return;
+      case 'k-end': if(from===me.id){ if(hostBusy()) parou(); clearInterval(C.timer); C.phase='lobby'; C.order=[]; C.endsAt=0; send(); T.toAll({t:'sys',text:'A Cartada foi encerrada.'}) } return;
       case 'k-play': play(from,m); return;
       case 'k-draw': doDraw(from,false); return;
       case 'k-call': if(C.phase!=='play'||!C.hands[from]||C.hands[from].length>2) return; C.called.add(from); if(C.vuln===from) C.vuln=null; L(nm(from)+' avisou: Última!'); send(); return;
@@ -6927,10 +7023,10 @@ const Cards=(()=>{
   function onLeave(id){
     if(!isHost()||!C.order.includes(id)) return;
     const i=C.order.indexOf(id), wasTurn=i===C.cur;
-    C.deck.unshift(...(C.hands[id]||[])); delete C.hands[id]; C.order.splice(i,1); C.called.delete(id); if(C.vuln===id) C.vuln=null;
+    if(C.phase==='play') C.fora[id]={h:C.hands[id]||[],i}; delete C.hands[id]; C.order.splice(i,1); C.called.delete(id); if(C.vuln===id) C.vuln=null;
     if(C.phase!=='play'&&C.phase!=='roundover'){ send(); return }
     L(nm(id)+' saiu do jogo.');
-    if(C.order.length<2){ clearInterval(C.timer); C.phase='over'; C.endsAt=0; send(); T.toAll({t:'sys',text:'Cartada encerrada: ficou só uma pessoa.'}); return }
+    if(C.order.length<2){ parou(); clearInterval(C.timer); C.phase='over'; C.endsAt=0; send(); T.toAll({t:'sys',text:'Cartada encerrada: ficou só uma pessoa.'}); return }
     if(i<C.cur) C.cur--; if(C.cur>=C.order.length) C.cur=0;
     if(wasTurn){ C.pending=0; step(0) }
     send();
@@ -7170,10 +7266,12 @@ const Cards=(()=>{
     if(C.order.includes(id)) return '';
     if(C.phase!=='play') return 'ok';
     if(C.order.length>=10) return 'full';
+    if(volta(id)){ send(); return 'ok' }
     C.hands[id]=[]; draw(id,7); C.order.push(id); if(!(id in C.scores)) C.scores[id]=0; C.names[id]=(roster.find(p=>p.id===id)||{}).name||'Alguém';
     L(nm(id)+' entrou na partida com 7 cartas.'); send(); return 'ok';
   }
-  return {onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.phase!=='play'&&!gameOut.has(id)),_C:C,_send:()=>send(),active:()=>!['lobby','over'].includes(V.phase)};
+  const passa={st:C,manda:()=>send(),liga(){ clearInterval(C.timer); C.timer=setInterval(tick,400) }}, parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
+  return {naVez:()=>V.phase==='play'?V.cur:'',passa,parcial,vez:()=>C.phase==='play'?C.order[C.cur]:'',pula(){ doDraw(C.order[C.cur],true) },voltou:id=>volta(id),onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.phase!=='play'&&!gameOut.has(id)),_C:C,_send:()=>send(),active:()=>!['lobby','over'].includes(V.phase)};
 })();
 
 /* ================= POKER (Texas Hold'em, fichas de brincadeira) ================= */
@@ -7230,7 +7328,7 @@ const Poker=(()=>{
     const shown={}; for(const id in P.shown) shown[id]=P.shown[id];
     return {t:'pk-state',phase:P.phase,settings:P.settings,order:P.order,chips:P.chips,names:P.names,bet:P.bet,total:P.total,folded:[...P.folded],allin:[...P.allin],
       seated:P.order.filter(id=>P.hole[id]),board:P.board,street:P.street,dealer:P.order[P.dealer]||null,cur:P.cur>=0?P.order[P.cur]:null,curBet:P.curBet,minRaise:P.minRaise,
-      sb:P.sbNow,pot:potTotal(),left:P.endsAt?Math.max(0,P.endsAt-Date.now()):0,log:P.log,results:P.results,shown,handNo:P.handNo,lastAct:P.lastAct,next:P.nextAt?Math.max(0,P.nextAt-Date.now()):0,pending:[...P.pending],joining:[...P.joining]};
+      sb:P.sbNow,pot:potTotal(),left:P.endsAt?Math.max(0,P.endsAt-Date.now()):0,log:P.log,results:P.results,shown,handNo:P.handNo,lastAct:P.lastAct,next:P.nextAt?Math.max(0,P.nextAt-Date.now()):0,pending:[...P.pending],joining:[...P.joining],rebuys:P.rebuys};
   }
   function send(){ T.toAll(pub()); for(const id of P.order) T.toPeer(id,{t:'pk-hole',hole:P.hole[id]||[]}) }
   function post(id,amt){ const a=Math.min(amt,P.chips[id]); P.chips[id]-=a; P.bet[id]=(P.bet[id]||0)+a; P.total[id]=(P.total[id]||0)+a; if(P.chips[id]===0) P.allin.add(id); return a }
@@ -7334,7 +7432,8 @@ const Poker=(()=>{
     if(P.hands) Placar.fim('poker',[...P.played].map(id=>({id,name:P.names[id],pts:(P.chips[id]||0)-P.settings.stack*(1+(P.rebuys[id]||0))})));
   }
   function tick(){
-    if(P.phase==='hand'&&P.cur>=0&&P.endsAt&&Date.now()>P.endsAt){ const id=P.order[P.cur]; act(id,{a:(P.bet[id]||0)>=P.curBet?'check':'fold',auto:true}) }
+    if(Partida.segura(P)) return;
+    if(P.phase==='hand'&&P.cur>=0&&P.endsAt&&Date.now()>P.endsAt){ const id=P.order[P.cur]; Presenca.faltou(id); act(id,{a:(P.bet[id]||0)>=P.curBet?'check':'fold',auto:true}) }
     if(P.phase==='showdown'&&P.nextAt&&Date.now()>P.nextAt){ P.nextAt=0; newHand() }
   }
   function act(id,m){
@@ -7515,11 +7614,14 @@ const Poker=(()=>{
   function hostJoin(id){
     if(['lobby','over'].includes(P.phase)) return 'ok';
     if(P.order.includes(id)||P.joining.has(id)) return '';
-    P.joining.add(id); P.names[id]=nameOf(id); if(!(P.chips[id]>0)) P.chips[id]=P.settings.stack; send(); return 'next';
+    if(!(id in P.chips)) P.chips[id]=P.settings.stack;
+    else if(!(P.chips[id]>0)){ if(!P.settings.rebuy) return 'semfichas'; P.chips[id]=P.settings.stack; P.rebuys[id]=(P.rebuys[id]||0)+1; L((nameOf(id)||nm(id))+' recomprou '+fmt(P.settings.stack)+' fichas.') } // quem perdeu tudo não ganha fichas de graça por sair e voltar
+    P.joining.add(id); P.names[id]=nameOf(id); send(); return 'next';
   }
-  return {onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.joining||[]).includes(id)||(['lobby','over'].includes(V.phase)&&!gameOut.has(id)),_P:P,active:()=>!['lobby','over'].includes(V.phase)};
+  const passa={st:P,manda:()=>send(),liga(){ clearInterval(P.timer); P.timer=setInterval(tick,400); if(P.phase==='hand'&&P.cur<0&&!P.endsAt) setTimeout(()=>{ if(P.phase==='hand'&&P.cur<0) nextStreet() },1400) }}, parcial=()=>V.handNo>1||V.phase==='showdown'?Object.keys(V.chips).map(id=>({id,name:V.names[id],pts:(V.chips[id]||0)+(V.phase==='hand'&&V.total&&V.total[id]||0)-V.settings.stack*(1+((V.rebuys||{})[id]||0))})):[];
+  return {naVez:()=>V.phase==='hand'?V.cur:'',passa,parcial,vez:()=>P.phase==='hand'&&P.cur>=0?P.order[P.cur]:'',pula(){ const id=P.order[P.cur]; act(id,{a:(P.bet[id]||0)>=P.curBet?'check':'fold',auto:true}) },voltou(id){ if(!P.order.includes(id)&&id in P.chips) hostJoin(id) },onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>(V.order||[]).includes(id)||(V.joining||[]).includes(id)||(['lobby','over'].includes(V.phase)&&!gameOut.has(id)),_P:P,active:()=>!['lobby','over'].includes(V.phase)};
 })();
-window.__poker=Poker; window.__cards=Cards;
+window.__poker=Poker; window.__cards=Cards; window.__game=Game; window.__stop=Stop;
 /* ================= Pavio Curto: bombas no labirinto, tema de guerra (prefixo b-) =================
    O anfitrião roda a partida inteira (física, bots, itens) e manda o estado umas 20 vezes por segundo.
    Cada pessoa só manda o que está apertando (direção, bomba, especial). Vagas vazias viram bots. */
@@ -7986,8 +8088,10 @@ function updateBot(p, dt) {
     }, 16);
   }
   function stopLoop() { if (loop) loop(); loop = null; }
+  let jogaram = new Set();
   function seatPlayers() {
-    const ids = shuffle(roster.map(p => p.id).filter(id => !gameOut.has(id))).slice(0, 4);
+    const quem = shuffle(roster.map(p => p.id).filter(id => !gameOut.has(id))), kd = id => Partida.chave(id) || id; Partida.lembra();
+    const ids = quem.sort((a, b) => jogaram.has(kd(a)) - jogaram.has(kd(b))).slice(0, 4); jogaram = new Set(ids.map(kd)); // quem ficou assistindo tem lugar garantido na próxima
     if (!settings.bots && ids.length < 2) { note('Precisa de 2 pessoas, ou ligue os bots'); return false; }
     ROSTER = [];
     for (let k = 0; k < (settings.bots ? 4 : ids.length); k++) {
@@ -8362,7 +8466,7 @@ function draw(tm) {
     });
     const k = myK(), p = k >= 0 ? S.players[k] : null, slot = $('bvSlot');
     if (!p) slot.textContent = 'Você está assistindo. Entra na próxima partida.';
-    else if (!p.alive) { slot.textContent = ''; slot.append('Você caiu: setas andam pela borda e ', mk('b', null, 'Espaço'), ' joga granada.'); }
+    else if (!p.alive) { slot.textContent = ''; if (TOQUE) slot.textContent = 'Você caiu: o direcional anda pela borda e o botão da bomba joga granada.'; else slot.append('Você caiu: setas andam pela borda e ', mk('b', null, 'Espaço'), ' joga granada.'); }
     else { slot.textContent = 'Item especial: '; slot.append(mk('b', null, p.special ? ITEMS[p.special].n : 'nenhum'), p.special ? ' · ' + ITEMS[p.special].d + (p.charges > 1 ? ' (' + p.charges + ')' : '') : ''); }
     overlay();
   }
@@ -8392,7 +8496,7 @@ function draw(tm) {
     const b = $('bvLobby'); b.textContent = '';
     const U = Setup.sheet('pavio', 'Pavio Curto', 'Solte dinamite, abra caminho entre os sacos de areia e seja o último soldado de pé. Quem vencer ' + WIN + ' rodadas leva.');
     const ids = roster.map(p => p.id).filter(id => !gameOut.has(id));
-    const g = Setup.group('Pelotão', ids.length > 4 ? 'entram 4 sorteados' : 'até 4 soldados'); const seats = mk('div', 'bvseats');
+    const g = Setup.group('Pelotão', ids.length > 4 ? 'entram 4, começando por quem ficou assistindo' : 'até 4 soldados'); const seats = mk('div', 'bvseats');
     for (let k = 0; k < 4; k++) {
       const id = ids[k], s = mk('div', 'bvseat'); s.style.setProperty('--team', COLORS4[k]);
       s.append(mk('span', 'bvtag', 'Nº ' + (k + 1)));
@@ -8404,7 +8508,7 @@ function draw(tm) {
     g.append(seats); U.opts.append(g);
     U.opts.append(Setup.sw('Completar com bots', 'As vagas livres ganham soldados controlados pelo computador', settings.bots, v => toHost({ t: 'b-set', diff: settings.diff, bots: v })));
     if (settings.bots) U.opts.append(Setup.seg('Dificuldade dos bots', Object.keys(DIFF).map(d => [d, d]), settings.diff, v => toHost({ t: 'b-set', diff: v, bots: settings.bots })));
-    const keys = mk('div', 'bvkeys'); for (const [k, t] of [['Setas / WASD', 'andar'], ['Espaço', 'bomba'], ['E', 'item especial'], ['M', 'som']]) { const d = mk('div'); d.append(mk('kbd', null, k), mk('span', null, t)); keys.append(d); }
+    const keys = mk('div', 'bvkeys'); for (const [k, t] of TOQUE ? [['Direcional', 'andar'], ['Botão da bomba', 'bomba'], ['Botão ao lado', 'item especial']] : [['Setas / WASD', 'andar'], ['Espaço', 'bomba'], ['E', 'item especial'], ['M', 'som']]) { const d = mk('div'); d.append(mk('kbd', null, k), mk('span', null, t)); keys.append(d); }
     const kg = Setup.group('Controles'); kg.append(keys); U.opts.append(kg);
     const leg = mk('div', 'su-rules bvlegend'); leg.append(mk('h3', null, 'Itens do campo'));
     const ul = mk('ul'); for (const it of Object.values(ITEMS)) { const li = mk('li', it.k === 'r' ? 'bad' : null); li.append(mk('b', null, it.n), ' ' + it.d); ul.append(li); } leg.append(ul);
@@ -8955,7 +9059,7 @@ const Tijolo=(()=>{
       const L=TJ.level(Math.max(1,n),d); g.append(bars,mk('p','tjbn',n>1?'Com '+n+' pessoas: '+n+' bolas ao mesmo tempo, '+L.lives+' vidas para o time e a parede desce a cada '+L.fall+' segundos.':'Só tem você na sala. Chame mais gente para jogar em equipe.'));
       U.opts.append(g);
     } else { const r=recs()[soloDiff], g=Setup.group('Seu recorde'); g.append(mk('p','tjbn',r?r.s.toLocaleString('pt-BR')+' pontos, até a fase '+r.f:'Nenhum ainda neste nível.')); U.opts.append(g) }
-    U.side.append(Setup.rules('Como jogar',['Mouse ou setas movem a raquete.','Clique ou Espaço lança a bola e atira com o laser.','Cápsula verde ajuda, vermelha atrapalha.','Tijolo com faixa amarela e preta explode os vizinhos.',team?'Cada pessoa tem uma raquete e uma cor. O time precisa manter uma bola por jogador; cada bola perdida abaixo disso custa uma vida de todos.':'A vida só cai quando a última bola cai.',team?'O placar mostra quem quebrou mais.':'P pausa.','M liga e desliga o som.']));
+    U.side.append(Setup.rules('Como jogar',[TOQUE?'Arraste o dedo para mover a raquete.':'Mouse ou setas movem a raquete.',TOQUE?'Toque para lançar a bola e atirar com o laser.':'Clique ou Espaço lança a bola e atira com o laser.','Cápsula verde ajuda, vermelha atrapalha.','Tijolo com faixa amarela e preta explode os vizinhos.',team?'Cada pessoa tem uma raquete e uma cor. O time precisa manter uma bola por jogador; cada bola perdida abaixo disso custa uma vida de todos.':'A vida só cai quando a última bola cai.',...(team?['O placar mostra quem quebrou mais.']:TOQUE?[]:['P pausa.']),...(TOQUE?[]:['M liga e desliga o som.'])]));
     U.foot.append(mk('p','su-count',team?'Todos na sala recebem o convite. Cabem até '+TJ.MAXP+' jogadores.':'Só você joga; a sala continua normal.'),Setup.go(team?'Começar em equipe':'Jogar solo',()=>{ TJ.audio(); if(team) toHost({t:'tj-start'}); else startSolo(0) }));
     b.append(U.w);
   }
@@ -11292,7 +11396,7 @@ const Placar=(()=>{
     if(!x||typeof x!=='object'||!JOGOS[x.g]||!/^[a-z0-9]{6,20}$/.test(x.id||'')||!Array.isArray(x.p)) return null;
     const ts=+x.ts; if(!(ts>17e11)||ts>Date.now()+864e5) return null;
     const p=x.p.slice(0,12).filter(Array.isArray).map(a=>[/^[a-z0-9]{8,24}$/.test(a[0]||'')?a[0]:'',String(a[1]||'?').slice(0,24),num(a[2],-1e9,1e9),num(a[3],1,20)||1]);
-    return p.length?{id:x.id,g:x.g,ts:Math.round(ts),...(x.x?{x:num(x.x,0,9999)}:{}),p}:null;
+    return p.length?{id:x.id,g:x.g,ts:Math.round(ts),...(x.x?{x:num(x.x,0,9999)}:{}),...(x.d?{d:num(x.d,0,1440)}:{}),p}:null;
   }
   try{ const d=JSON.parse(store.get('telao-placar')||'null'); if(d&&Array.isArray(d.r)) D={r:d.r.map(limpo).filter(Boolean),desde:+d.desde||0} }catch{}
   const salva=()=>store.set('telao-placar',JSON.stringify(D));
@@ -11301,17 +11405,16 @@ const Placar=(()=>{
     if(novos.length){ D.r=D.r.concat(novos).sort((a,b)=>a.ts-b.ts).slice(-MAX); salva(); if($('rkDlg').open) desenha() } return novos;
   }
   /* ---- quem comanda ---- */
-  const chaves=new Map(); // id da conexão -> código público, também de quem já saiu
-  const lembra=()=>{ for(const p of roster) if(p.k) chaves.set(p.id,p.k) };
+  const comeco={}; const comeca=v=>{ const g={gameView:'rabisco',stopView:'stop',cardView:'cartada',pokerView:'poker',pavioView:'pavio',tijoloView:'tijolada',quizView:'quiz',buracoView:'buraco'}[v]; if(g) comeco[g]=Date.now() };
   function fim(g,linhas,x,todos){ // linhas: [{id,name,pts,bot}]; quem tem mais pontos fica na frente
-    if(!T||!T.isHost&&!todos) return; lembra();
+    if(!T||!T.isHost&&!todos) return; Partida.lembra();
     const pos=l=>1+linhas.filter(o=>o.pts>l.pts).length, gente=linhas.filter(l=>!l.bot&&l.id); if(!gente.length) return;
-    const rec=limpo({id:Math.random().toString(36).slice(2,8)+Date.now().toString(36),g,ts:Date.now(),x,p:gente.sort((a,b)=>b.pts-a.pts).map(l=>[chaves.get(l.id)||'',l.name||nameOf(l.id)||'?',l.pts,pos(l)])});
+    const rec=limpo({id:Math.random().toString(36).slice(2,8)+Date.now().toString(36),g,ts:Date.now(),x,d:comeco[g]?Math.max(1,Math.round((Date.now()-comeco[g])/60000)):0,p:gente.sort((a,b)=>b.pts-a.pts).map(l=>[l.k||Partida.chave(l.id),l.name||nameOf(l.id)||'?',l.pts,pos(l)])});
     if(rec) (todos||T.toAll)({t:'rk-fim',r:rec});
   }
   const daSala=()=>{ const s=new Set(roster.map(p=>p.k).filter(Boolean)); return D.r.filter(x=>x.p.filter(a=>s.has(a[0])).length>1).slice(-200) };
   const partes=l=>{ const o=[]; for(let i=0;i<l.length;i+=40) o.push(l.slice(i,i+40)); return o.length?o:[[]] };
-  function onJoin(id){ if(!T||!T.isHost) return; lembra(); const ps=partes(daSala()); ps.forEach((r,i)=>T.toPeer(id,{t:'rk-troca',r,fim:i===ps.length-1?1:0})) }
+  function onJoin(id){ if(!T||!T.isHost) return; const ps=partes(daSala()); ps.forEach((r,i)=>T.toPeer(id,{t:'rk-troca',r,fim:i===ps.length-1?1:0})) }
   function onHost(m,from){ if(m.t!=='rk-troca') return; const n=junta(m.r); if(!n.length) return; const ids=new Set(n.map(x=>x.id)); const r=daSala().filter(x=>ids.has(x.id)); if(r.length) T.toAll({t:'rk-troca',r},from) }
   let recebi=new Set();
   function onClient(m){
@@ -11322,7 +11425,9 @@ const Placar=(()=>{
   }
   /* ---- contas ---- */
   const vale=x=>x.g!=='tijolada'&&x.p.length>1;
-  const pontos=(x,a)=>x.p.some(b=>b[3]>a[3])?[0,3,2,1][a[3]]||0:0; // 3, 2 e 1; quem fica em último não pontua
+  /* partida longa vale mais: até 5 minutos, vezes 1; até 15, vezes 2; acima disso, vezes 3. As antigas não têm duração e usam a normal de cada jogo */
+  const COMUM={cartada:1,metro:3}, peso=x=>x.d?x.d<=5?1:x.d<=15?2:3:COMUM[x.g]||2;
+  const pontos=(x,a)=>x.p.some(b=>b[3]>a[3])?([0,3,2,1][a[3]]||0)*peso(x):0; // 3, 2 e 1; quem fica em último não pontua
   function tabela(g,sohMes){
     const d=new Date(), ini=sohMes?new Date(d.getFullYear(),d.getMonth(),1).getTime():0, M=new Map();
     for(const x of D.r){ if(x.ts<ini||(g==='geral'?!vale(x):x.g!==g)) continue;
@@ -11346,21 +11451,21 @@ const Placar=(()=>{
         tr.append(mk('td','rkp',pos+'º'),q,mk('td','rkn',n(v)),mk('td','rkn',n(tj?o.fase:o.vit)),mk('td','rkn',n(o.jogos))); t.append(tr) });
       b.append(t);
     }
-    b.append(mk('p','mute rknota',aba==='geral'?'Cada partida vale 3 pontos para o 1º lugar, 2 para o 2º e 1 para o 3º. Quem fica em último não pontua. A Tijolada, que é em equipe, fica só na aba dela.':aba==='poker'?'Fichas ganhas ou perdidas em cada partida, já descontadas as recompras.':aba==='tijolada'?'A melhor partida em equipe de cada pessoa e a fase mais alta. O recorde do modo solo aparece na tela do jogo.':aba==='pavio'?'Rodadas vencidas somadas. Partidas só com bots contam aqui, mas não no Geral.':aba==='buraco'?'Um ponto para cada time que caiu antes do seu, somando as partidas. As partidas só contra o computador contam aqui, mas não no Geral.':aba==='quiz'?'Medalhas somadas. Partidas só contra o computador contam aqui, mas não no Geral.':'Soma dos pontos de todas as partidas.'));
+    b.append(mk('p','mute rknota',aba==='geral'?'Cada partida vale 3 pontos para o 1º lugar, 2 para o 2º e 1 para o 3º. De 6 a 15 minutos de partida, os pontos dobram; acima disso, triplicam. Quem fica em último não pontua. A Tijolada, que é em equipe, fica só na aba dela.':aba==='poker'?'Fichas ganhas ou perdidas em cada partida, já descontadas as recompras.':aba==='tijolada'?'A melhor partida em equipe de cada pessoa e a fase mais alta. O recorde do modo solo aparece na tela do jogo.':aba==='pavio'?'Rodadas vencidas somadas. Partidas só com bots contam aqui, mas não no Geral.':aba==='buraco'?'Um ponto para cada time que caiu antes do seu, somando as partidas. As partidas só contra o computador contam aqui, mas não no Geral.':aba==='quiz'?'Medalhas somadas. Partidas só contra o computador contam aqui, mas não no Geral.':'Soma dos pontos de todas as partidas.'));
     const ult=D.r.filter(x=>aba==='geral'||x.g===aba).slice(-6).reverse();
     if(ult.length){ b.append(mk('h3',null,'Últimas partidas')); const ul=mk('ul','rkult'); for(const x of ult){ const li=mk('li'); li.append(mk('b',null,JOGOS[x.g]+(x.x?', fase '+x.x:'')),mk('small',null,new Date(x.ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})),mk('span',null,x.p.map(a=>a[1]+' '+n(a[2])).join(' · '))); ul.append(li) } b.append(ul) }
     if(D.r.length){ const z=mk('button','ghost rkz',certeza?'Apagar mesmo? Clique de novo':'Apagar o placar deste computador'); z.type='button'; z.onclick=()=>{ if(!certeza){ certeza=true; desenha(); return } certeza=false; D={r:[],desde:Date.now()}; salva(); desenha() }; b.append(z) }
   }
   function abre(){ certeza=false; desenha(); if(!$('rkDlg').open) $('rkDlg').showModal() }
   $('rkClose').onclick=()=>$('rkDlg').close(); $('rkBtn').onclick=()=>{ $('gamesDlg').close(); abre() }; $('lobRank').onclick=abre;
-  return {fim,onJoin,onHost,onClient,abre,_test:{get D(){return D},tabela,junta,limpo}};
+  return {fim,comeca,onJoin,onHost,onClient,abre,_test:{get D(){return D},tabela,junta,limpo}};
 })();
 window.__placar=Placar;
 
 /* ---- ligação com a sala ---- */
 {
   const gj=Game.onJoin, gl=Game.onLeave;
-  Game.onJoin=id=>{ gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Metro.onJoin(id); Placar.onJoin(id) };
+  Game.onJoin=id=>{ Partida.chegou(id); gj(id); Stop.onJoin(id); Cards.onJoin(id); Poker.onJoin(id); Pavio.onJoin(id); Tijolo.onJoin(id); Quiz.onJoin(id); Buraco.onJoin(id); Lendalua.onJoin(id); Metro.onJoin(id); Placar.onJoin(id) };
   Game.onLeave=id=>{ gl(id); Stop.onLeave(id); Cards.onLeave(id); Poker.onLeave(id); Pavio.onLeave(id); Tijolo.onLeave(id); Quiz.onLeave(id); Buraco.onLeave(id); Lendalua.onLeave(id); Metro.onLeave(id) };
   $('gameBtn').onclick=abreJogos;
   // botão "Sair do jogo" em cada jogo
@@ -11370,13 +11475,18 @@ window.__placar=Placar;
     q.onclick=()=>{ if(!T) return; const msg=q.dataset.mode==='join'?{t:'gjoin'}:{t:'gquit',id:me.id}; if(v==='lendaView'&&Lendalua.recado(msg)||v==='metroView'&&Metro.recado(msg)) return; if(T.isHost) hostReceive(msg,me.id); else T.toHost(msg) };
     const sp=top.querySelector('.sp'); sp?sp.after(q):top.append(q);
   }
+  for(const v of ['gameView','cardView','pokerView']){ const top=document.querySelector('#'+v+' .gtop'), x=mk('button','ghost gpula hidden','Pular vez'); x.type='button'; x.onclick=()=>{ x.classList.add('hidden'); if(T) T.toHost({t:'gpula'}) }; top.querySelector('.gquit').after(x) }
+  const vezDe={v:'',t:0}; window.updatePula=(vista,quem,seg)=>{ if(vezDe.v!==vista+quem+seg){ vezDe.v=vista+quem+seg; vezDe.t=Date.now() }
+    const x=document.querySelector('#'+vista+' .gpula'); if(!x) return; const n=nameOf(quem), eu=quem===me.id, ok=quem&&T&&(n||eu)&&(eu?vista==='gameView':canEndGame()&&Date.now()-vezDe.t>8000); x.classList.toggle('hidden',!ok); if(ok){ x.textContent=eu?'Passar a vez':'Pular a vez de '+n; x.title=eu?'Deixa a próxima pessoa jogar':'Para quando a pessoa saiu de perto do computador' } };
+  // no celular os botões do jogo ficam atrás de um "⋯", para não cobrir a letra, o relógio e o título
+  for(const top of document.querySelectorAll('.gtop')){ const x=mk('button','ghost gmenu','⋯'); x.type='button'; x.setAttribute('aria-label','Opções do jogo'); x.setAttribute('aria-expanded','false'); const abre=v=>{ top.classList.toggle('aberto',v); x.setAttribute('aria-expanded',String(v)) }; x.onclick=e=>{ e.stopPropagation(); abre(!top.classList.contains('aberto')) }; document.addEventListener('click',()=>{ if(top.classList.contains('aberto')) abre(false) }); top.append(x) }
   window.updateQuitBtns=()=>{ const mods={gameView:Game,stopView:Stop,cardView:Cards,pokerView:Poker,pavioView:Pavio,tijoloView:Tijolo,quizView:Quiz,buracoView:Buraco,lendaView:Lendalua,metroView:Metro};
     for(const [v,mod] of Object.entries(mods)){ const q=document.querySelector('#'+v+' .gquit'); if(!q) continue; const act=!!(mod.active&&mod.active()); q.dataset.active=act?'1':'0';
       const playing=(mod.aparte&&mod.aparte()||!gameOut.has(me.id))&&(!mod.isPlayer||mod.isPlayer(me.id));
       const mode=playing?'quit':'join'; if(q.dataset.mode!==mode){ q.dataset.mode=mode; q.textContent=mode==='join'?'Entrar no jogo':'Sair do jogo'; q.classList.toggle('main',mode==='join'); q.classList.toggle('ghost',mode!=='join');
         q.title=mode==='join'?'Entra neste jogo; se a partida já começou, você entra do jeito que o jogo permite':'Sai só do jogo: você continua na sala e assiste' }
       q.classList.toggle('hidden',!T||!!(mod.solo&&mod.solo())) } };
-  setInterval(updateQuitBtns,700);
+  setInterval(()=>{ updateQuitBtns(); const M={gameView:Game,cardView:Cards,pokerView:Poker}; for(const v in M) if(!$(v).classList.contains('hidden')) updatePula(v,M[v].naVez(),''); },700);
   const abreJogo=v=>{ $('gamesDlg').close(); jogoVisto=v; try{ localStorage.setItem('telao-jogo',v) }catch{} showView(v); if(v==='gameView') Game.render(); else if(v==='stopView') Stop.render(); else if(v==='pokerView') Poker.render(); else if(v==='pavioView') Pavio.render(); else if(v==='tijoloView') Tijolo.render(); else if(v==='quizView') Quiz.render(); else if(v==='buracoView') Buraco.render(); else if(v==='lendaView') Lendalua.render(); else if(v==='metroView') Metro.render(); else Cards.render() };
   $('gmAbre').onclick=()=>abreJogo(jogoVisto);
   // mouse e teclado mostram a cena antes, então clicar já abre; no toque, o primeiro toque mostra e o segundo abre
