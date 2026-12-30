@@ -1520,7 +1520,7 @@ async function prepareAudio(){
   inGain.connect(micAn); inGain.connect(micDest);
   fxIn = ctx.createGain(); fxIn.connect(inGain);
   micTrack = micDest.stream.getAudioTracks()[0]; micTrack.enabled = false;
-  setInterval(gateTick, 50); tambemEscondido(gateTick, 50); // com o navegador minimizado, o timer comum roda 1 vez por segundo e picota a voz
+  relogio(gateTick, 50); // com o navegador minimizado, o timer comum roda 1 vez por segundo e picota a voz
   applyVolumes(); await setSink();
   await openMic();
   if((S.vfx||'normal')!=='normal') applyVoiceFx();
@@ -2394,11 +2394,16 @@ const RT={
 /* relógio dos jogos: o navegador segura os timers de uma aba escondida em 1 por segundo, e isso congelava a partida de todos
    quando quem comanda trocava de aba. Um worker continua contando no ritmo certo. */
 function timerWorker(){ const u=URL.createObjectURL(new Blob(['let h;onmessage=e=>{clearInterval(h);if(e.data)h=setInterval(()=>postMessage(0),e.data)}'],{type:'text/javascript'})); const w=new Worker(u); URL.revokeObjectURL(u); return w }
-/* só conta com a página escondida: visível, os avisos do worker disputam a vez com o desenho dos jogos num computador lento */
-function tambemEscondido(fn,ms){
-  let w; try{ w=timerWorker() }catch{ return }
-  w.onmessage=()=>{ if(document.hidden) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault() };
-  const ve=()=>w.postMessage(document.hidden?ms:0); document.addEventListener('visibilitychange',ve); ve();
+/* setInterval que não atrasa com a página escondida. O worker só existe enquanto ela está escondida: à vista, basta o timer comum. */
+function relogio(fn,ms){
+  let w=null; const h=setInterval(fn,ms);
+  const ve=()=>{
+    if(!document.hidden){ if(w){ w.terminate(); w=null } return }
+    if(w) return;
+    try{ w=timerWorker(); w.onmessage=()=>{ if(w) fn() }; w.onerror=e=>{ e.preventDefault&&e.preventDefault() }; w.postMessage(ms) }catch{ w=null }
+  };
+  document.addEventListener('visibilitychange',ve); ve();
+  return ()=>{ clearInterval(h); document.removeEventListener('visibilitychange',ve); if(w){ w.terminate(); w=null } };
 }
 function gameLoop(fn,ms){
   let w=null, h=0;
@@ -2771,7 +2776,7 @@ function roomTransport(code,isHost,opts){
     else console.warn(e);
   });
   // batimento: quem some por 10 s sai da sala; o convidado tenta voltar sozinho
-  const hb=gameLoop(()=>{
+  const hb=relogio(()=>{
     if(peer.destroyed){ hb(); return }
     const now=Date.now();
     if(isHost){
@@ -2882,7 +2887,7 @@ function wireDc(dc){
     directRoster();
     dc.send(JSON.stringify({t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,pic:me.pic,k:PUB_KEY,rt:1}));
     sys('Conectado direto com a outra pessoa');
-    direct.hb=gameLoop(()=>{
+    direct.hb=relogio(()=>{
       if(dc.readyState!=='open'){ direct.hb(); return }
       try{ dc.send(JSON.stringify({t:'hb'})) }catch{}
       if(Date.now()-direct.lastSeen>10000) peerGone('caiu (perdeu a conexão)');
