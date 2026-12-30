@@ -508,6 +508,7 @@ button.stop{background:#b3263a}
 .setup-poker .su-rules{background:#0004;border-color:#d9b25a33}
 .setup-poker .su-rules h3{color:#e9cf8a;font-family:'Fraunces',Georgia,serif}
 .setup-poker .su-go{background:linear-gradient(#f0d58c,#c9a04a);color:#2a1d06;border-radius:10px;box-shadow:0 4px 0 #7a5a1c}
+.fimdois{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.fimdois button{flex:1 1 0;white-space:nowrap}
 .fimtroca{display:flex;justify-content:center;margin:0 0 8px}
 #pokerView .pklobby:has(.setup-poker){max-width:none}
 
@@ -630,7 +631,7 @@ dialog.lb{width:min(1100px,calc(100% - 24px))}
 .gtools .tb{min-height:36px;padding:6px 12px;font-size:14px}.gtools{flex-direction:column;align-items:center}.tgrp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.cpick{width:36px;height:34px;padding:0;border:2px solid var(--line);border-radius:8px;background:none;cursor:pointer}#gCanvas.can[data-mode=fill]{cursor:cell}.gtools .tb.on{background:var(--acc);color:var(--onacc)}
 .pts{margin:0;padding-left:18px;font-size:17px}
 .podium{list-style:none;padding:0;margin:8px 0;display:flex;gap:10px;align-items:flex-end;justify-content:center}
-.podium li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;min-width:120px;display:flex;flex-direction:column}
+.podium li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;min-width:min(120px,25vw);display:flex;flex-direction:column}
 .podium .p1{order:2;padding-top:34px;border-color:var(--acc)}.podium .p2{order:1;padding-top:22px}.podium .p3{order:3}
 
 #gameView,.gview{position:absolute;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column;padding:10px;gap:10px}
@@ -6846,7 +6847,7 @@ const Game = (()=>{
       ov.append(el('h2',null,'Fim de jogo!'));
       const top=Object.keys(V.scores).sort((a,b)=>(V.scores[b]||0)-(V.scores[a]||0));
       const pod=el('ol','podium'); top.slice(0,3).forEach((id,i)=>{ const li=el('li','p'+(i+1)); li.append(el('b',null,nm(id)),el('span',null,(V.scores[id]||0)+' pontos')); pod.append(li) }); ov.append(pod);
-      if(true){ const b=el('button','main','Jogar de novo'); b.type='button'; b.onclick=()=>Mesa.denovo('gameView',()=>toHost({t:'g-settings',...V.settings})); ov.append(b,Mesa.btTroca('gameView')) }
+      if(true){ const b=el('button','main','Jogar de novo'); b.type='button'; b.onclick=()=>Mesa.denovo('gameView',()=>toHost({t:'g-settings',...V.settings})); const r=mk('div','fimdois'); r.append(b,Mesa.btTroca('gameView')); ov.append(r) }
     }
     $('gStop').classList.toggle('hidden',!(canEndGame()&&V.phase!=='lobby'&&V.phase!=='over'));
     $('chatIn').placeholder = V.phase==='draw' ? (V.drawer===me.id?'Você está desenhando: não diga a palavra':V.guessed.includes(me.id)?'Você acertou! Só quem já sabe vê suas mensagens':'Escreva seu palpite') : 'Mensagem';
@@ -6908,7 +6909,7 @@ function mostraJogo(v){ jogoVisto=v; const [t,g,s]=JOGOS_INFO[v]; let n='';
   for(const b of $('gmFila').children){ const on=b.dataset.game===v; b.classList.toggle('on',on); if(on) n=b.textContent }
   $('gmCena').className='gmcena cp-'+v; $('gmNome').className='lt-'+v; $('gmNome').textContent=n; $('gmTxt').textContent=t; $('gmGente').textContent=g; $('gmSo').textContent=s; $('gmAbre').textContent='Abrir '+n }
 let trocaDe='';
-function abreJogos(de){ trocaDe=typeof de==='string'?de:''; const a=$('gmAviso'); a.classList.toggle('hidden',!trocaDe); $('gmTit').textContent=trocaDe?'Trocar de jogo':'Jogos';
+function abreJogos(de){ trocaDe=typeof de==='string'?de:''; const a=$('gmAviso'); a.classList.toggle('hidden',!trocaDe); $('gmTit').textContent=trocaDe?'Trocar de jogo':'Jogos'; $('rkBtn').classList.toggle('hidden',!!trocaDe);
   a.textContent=!trocaDe?'':(trocaDe==='lendaView'||trocaDe==='metroView'?'A partida de '+GAME_NAMES[trocaDe]+' fecha quando você abrir o próximo jogo.':'Escolha o próximo jogo.')+(roster.length>1?' Quem estava jogando já fica na mesa.':'');
   mostraJogo(jogoVisto); if(!$('gamesDlg').open) $('gamesDlg').showModal(); $('gmAbre').focus({preventScroll:true}) }
 function showView(id){ Falhas.passo('abriu '+id); for(const v of VIEWS) $(v).classList.toggle('hidden',v!==id); $('gameBtn').classList.add('on') }
