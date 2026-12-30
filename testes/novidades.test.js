@@ -99,6 +99,13 @@ roda('novidades', {
     }
     await p.tap('#bvBomba'); await ate(async () => (await eu()).bombas > 0, 1500, 'bomba');
   },
+  'celular: o ícone da Tela de Início acompanha o tema claro ou escuro do aparelho': async b => {
+    const p = await b.pessoa('Ana', { contexto: { colorScheme: 'dark' } });
+    // o servidor dos testes só entrega a página, então o arquivo é conferido no disco (largura e altura no cabeçalho do PNG)
+    const icone = async () => { const l = await p.evaluate(() => [...document.querySelectorAll('link[rel=apple-touch-icon]')].map(e => e.getAttribute('href'))); assert.equal(l.length, 1); const f = require('fs').readFileSync(require('path').join(__dirname, '..', 'docs', l[0])); assert.deepEqual([f.readUInt32BE(16), f.readUInt32BE(20)], [180, 180]); return l[0]; };
+    assert.equal(await icone(), 'icones/telao-escuro-180.png');
+    await p.emulateMedia({ colorScheme: 'light' }); await ate(async () => await icone() === 'icones/telao-180.png', 3000, 'ícone claro');
+  },
   'celular: instalar aparece no iPhone e a barra da sala cabe na tela': async b => {
     const p = await b.pessoa('Ana', { viewport: { width: 390, height: 760 }, contexto: { hasTouch: true, isMobile: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' } });
     await p.tap('#instala'); assert(await p.isVisible('#instDlg')); await foto(p, 'instalar'); await p.tap('#instClose'); assert.equal(await p.evaluate(() => document.querySelector('link[rel=manifest]').getAttribute('href')), 'telao.webmanifest');
