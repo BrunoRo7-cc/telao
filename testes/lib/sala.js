@@ -15,7 +15,8 @@ async function ate(fn, quanto = 15000, oque = 'condição') {
 class Bancada {
   static async abre() {
     const b = new Bancada();
-    b.web = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); fs.createReadStream(PAGINA).pipe(r); });
+    b.web = http.createServer((q, r) => { r.setHeader('content-type', 'text/html; charset=utf-8'); const m = /teste=(\S+)/.exec(q.headers['user-agent'] || ''); if (!m) return fs.createReadStream(PAGINA).pipe(r);
+      const [vs, pg] = JSON.parse(decodeURIComponent(m[1])); let h = fs.readFileSync(pg || PAGINA, 'utf8'); if (vs) h = h.replace(/const APP_VERSION='[\d.]+'/, "const APP_VERSION='" + vs + "'"); r.end(h); });
     await new Promise(r => b.web.listen(0, '127.0.0.1', r)); b.porta = b.web.address().port;
     b.portaPeer = await new Promise(r => { const s = http.createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => r(p)); }); });
     b.peer = PeerServer({ port: b.portaPeer, host: '127.0.0.1', path: '/t' });
@@ -28,7 +29,9 @@ class Bancada {
   // rede de uma sala: todos os pares passam por ela
   rede(perfil) { const r = new Rede(perfil); this.redes.push(r); return r; }
   async pessoa(nome, o = {}) {
-    const ctx = await this.nav.newContext({ viewport: o.viewport || { width: 1280, height: 800 }, permissions: ['microphone', 'clipboard-read', 'clipboard-write'], ...(o.contexto || {}) });
+    // versoes: {nome: '1.34.0'} faz a pessoa se apresentar com aquela versão; paginas: {nome: arquivo} abre outra página de verdade
+    const vs = (o.versoes || {})[nome], pg = (o.paginas || {})[nome], marca = vs || pg ? { userAgent: 'Mozilla/5.0 Chrome/140.0 teste=' + encodeURIComponent(JSON.stringify([vs, pg])) } : {};
+    const ctx = await this.nav.newContext({ viewport: o.viewport || { width: 1280, height: 800 }, permissions: ['microphone', 'clipboard-read', 'clipboard-write'], ...marca, ...(o.contexto || {}) });
     await ctx.route(u => u.protocol !== 'file:' && !/^(127\.0\.0\.1|localhost)$/.test(u.hostname), r => r.abort());
     const p = await ctx.newPage(); p.nome = nome; p.erros = [];
     p.on('pageerror', e => /_initializeDataChannel|reading 'emitError'/.test(e.message) || p.erros.push(String(e.stack || e)));

@@ -38,7 +38,7 @@ roda('mesa', {
     await bot(c, 'stopView', 'fecha'); await ate(async () => !(await V(a)) && !(await V(d)), 5000, 'fechar'); await ate(() => d.evaluate(() => !document.querySelector('.ginv:not(.out)')), 3000, 'convite some');
   },
   'mesa de espera: quem comanda a sala sai antes de começar e a mesa continua': async b => {
-    const g = await b.sala(['Ana', 'Beto', 'Caio', 'Duda']), [a, c, d, e] = g; await abre(c, 'cardView'); await bot(c, 'cardView', 'abre'); await sim(d); await ate(async () => (await V(e)).ids === 2, 5000, 'dois'); await a.click('#leave');
+    const g = await b.sala(['Ana', 'Beto', 'Caio', 'Duda']), [a, c, d, e] = g; await abre(c, 'cardView'); await bot(c, 'cardView', 'abre'); await sim(d); await ate(async () => (await V(e)).ids === 2, 5000, 'dois'); await a.click('#leave'); await ate(() => g.slice(1).reduce(async (n, p) => await n || await p.evaluate(() => window.__telao.T && window.__telao.T.isHost), false), 60000, 'outra pessoa comandar');
     await ate(async () => { const x = await V(c), y = await V(d); return x && y && x.ids === 2 && y.ids === 2 && x.v === 'cardView'; }, 60000, 'mesa de volta com os dois'); await e.waitForSelector('.ginv', { timeout: 8000 }).catch(() => {}); await bot(c, 'cardView', 'vai').catch(async () => bot(d, 'cardView', 'vai')); await ate(() => d.evaluate(() => !window.__telao.Mesa.V), 8000, 'começar');
   },
   'mesa de espera: convite aparece por cima de janela aberta e da tela cheia, e jogar de novo já senta a turma': async b => {
@@ -56,5 +56,26 @@ roda('mesa', {
     for (const x of ['sai', 'fora']) await d.locator('#cardView .mesa [data-a=' + x + ']').tap({ trial: true, timeout: 3000 }); assert.equal(await d.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'sobrou para o lado'); await nao(c); await ate(() => jogando(a, 'cardView'), 9000, 'começar');
     const e = await b.pessoa('Duda', { viewport: { width: 390, height: 844 }, contexto: { hasTouch: true, isMobile: true } }); await e.fill('#joinCode', g.codigo); await e.click('#join'); await ate(async () => /rolando/.test(await tira(e)), 15000, 'tira no celular'); await foto(e, 'cel-tira');
     await a.evaluate(() => window.__telao.T.toHost({ t: 'k-end' })); await espera(500); await abre(a, 'stopView'); await bot(a, 'stopView', 'abre'); await e.waitForSelector('.ginv'); await espera(500); await foto(e, 'cel-convite'); await e.locator('.ginv .main').tap({ timeout: 3000 }); await ate(async () => (await V(a) || {}).ids >= 2, 5000, 'Duda na mesa');
+  },
+  'mesa de espera: trocar de jogo no fim da partida leva a turma junto e espera quem abriu': async b => {
+    const g = await b.sala(['Ana', 'Beto', 'Caio', 'Duda']), [a, c, d, e] = g; await abre(c, 'cardView'); await bot(c, 'cardView', 'abre'); await sim(a); await sim(d); await nao(e); await ate(() => jogando(a, 'cardView'), 9000, 'começar');
+    await a.evaluate(() => { const C = window.__cards._C; C.phase = 'over'; C.winner = C.order[0]; window.__cards._send(); }); await c.click('#cardView [data-troca]', { timeout: 5000 }); assert.match(await c.locator('#gamesDlg').textContent(), /Quem estava jogando já fica na mesa/); await espera(400); await foto(c, 'troca-menu');
+    await c.hover('#gmFila [data-game=stopView]'); await c.click('#gmFila [data-game=stopView]'); await ate(async () => { const v = await V(a); return v && v.v === 'stopView' && v.ids === 3; }, 5000, 'turma sentada no Stop'); assert.equal((await V(a)).by, await c.evaluate(() => window.__telao.me.id));
+    for (const p of [a, d]) await ate(() => p.evaluate(() => !document.getElementById('stopView').classList.contains('hidden')), 5000, p.nome + ' foi junto'); assert.equal(await e.evaluate(() => document.getElementById('stopView').classList.contains('hidden')), true, 'quem não jogava foi puxado'); await espera(400); await foto(c, 'troca-mesa');
+    await nao(e); await espera(6000); assert(await V(a), 'começou antes de quem abriu escolher as opções'); await bot(c, 'stopView', 'vai'); await ate(() => jogando(a, 'stopView'), 6000, 'Stop começar'); assert.equal(await a.evaluate(() => window.__telao.Mesa.V), null);
+    // abrir o menu de jogos do jeito comum não troca nada
+    await a.click('#gameBtn'); assert.equal(await a.evaluate(() => document.getElementById('gmAviso').classList.contains('hidden')), true); await a.click('#gmFila [data-game=quizView]'); await espera(500); assert.equal(await jogando(a, 'stopView'), true);
+  },
+  'mesa de espera: do Lendalua para o Metro Quadrado com a turma, e quem está numa versão antiga recebe o convite de antes': async b => {
+    const falso = k => '<!DOCTYPE html><meta charset="utf-8"><script>window.papel=null;addEventListener("message",e=>{if(e.data&&e.data.k==="papel")papel=e.data});parent.postMessage({' + k + ':1,k:"pronto"},"*")</' + 'script>';
+    const g = await b.sala(['Ana', 'Beto', 'Caio'], { versoes: { Caio: '1.35.0' } }), [a, c, d] = g; await d.evaluate(() => { const M = window.__telao.Mesa, r = M.recebe; M.recebe = m => { if (m.m && /^(lenda|metro)View$/.test(m.m.v)) return; r({ ...m, jogo: /^(lenda|metro)View$/.test(m.jogo) ? '' : m.jogo }); }; }); // a 1.35 não conhece a mesa destes dois
+    for (const p of g) { await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: falso('lendalua') })); await p.context().route('**/metro/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: falso('metro') })); }
+    const papel = async (p, k) => { const f = p.frames().find(f => f.url().includes(k + '/index.html')); return f ? f.evaluate(() => window.papel) : null; }, id = p => p.evaluate(() => window.__telao.me.id);
+    await abre(c, 'lendaView'); await foto(c, 'lenda-antes'); await bot(c, 'lendaView', 'abre'); await sim(a); await ate(async () => (await V(c)).ids === 2, 5000, 'Ana na mesa'); await foto(c, 'lenda-mesa');
+    assert.match(await d.locator('.ginv').textContent({ timeout: 8000 }), /abriu uma partida de Lendalua/); await sim(d); await ate(async () => { const x = await papel(d, 'lendalua'); return x && x.gente.length === 3; }, 15000, 'os três no Lendalua');
+    assert.equal((await papel(a, 'lendalua')).lider, await id(c), 'quem abriu conduz'); assert.equal(await a.evaluate(() => window.__telao.gameOut ? window.__telao.gameOut.size : 0), 0);
+    await c.click('#lnTroca'); assert.match(await c.locator('#gmAviso').textContent(), /Lendalua fecha quando/); await foto(c, 'troca-lenda'); await c.hover('#gmFila [data-game=metroView]'); await c.click('#gmFila [data-game=metroView]');
+    await ate(async () => { const v = await V(a); return v && v.v === 'metroView' && v.ids === 2; }, 5000, 'Ana e Beto na mesa do Metro'); assert.equal(await papel(a, 'lendalua'), null); await sim(d); await ate(async () => (await V(a)).ids === 3, 5000, 'Caio na mesa');
+    await foto(c, 'metro-mesa'); await bot(c, 'metroView', 'vai'); for (const p of g) await ate(async () => { const x = await papel(p, 'metro'); return x && x.gente.length === 3; }, 15000, 'Metro em ' + p.nome); assert.equal((await papel(a, 'metro')).lider, await id(c));
   },
 });

@@ -9,18 +9,19 @@ const quadro = p => p.frames().find(f => /lendalua\/index\.html/.test(f.url()));
 const X = async p => { const f = quadro(p); return f ? f.evaluate(() => X) : null; };
 const joga = (p, m) => quadro(p).evaluate(m => manda(m), m);
 const eu = p => p.evaluate(() => window.__telao.me.id), V = p => p.evaluate(() => window.__lendalua._test.V);
-const convite = async p => { await ate(() => p.evaluate(() => { const b = [...document.querySelectorAll('.ginv button')].find(x => x.textContent === 'Participar'); if (b) b.click(); return !!b; }), 40000, 'convite em ' + p.nome); };
+const convite = async p => { await ate(() => p.evaluate(() => { const b = [...document.querySelectorAll('.ginv button')].find(x => /^(Participar|Tô dentro)$/.test(x.textContent)); if (b) b.click(); return !!b; }), 40000, 'convite em ' + p.nome); };
 const noJogo = (p, n) => ate(async () => { const x = await X(p); return x && x.papel && x.papel.gente.length === n && x.papel; }, 20000, n + ' no jogo em ' + p.nome);
 async function abre(b, rede) {
   const g = await b.sala(['Ana', 'Beto', 'Caio'], rede ? { rede } : {}); for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
   await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); assert.equal(await quadro(g[0]), undefined, 'baixou sem ninguém abrir');
-  await g[1].click('.setup-lenda .su-go'); await noJogo(g[1], 1); for (const p of [g[0], g[2]]) { assert.equal(quadro(p), undefined, p.nome + ' baixou sem aceitar'); await convite(p); }
+  await g[1].click('#lendaView .mesa [data-a=abre]'); for (const p of [g[0], g[2]]) { await p.waitForSelector('.ginv', { timeout: 40000 }); assert.equal(quadro(p), undefined, p.nome + ' baixou sem aceitar'); }
+  assert.equal(quadro(g[1]), undefined, 'começou antes das respostas'); for (const p of [g[0], g[2]]) await convite(p); // todos responderam: começa sozinho em 5 s
   for (const p of g) await noJogo(p, 3); return g;
 }
 // quem comanda a sala com um Telão de antes do Lendalua: não entende nenhum recado do jogo
 const antigo = p => p.evaluate(() => { const L = window.__lendalua; L.onHost = L.onJoin = L.onLeave = L.onClient = () => {}; L.hostJoin = () => 'ok'; });
 async function abreAparte(b, nomes, rede) {
-  const g = await b.sala(nomes, rede ? { rede } : {}); await antigo(g[0]); for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+  const g = await b.sala(nomes, { rede, versoes: { Ana: '1.18.0' } }); await antigo(g[0]); for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
   await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[1].click('.setup-lenda .su-go'); await noJogo(g[1], 1);
   for (const p of g.slice(2)) { assert.equal(quadro(p), undefined, p.nome + ' baixou sem aceitar'); await convite(p); } for (const p of g.slice(1)) await noJogo(p, g.length - 1); return g;
 }
@@ -38,7 +39,7 @@ roda('lendalua', {
     await espera(1500); await g[3].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[3].click('.setup-lenda .su-go'); await noJogo(g[3], 1); await convite(g[1]); await noJogo(g[1], 2);
   },
   'Lendalua: encerrar a partida à parte fecha para todos, mesmo quando o aviso atrasa': async b => {
-    const rede = b.rede(PERFIS.comum), n = ['Ana', 'Beto', 'Caio', 'Duda'], g = await b.sala(n, { rede }); await antigo(g[0]);
+    const rede = b.rede(PERFIS.comum), n = ['Ana', 'Beto', 'Caio', 'Duda'], g = await b.sala(n, { rede, versoes: { Ana: '1.18.0' } }); await antigo(g[0]);
     for (const p of g) await p.context().route('**/lendalua/index.html', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
     await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=lendaView]').onclick()); await g[1].click('.setup-lenda .su-go'); await noJogo(g[1], 1); for (const p of g.slice(2)) await convite(p); await noJogo(g[1], 3);
     rede.corta('Duda'); await g[1].click('#lnEnd'); await espera(1500); rede.volta('Duda'); for (const p of g) await ate(() => !quadro(p), 6000, 'fechar em ' + p.nome);
