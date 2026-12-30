@@ -11,6 +11,7 @@ const ate = async (f, t, n) => { const a = Date.now(); for (;;) { if (await f())
   ps.stdin.write(`Add-Type -Name K -Namespace W -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte v, byte s, uint f, System.IntPtr e);'\n`);
   const tecla = (v, s, up) => ps.stdin.write(`[W.K]::keybd_event(${v},${s},${up ? 2 : 0},[IntPtr]::Zero)\n`);
   const foco = () => p.evaluate(() => document.hasFocus()), fala = () => p.evaluate(() => window.__telao.pttDown), mudo = () => p.evaluate(() => window.__telao.me.muted);
+  const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false }); // o Playwright finge que a página está sempre na frente
   const np = spawn('notepad.exe', [], { detached: true }); await dorme(3000); if (await foco()) await e.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].minimize(); }); await dorme(1000);
   console.log('Telão com foco:', await foco()); assert(!await foco());
   tecla(0x56, 0x2f); let t0 = Date.now(); await ate(fala, 5000, 'falar fora'); console.log('ok: V desceu com outro programa na frente'); await dorme(500); assert(await fala(), 'segurar'); tecla(0x56, 0x2f, 1); await ate(async () => !await fala(), 5000, 'soltar fora'); console.log('ok: V subiu');
