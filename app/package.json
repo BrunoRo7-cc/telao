@@ -1,11 +1,12 @@
 {
   "name": "telao",
   "productName": "Telão",
-  "version": "1.33.0",
+  "version": "1.34.0",
   "description": "Sala de voz e compartilhamento de tela",
   "main": "main.js",
   "author": "Bruno Rosset",
   "license": "UNLICENSED",
+  "canal": "estavel",
   "build": {
     "appId": "app.telao.desktop",
     "productName": "Telão",
@@ -15,7 +16,9 @@
       "telao.html",
       "rabisco.html",
       "marcas.js",
-      "icon.png"
+      "icon.png",
+      "bandeja.png",
+      "bandeja@2x.png"
     ],
     "extraResources": [
       {
@@ -48,7 +51,7 @@
     "executableName": "Telao"
   },
   "devDependencies": {
-    "electron": "45.8.2",
-    "electron-builder": "^26.18.0"
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
   }
 }

@@ -1,5 +1,5 @@
 // Telão para Windows: janela do app, seletor de telas e captura de áudio por aplicativo.
-const { app, BrowserWindow, ipcMain, desktopCapturer, session, shell, net, dialog, clipboard, screen } = require('electron');
+const { app, BrowserWindow, ipcMain, desktopCapturer, session, shell, net, dialog, clipboard, screen, Tray, Menu, Notification } = require('electron');
 const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
@@ -7,9 +7,57 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 let win = null, audioProc = null;
-if (!app.requestSingleInstanceLock()) app.quit();
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+// Conferência: a atualização e os testes abrem o Telão escondido só para ver se a página carrega. Sai com 0 se carregou.
+const CONFERE = process.argv.includes('--confere');
+if (CONFERE) app.setPath('userData', path.join(os.tmpdir(), 'telao-confere'));
+const dono = CONFERE || app.requestSingleInstanceLock();
+if (!dono) app.quit();
+app.on('second-instance', (e, argv) => { mostra(); const c = conviteDe(argv); if (c) entregaConvite(c); });
 app.setAppUserModelId('app.telao.desktop');
+
+// ---------- ajustes deste computador ----------
+const arqAjustes = () => path.join(app.getPath('userData'), 'ajustes.json');
+let ajustes = { avisa: false, previa: false };
+function leAjustes() { try { const a = JSON.parse(fs.readFileSync(arqAjustes(), 'utf8')); ajustes = { avisa: a.avisa === true, previa: a.previa === true }; } catch {} }
+function mostra() { if (!win || win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+
+// ---------- convite pelo endereço telao://sala/CODIGO[/nome] ----------
+// Qualquer página pode abrir este endereço, então só passam o código e o nome, e a página só preenche a entrada.
+function conviteDe(argv) {
+  for (const a of argv || []) {
+    const m = /^telao:\/\/sala\/([A-Za-z0-9]{6})(?:\/([^/?#]{1,200}))?\/?$/.exec(String(a)); if (!m) continue;
+    let n = ''; try { n = decodeURIComponent(m[2] || ''); } catch {}
+    return { c: m[1].toUpperCase(), n: n.replace(/[\u0000-\u001f]/g, '').slice(0, 24) };
+  }
+  return null;
+}
+let convite = conviteDe(process.argv), paginaOuve = false;
+function entregaConvite(c) { convite = c; if (paginaOuve && win && !win.isDestroyed()) { win.webContents.send('telao:convite', convite); convite = null; } }
+ipcMain.on('telao:convite-ok', e => { if (win && e.sender === win.webContents) { paginaOuve = true; if (convite) entregaConvite(convite); } });
+
+// ---------- ao lado do relógio: continua aberto para avisar quando a turma chega ----------
+let tray = null, saindo = false, naSala = false;
+function bandeja() {
+  if (!ajustes.avisa) { if (tray) { tray.destroy(); tray = null; } return; }
+  if (tray) return;
+  tray = new Tray(path.join(__dirname, 'bandeja.png')); tray.setToolTip('Telão');
+  tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Abrir o Telão', click: mostra }, { type: 'separator' }, { label: 'Sair', click: () => { saindo = true; app.quit(); } }]));
+  tray.on('click', mostra);
+}
+ipcMain.on('telao:na-sala', (e, v) => { if (win && e.sender === win.webContents) naSala = !!v; });
+ipcMain.on('telao:avisa', (e, x) => {
+  if (!win || e.sender !== win.webContents || !ajustes.avisa || !x || !/^[A-Z0-9]{6}$/.test(x.c)) return;
+  const n = new Notification({ title: String(x.n || 'Sala da turma').slice(0, 24), body: String(x.t || 'Tem gente na sala agora').slice(0, 120) });
+  n.on('click', () => { mostra(); entregaConvite({ c: x.c, n: String(x.n || '').slice(0, 24) }); }); n.show();
+});
+ipcMain.handle('telao:ajustes', (e, a) => {
+  if (!win || e.sender !== win.webContents) return {};
+  if (a && typeof a === 'object') {
+    const antes = ajustes.previa; ajustes = { avisa: a.avisa === true, previa: a.previa === true }; try { fs.writeFileSync(arqAjustes(), JSON.stringify(ajustes)); } catch (x) { fault(x); }
+    if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: a.comWindows === true, args: ['--bandeja'] }); bandeja(); if (ajustes.previa && !antes) checkUpdate();
+  }
+  return { ...ajustes, comWindows: app.isPackaged && app.getLoginItemSettings({ args: ['--bandeja'] }).openAtLogin };
+});
 
 // ---------- falhas ----------
 // Falha aqui no processo principal vai para o aviso da página, que mostra o botão de copiar o relatório.
@@ -43,14 +91,17 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 900, minHeight: 600,
     backgroundColor: '#2e0410', title: 'Telão', icon: path.join(__dirname, 'icon.png'),
-    autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, backgroundThrottling: false }
+    autoHideMenuBar: true, show: !CONFERE && !(process.argv.includes('--bandeja') && ajustes.avisa),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
   win.setMenuBarVisibility(false);
   win.loadFile('telao.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('file:')) { e.preventDefault(); if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); } });
+  const casa = require('url').pathToFileURL(path.join(__dirname, 'telao.html')).href;
+  win.webContents.on('did-start-navigation', (e, url, mesma, principal) => { if (principal !== false && !mesma) { paginaOuve = false; naSala = false; } });
+  win.webContents.on('will-navigate', (e, url) => { if (url.split('#')[0] !== casa) { e.preventDefault(); if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); } });
   win.webContents.on('render-process-gone', (e, d) => { pageGone(d).catch(fault); });
+  win.on('close', e => { if (tray && !saindo && !applying) { e.preventDefault(); win.hide(); if (naSala) win.webContents.reload(); } });
   win.on('closed', () => { stopAudio(); paraTeclas(); fechaRisco(); win = null; });
 }
 
@@ -58,9 +109,22 @@ app.whenReady().then(() => {
   const allowed = new Set(['media', 'display-capture', 'clipboard-sanitized-write', 'fullscreen', 'notifications', 'speaker-selection']);
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(allowed.has(perm)));
   session.defaultSession.setPermissionCheckHandler((wc, perm) => allowed.has(perm));
-  createWindow();
+  leAjustes(); createWindow();
+  if (CONFERE) return confere();
+  if (app.isPackaged && process.platform === 'win32') app.setAsDefaultProtocolClient('telao');
+  bandeja();
 });
+app.on('before-quit', () => { saindo = true; });
 app.on('window-all-closed', () => { stopAudio(); paraTeclas(); app.quit(); });
+function confere() {
+  const fim = (c, t) => { console.log(t); app.exit(c); };
+  setTimeout(() => fim(3, 'CONFERE: a página não respondeu'), 45000);
+  win.webContents.on('render-process-gone', () => fim(4, 'CONFERE: a janela caiu'));
+  ipcMain.once('telao:pronto', async () => {
+    try { const v = await win.webContents.executeJavaScript('!!(window.__telao && window.Peer && document.getElementById("create")) && !!window.telaoNative'); fim(v && !faults.length ? 0 : 5, 'CONFERE: ' + (v ? 'abriu' : 'faltou parte da página') + ' ' + app.getVersion() + ' ' + faults.join(' | ')); }
+    catch (e) { fim(6, 'CONFERE: ' + e); }
+  });
+}
 
 // lista de janelas e telas para o seletor próprio
 ipcMain.handle('telao:sources', async () => {
@@ -128,7 +192,7 @@ function abreRisco(tela) {
   fechaRisco(); const d = screen.getAllDisplays().find(x => String(x.id) === tela); if (!d) return false;
   riscoTela = tela;
   const w = risco = new BrowserWindow({ ...d.bounds, transparent: true, frame: false, focusable: false, skipTaskbar: true, resizable: false, movable: false, hasShadow: false, show: false, title: 'Telão',
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: false, backgroundThrottling: false } });
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
   w.setContentProtection(true); w.setIgnoreMouseEvents(true); w.setAlwaysOnTop(true, 'screen-saver');
   w.webContents.on('did-finish-load', () => { if (risco !== w) return; riscoPronto = true; w.setBounds(d.bounds); w.showInactive(); for (const m of riscoFila) w.webContents.send('telao:marca', m); riscoFila = []; });
   w.loadFile('rabisco.html'); return true;
@@ -145,6 +209,7 @@ ipcMain.on('telao:marca-fim', () => fechaRisco());
 // Completa: se mudou o Electron ou o ajudante de áudio, baixa o instalador e instala em silêncio.
 const REPO = 'BrunoRo7-cc/telao';
 let ready = null, busy = false, applying = false;
+const arqRuim = () => path.join(app.getPath('userData'), 'versao-que-nao-abriu.txt');
 const UA = { 'User-Agent': 'Telao-App' };
 const newer = (a, b) => { const x = String(a).replace(/^v/, '').split('.').map(Number), y = String(b).replace(/^v/, '').split('.').map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) > (y[i] || 0)) return true; if ((x[i] || 0) < (y[i] || 0)) return false; } return false; };
 const getJson = url => net.fetch(url, { headers: { ...UA, 'Accept': 'application/vnd.github+json' } }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
@@ -160,12 +225,15 @@ async function download(url, file) {
 }
 function canWriteResources() { try { const t = path.join(process.resourcesPath, '.telao-w'); fs.writeFileSync(t, '1'); fs.unlinkSync(t); return true; } catch { return false; } }
 async function checkUpdate() {
-  if (!app.isPackaged || busy || applying) return;
+  if (!app.isPackaged || busy || applying || CONFERE) return;
   busy = true;
   try {
-    const rel = await getJson('https://api.github.com/repos/' + REPO + '/releases/latest');
-    if (!rel || rel.draft || rel.prerelease || !newer(rel.tag_name, app.getVersion())) return;
+    const API = 'https://api.github.com/repos/' + REPO + '/releases'; let rel = null;
+    if (ajustes.previa) { const l = (await getJson(API + '?per_page=20')).filter(x => !x.draft && /^v\d+\.\d+\.\d+$/.test(x.tag_name)); for (const x of l) if (!rel || newer(x.tag_name, rel.tag_name)) rel = x; }
+    else rel = await getJson(API + '/latest');
+    if (!rel || rel.draft || (rel.prerelease && !ajustes.previa) || !newer(rel.tag_name, app.getVersion())) return;
     const version = String(rel.tag_name).replace(/^v/, '');
+    try { if (fs.readFileSync(arqRuim(), 'utf8').trim() === version) return; } catch {} // esta já foi tentada aqui e não abriu
     if (ready && ready.version === version) { notify(); return; }
     const A = n => (rel.assets || []).find(a => a.name === n);
     let fast = false, info = null;
@@ -187,7 +255,9 @@ async function checkUpdate() {
       const file = path.join(dir, 'Telao-Setup-' + version + '.exe');
       const r = await download(exe.browser_download_url, file);
       if (exe.size && r.size !== exe.size) throw new Error('download incompleto');
-      if (sum) { const want = (await (await net.fetch(sum.browser_download_url, { headers: UA })).text()).trim().split(/\s+/)[0].toLowerCase(); if (want && want !== r.sha) throw new Error('instalador não confere'); }
+      if (!sum) throw new Error('instalador sem código de conferência');
+      const s = await net.fetch(sum.browser_download_url, { headers: UA }), want = s.ok ? (await s.text()).trim().split(/\s+/)[0].toLowerCase() : '';
+      if (!/^[0-9a-f]{64}$/.test(want) || want !== r.sha) { try { fs.unlinkSync(file); } catch {} throw new Error('instalador não confere'); }
       ready = { version, fast: false, file };
     }
     notify();
@@ -201,17 +271,29 @@ function notify() { if (ready && win && !win.isDestroyed()) win.webContents.send
 function swapScript() {
   process.noAsar = true; // trata o app.asar como arquivo comum
   const fs = require('fs'), { spawn } = require('child_process');
-  const [pid, from, to, exe] = process.argv.slice(2), tmp = to + '.new', t0 = Date.now(); let tries = 0;
+  const [pid, from, to, exe, reabre, versao, ruim] = process.argv.slice(2), tmp = to + '.new', velho = to + '.old', t0 = Date.now(); let tries = 0;
+  const limpo = () => { const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; return env; };
   const alive = () => { try { process.kill(+pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
   const finish = () => {
     try { fs.unlinkSync(tmp); } catch {}
-    if (exe) { const env = { ...process.env }; delete env.ELECTRON_RUN_AS_NODE; spawn(exe, [], { detached: true, stdio: 'ignore', env }).unref(); }
+    if (reabre === '1') spawn(exe, [], { detached: true, stdio: 'ignore', env: limpo() }).unref();
+  };
+  // a versão nova abre escondida uma vez; se a página não carregar, a anterior volta e esta não é tentada de novo
+  const volta = () => {
+    try { fs.copyFileSync(velho, tmp); fs.renameSync(tmp, to); try { fs.writeFileSync(ruim, versao); } catch {} }
+    catch { if (++tries < 50) return setTimeout(volta, 200); }
+    finish();
+  };
+  const confere = () => {
+    let fim = false; const ok = c => { if (fim) return; fim = true; clearTimeout(h); tries = 0; if (c === 0) finish(); else volta(); };
+    const p = spawn(exe, ['--confere'], { stdio: 'ignore', windowsHide: true, env: limpo() }), h = setTimeout(() => { try { p.kill(); } catch {} ok(9); }, 60000);
+    p.on('error', () => ok(8)); p.on('exit', c => ok(c));
   };
   const swap = () => {
-    try { fs.copyFileSync(from, tmp); fs.renameSync(tmp, to); }
+    try { fs.copyFileSync(to, velho); fs.copyFileSync(from, tmp); fs.renameSync(tmp, to); }
     catch { if (++tries < 50) return setTimeout(swap, 200); return finish(); } // não deu: reabre a versão atual
     try { fs.unlinkSync(from); } catch {}
-    finish();
+    confere();
   };
   const wait = () => { if (alive() && Date.now() - t0 < 20000) setTimeout(wait, 100); else swap(); };
   wait();
@@ -219,7 +301,7 @@ function swapScript() {
 function applyFast(relaunch) {
   const js = path.join(os.tmpdir(), 'telao-update', 'trocar.js');
   fs.writeFileSync(js, '(' + swapScript.toString() + ')();');
-  spawn(process.execPath, [js, String(process.pid), ready.file, path.join(process.resourcesPath, 'app.asar'), relaunch ? process.execPath : ''],
+  spawn(process.execPath, [js, String(process.pid), ready.file, path.join(process.resourcesPath, 'app.asar'), process.execPath, relaunch ? '1' : '0', ready.version, arqRuim()],
     { detached: true, stdio: 'ignore', windowsHide: true, cwd: os.tmpdir(), env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } }).unref();
 }
 ipcMain.handle('telao:update-install', async () => {

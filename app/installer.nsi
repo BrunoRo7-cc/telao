@@ -49,6 +49,10 @@ Section "Telão"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "UninstallString" '"$INSTDIR\Desinstalar Telão.exe"'
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "NoModify" 1
   WriteRegDWORD HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao" "NoRepair" 1
+  ; convites telao://sala/CODIGO abrem o app
+  WriteRegStr HKCU "Software\Classes\telao" "" "URL:Telão"
+  WriteRegStr HKCU "Software\Classes\telao" "URL Protocol" ""
+  WriteRegStr HKCU "Software\Classes\telao\shell\open\command" "" '"$INSTDIR\Telao.exe" "%1"'
   ; atualização automática: reabre o Telão sozinho
   IfSilent 0 +2
   Exec '"$INSTDIR\Telao.exe"'
@@ -60,5 +64,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Telão.lnk"
   RMDir /r "$INSTDIR"
   DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Telao"
+  DeleteRegKey HKCU "Software\Classes\telao"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "app.telao.desktop"
   DeleteRegKey HKCU "Software\Telao"
 SectionEnd

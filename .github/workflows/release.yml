@@ -1,21 +1,46 @@
 name: Testar e publicar versão
-# testa em qualquer ramo; no main, se os testes passarem e a versão em app/package.json mudou, publica sozinho
+# Testa em qualquer ramo. No main, se os testes passarem e a versão em app/package.json mudou, monta, abre o app num
+# Windows de verdade e só então publica. "canal": "previa" em app/package.json publica só para quem ligou as versões de teste.
+# À mão (Actions, Run workflow): "republicar" refaz uma versão antiga com número novo, para voltar atrás; "liberar" passa uma versão de teste para todo mundo.
 on:
   push:
-    paths: ['app/**', 'docs/telao.html', 'testes/**', '.github/workflows/release.yml']
+    paths: ['app/**', 'docs/**', 'notas/**', 'testes/**', '.github/workflows/release.yml']
   workflow_dispatch:
-permissions:
-  contents: write
+    inputs:
+      acao:
+        description: O que fazer
+        type: choice
+        options: [publicar, republicar, liberar]
+        default: publicar
+      versao:
+        description: Versão, como 1.34.0 (só para republicar ou liberar)
+        type: string
+        default: ''
+permissions: {}
+concurrency:
+  group: ${{ github.ref == 'refs/heads/main' && 'publica' || github.run_id }}
+env:
+  ACAO: ${{ inputs.acao || 'publicar' }}
+  PEDIDA: ${{ inputs.versao }}
+  REPO_URL: https://github.com/${{ github.repository }}.git
 jobs:
   testes:
+    if: inputs.acao != 'liberar'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
     steps:
-      - name: Baixar o código
-        run: git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" .
-      - uses: actions/setup-node@v4
+      # o repositório usa o formato SHA-256 do git; o checkout padrão não entende, então clona direto
+      - &codigo
+        name: Baixar o código
+        shell: bash
+        run: |
+          REF="$GITHUB_REF_NAME"
+          if [ "$ACAO" = republicar ]; then [[ "$PEDIDA" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Diga a versão, como 1.34.0"; exit 1; }; REF="v$PEDIDA"; fi
+          git clone --depth 1 --branch "$REF" "$REPO_URL" .
+      - &node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
       - name: Preparar
@@ -28,52 +53,167 @@ jobs:
       - name: Testar salas, jogos e conforto em rede ruim simulada
         working-directory: testes
         run: npm test
-  build:
+
+  montar:
     needs: testes
-    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    outputs:
+      nova: ${{ steps.v.outputs.nova }}
+      versao: ${{ steps.v.outputs.versao }}
+      canal: ${{ steps.v.outputs.canal }}
     steps:
-      # o repositório usa o formato SHA-256 do git; o checkout padrão não entende, então clona direto
-      - name: Baixar o código
-        run: git clone --depth 1 --branch "${GITHUB_REF_NAME}" "https://github.com/${GITHUB_REPOSITORY}.git" .
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
+      - *codigo
+      - *node
       - name: Versão
         id: v
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="$(node -p "require('./app/package.json').version")"
+          VERSION="$(node -p "require('./app/package.json').version")"; CANAL="$(node -p "require('./app/package.json').canal==='previa'?'previa':'estavel'")"
+          MAIOR="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName --jq '.[].tagName' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -V | tail -1)"
+          if [ "$ACAO" = republicar ]; then
+            VERSION="$(echo "$MAIOR" | awk -F. '{print $1"."$2"."$3+1}')"; CANAL=estavel
+            sed -i "s/const APP_VERSION='[0-9.]*'/const APP_VERSION='$VERSION'/" docs/telao.html app/telao.src.html
+            mkdir -p notas; echo "Volta à versão $PEDIDA, com número novo para chegar a todo mundo." > "notas/$VERSION.md"
+          fi
+          NOVA=true
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then NOVA=false; echo "A versão $VERSION já foi publicada."
+          elif [ "$(printf '%s\n%s\n' "$MAIOR" "$VERSION" | sort -V | tail -1)" != "$VERSION" ]; then echo "A versão $VERSION é mais velha que a $MAIOR, já publicada. Aumente o número."; exit 1; fi
+          # num ramo de trabalho monta e abre no Windows só quando o app mudou de número; publicar, nunca
+          { echo "nova=$NOVA"; echo "versao=$VERSION"; echo "canal=$CANAL"; } >> "$GITHUB_OUTPUT"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
-          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "new=false" >> "$GITHUB_OUTPUT"; echo "A versão $VERSION já foi publicada."; else echo "new=true" >> "$GITHUB_OUTPUT"; fi
       - name: Ferramentas (compilador para Windows, wine e NSIS)
-        if: steps.v.outputs.new == 'true'
+        if: steps.v.outputs.nova == 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q g++-mingw-w64-x86-64-posix wine64 nsis
           printf '#!/bin/sh\nexec /usr/lib/wine/wine64 "$@"\n' | sudo tee /usr/local/bin/wine >/dev/null
           sudo chmod +x /usr/local/bin/wine
       - name: Montar o app
-        if: steps.v.outputs.new == 'true'
+        if: steps.v.outputs.nova == 'true'
         working-directory: app
         run: |
           cp ../docs/telao.html telao.html
+          if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
           npm pkg set version="$VERSION"
           npm pkg set iconSha="$(cat telao.ico installer.nsi | sha256sum | cut -d" " -f1)"  # ícone e instalador: mudou um deles, a atualização usa o instalador completo
-          npm install --no-audit --no-fund
           x86_64-w64-mingw32-g++-posix -O2 -static -Wl,--no-insert-timestamp -o native/telao-audio.exe native/telao-audio.cpp -lole32 -lmmdevapi -luuid
-          WINEDEBUG=-all npx electron-builder --win --x64 --dir
+          WINEDEBUG=-all npx electron-builder --win --x64 --dir --publish never
           makensis -V2 -DVERSION="$VERSION" installer.nsi
           (cd dist && sha256sum Telao-Setup.exe > Telao-Setup.exe.sha256 && cat Telao-Setup.exe.sha256)
           # atualização leve: só o app.asar, quando o Electron e o ajudante de áudio não mudam
           cp dist/win-unpacked/resources/app.asar dist/app.asar
           node -e "const c=require('crypto'),f=require('fs'),h=p=>c.createHash('sha256').update(f.readFileSync(p)).digest('hex');f.writeFileSync('dist/update.json',JSON.stringify({version:process.env.VERSION,electron:require('./node_modules/electron/package.json').version,asar:h('dist/app.asar'),helper:'',helper2:h('native/telao-audio.exe'),icon:c.createHash('sha256').update(Buffer.concat([f.readFileSync('telao.ico'),f.readFileSync('installer.nsi')])).digest('hex')},null,1))"
           cat dist/update.json
+          mkdir -p ../pronto && cp dist/Telao-Setup.exe dist/Telao-Setup.exe.sha256 dist/app.asar dist/update.json ../docs/telao.html main.js ../pronto/
+          cp "../notas/$VERSION.md" ../pronto/notas.md 2>/dev/null || echo "Telão $VERSION" > ../pronto/notas.md
+      - name: Guardar o app montado
+        if: steps.v.outputs.nova == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pronto
+          path: pronto
+          retention-days: 7
+      - name: Guardar o site
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs
+          path: docs
+          retention-days: 7
+
+  windows:
+    name: Abrir num Windows de verdade
+    needs: montar
+    if: needs.montar.outputs.nova == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Baixar o código
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "$REPO_URL" .
+      - *node
+      - uses: actions/download-artifact@v4
+        with:
+          name: pronto
+          path: pronto
+      - name: Instalar, abrir, atualizar e voltar atrás
+        run: node testes/lib/windows.js pronto
+
+  publicar:
+    needs: [montar, windows]
+    if: github.ref == 'refs/heads/main' && needs.montar.outputs.nova == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: pronto
+          path: pronto
       - name: Publicar
-        if: steps.v.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.montar.outputs.versao }}
+          CANAL: ${{ needs.montar.outputs.canal }}
         run: |
-          NOTES="$(cat "notas/$VERSION.md" 2>/dev/null || echo "Telão $VERSION")"
-          gh release create "v$VERSION" --target "$GITHUB_SHA" app/dist/Telao-Setup.exe app/dist/Telao-Setup.exe.sha256 app/dist/app.asar app/dist/update.json docs/telao.html --title "Telão $VERSION" --notes "$NOTES"
+          cd pronto; sha256sum -c Telao-Setup.exe.sha256
+          if [ "$CANAL" = previa ]; then TIPO="--prerelease --latest=false"; else TIPO="--latest"; fi
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" Telao-Setup.exe Telao-Setup.exe.sha256 app.asar update.json telao.html $TIPO --title "Telão $VERSION" --notes-file notas.md
+
+  liberar:
+    name: Passar a versão de teste para todo mundo
+    if: github.ref == 'refs/heads/main' && inputs.acao == 'liberar'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$PEDIDA" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Diga a versão, como 1.34.0"; exit 1; }
+          gh release edit "v$PEDIDA" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
+
+  # O site só muda depois dos testes. Vale quando, em Settings, Pages, a origem for "GitHub Actions".
+  site:
+    needs: [testes, montar, publicar, liberar]
+    if: always() && github.ref == 'refs/heads/main' && (needs.liberar.result == 'success' || needs.montar.result == 'success' && (needs.publicar.result == 'success' || needs.montar.outputs.nova != 'true'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    continue-on-error: true
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - name: Baixar o que foi montado agora
+        if: needs.montar.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: docs
+          path: docs
+      - name: Juntar o site e a versão de teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANAL: ${{ needs.montar.outputs.canal }}
+        run: |
+          if [ "$ACAO" = liberar ] || [ "$CANAL" = previa ]; then
+            # o site de todo mundo fica na última versão normal; a de teste mora em /previa/
+            TAG="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+            git clone --depth 1 --branch "$TAG" "$REPO_URL" normal
+            mkdir site; cp -r normal/docs/. site/; if [ -d docs ]; then cp -r docs site/previa; fi
+          else mv docs site; fi
+          ls site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: d
+        uses: actions/deploy-pages@v4
