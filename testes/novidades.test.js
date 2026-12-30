@@ -67,7 +67,7 @@ roda('novidades', {
     const gira = async (width, height) => { await p.setViewportSize({ width, height }); await espera(200); };
     for (const [w, h] of [[390, 664], [360, 560], [844, 342], [667, 325]]) { await gira(w, h); const m = await mede(); assert(m.alto > (w > h ? .8 : .6) && m.largo > (w > h ? .75 : .99), w + ': ' + JSON.stringify(m)); assert(m.rola <= 0 && !m.fora.length, w + ': ' + JSON.stringify(m)); assert.equal(await p.isVisible('#share'), false, 'o celular não transmite'); }
     // a barra tem seis botões do mesmo tamanho; o resto mora em Mais e volta para a barra quando a janela cresce
-    for (const [w, h] of [[430, 775], [320, 568], [844, 342]]) {
+    for (const [w, h] of [[430, 775], [390, 664], [375, 667], [360, 560], [320, 568], [844, 342]]) {
       await gira(w, h); const bt = await p.evaluate(() => [...document.querySelectorAll('#bar button.icon')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(); return { id: e.id, w: r.width, h: r.height, sobra: e.scrollWidth - e.clientWidth }; }));
       assert.deepEqual(bt.map(x => x.id).sort(), ['chatCel', 'deafBtn', 'full', 'maisBtn', 'micBtn', 'rxBtn']); assert(bt.every(x => x.w >= 44 && x.h >= 44 && x.sobra <= 0), w + ': ' + JSON.stringify(bt));
       await p.tap('#maisBtn'); for (const id of ['fxBtn', 'fixBtn', 'codeEye', 'setBtn']) assert(await p.isVisible('#maisDlg #' + id), w + ': falta ' + id); await foto(p, 'mais-' + w); await p.tap('#maisDlg #setBtn'); assert(await p.evaluate(() => document.getElementById('setDlg').open && !document.getElementById('maisDlg').open), w + ': configurações'); await p.evaluate(() => document.getElementById('setDlg').close());
