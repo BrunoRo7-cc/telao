@@ -269,6 +269,7 @@ function preso(s, j, nivel) {
 function pensa(s, j, nivel, op) {
   const A = t => ({ t, j: j.id });
   switch (s.fase) {
+    case 'ordem': return A('sortear');
     case 'rolar': return administra(s, j, nivel, op) || A(preso(s, j, nivel));
     case 'livre': return administra(s, j, nivel, op) || A('encerrar');
     case 'compra': { const r = compra(s, j, nivel, op); return typeof r === 'string' ? A(r) : r; }

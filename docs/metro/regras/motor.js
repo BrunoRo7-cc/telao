@@ -124,7 +124,7 @@ export function criaPartida({ semente = 1, jogadores, rodadas = 20, poderes = tr
   if (ids.some(id => typeof id !== 'string' || !id) || new Set(ids).size !== ids.length) throw new Error('Cada jogador precisa de um id próprio.');
   if (!Number.isInteger(rodadas) || rodadas < 0) throw new Error('Número de rodadas inválido.');
   return {
-    v: 1, rng: semear(semente), rodada: 1, rodadas, poderes: !!poderes, fase: 'rolar', vez: ids[0], dados: null, duplas: 0,
+    v: 1, rng: semear(semente), rodada: 1, rodadas, poderes: !!poderes, fase: 'ordem', vez: ids[0], dados: null, duplas: 0,
     jogadores: jogadores.map((j, i) => {
       const peao = PEOES.find(p => p.id === j.peao) || PEOES[i];
       return {
@@ -134,6 +134,7 @@ export function criaPartida({ semente = 1, jogadores, rodadas = 20, poderes = tr
     }),
     casas: CASAS.map(() => ({ dono: null, nivel: 0, penhor: false })),
     festa: null, cidade: [], leilao: null, divida: null, troca: null, vencedor: null,
+    sorteio: { falta: ids.slice(), tiros: Object.fromEntries(ids.map(id => [id, []])) }, // quem começa sai nos dados; null depois disso
     // de uso do motor
     banco: 0,            // quanto o banco recebeu menos o que pagou: soma do dinheiro + banco é constante
     deNovo: false, andar: 0, escolha: null, volta: null, fila: [], pregao: [],
@@ -370,6 +371,7 @@ function erroMinha(s, j, i) {
   return s.casas[i].dono === j.id ? null : `${CASAS[i].nome} não é sua.`;
 }
 const CONFERE = {
+  sortear: (s, j) => erroVez(s, j, ['ordem']),
   rolar: (s, j) => erroVez(s, j, ['rolar']),
   encerrar: (s, j) => (s.vez === j.id && s.fase === 'rolar' ? 'Role os dados antes de encerrar.' : erroVez(s, j, ['livre'])),
   comprar: (s, j) => erroVez(s, j, ['compra']) || (j.dinheiro < CASAS[j.pos].preco ? 'Falta dinheiro para comprar.' : null),
@@ -457,8 +459,28 @@ export function confere(s, a) {
   return j.falido ? 'Você já saiu do jogo.' : CONFERE[a.t](s, j, a);
 }
 
+// ---------- quem começa ----------
+// Cada um rola os dois dados e a soma maior joga antes. Quem empatou rola de novo, só entre si.
+const comparaTiros = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (b[i] || 0) - (a[i] || 0); if (d) return d; } return 0; };
+function fechaRodadaDaOrdem(s, ev) {
+  const T = s.sorteio.tiros, js = s.jogadores.slice().sort((a, b) => comparaTiros(T[a.id], T[b.id]));
+  const empate = js.filter(j => js.some(k => k !== j && !comparaTiros(T[j.id], T[k.id]))).map(j => j.id);
+  if (empate.length) { s.sorteio.falta = empate; s.vez = empate[0]; ev.push({ t: 'empate', js: empate.slice() }); return; }
+  s.jogadores = js;
+  js.forEach((j, i) => { j.dinheiro = REGRAS.inicio + i * REGRAS.compensa; }); // quem joga depois começa com um pouco mais
+  ev.push({ t: 'ordem', lista: js.map(j => ({ j: j.id, tiros: T[j.id] })) });
+  s.sorteio = null; s.dados = null; s.vez = js[0].id; s.fase = 'rolar';
+  ev.push({ t: 'vez', j: s.vez });
+}
+
 // ---------- execução ----------
 const FAZ = {
+  sortear(s, ev, j) {
+    const a = 1 + sorteia(s, 6), b = 1 + sorteia(s, 6);
+    s.dados = [a, b]; s.sorteio.tiros[j.id].push(a + b); s.sorteio.falta.shift();
+    ev.push({ t: 'dados', j: j.id, a, b, dupla: false, ordem: true });
+    if (s.sorteio.falta.length) s.vez = s.sorteio.falta[0]; else fechaRodadaDaOrdem(s, ev);
+  },
   rolar(s, ev, j) {
     const a = 1 + sorteia(s, 6), b = 1 + sorteia(s, 6), dupla = a === b;
     s.dados = [a, b]; s.deNovo = false;
@@ -575,7 +597,7 @@ export function opcoes(s, id) {
   const r = { acoes: [], construir: [], vender: [], penhorar: [], resgatar: [], podeTrocar: false };
   if (!quemAge(s).includes(id)) return r;
   const j = jog(s, id), tenta = a => { a.j = id; if (!CONFERE[a.t](s, j, a)) r.acoes.push(a); };
-  for (const t of ['rolar', 'pagar_saida', 'usar_passe', 'comprar', 'recusar', 'aceitar', 'negar', 'quitar', 'falir']) tenta({ t });
+  for (const t of ['sortear', 'rolar', 'pagar_saida', 'usar_passe', 'comprar', 'recusar', 'aceitar', 'negar', 'quitar', 'falir']) tenta({ t });
   if (s.fase === 'leilao') {
     const m = lanceMin(s.leilao);
     for (const mais of [0, 40, 90]) tenta({ t: 'lance', valor: m + mais });

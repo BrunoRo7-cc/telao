@@ -182,6 +182,8 @@
 .anuncio strong { font: 400 2.1rem/1.1 var(--placa); } .anuncio .medalha.grande { width: 3.2rem; } .anuncio .face { width: 2.4rem; } .anuncio > .ico { width: 2rem; height: 2rem; }
 .anuncio:is(.transito, .faliu) { background: var(--carimbo); }
 .anuncio:is(.marco, .da-festa) { background: var(--bonde); color: var(--tinta); }
+.anuncio.da-ordem { flex-direction: column; gap: .4rem; padding: .7rem 1.4rem .9rem; max-width: 94vw; } .anuncio.da-ordem strong { font-size: 1.7rem; }
+.anuncio.da-ordem ol { display: grid; gap: .25rem; width: 100%; } .anuncio.da-ordem li { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem; } .anuncio.da-ordem li b { flex: 1; overflow: hidden; text-overflow: ellipsis; } .anuncio.da-ordem li:first-child { color: var(--bonde); font-size: 1.3rem; }
 @keyframes cai { from { transform: translate(-50%, -130%); } }
 .erro { padding: .55rem 1.1rem; font-weight: 600; color: #fff; background: var(--carimbo); border-radius: .9rem; box-shadow: var(--adesivado); }
 .dica { display: flex; align-items: center; gap: .6rem; max-width: 34rem; padding: .35rem .4rem .35rem 1rem; font-weight: 600; background: #fff3c9; border-radius: .9rem; box-shadow: var(--adesivado); pointer-events: auto; animation: puxa .2s; }

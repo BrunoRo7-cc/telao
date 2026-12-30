@@ -386,6 +386,9 @@ button.stop{background:#b3263a}
 .ginv[popover]{margin:0;inset:18px auto auto 50%;color:var(--ink);max-width:calc(100vw - 24px);box-sizing:border-box;overflow:visible}
 #jogoTira{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--acc);border-radius:99px;padding:5px 6px 5px 16px;box-shadow:0 8px 26px #0007;max-width:calc(100vw - 16px);box-sizing:border-box;white-space:nowrap}
 #jogoTira.hidden{display:none}#jogoTira b{overflow:hidden;text-overflow:ellipsis}#jogoTira button{min-height:36px;padding:4px 14px;border-radius:99px;flex:none}#jogoTira button.ghost{padding:4px 11px}
+.sorteio{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:16px;pointer-events:none;box-sizing:border-box}.sorteio>div{background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:18px;padding:16px 22px;box-shadow:0 18px 60px #000b;width:min(360px,100%);box-sizing:border-box;animation:sorteioIn .25s}
+.sorteio h3{margin:0 0 10px;text-align:center;font-size:20px}.sorteio ol{list-style:none;margin:0;padding:0;display:grid;gap:5px}.sorteio li{display:flex;gap:10px;align-items:baseline;padding:5px 12px;border-radius:10px;background:#8882;font-weight:600;min-width:0}.sorteio li b{flex:none;min-width:1.7em}.sorteio li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sorteio.saiu li:first-child{background:var(--acc);color:var(--onacc);font-size:1.15em}.sorteio.gira li span{opacity:.6}@keyframes sorteioIn{from{opacity:0}}@media(max-height:480px){.sorteio>div{padding:8px 14px}.sorteio ol{grid-template-columns:1fr 1fr}.sorteio h3{font-size:16px;margin-bottom:6px}}
 .mesa{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap;width:100%;justify-content:flex-end}.mesa .su-count{margin:0 auto 0 0}
 .mesal{display:flex;flex-wrap:wrap;gap:8px;width:100%}.mesap{display:flex;align-items:center;gap:6px;background:#0003;border-radius:99px;padding:3px 12px 3px 3px;font-weight:700}.mesab{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.mesac{font-size:1.3em}
 @media(max-width:700px){ #jogoTira{top:auto;bottom:190px}.ginv[popover]{inset:auto auto 190px 50%;width:calc(100vw - 24px)}.ginvr button{flex:1;min-height:48px}.mesa{gap:6px 10px}.mesab{width:100%}.mesab button:not(.su-go){font-size:14px;padding:6px 12px;min-height:44px} }
@@ -897,7 +900,7 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
 #lnQuadro{flex:1;width:100%;height:100%;border:0;border-radius:10px;background:#0d2145}
 .setup-lenda{--su-ink:#eaf4ff;--su-mute:#b9cfe6;--su-acc:#ffc24a;--su-on-ink:#10244a;background:linear-gradient(160deg,#17396f,#0f5a6b);border-radius:18px}
 .setup-lenda .su-title{font:400 52px/1 "Bungee",Impact,sans-serif;color:#ffc24a}
-#buracoView{background:#f3b53a;color:#1b1410;--ink:#1b1410;--line:#1b1410;--mute:#5d4736;color-scheme:light}
+#buracoView .sorteio{--panel:#fff3d6;--acc:#1b1410;--onacc:#ffd36b}#buracoView{background:#f3b53a;color:#1b1410;--ink:#1b1410;--line:#1b1410;--mute:#5d4736;color-scheme:light}
 #buracoView .gtop b{font:900 30px/1 "Londrina Solid",Impact,sans-serif}
 #buracoView .gtop button{color:#1b1410;border:2px solid #1b1410;background:#fff3d6;border-radius:3px;font-weight:700}#buracoView .gtop button:hover{background:#fff}
 #buracoView :focus-visible{outline:3px solid #d3301f;outline-offset:2px}
@@ -3264,6 +3267,24 @@ function showGameInvite(m){
     nega(){ if(!gameOut.has(me.id)) send({t:'gquit',id:me.id,nao:1}) }});
   const view=$(m.v); if(view) view.addEventListener('pointerdown',()=>send({t:'gvou'}),{once:true});
 }
+/* ================= sorteio de quem começa =================
+   Nos jogos de vez sem dados, a ordem é sorteada por quem comanda a sala e todo mundo vê o sorteio. Metro Quadrado e Lendalua
+   decidem nos próprios dados. O quadro não segura cliques, e FOLGA é o tempo a mais dado à primeira vez. */
+const Sorteio=(()=>{
+  const GIRA=1100, DURA=3800, FOLGA=4000, MAX=10; let some=null;
+  function manda(v,tit,nomes){ if(T&&nomes.length>1) T.toAll({t:'sorteio',v,tit,l:nomes.map(n=>String(n||'Alguém').slice(0,24))}) }
+  function recebe(m){
+    if(!GAME_NAMES[m.v]||!Array.isArray(m.l)||m.l.length<2) return; const l=m.l.slice(0,40).map(n=>String(n).slice(0,24)), alvo=$(m.v), vistos=l.slice(0,MAX);
+    if(some) some();
+    const w=mk('div','sorteio gira'), c=mk('div'), ol=mk('ol'); w.setAttribute('role','status'); c.append(mk('h3','',String(m.tit||'Quem joga primeiro').slice(0,40)),ol);
+    const sp=vistos.map((n,i)=>{ const li=mk('li'), s=mk('span','',n); li.append(mk('b','',(i+1)+'º'),s); ol.append(li); return s }); if(l.length>MAX) ol.append(mk('li','','e mais '+(l.length-MAX)));
+    w.append(c); alvo.append(w);
+    const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches, para=()=>{ clearInterval(g); vistos.forEach((n,i)=>{ sp[i].textContent=n }); w.classList.remove('gira'); w.classList.add('saiu') };
+    const g=calmo?0:setInterval(()=>{ const x=shuffle(l.slice()); sp.forEach((s,i)=>{ s.textContent=x[i] }) },90), a=setTimeout(para,calmo?0:GIRA), b=setTimeout(()=>some&&some(),DURA);
+    some=()=>{ clearInterval(g); clearTimeout(a); clearTimeout(b); w.remove(); some=null };
+  }
+  return {manda,recebe,FOLGA};
+})();
 /* ================= mesa de espera =================
    Primeiro a turma se junta, depois o jogo começa. Quem abre chama; cada pessoa entra na mesa ou fica assistindo; quem não
    respondeu assiste e entra quando quiser. Quem comanda a sala guarda a mesa (M) e manda para todos (V). Lendalua e Metro
@@ -3518,6 +3539,7 @@ function hostReceive(m, from){
 function clientReceive(m){
   if(!m||typeof m.t!=='string') return;
   if(m.t==='mesa'){ Mesa.recebe(m); return }
+  if(m.t==='sorteio'){ Sorteio.recebe(m); return }
   if(m.t==='mesa-toc'){ Mesa.toc(); return }
   if(m.t==='ginvite'){ gameOpener=m.by; if(m.by!==me.id) showGameInvite(m); return }
   if(m.t==='chat') chatLine(m);
@@ -4298,7 +4320,7 @@ const Game = (()=>{
     G.round=1; G.order=shuffle(ids()); G.turn=-1; G.used.clear(); // ordem sorteada: o anfitrião não começa sempre
     clearInterval(G.timer); G.timer=setInterval(tick,400);
     T.toAll({t:'sys',text:'O jogo Rabisco começou! Quem desenha não pode escrever a palavra no chat.'});
-    nextTurn();
+    nextTurn(); G.endsAt+=Sorteio.FOLGA; sendState(); Sorteio.manda('gameView','Quem desenha primeiro',G.order.map(id=>G.names[id]));
   }
   function nextTurn(){
     G.turn++;
@@ -4840,19 +4862,17 @@ const Cards=(()=>{
     C.played=new Set(); C.scores={}; C.names={}; for(const p of roster){ C.scores[p.id]=0; C.names[p.id]=p.name }
     clearInterval(C.timer); C.timer=setInterval(tick,400);
     T.toAll({t:'sys',text:'Cartada começou! Combine cor ou símbolo com a carta da mesa. Com uma carta só na mão, aperte "Última!".'});
-    deal();
+    C.order=[]; deal(); C.endsAt+=Sorteio.FOLGA; send(); Sorteio.manda('cardView','Quem joga primeiro',C.order.map(nm));
   }
   function deal(){
-    C.order=shuffle(ids().slice(0,10)); for(const p of roster){ if(!(p.id in C.scores)) C.scores[p.id]=0; C.names[p.id]=p.name }
+    // a ordem é sorteada na primeira mão; nas outras, quem começa é o seguinte da mesa
+    { const aqui=ids(), era=C.order.filter(id=>aqui.includes(id)); if(era.length) era.push(era.shift()); C.order=[...era,...shuffle(aqui.filter(id=>!era.includes(id)))].slice(0,10) } for(const p of roster){ if(!(p.id in C.scores)) C.scores[p.id]=0; C.names[p.id]=p.name }
     C.deck=deckNew(); C.discard=[]; C.hands={}; C.called=new Set(); C.vuln=null; C.pending=0; C.dir=1; C.cur=0; C.winner=null; C.roundPts={}; C.log=[]; C.fora={};
     for(const id of C.order){ C.hands[id]=[]; draw(id,7) }
-    let t; do{ t=C.deck.pop(); if(t.c==='w'){ C.deck.unshift(t); t=null } }while(!t);
+    let t; do{ t=C.deck.pop(); if(!/^\d$/.test(t.v)){ C.deck.unshift(t); t=null } }while(!t); // só número: carta de efeito tiraria a vez de quem foi sorteado
     C.discard=[t]; C.color=t.c; C.phase='play';
     L('Primeira carta: '+cardLabel(t)+'.');
     step(0);
-    if(t.v==='skip'){ L(nm(C.order[C.cur])+' perdeu a vez.'); step(1) }
-    else if(t.v==='rev'){ C.dir=-1; if(C.order.length===2) step(1); else { C.cur=C.order.length-1; step(0) } }
-    else if(t.v==='d2'){ draw(C.order[C.cur],2); L(nm(C.order[C.cur])+' comprou 2 e perdeu a vez.'); step(1) }
     send();
   }
   function finishRound(w){
@@ -5251,7 +5271,7 @@ const Poker=(()=>{
     P.played=new Set(); P.hands=0; P.dealer=-1; P.handNo=0; P.sbNow=P.settings.sb; P.nextUp=P.settings.up?Date.now()+P.settings.up*60000:0; P.log=[];
     clearInterval(P.timer); P.timer=setInterval(tick,400);
     T.toAll({t:'sys',text:'Poker começou! Texas Hold\'em, '+fmt(P.settings.stack)+' fichas para cada um, blinds '+P.sbNow+'/'+P.sbNow*2+'. Fichas de brincadeira.'});
-    newHand();
+    newHand(); if(P.endsAt){ P.endsAt+=Sorteio.FOLGA; send() } Sorteio.manda('pokerView','Quem é o primeiro dealer',P.order.map(id=>P.names[id]));
   }
   function newHand(){
     for(const id of P.pending){ if(P.order.includes(id)&&!P.chips[id]){ P.chips[id]=P.settings.stack; P.rebuys[id]=(P.rebuys[id]||0)+1; L(nm(id)+' recomprou '+fmt(P.settings.stack)+' fichas.') } }
@@ -7977,7 +7997,7 @@ const Quiz=(()=>{
     H={v:0,seats:[],gone:[],usadas:new Set(),turn:0,ph:'wait',end:0,...settings,mi:Math.random().toString(36).slice(2,9)};
     H.seats=shuffle([...ids.map(seatFor),...Array.from({length:nb},(_,i)=>botSeat(i))]);
     T.toAll({t:'sys',text:'Tá Sabendo? começou! Vence quem juntar '+settings.goal+' medalhas primeiro.'});
-    go('wait',again||ids.length<2?2500:8000); rodaTudo();
+    go('wait',again||ids.length<2?4600:8000); rodaTudo(); Sorteio.manda('quizView','Quem gira primeiro',H.seats.map(s=>s.name));
   }
   function rodaTudo(){
     loop&&loop(); let sent=now();
@@ -8852,7 +8872,7 @@ const Buraco=(()=>{
     const cfg={...r,seed:1+Math.floor(Math.random()*2e9),mapa:settings.mapa==='sorteio'?ks[Math.floor(Math.random()*ks.length)]:settings.mapa,porTime:Math.max(1,Math.min(settings.porTime,Math.floor(MAXB/nt))),
       times:Array.from({length:nt},(_,t)=>{ const s=seats.find(s=>s.t===t); return {nome:eq||s.b?BQ.TIMES[t].nome:s.n,cor:BQ.TIMES[t].cor} })};
     const mi=Math.random().toString(36).slice(2,9); T.toAll({t:'bq-go',mi,cfg,seats:seats.map(({p,n,b,t,f})=>({p,n,b,t,f}))},me.id); T.toAll({t:'sys',text:'Buraqueira começou! O último time em pé ganha.'});
-    abre(mi,BQ.nova(cfg),seats); P.nivel=nivel;
+    abre(mi,BQ.nova(cfg),seats); P.nivel=nivel; { const t=cfg.times.map(x=>x.nome), i=P.S.vez; Sorteio.manda('buracoView','Quem joga primeiro',[...t.slice(i),...t.slice(0,i)]) }
   }
   function acabou(){
     manda(); P.fim=true; P.logs.clear(); P.foto=BQ.foto(P.S); T.toAll({t:'bq-fim',mi:P.mi,v:P.v,h:P.meuFim},me.id); const S=P.S, cai=t=>S.times[t].caiu||1e9, w=S.venc, pts=t=>S.times.filter((_,i)=>i!==t&&cai(i)<cai(t)).length;

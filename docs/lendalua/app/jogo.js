@@ -58,7 +58,7 @@ async function aviso(txt,cor,s){const d=$('#recado');d.textContent=txt;d.style.s
 const luas={},lua64=f=>luas[f]||(luas[f]=iconeLua(f,96).toDataURL());
 function placar(){if(!J)return;const rk=J.rank();$('#placar').innerHTML=J.ps.map((p,i)=>`<div class="j${J.atual===p?' vez':''}" style="--k:${CORES[i]}"><strong class="pos">${rk.find(r=>r.p===p).pos}º</strong>${rosto(p.tipo)}<div><b>${esc(p.nome)}</b><span>${quemE(p)}</span><i><em title="muiraquitãs">◆ ${p.velas}</em> <u title="brasas">● ${p.moedas}</u></i>${p.conv?`<small>com ${esc(FD.TIPOS[p.conv.tipo].n)}, ${p.conv.t} ${p.conv.t===1?'vez':'vezes'}</small>`:''}<small>${p.itens.map(k=>FD.ITENS[k].n).join(', ')}</small></div></div>`).join('');$('#placar').hidden=false;
  if(J.rodada)$('#lua').innerHTML=`<i style="background-image:url(${lua64(J.lua.id)})"></i><b>${J.lua.n}</b><span>${J.lua.d}</span><small>Rodada ${Math.min(J.rodada,J.turnos)} de ${J.turnos}</small>`,$('#lua').hidden=false}
-function caixa(op){return new Promise((ok,no)=>{const r=rod,c=$('#caixa');c.className=op.modo||'';c.innerHTML=`<h2>${esc(op.tit)}</h2>${R.on?`<em class="prazo" style="animation-duration:${PRAZO}s"></em>`:''}<div>${op.ops.map((o,i)=>`<button type="button" data-i="${i}"${o.off?' disabled':''}><b>${esc(o.t)}</b>${o.c?`<i>${+o.c||0} brasas</i>`:''}${o.s?`<span>${esc(o.s)}</span>`:''}</button>`).join('')}</div>`;c.hidden=false;const fecha=()=>{c.hidden=true;caixaAtiva=null;zera()};caixaAtiva={fecha};
+function caixa(op){return new Promise((ok,no)=>{const r=rod,c=$('#caixa');c.className=op.modo||'';c.innerHTML=`<h2>${esc(op.tit)}</h2>${R.on?`<em class="prazo" style="animation-duration:${+op.prazo||PRAZO}s"></em>`:''}<div>${op.ops.map((o,i)=>`<button type="button" data-i="${i}"${o.off?' disabled':''}><b>${esc(o.t)}</b>${o.c?`<i>${+o.c||0} brasas</i>`:''}${o.s?`<span>${esc(o.s)}</span>`:''}</button>`).join('')}</div>`;c.hidden=false;const fecha=()=>{c.hidden=true;caixaAtiva=null;zera()};caixaAtiva={fecha};
  c.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S.clique();fecha();r===rod?ok(+b.dataset.i):no(PAROU)};caixaAtiva.no=()=>{fecha();no(PAROU)};c.querySelector('button:not([disabled])')?.focus({preventScroll:true})})}
 // ---------- tabuleiro
 const DES=[[0,.48],[-.70,-.04],[.70,-.04],[0,-.62]];
@@ -71,7 +71,9 @@ async function parada(p){const e=tok[p.id];e.toca('parado',{volta:true,mistura:.
 const cabeca=p=>tok[p.id].obj.position.clone().add(V(0,2.1,0));
 async function poeAli(c){const ok=vale(),e=ok(await pessoa(c.tipo));if(ali)ali.obj.removeFromParent();ali=e;mata.cena.add(e.obj);e.obj.visible=true;e.obj.scale.setScalar(.86);const q=mata.casas[c.pos].pos;e.obj.position.set(q.x+.2,q.y,q.z-.6);e.toca('provoca',{volta:true});return q}
 const ui={minis:tipo=>Object.keys(MINIS).filter(k=>MINIS[k].tipos.includes(tipo)),
- async abertura(o){placar();mata.geral?.();mapa=true;sinal('Lendalua',1.8);await espera(2);mapa=false;foco.copy(tok[o[0].id].obj.position);await aviso('Ordem da noite: '+o.map(p=>p.nome).join(', ')+'.')},
+ async abertura(){placar();mata.geral?.();mapa=true;sinal('Lendalua',1.8);await espera(2);mapa=false},
+ async mira(p){J.atual=p;placar();foco.copy(tok[p.id].obj.position);await espera(.25)},
+ async ordem(o,t){J.atual=null;placar();foco.copy(tok[o[0].id].obj.position);S.ganha();await aviso('Ordem da noite: '+o.map((p,i)=>`${i+1}º ${p.nome} (${t[i].join(' e ')})`).join(', ')+'.',null,4.5)},
  async velaEm(i,pri){mata.premioEm(i);foco.copy(mata.casas[i].pos);S.vence();await aviso(pri?'O muiraquitã apareceu aqui. Junte brasas e venha buscar.':'O muiraquitã mudou de lugar.');placar()},
  async rodada(n,tot,lua){mata.lua(lua.id);J.atual=null;placar();sinal(lua.n,1.8);S.vento?.();await espera(1.2);await aviso(lua.d,'#cfefe6')},
  async reta(){await aviso('Faltam só três rodadas.','#ffc24a')},
@@ -183,10 +185,10 @@ const estado=()=>({k:'estado',e:R.ep,n:R.seq,fase:R.fase,sala:R.sala,cad:R.cad,t
 const pressa=()=>R.on&&!R.lider&&!G&&R.fila.length>2?1+Math.min(3,R.fila.length*.35):1;
 // o que o núcleo chama: manda para os outros e mostra aqui
 const uiL=Object.fromEntries(Object.keys(ui).map(k=>[k,k==='minis'||k==='minijogo'?ui[k]:k==='escolha'?escolhe:async(...a)=>{if(R.on){envia(k,a);if(k==='rodada')R.marco=guardaJ();if(k==='fim'){R.fase='fim';R.marco=null;RD.manda({k:'fim',r:a[0].map(({p,pos})=>({id:R.cad[p.id]&&!p.ia?R.cad[p.id].id:null,name:p.nome,pos,velas:p.velas,brasas:p.moedas,bot:p.ia}))})}}return ui[k](...a)}]));
-const decide=(p,op)=>{const n=op.ops.length;if(op.modo==='vez')return 0;if(op.rumos)return J.iaCaminho(p,op.rumos,op.resta);if(op.modo==='numeros')return n===2?+(op.ops[1].t>op.ops[0].t):5+Math.floor(Math.random()*5);if(op.modo==='loja')return n-1;if(op.tit==='O muiraquitã está aqui')return n-2;const s=op.ops[n-1]?.t;return s==='Hoje não'?n-1:0};
+const decide=(p,op)=>{const n=op.ops.length;if(op.modo==='vez'||op.modo==='comeco')return 0;if(op.rumos)return J.iaCaminho(p,op.rumos,op.resta);if(op.modo==='numeros')return n===2?+(op.ops[1].t>op.ops[0].t):5+Math.floor(Math.random()*5);if(op.modo==='loja')return n-1;if(op.tit==='O muiraquitã está aqui')return n-2;const s=op.ops[n-1]?.t;return s==='Hoje não'?n-1:0};
 const espia=p=>{const d=$('#recado');d.textContent=`${p.nome} está escolhendo…`;d.style.setProperty('--k',CORES[p.id]);d.hidden=false};
 async function escolhe(p,op){if(!R.on)return ui.escolha(p,op);envia('escolha',[p,op]);const q=R.seq,ok=vale();let i=null;R.resp=null;if(p.id===EU)ui.escolha(p,op).then(x=>i=x,()=>{});else espia(p);
- for(let s=0;s<PRAZO&&i==null&&!p.ia;s+=.1){await espera(.1);if(R.resp?.q===q&&R.resp.c===p.id)i=R.resp.i}
+ for(let s=0;s<(op.prazo||PRAZO)&&i==null&&!p.ia;s+=.1){await espera(.1);if(R.resp?.q===q&&R.resp.c===p.id)i=R.resp.i}
  ok();$('#recado').hidden=true;if(i==null){caixaAtiva?.no();mata.destaca?.(-1)}return op.ops[i]&&!op.ops[i].off?i:decide(p,op)}
 // antes do minijogo: todo mundo lê a regra e avisa que está pronto
 async function combina(bt){const k=R.mini.k,dou=()=>{if(bt.disabled)return;bt.disabled=true;bt.textContent='Esperando os outros…';R.lider?R.prontos.add(EU):paraLider({k:'pronto',q:k})};bt.textContent='Estou pronto';bt.onclick=()=>{S.clique();dou()};if(!G.ps.some(p=>p.eu))dou();else bt.focus({preventScroll:true});

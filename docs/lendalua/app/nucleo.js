@@ -48,8 +48,7 @@ class Jogo{
  custo(p){return this.preco-(p.conv?.tipo==='caipora'?6:0)-(this.lua.id==='minguante'?5:0)}
  /* de: rodada em que a partida continua, quando outra pessoa assume a condução */
  async joga(de){const u=this.ui;if(!de){
-  const rol=this.ps.map(p=>({p,v:this.r()}));rol.sort((a,b)=>b.v-a.v);this.ordem=rol.map(o=>o.p);
-  await u.abertura(this.ordem);this.novaVela();await u.velaEm(this.vela,true)}
+  await u.abertura();await this.quemComeca();this.novaVela();await u.velaEm(this.vela,true)}
   for(this.rodada=de||1;this.rodada<=this.turnos;this.rodada++){
    await u.rodada(this.rodada,this.turnos,this.lua);
    if(this.rodada===this.turnos-2&&this.rodada>1)await u.reta(this.rank());
@@ -57,6 +56,13 @@ class Jogo{
    for(const p of this.ordem)await this.vez(p);
    await this.fimRodada()}
   await this.premios();await u.fim(this.rank(),this.bonus)}
+ /* cada um joga uma pedra e a maior joga primeiro. Quem empatou joga de novo, só entre si */
+ async quemComeca(){const u=this.ui,T=this.ps.map(()=>[]),cmp=(a,b)=>{for(let i=0;i<Math.max(a.length,b.length);i++){const d=(b[i]||0)-(a[i]||0);if(d)return d}return 0};
+  for(let falta=[...this.ps];falta.length;){
+   for(const p of falta){await u.mira(p);if(!p.ia)await u.escolha(p,{modo:'comeco',prazo:15,tit:T[p.id].length?'Empatou! Jogue de novo':'Quem joga primeiro?',ops:[{t:'Jogar a pedra',s:'A pedra maior começa'}]});const v=this.n(1,10);T[p.id].push(v);await u.dado(p,[v],0,v)}
+   falta=this.ps.filter(p=>this.ps.some(q=>q!==p&&!cmp(T[p.id],T[q.id])));
+   if(falta.length)await u.aviso(falta[0],`Empate: ${falta.map(p=>p.nome).join(' e ')} jogam de novo.`)}
+  this.ordem=[...this.ps].sort((a,b)=>cmp(T[a.id],T[b.id]));await u.ordem(this.ordem,this.ordem.map(p=>T[p.id]))}
  async chegaConvidado(){const livres=Object.keys(TIPOS).filter(t=>!this.ps.some(p=>p.tipo===t||p.conv?.tipo===t));const on=this.m.conv.filter(i=>i!==this.vela&&!this.ps.some(p=>p.pos===i));this.conv={tipo:this.um(livres),pos:this.um(on)};await this.ui.convidadoEm(this.conv)}
  async vez(p){const u=this.ui;await u.vez(p);
   if(p.conv?.tipo==='tanuki'){const v=this.ps.filter(q=>q!==p&&q.itens.length);if(v.length&&p.itens.length<3){const q=this.um(v),id=this.um(q.itens);q.itens.splice(q.itens.indexOf(id),1);await u.aviso(p,`O Tanuki trocou uma folha por um item de ${q.nome}.`);await this.item(p,id)}else await this.item(p,this.um(['cafe','duplo','meleca']))}
