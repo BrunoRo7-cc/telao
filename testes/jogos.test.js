@@ -2,6 +2,7 @@ const roda = require('./lib/teste'), assert = require('assert'); const { espera,
 const { mede, tijolada } = require('./medir-rede');
 const manda = (p, m) => p.evaluate(m => { const T = window.__telao.T; T.toHost(m); }, m);
 const texto = (p, q) => p.evaluate(q => (document.querySelector(q) || {}).textContent || '', q);
+const msgsDe = p => texto(p, '#msgs'), foto = (p, n) => process.env.FOTOS ? p.screenshot({ path: process.env.FOTOS + '/' + n + '.png' }) : 0;
 const placar = (p, g) => p.evaluate(g => window.__placar._test.D.r.filter(x => x.g === g), g);
 async function guardou(g, jogo, gente) {
   for (const p of g) { await ate(async () => (await placar(p, jogo)).length === 1, 15000, 'placar de ' + jogo + ' em ' + p.nome); const [r] = await placar(p, jogo); assert.equal(r.p.length, gente); assert(r.p.every(a => /^[a-z0-9]{16}$/.test(a[0])), 'sem código público'); }
@@ -172,6 +173,51 @@ roda('jogos', {
     await manda(g[0], { t: 'b-start' }); for (const p of g) await ate(() => p.evaluate(() => { const S = window.__pavio._test.S; return S && S.phase === 'play' && S.time > 1; }), 15000, 'Pavio em ' + p.nome);
     await espera(500); const k = await g[1].evaluate(() => { const t = window.__pavio._test; dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' })); return t.ROSTER.findIndex(r => r.pid === t.meId()); }); await ate(() => g[0].evaluate(k => window.__pavio._test.S.bombs.some(b => b.owner === k), k), 2000, 'bomba pelo canal antigo');
   },
+  'quem comanda sai no meio: a Cartada continua com as mesmas mãos e pontos': async b => {
+    const g = await trio(b), [a, c, d] = g; await manda(a, { t: 'k-start' }); await ate(() => a.evaluate(() => window.__cards._C.phase === 'play'), 5000, 'começar');
+    const nomes = p => p.evaluate(() => { const C = window.__cards._C, r = {}; for (const id of C.order) r[C.names[id]] = [C.hands[id].length, C.scores[id]]; return r; });
+    await a.evaluate(() => { const C = window.__cards._C; const i = C.order.find(x => C.names[x] === 'Caio'); C.scores[i] = 77; C.hands[i] = C.hands[i].slice(0, 4); window.__cards._send(); }); const antes = await nomes(a);
+    await a.click('#leave'); const novo = await ate(async () => { for (const p of [c, d]) if (await p.evaluate(() => { const T = window.__telao.T; return T && T.isHost && window.__cards._C.phase === 'play' && window.__cards._C.order.length === 2; })) return p; }, 40000, 'alguém assumir');
+    const dep = await nomes(novo); delete antes.Ana; assert.deepEqual(dep, antes); assert.match(await msgsDe(d), /continua de onde parou/);
+    await ate(() => d.evaluate(() => document.querySelectorAll('.khand .kc').length === 4), 15000, 'Caio com a mão dele');
+  },
+  'quem comanda cai sem avisar: os pontos parciais vão para o placar e a turma fica sabendo': async b => {
+    const r = b.rede(PERFIS.boa), g = await trio(b, r), [a, c, d] = g; await manda(a, { t: 'g-settings', cats: ['Animais'], rounds: 3, time: 30 }); await manda(a, { t: 'g-start' }); await ate(() => a.evaluate(() => window.__game._G.phase === 'choose'), 5000, 'começar');
+    await a.evaluate(() => { const G = window.__game._G; for (const id in G.names) G.scores[id] = { Ana: 10, Beto: 200, Caio: 90 }[G.names[id]]; window.__game._send(); }); await ate(() => d.evaluate(() => /200/.test(document.getElementById('gameView').textContent)), 8000, 'pontos na tela');
+    await a.evaluate(() => { window.__telao.T.bye = () => {}; }); await a.close(); await ate(async () => { for (const p of [c, d]) if (await p.evaluate(() => { const T = window.__telao.T; return T && T.isHost; })) return true; }, 90000, 'alguém assumir'); await ate(async () => /parou, porque quem comandava a sala caiu/.test(await msgsDe(d)), 40000, 'aviso em Caio');
+    await ate(async () => (await placar(d, 'rabisco')).length === 1, 15000, 'placar'); const [x] = await placar(d, 'rabisco'); assert.deepEqual(x.p.map(l => [l[1], l[2]]).sort(), [['Ana', 10], ['Beto', 200], ['Caio', 90]]); assert(x.p.every(l => /^[a-z0-9]{16}$/.test(l[0])));
+  },
+  'sair e voltar não dá vantagem: mesma mão na Cartada, sem fichas de graça no Poker, e quem recarrega volta ao lugar': async b => {
+    const g = await trio(b), [a, c, d] = g; await manda(a, { t: 'k-start' }); await ate(() => a.evaluate(() => window.__cards._C.phase === 'play'), 5000, 'começar');
+    const mao = n => a.evaluate(n => { const C = window.__cards._C, i = C.order.find(x => C.names[x] === n); return i ? C.hands[i].length : -1; }, n);
+    await a.evaluate(() => { const C = window.__cards._C, i = C.order.find(x => C.names[x] === 'Beto'); while (C.hands[i].length < 20) C.hands[i].push(C.deck.pop()); window.__cards._send(); });
+    await manda(c, { t: 'gquit' }); await ate(async () => await mao('Beto') === -1, 5000, 'Beto sair'); await manda(c, { t: 'gjoin' }); await ate(async () => await mao('Beto') === 20, 5000, 'Beto voltar com 20');
+    await c.reload(); await c.fill('#joinCode', g.codigo); await c.click('#join'); await ate(() => c.evaluate(() => document.querySelectorAll('.khand .kc').length === 20), 40000, 'recarregou e voltou com a mão');
+    await manda(a, { t: 'k-end' }); await manda(a, { t: 'pk-settings', rebuy: false }); await manda(a, { t: 'pk-start' }); await ate(() => a.evaluate(() => window.__poker._P.phase === 'hand'), 5000, 'poker');
+    const fichas = n => a.evaluate(n => { const P = window.__poker._P, i = Object.keys(P.names).filter(x => P.names[x] === n).pop(); return [P.chips[i], P.joining.has(i)]; }, n);
+    await manda(d, { t: 'gquit' }); await espera(400); await a.evaluate(() => { const P = window.__poker._P; for (const i in P.names) if (P.names[i] === 'Caio') { P.chips[i] = 0; P.order = P.order.filter(x => x !== i); } P.settings = { ...P.settings, rebuy: false }; }); await manda(d, { t: 'gjoin' }); await espera(600); assert.deepEqual(await fichas('Caio'), [0, false]); assert.match(await msgsDe(d), /fichas acabaram/);
+  },
+  'convite ignorado fica de fora, e quem passa a vez duas vezes sai do jogo': async b => {
+    const g = await trio(b), [a, c, d] = g; await manda(a, { t: 'ginvite', v: 'cardView' }); await espera(300); await manda(a, { t: 'k-start' }); await c.click('.ginvite button >> nth=0').catch(() => manda(c, { t: 'gvou' }));
+    await ate(async () => /Caio não respondeu ao convite/.test(await msgsDe(a)), 60000, 'Caio de fora'); assert(!/Beto não respondeu/.test(await msgsDe(a))); assert.equal(await a.evaluate(() => window.__cards._C.order.length), 2);
+    for (let i = 0; i < 2; i++) { await ate(() => a.evaluate(() => { const C = window.__cards._C; if (C.phase !== 'play') return true; if (C.names[C.order[C.cur]] === 'Beto') { C.endsAt = Date.now() - 1; return true; } const x = document.querySelector('.kdeck .deck.can, .deck.can'); if (x) x.click(); return false; }), 20000, 'vez de Beto'); await espera(900); }
+    await ate(async () => /Beto deixou a vez passar duas vezes/.test(await msgsDe(a)), 20000, 'Beto sair por ausência');
+  },
+  'Rabisco: a palavra vale dentro de uma frase, e o quase só aparece para quem errou': async b => {
+    const g = await trio(b); await manda(g[0], { t: 'g-settings', cats: ['Animais'], rounds: 1, time: 60 }); await manda(g[0], { t: 'g-start' });
+    const d = await ate(async () => { for (const p of g) if (await p.evaluate(() => !!document.querySelector('#gOverlay .row .main') && /Escolha/.test(document.getElementById('gOverlay').textContent))) return p; }, 20000, 'vez'); const palavra = await texto(d, '#gOverlay .row .main'); await d.click('#gOverlay .row .main'); await ate(() => g[0].evaluate(() => window.__game._G.phase === 'draw'), 5000, 'desenhar');
+    const [x, y] = g.filter(p => p !== d), diz = (p, t) => p.evaluate(t => { document.getElementById('chatIn').value = t; document.getElementById('chatf').requestSubmit(); }, t);
+    if (palavra.length > 4) { const erro = palavra.slice(0, -1) + (palavra.endsWith('x') ? 'z' : 'x'); await diz(x, erro); await ate(async () => /Só você viu/.test(await msgsDe(x)), 5000, 'quase'); await espera(300); assert(!(await msgsDe(y)).includes(erro), 'o quase vazou'); }
+    await diz(x, 'é uma ' + palavra + '!'); await ate(async () => /acertou/.test(await msgsDe(y)), 5000, 'acerto na frase'); assert(!(await msgsDe(y)).includes('é uma ' + palavra), 'a palavra vazou');
+  },
+  'Stop: em dois ninguém anula sozinho, e a conferência anda quando todos estão prontos': async b => {
+    const g = await b.sala(['Ana', 'Beto']), [a, c] = g; await manda(a, { t: 's-settings', cats: ['Nome', 'Animal', 'Cor'], rounds: 1, time: 60 }); await manda(a, { t: 's-start' });
+    for (const p of g) { await p.waitForSelector('.sform input', { timeout: 15000 }); await ate(() => p.evaluate(() => !document.querySelector('.sroll')), 12000, 'roleta'); const L = await texto(p, '#sLetter'); for (const i of await p.locator('.sform input').all()) await i.fill(L + 'abc' + p.nome); }
+    await a.click('.stopbig'); await ate(() => c.evaluate(() => /Conferindo/.test(document.getElementById('sBody').textContent)), 15000, 'conferência'); await foto(a, 'stop'); const S = () => a.evaluate(() => { const S = window.__stop._S; return [S.phase, S.review]; });
+    await a.click('#sBody li .tb'); await espera(500); assert(!await a.evaluate(() => document.querySelector('#sBody li.bad,#sBody li.killed,#sBody li .cut')), 'um voto só anulou');
+    for (let i = 0; i < 3; i++) { for (const p of g) await p.click('.sprontos button:has-text("Pronto")'); await ate(async () => { const s = await S(); return s[0] === 'result' || s[1] === i + 1; }, 6000, 'andar ' + i); await espera(500); }
+    assert.equal((await S())[0], 'result');
+  },
   'placar: quem chega depois recebe as partidas da turma, e só as dela': async b => {
     const g = await b.sala(['Ana', 'Beto']); const [a, c] = g; const eu = p => p.evaluate(() => localStorage.getItem('telao-pub')); const [ka, kc] = [await eu(a), await eu(c)], t = Date.now() - 1000;
     await a.evaluate(([ka, kc, t]) => { const J = window.__placar._test.junta; J([{ id: 'partida01', g: 'stop', ts: t, p: [[ka, 'Ana', 50, 1], [kc, 'Beto', 30, 2]] }, { id: 'partida02', g: 'poker', ts: t, p: [[ka, 'Ana', 900, 1], ['z'.repeat(16), 'Estranho', -900, 2]] }, { id: 'falsa', g: 'stop', ts: t, p: [] }, { id: 'partida03', g: 'nada', ts: t, p: [[ka, 'Ana', 1, 1]] }]); }, [ka, kc, t]);
@@ -180,7 +226,7 @@ roda('jogos', {
     // o contrário também: quem chega leva para a sala o que ela não tem
     await n.evaluate(([ka, kc, t]) => { window.__placar._test.junta([{ id: 'partida04', g: 'rabisco', ts: t, p: [[kc, 'Beto', 300, 1], [ka, 'Ana', 200, 2]] }]); }, [ka, kc, t]); await n.click('#leave'); await n.waitForSelector('#lastGo:visible'); await n.click('#lastGo');
     for (const p of g) await ate(async () => (await p.evaluate(() => window.__placar._test.D.r)).some(x => x.id === 'partida04'), 15000, 'sala aprender em ' + p.nome);
-    const geral = await a.evaluate(() => window.__placar._test.tabela('geral', false).map(o => [o.name, o.pts, o.vit])); assert.deepEqual(geral.sort(), [['Ana', 6, 2], ['Beto', 3, 1], ['Estranho', 0, 0]]);
+    const geral = await a.evaluate(() => window.__placar._test.tabela('geral', false).map(o => [o.name, o.pts, o.vit])); assert.deepEqual(geral.sort(), [['Ana', 12, 2], ['Beto', 6, 1], ['Estranho', 0, 0]]);
     await c.click('#gameBtn'); await c.click('#rkBtn'); assert.equal(await c.locator('.rktab tr').count(), 3); await c.click('.rkz'); await c.click('.rkz'); assert.equal((await c.evaluate(() => window.__placar._test.D.r)).length, 0); await c.reload(); assert.equal((await c.evaluate(() => window.__placar._test.D.r)).length, 0);
   }
 });
