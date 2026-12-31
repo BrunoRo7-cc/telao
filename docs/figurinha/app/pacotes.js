@@ -8,7 +8,7 @@ import { criaTela, h } from '../tela/tela.js';
 import { criaSom } from '../tela/som.js';
 import { cartaImg } from './imagens.js';
 import * as M from '../regras/motor.js';
-import { CARTA, CARTAS, COLECOES, LUGARES, PRODUTOS, FOILS, partes, terror } from '../regras/dados.js';
+import { CARTA, CARTAS, COLECOES, LUGARES, CAPAS, LINHAS_CAPA, FOILS, partes, terror } from '../regras/dados.js';
 const $ = i => document.getElementById(i), pai = new URLSearchParams(location.search).has('telao') && window.parent !== window ? window.parent : null, casa = $('casa'), canvas = $('mundo'), passos = $('passos'), som = criaSom(), CTX = { dia: 1, fase: 'noite' };
 
 // ---- a coleção. É outra, separada da loja: aqui o pacote é de graça, e misturar estragaria o jogo de vender
@@ -40,14 +40,14 @@ const DEDO = matchMedia('(pointer:coarse)').matches; document.documentElement.cl
 // ---- a estante
 const ICONE = { som: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', mudo: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9.5 5 5m0-5-5 5"/>', mais: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
 const redondo = (i, nome, f) => { const b = h('button', { c: 'redondo', 'aria-label': nome, title: nome, onclick: f }); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[i]}</svg>`; return b; };
-const LINHAS = Math.ceil(PRODUTOS.length / 4), capa = id => { const i = PRODUTOS.findIndex(q => q.id === id); return h('div', { c: 'capa', st: `background-image:url(${capaU});background-size:400% ${LINHAS * 100}%;background-position:${(i % 4) / 3 * 100}% ${(i >> 2) / (LINHAS - 1) * 100}%` }); };
+const LINHAS = LINHAS_CAPA, capa = id => { const i = CAPAS.indexOf(id); return h('div', { c: 'capa', st: `background-image:url(${capaU});background-size:400% ${LINHAS * 100}%;background-position:${(i % 4) / 3 * 100}% ${(i >> 2) / (LINHAS - 1) * 100}%` }); };
 const AVISO = { velho: 'Este Telão ainda não guarda os seus pacotes. Atualize o Telão para não perder as cartas.', outra: 'Os pacotes já estão abertos em outra aba. Nesta aqui, nada será guardado.', cheio: 'O navegador não deixa guardar as suas cartas. O que você abrir agora se perde ao fechar.' };
 function monta() {
-  const total = M.conta(p.alb, 0) + M.conta(p.alb, 1), pct = (id, corpo, extra) => h('button', { c: 'pct' + (id === 'meianoite' ? ' mn' : ''), 'data-pacote': id, onclick: () => abre(id) }, corpo, extra);
+  const total = M.conta(p.alb, 0) + M.conta(p.alb, 1), pct = (id, corpo, extra) => h('button', { c: 'pct', 'data-pacote': id, onclick: () => abre(id) }, corpo, extra);
   casa.replaceChildren(h('div', { c: 'cabeca' }, h('h1', { c: 'tit' }, 'Figurinha', h('em', {}, 'Rara')), redondo(p.mudo ? 'mudo' : 'som', p.mudo ? 'Ligar o som' : 'Desligar o som', trocaSom), redondo('mais', 'Opções', opcoes)),
     guarda ? h('p', { c: 'aviso', role: 'status' }, AVISO[guarda]) : '',
     h('div', { c: 'escolhe', role: 'group', 'aria-label': 'Coleção' }, COLECOES.map(c => h('button', { c: c.id === col ? 'on' : '', 'aria-pressed': String(c.id === col), onclick: () => { som.liga(); som.toca('clique'); col = p.col = c.id; monta(); salva(); } }, c.nome.replace(' coleção', '').replace('Coleção fofa', 'Fofa')))),
-    h('div', { c: 'estante' }, Object.keys(LUGARES).filter(g => LUGARES[g].col === col).map(g => { const cs = CARTAS.filter(k => k.lugar === g), n = cs.filter(k => p.alb[k.id]?.[0]).length, b = pct(g, capa(g), h('small', { c: n === cs.length ? 'cheio' : '' }, n === cs.length ? 'Completo' : `${n} de ${cs.length}`)); b.setAttribute('aria-label', `Abrir um pacote ${LUGARES[g].nome}. Você tem ${n} de ${cs.length} criaturas.`); return b; }), pct('meianoite', [capa('noite'), h('span', { c: 'nome' }, 'Meia-Noite')], h('small', {}, '1 carta secreta'))),
+    h('div', { c: 'estante' }, Object.keys(LUGARES).filter(g => LUGARES[g].col === col).map(g => { const cs = CARTAS.filter(k => k.lugar === g), n = cs.filter(k => p.alb[k.id]?.[0]).length, b = pct(g, capa(g), h('small', { c: n === cs.length ? 'cheio' : '' }, n === cs.length ? 'Completo' : `${n} de ${cs.length}`)); b.setAttribute('aria-label', `Abrir um pacote ${LUGARES[g].nome}. Você tem ${n} de ${cs.length} criaturas.`); return b; }), pct('meianoite', capa('meianoite'), h('small', {}, '1 carta secreta'))),
     h('div', { c: 'rodape' }, h('div', { c: 'conta' }, h('b', {}, `${total} de ${CARTAS.length * 2} cartas`), `${M.pontos(p.alb)} pontos, ${p.aberto} ${p.aberto === 1 ? 'pacote aberto' : 'pacotes abertos'}`), h('button', { c: 'bt', id: 'album', onclick: () => { som.liga(); som.toca('clique'); tela.album(null, col); casa.querySelector('.rodape .novo')?.remove(); salva(); } }, 'Álbum', p.novas ? h('span', { c: 'novo' }, p.novas) : null)));
 }
 const trocaSom = () => { som.liga(); p.mudo = som.mudo(!som.mudo()) ? 1 : 0; monta(); salva(); };
@@ -81,7 +81,7 @@ async function abre(qual) {
   do {
     outro = false; const cs = (escuro ? M.sorteiaMeianoite(p) : M.sorteia(p, qual)).map(c => ({ ...c, ...M.guarda(p, c.id, c.v) })); p.aberto++; salva(); // guarda antes de mostrar: fechar no meio não perde nada
     const b = casa.querySelector(`[data-pacote="${qual}"]`); b?.classList.add('vindo'); if (escuro) som.toca('vira4');
-    await ab.abre({ p: escuro ? 'noite' : qual, cartas: cs, escuro, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const n = brilho(c); if (!junto || n >= 3) som.toca('vira' + n); if (!junto) tela.virou(c); } });
+    await ab.abre({ p: qual, cartas: cs, escuro, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const n = brilho(c); if (!junto || n >= 3) som.toca('vira' + n); if (!junto) tela.virou(c); } });
     if (outro) { document.querySelector('.abre .bat')?.replaceChildren(); centro(); }
   } while (outro);
   abrindo = false; som.abafa(0); tela.abertura(false); etapa = ''; passos.hidden = true; canvas.hidden = true; casa.hidden = false; tela.estado(p, CTX); monta(); casa.querySelector(`[data-pacote="${qual}"]`)?.focus({ preventScroll: true });

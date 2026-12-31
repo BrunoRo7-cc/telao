@@ -55,6 +55,8 @@ export const PRODUTOS = [
   { id: 'fichario', nome: 'Fichário', tipo: 'extra', custo: 12, ref: 21, caixa: 6 },
 ];
 export const PRODUTO = Object.fromEntries(PRODUTOS.map(p => [p.id, p]));
+// a folha com as capas dos pacotes: 4 colunas, na ordem dos produtos, e no fim a do Pacote da Meia-Noite, que não se vende na loja
+export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite'], LINHAS_CAPA = Math.ceil(CAPAS.length / 4);
 export const CARTAS_PACOTE = 7;
 export const MEIANOITE = { preco: 45, porDia: 2 };
 export const MELHORIAS = [
