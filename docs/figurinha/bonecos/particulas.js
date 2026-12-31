@@ -1,0 +1,34 @@
+// Poeira, estrelas, gotas, brilhos e nota do sinal: tudo numa malha instanciada por boneco, um desenho só, escondida quando não há nada.
+import * as THREE from 'three';
+const N = 26, { sin, cos, PI, random, max } = Math; let GEO = null, MAT = null;
+function geometria() {
+  if (GEO) return GEO; const P = [], NN = [], T = [], I = []; let v = 0; const junta = (g, t) => { const p = g.attributes.position, n = g.attributes.normal; for (let k = 0; k < p.count; k++) { P.push(p.getX(k), p.getY(k), p.getZ(k)); NN.push(n.getX(k), n.getY(k), n.getZ(k)); T.push(t) } const ix = g.index; for (let k = 0; k < (ix ? ix.count : p.count); k++) I.push(v + (ix ? ix.getX(k) : k)); v += p.count; g.dispose() };
+  junta(new THREE.SphereGeometry(1, 12, 9), 0);
+  const est = new THREE.Shape(); for (let k = 0; k < 10; k++) { const r = k % 2 ? .48 : 1, a = PI / 2 + k * PI / 5; est[k ? 'lineTo' : 'moveTo'](cos(a) * r, sin(a) * r) } est.closePath(); junta(new THREE.ExtrudeGeometry(est, { depth: .28, bevelEnabled: true, bevelSize: .12, bevelThickness: .12, bevelSegments: 1, curveSegments: 1 }).translate(0, 0, -.14), 1);
+  junta(new THREE.LatheGeometry([[0, -1], [.5, -.86], [.72, -.45], [.62, 0], [.30, .55], [0, 1.15]].map(q => new THREE.Vector2(...q)), 10), 2);
+  const ex = new THREE.CapsuleGeometry(.30, .75, 3, 8); ex.translate(0, .45, 0); junta(ex, 3); junta(new THREE.SphereGeometry(.34, 8, 6).translate(0, -.72, 0), 3);
+  GEO = new THREE.BufferGeometry(); GEO.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); GEO.setAttribute('normal', new THREE.Float32BufferAttribute(NN, 3)); GEO.setAttribute('aTipo', new THREE.Float32BufferAttribute(T, 1)); GEO.setIndex(I); return GEO;
+}
+function material() {
+  if (MAT) return MAT; MAT = new THREE.MeshStandardMaterial({ roughness: .75, transparent: true, depthWrite: false }); MAT.userData.fica = true;
+  MAT.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aTipo;attribute vec2 iT;varying float vA,vT;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvA=iT.y;vT=iT.x;if(abs(aTipo-iT.x)>.5)transformed=vec3(0.);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vA,vT;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.a*=vA;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=diffuseColor.rgb*(vT>.5?.55:.18);') }; return MAT;
+}
+const COR = { poeira: [.80, .68, .50], passo: [.80, .68, .50], estrela: [1, .50, .03], gota: [.16, .52, 1], brilho: [1, .58, .06], nota: [.95, .07, .03], fagulha: [1, .30, .02] }, TIPO = { poeira: 0, passo: 0, estrela: 1, gota: 2, brilho: 1, nota: 3, fagulha: 0 };
+export class Particulas {
+  constructor(grupo, esc) {
+    const g = new THREE.InstancedBufferGeometry(), b = geometria(); g.index = b.index; for (const k in b.attributes) g.setAttribute(k, b.attributes[k]); this.iT = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); this.iT.setUsage(THREE.DynamicDrawUsage); g.setAttribute('iT', this.iT); g.instanceCount = N;
+    this.m = new THREE.InstancedMesh(g, material(), N); this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.m.setColorAt(0, new THREE.Color(1, 1, 1)); this.m.frustumCulled = false; this.m.visible = false; this.m.matrixAutoUpdate = false; this.m.renderOrder = 3; this.g = grupo; this.esc = esc; grupo.add(this.m); this.l = []; this.ligada = true; this.est = 0; this.o = new THREE.Object3D(); this.c = new THREE.Color(); this.v = new THREE.Vector3(); this.inv = new THREE.Matrix4();
+  }
+  solta(n, x, y, z, q = 1) { if (!this.ligada) return; this.g.updateWorldMatrix(true, false); const M = this.g.matrixWorld; for (let k = 0; k < q; k++) { if (this.l.length >= N - 4) this.l.shift(); const v = this.v.set(x + (random() - .5) * .10, y, z + (random() - .5) * .10).multiplyScalar(this.esc).applyMatrix4(M), a = random() * PI * 2, p = { n, x: v.x, y: v.y, z: v.z, vx: 0, vy: 0, vz: 0, t: 0, d: .5, r: .05, gi: a, k: 0 }; 
+      if (n === 'poeira') Object.assign(p, { vx: cos(a) * (.4 + random() * .7), vz: sin(a) * (.4 + random() * .7), vy: .35 + random() * .5, d: .42 + random() * .25, r: .055 + random() * .045 }); else if (n === 'passo') Object.assign(p, { vx: cos(a) * .2, vz: sin(a) * .2, vy: .22, d: .32, r: .034 }); else if (n === 'gota') Object.assign(p, { vx: x * 3, vy: 1.1, vz: .25, d: .6, r: .032, k: 5 }); else if (n === 'brilho') { const b = k / q * PI * 2; Object.assign(p, { vx: cos(b) * 2.0, vz: sin(b) * 2.0, vy: 1.6 + random(), d: .75, r: .05, k: 3.5 }) } else if (n === 'nota') Object.assign(p, { vy: .35, d: .95, r: .085, fixo: 1 }); else if (n === 'fagulha') Object.assign(p, { vx: cos(a) * .15, vz: sin(a) * .15, vy: .7 + random() * .5, d: .5 + random() * .3, r: .010 + random() * .010 }); this.l.push(p) } }
+  estrelas(t) { this.est = .12; this.tE = t }
+  passo(dt) {
+    this.est = max(0, this.est - dt); for (const p of this.l) { p.t += dt; const a = Math.exp(-(p.n === 'poeira' ? 3.2 : 1) * dt); p.vx *= a; p.vz *= a; p.vy -= p.k * dt; if (p.n === 'poeira') p.vy *= a; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt } if (this.l.length) this.l = this.l.filter(p => p.t < p.d);
+    const vis = this.l.length > 0 || this.est > 0; this.m.visible = vis; if (!vis) return; this.g.updateWorldMatrix(true, false); this.m.matrix.copy(this.g.matrixWorld).invert(); this.m.matrixWorldNeedsUpdate = true; const o = this.o; let i = 0;
+    const poe = (tipo, cor, a) => { o.updateMatrix(); this.m.setMatrixAt(i, o.matrix); this.m.setColorAt(i, this.c.setRGB(...cor)); this.iT.setXY(i, tipo, a); i++ };
+    for (const p of this.l) { const u = p.t / p.d, r = p.r * (p.n === 'poeira' || p.n === 'passo' ? .55 + 1.1 * Math.sqrt(u) : p.n === 'nota' ? Math.min(1, u * 7) * (1 + .12 * sin(p.t * 22)) : 1 - u * u) * (p.n === 'poeira' || p.n === 'passo' ? 1 - u * u * .6 : 1); o.position.set(p.x, p.y, p.z); TIPO[p.n] === 1 ? o.rotation.set(-.5, sin(p.gi + p.t * 5) * .6, p.gi + p.t * 4) : o.rotation.set(p.n === 'nota' ? -.4 : 0, 0, 0); o.scale.setScalar(max(.0001, r)); poe(TIPO[p.n], COR[p.n], p.n === 'poeira' || p.n === 'passo' ? .85 * (1 - u) : u > .8 ? (1 - u) * 5 : 1) }
+    if (this.est > 0) for (let k = 0; k < 4; k++) { const a = this.tE * 4.2 + k * PI / 2; this.v.set(cos(a) * .30, 1.27 + .035 * sin(a * 2), sin(a) * .30).multiplyScalar(this.esc).applyMatrix4(this.g.matrixWorld); o.position.copy(this.v); o.rotation.set(-.5, sin(a) * .6, a * .7); o.scale.setScalar(.060); poe(1, COR.estrela, 1) }
+    while (i < N) { o.scale.setScalar(0); o.position.set(0, -9, 0); o.updateMatrix(); this.m.setMatrixAt(i, o.matrix); this.iT.setXY(i, 0, 0); i++ } this.m.instanceMatrix.needsUpdate = true; this.iT.needsUpdate = true; if (this.m.instanceColor) this.m.instanceColor.needsUpdate = true;
+  }
+  larga() { this.g.remove(this.m); this.m.geometry.dispose(); this.m.dispose() }
+}

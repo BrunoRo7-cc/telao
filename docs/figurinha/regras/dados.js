@@ -1,0 +1,66 @@
+import { CRIATURAS, CRIATURAS2 } from './criaturas.js';
+// Tudo que é número, nome e texto do jogo. Dinheiro é de mentira.
+export const NOME = 'Figurinha Rara';
+// a segunda coleção está ligada; com ?c1 no endereço o jogo volta a ter só a primeira, para comparar
+export const SEGUNDA = !/[?&]c1/.test(globalThis.location?.search || '');
+const REINOS1 = {
+  mata: { nome: 'Selva', cor: '#3fae5a', cor2: '#0f4a2c' }, rio: { nome: 'Tempestade', cor: '#f0c22e', cor2: '#1c3f8f' }, mar: { nome: 'Abismo', cor: '#2bb9d6', cor2: '#0b3b66' },
+  cerrado: { nome: 'Brasa', cor: '#f0642e', cor2: '#6e1410' }, noite: { nome: 'Eclipse', cor: '#8d78f0', cor2: '#1a1a4d' },
+}, REINOS2 = {
+  gelo: { nome: 'Geada', cor: '#a9e6ff', cor2: '#1f5f9a' }, duna: { nome: 'Duna', cor: '#f2b63c', cor2: '#7a3410' }, neon: { nome: 'Circuito', cor: '#26e0c0', cor2: '#3a1470' },
+  gema: { nome: 'Cristal', cor: '#ff7bd0', cor2: '#4a1470' }, medo: { nome: 'Assombro', cor: '#a4d65a', cor2: '#2c1840' },
+};
+const junta = (r, col) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, { ...v, col }]));
+export const LUGARES = { ...junta(REINOS1, 1), ...(SEGUNDA ? junta(REINOS2, 2) : {}) };
+export const COLECOES = [{ id: 1, nome: 'Primeira coleção' }, ...(SEGUNDA ? [{ id: 2, nome: 'Segunda coleção' }] : [])];
+export const CARTAS = [...CRIATURAS, ...(SEGUNDA ? CRIATURAS2 : [])].map((c, i) => ({ ...c, lugarNome: LUGARES[c.lugar].nome, i })), TOTAL = CARTAS.length;
+export const CARTA = Object.fromEntries(CARTAS.map(c => [c.id, c]));
+// lado 0 normal, 1 mutante
+export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = [0, 50, 100]; // por reino completo, conforme a coleção (na segunda, cada reino tem o dobro de criaturas)
+export const VALOR = [[1, 3, 14, 60], [18, 30, 70, 220]];
+/* Acabamento: sorteado à parte da raridade da criatura, em escada: tenta Full Art, depois EX, Ouro, Prata e 1ª edição; quem não passa em nada é Base.
+   Cada chance vale sobre o que sobrou do degrau de cima, e cada carta sai com um degrau só. foil é sorteio separado, com seis tipos; os dois Ghost juntos dão 1/500.
+   Dá a tabela do Bruno, em 10 mil cartas: Full Art 25, EX 99,75, Ouro 395, Prata 758, 1ª edição 1744, Base 6977, sempre com 5% delas em foil.
+   pts = pontos a mais na coleção; vale = multiplica o preço. */
+export const NIVEIS = [{ nome: '', chance: 0, pts: 0, vale: 1 }, { nome: 'Prata', chance: 1 / 12.5, pts: 2, vale: 2 }, { nome: 'Ouro', chance: 1 / 25, pts: 4, vale: 4 }, { nome: 'EX', chance: 1 / 100, pts: 12, vale: 12 }, { nome: 'Full Art', chance: 1 / 400, pts: 30, vale: 40 }];
+export const EDICAO = { nome: '1ª edição', chance: 1 / 5, pts: 1, vale: 1.25 };
+// 1 em 20 cartas é foil (e a última do pacote, sempre). parte = quanto cada tipo ocupa entre os foils; brilho = festa na abertura (0 a 3)
+export const FOIL_CHANCE = 1 / 20;
+export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, brilho: 0 }, { nome: 'Foil Brilhante', parte: .50, pts: 4, vale: 3, brilho: 2 }, { nome: 'Ghost White', parte: .02, pts: 15, vale: 10, brilho: 3 }, { nome: 'Ghost Black', parte: .02, pts: 15, vale: 10, brilho: 3 },
+  { nome: 'Foil Cósmica', parte: .22, pts: 5, vale: 3.5, brilho: 2 }, { nome: 'Foil Cristal', parte: .15, pts: 6, vale: 4, brilho: 2 }, { nome: 'Rainbow Foil', parte: .09, pts: 8, vale: 6, brilho: 3 }];
+/* Na segunda coleção o Ghost só existe em criaturas de 3 e 4 estrelas (rar 2 e 3). Como elas saem menos, nelas o Ghost ocupa 19% dos foils: dá os mesmos 1 em 19 pacotes da primeira.
+   parteFoil = quanto o tipo i ocupa entre os foils da criatura c */
+export const GHOST2 = .19, ehGhost = i => i === 2 || i === 3;
+export const parteFoil = (i, c) => { if (c?.col !== 2) return FOILS[i].parte; const g = c.rar >= 2 ? GHOST2 : 0; return ehGhost(i) ? g / 2 : FOILS[i].parte / .96 * (1 - g); };
+// chance real de cada degrau, já descontados os de cima
+export const DEGRAUS = (() => { let resta = 1; const s = [...NIVEIS.slice(1).reverse(), EDICAO].map(x => { const c = resta * x.chance; resta -= c; return { nome: x.nome, chance: c, pts: x.pts }; }); return [...s, { nome: 'Base', chance: resta, pts: 0 }]; })();
+// a versão da carta num número só: lado + 2 * (nivel + 5 * edicao + 10 * foil)
+export const versao = (lado, nivel = 0, ed = 0, foil = 0) => lado + 2 * (nivel + 5 * ed + 10 * foil);
+export const partes = v => { const f = v >> 1; return { lado: v & 1, nivel: f % 5, ed: Math.floor(f / 5) % 2, foil: Math.floor(f / 10) }; };
+export const extra = v => { const p = partes(v); return NIVEIS[p.nivel].pts + (p.ed ? EDICAO.pts : 0) + FOILS[p.foil].pts; };
+export const vezes = v => { const p = partes(v); return NIVEIS[p.nivel].vale * (p.ed ? EDICAO.vale : 1) * FOILS[p.foil].vale; };
+export const selos = v => { const p = partes(v); return [NIVEIS[p.nivel].nome, p.ed ? EDICAO.nome : '', FOILS[p.foil].nome].filter(Boolean); };
+export const nomeCarta = (id, v) => { const p = partes(v); return (p.lado ? CARTA[id].mNome : CARTA[id].nome) + (p.nivel === 3 ? ' EX' : ''); };
+
+export const PRODUTOS = [
+  ...Object.entries(LUGARES).map(([id, l]) => ({ id, nome: 'Pacote ' + l.nome, tipo: 'pacote', custo: 6, ref: 10, caixa: 12 })),
+  { id: 'capinha', nome: 'Capinhas', tipo: 'extra', custo: 4, ref: 8, caixa: 10 },
+  { id: 'fichario', nome: 'Fichário', tipo: 'extra', custo: 12, ref: 21, caixa: 6 },
+];
+export const PRODUTO = Object.fromEntries(PRODUTOS.map(p => [p.id, p]));
+export const CARTAS_PACOTE = 7;
+export const MEIANOITE = { preco: 45, porDia: 2 };
+export const MELHORIAS = [
+  { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 4 espaços para produtos.', preco: 140 },
+  { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 4 espaços para produtos.', preco: 220, pede: 'prat3' },
+  { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
+  { id: 'letreiro', nome: 'Letreiro de neon', texto: 'Entra 25% mais gente.', preco: 170 },
+  { id: 'camera', nome: 'Câmera de segurança', texto: 'Marca o espertinho assim que ele entra.', preco: 90 },
+  { id: 'mesa', nome: 'Mesa de jogo', texto: 'A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
+  { id: 'ajudante', nome: 'Ajudante no caixa', texto: 'Atende a fila sozinho, no ritmo dele.', preco: 320 },
+];
+export const FASES = [{ id: 'manha', nome: 'Manhã', seg: 70 }, { id: 'aberta', nome: 'Loja aberta', seg: 150 }, { id: 'noite', nome: 'Noite', seg: 100 }];
+export const DIAS = 5, DINHEIRO = 180, VAGAS = 6;
+export const CORES = ['#ff5a3c', '#2f9bff', '#ffc22e', '#3ecf7a', '#b56cff', '#ff6fb5'];
+export const RIVAIS = ['Banca do Tonho', 'Cartas da Dona Cida', 'Toca do Colecionador', 'Baú da Neide', 'Esquina do Zeca'];
+export const NOTICIAS = { mata: 'O campeonato mirim foi vencido com um baralho todo de Selva.', rio: 'Temporal na cidade inteira, e ninguém fala de outra coisa além de Tempestade.', mar: 'Acharam um navio antigo no fundo do mar. A procura por Abismo disparou.', cerrado: 'O dia mais quente do ano deixou todo mundo com vontade de Brasa.', noite: 'Hoje tem eclipse, e as cartas do reino Eclipse viraram febre.', gelo: 'Nevou onde nunca neva, e as prateleiras de Geada esvaziaram.', duna: 'Abriram uma tumba lacrada, e todo mundo quer cartas de Duna.', neon: 'Um apagão deixou a cidade no escuro. A turma do Circuito jura que não foi ela.', gema: 'Um mineiro achou uma pedra do tamanho de um carro. Cristal está em alta.', medo: 'Ouviram passos no casarão vazio. As cartas de Assombro sumiram das lojas.' };
