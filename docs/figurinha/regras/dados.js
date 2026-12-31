@@ -1,22 +1,27 @@
-import { CRIATURAS, CRIATURAS2 } from './criaturas.js';
+import { CRIATURAS, CRIATURAS2, CRIATURAS3 } from './criaturas.js';
 // Tudo que é número, nome e texto do jogo. Dinheiro é de mentira.
 export const NOME = 'Figurinha Rara';
 // a segunda coleção está ligada; com ?c1 no endereço o jogo volta a ter só a primeira, para comparar
 export const SEGUNDA = !/[?&]c1/.test(globalThis.location?.search || '');
+// a terceira coleção (cartas fofas) está ligada; com ?c2 no endereço ela sai, para comparar
+export const TERCEIRA = SEGUNDA && !/[?&]c2/.test(globalThis.location?.search || '');
 const REINOS1 = {
   mata: { nome: 'Selva', cor: '#3fae5a', cor2: '#0f4a2c' }, rio: { nome: 'Tempestade', cor: '#f0c22e', cor2: '#1c3f8f' }, mar: { nome: 'Abismo', cor: '#2bb9d6', cor2: '#0b3b66' },
   cerrado: { nome: 'Brasa', cor: '#f0642e', cor2: '#6e1410' }, noite: { nome: 'Eclipse', cor: '#8d78f0', cor2: '#1a1a4d' },
 }, REINOS2 = {
   gelo: { nome: 'Geada', cor: '#a9e6ff', cor2: '#1f5f9a' }, duna: { nome: 'Duna', cor: '#f2b63c', cor2: '#7a3410' }, neon: { nome: 'Circuito', cor: '#26e0c0', cor2: '#3a1470' },
   gema: { nome: 'Cristal', cor: '#ff7bd0', cor2: '#4a1470' }, medo: { nome: 'Assombro', cor: '#a4d65a', cor2: '#2c1840' },
+}, REINOS3 = {
+  doce: { nome: 'Confeitaria', cor: '#ff9ecb', cor2: '#a8437a' }, flor: { nome: 'Jardim', cor: '#9be08a', cor2: '#3c7a4e' }, ceu: { nome: 'Nuvem', cor: '#a9d4ff', cor2: '#4a68b8' },
+  brinq: { nome: 'Brinquedo', cor: '#ffcf5a', cor2: '#c2553a' }, ninho: { nome: 'Aconchego', cor: '#f2b48a', cor2: '#7a4a38' },
 };
 const junta = (r, col) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, { ...v, col }]));
-export const LUGARES = { ...junta(REINOS1, 1), ...(SEGUNDA ? junta(REINOS2, 2) : {}) };
-export const COLECOES = [{ id: 1, nome: 'Primeira coleção' }, ...(SEGUNDA ? [{ id: 2, nome: 'Segunda coleção' }] : [])];
-export const CARTAS = [...CRIATURAS, ...(SEGUNDA ? CRIATURAS2 : [])].map((c, i) => ({ ...c, lugarNome: LUGARES[c.lugar].nome, i })), TOTAL = CARTAS.length;
+export const LUGARES = { ...junta(REINOS1, 1), ...(SEGUNDA ? junta(REINOS2, 2) : {}), ...(TERCEIRA ? junta(REINOS3, 3) : {}) };
+export const COLECOES = [{ id: 1, nome: 'Primeira coleção' }, ...(SEGUNDA ? [{ id: 2, nome: 'Segunda coleção' }] : []), ...(TERCEIRA ? [{ id: 3, nome: 'Coleção fofa' }] : [])];
+export const CARTAS = [...CRIATURAS, ...(SEGUNDA ? CRIATURAS2 : []), ...(TERCEIRA ? CRIATURAS3 : [])].map((c, i) => ({ ...c, lugarNome: LUGARES[c.lugar].nome, i })), TOTAL = CARTAS.length;
 export const CARTA = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 // lado 0 normal, 1 mutante
-export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = [0, 50, 100]; // por reino completo, conforme a coleção (na segunda, cada reino tem o dobro de criaturas)
+export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = [0, 50, 100, 50]; // por reino completo, conforme a coleção (na segunda, cada reino tem o dobro de criaturas)
 export const VALOR = [[1, 3, 14, 60], [18, 30, 70, 220]];
 /* Acabamento: sorteado à parte da raridade da criatura, em escada: tenta Full Art, depois EX, Ouro, Prata e 1ª edição; quem não passa em nada é Base.
    Cada chance vale sobre o que sobrou do degrau de cima, e cada carta sai com um degrau só. foil é sorteio separado, com seis tipos; os dois Ghost juntos dão 1/500.
@@ -28,15 +33,17 @@ export const EDICAO = { nome: '1ª edição', chance: 1 / 5, pts: 1, vale: 1.25 
 export const FOIL_CHANCE = 1 / 20;
 export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, brilho: 0 }, { nome: 'Foil Brilhante', parte: .50, pts: 4, vale: 3, brilho: 2 }, { nome: 'Ghost White', parte: .02, pts: 15, vale: 10, brilho: 3 }, { nome: 'Ghost Black', parte: .02, pts: 15, vale: 10, brilho: 3 },
   { nome: 'Foil Cósmica', parte: .22, pts: 5, vale: 3.5, brilho: 2 }, { nome: 'Foil Cristal', parte: .15, pts: 6, vale: 4, brilho: 2 }, { nome: 'Rainbow Foil', parte: .09, pts: 8, vale: 6, brilho: 3 }];
-/* Na segunda coleção o Ghost só existe em criaturas de 3 e 4 estrelas (rar 2 e 3). Como elas saem menos, nelas o Ghost ocupa 19% dos foils: dá os mesmos 1 em 19 pacotes da primeira.
+/* Na segunda e na terceira coleção o Ghost só existe em criaturas de 3 e 4 estrelas (rar 2 e 3). Como elas saem menos, nelas o Ghost ocupa 19% dos foils: dá os mesmos 1 em 19 pacotes da primeira.
    parteFoil = quanto o tipo i ocupa entre os foils da criatura c */
 export const GHOST2 = .19, ehGhost = i => i === 2 || i === 3;
-export const parteFoil = (i, c) => { if (c?.col !== 2) return FOILS[i].parte; const g = c.rar >= 2 ? GHOST2 : 0; return ehGhost(i) ? g / 2 : FOILS[i].parte / .96 * (1 - g); };
+export const parteFoil = (i, c) => { if (!(c?.col >= 2)) return FOILS[i].parte; const g = c.rar >= 2 ? GHOST2 : 0; return ehGhost(i) ? g / 2 : FOILS[i].parte / .96 * (1 - g); };
 // chance real de cada degrau, já descontados os de cima
 export const DEGRAUS = (() => { let resta = 1; const s = [...NIVEIS.slice(1).reverse(), EDICAO].map(x => { const c = resta * x.chance; resta -= c; return { nome: x.nome, chance: c, pts: x.pts }; }); return [...s, { nome: 'Base', chance: resta, pts: 0 }]; })();
 // a versão da carta num número só: lado + 2 * (nivel + 5 * edicao + 10 * foil)
 export const versao = (lado, nivel = 0, ed = 0, foil = 0) => lado + 2 * (nivel + 5 * ed + 10 * foil);
 export const partes = v => { const f = v >> 1; return { lado: v & 1, nivel: f % 5, ed: Math.floor(f / 5) % 2, foil: Math.floor(f / 10) }; };
+// o outro lado da carta: mutação assustadora nas duas primeiras coleções, fantasia na terceira
+export const terror = (id, v) => !!(v & 1) && CARTA[id].col !== 3, nomeLado = id => CARTA[id].col === 3 ? 'Fantasia' : 'Mutante';
 export const extra = v => { const p = partes(v); return NIVEIS[p.nivel].pts + (p.ed ? EDICAO.pts : 0) + FOILS[p.foil].pts; };
 export const vezes = v => { const p = partes(v); return NIVEIS[p.nivel].vale * (p.ed ? EDICAO.vale : 1) * FOILS[p.foil].vale; };
 export const selos = v => { const p = partes(v); return [NIVEIS[p.nivel].nome, p.ed ? EDICAO.nome : '', FOILS[p.foil].nome].filter(Boolean); };
@@ -63,4 +70,4 @@ export const FASES = [{ id: 'manha', nome: 'Manhã', seg: 70 }, { id: 'aberta', 
 export const DIAS = 5, DINHEIRO = 180, VAGAS = 6;
 export const CORES = ['#ff5a3c', '#2f9bff', '#ffc22e', '#3ecf7a', '#b56cff', '#ff6fb5'];
 export const RIVAIS = ['Banca do Tonho', 'Cartas da Dona Cida', 'Toca do Colecionador', 'Baú da Neide', 'Esquina do Zeca'];
-export const NOTICIAS = { mata: 'O campeonato mirim foi vencido com um baralho todo de Selva.', rio: 'Temporal na cidade inteira, e ninguém fala de outra coisa além de Tempestade.', mar: 'Acharam um navio antigo no fundo do mar. A procura por Abismo disparou.', cerrado: 'O dia mais quente do ano deixou todo mundo com vontade de Brasa.', noite: 'Hoje tem eclipse, e as cartas do reino Eclipse viraram febre.', gelo: 'Nevou onde nunca neva, e as prateleiras de Geada esvaziaram.', duna: 'Abriram uma tumba lacrada, e todo mundo quer cartas de Duna.', neon: 'Um apagão deixou a cidade no escuro. A turma do Circuito jura que não foi ela.', gema: 'Um mineiro achou uma pedra do tamanho de um carro. Cristal está em alta.', medo: 'Ouviram passos no casarão vazio. As cartas de Assombro sumiram das lojas.' };
+export const NOTICIAS = { mata: 'O campeonato mirim foi vencido com um baralho todo de Selva.', rio: 'Temporal na cidade inteira, e ninguém fala de outra coisa além de Tempestade.', mar: 'Acharam um navio antigo no fundo do mar. A procura por Abismo disparou.', cerrado: 'O dia mais quente do ano deixou todo mundo com vontade de Brasa.', noite: 'Hoje tem eclipse, e as cartas do reino Eclipse viraram febre.', gelo: 'Nevou onde nunca neva, e as prateleiras de Geada esvaziaram.', duna: 'Abriram uma tumba lacrada, e todo mundo quer cartas de Duna.', neon: 'Um apagão deixou a cidade no escuro. A turma do Circuito jura que não foi ela.', gema: 'Um mineiro achou uma pedra do tamanho de um carro. Cristal está em alta.', medo: 'Ouviram passos no casarão vazio. As cartas de Assombro sumiram das lojas.', doce: 'A confeitaria da praça deu bolo de graça, e todo mundo quer cartas da Confeitaria.', flor: 'A primavera chegou mais cedo, e as cartas do Jardim floresceram nas lojas.', ceu: 'O céu amanheceu cor-de-rosa. A procura pelas cartas de Nuvem subiu junto.', brinq: 'Acharam um baú de brinquedos antigos, e as cartas de Brinquedo viraram febre.', ninho: 'Dia frio e chuvoso: ninguém larga a coberta nem as cartas de Aconchego.' };

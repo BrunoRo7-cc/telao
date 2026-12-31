@@ -2,13 +2,13 @@
 import { folha, pintada } from './util.js';
 import { LUGARES, PRODUTOS, PRODUTO, CARTA, partes } from '../regras/dados.js';
 import { frente, verso, imagem, carregaFontes } from '../tela/carta.js';
-export const CAPA = { mata: 'raizarca', rio: 'trovante', mar: 'abissauro', cerrado: 'fornalho', noite: 'eclipsar', gelo: 'glaciarca', duna: 'sarcofargo', neon: 'holotigre', gema: 'oniquimera', medo: 'vampirante' };
+export const CAPA = { mata: 'raizarca', rio: 'trovante', mar: 'abissauro', cerrado: 'fornalho', noite: 'eclipsar', gelo: 'glaciarca', duna: 'sarcofargo', neon: 'holotigre', gema: 'oniquimera', medo: 'vampirante', doce: 'bolorinda', flor: 'florabela', ceu: 'lunalina', brinq: 'pelucorne', ninho: 'sonhalume' };
 // a folha das capas tem 4 colunas e estas linhas; quem lê: mundo.js, abertura.js e tela.js
 export const LIN = Math.ceil(PRODUTOS.length / 4);
 const base = new URL('../cartas/', import.meta.url).href;
 export const urlArte = (id, mut) => base + id + (mut ? '-m' : '') + '.webp', urlProf = (id, mut) => base + id + (mut ? '-m' : '') + '-z.webp';
 // enquanto a arte de uma criatura não existe, aparece um desenho simples com o número
-export async function arte(id, mut) { try { return await imagem(urlArte(id, mut)); } catch { const c = CARTA[id], l = LUGARES[c.lugar], [cv, x] = folha(360, 450), g = x.createRadialGradient(180, 200, 20, 180, 225, 320); g.addColorStop(0, mut ? '#7a1512' : l.cor); g.addColorStop(1, mut ? '#0b0304' : l.cor2); x.fillStyle = g; x.fillRect(0, 0, 360, 450); x.fillStyle = '#fff3'; x.font = '400 190px Caprasimo'; x.textAlign = 'center'; x.fillText(c.num, 180, 270); return cv; } }
+export async function arte(id, mut) { try { return await imagem(urlArte(id, mut)); } catch { const c = CARTA[id], l = LUGARES[c.lugar], [cv, x] = folha(360, 450), g = x.createRadialGradient(180, 200, 20, 180, 225, 320); const ter = mut && c.col !== 3; g.addColorStop(0, ter ? '#7a1512' : l.cor); g.addColorStop(1, ter ? '#0b0304' : l.cor2); x.fillStyle = g; x.fillRect(0, 0, 360, 450); x.fillStyle = '#fff3'; x.font = '400 190px Caprasimo'; x.textAlign = 'center'; x.fillText(c.num, 180, 270); return cv; } }
 const memo = new Map();
 /* canvas da frente da carta, pronto para a tela ou para virar textura */
 export function carta(id, v = 0, vivo = false) { const k = id + v + (vivo ? 'v' : ''); if (!memo.has(k)) memo.set(k, (async () => { await carregaFontes(); const im = await arte(id, v & 1), [prof, traco] = partes(v).foil ? await Promise.all([urlProf(id, v & 1), urlProf(id, v & 1).replace('-z.webp', '-t.webp')].map(u => imagem(u).catch(() => null))) : [], c = document.createElement('canvas'); return frente(c, CARTA[id], im, { mut: !!(v & 1), ...partes(v), prof, traco, vivo }); })()); return memo.get(k); }
