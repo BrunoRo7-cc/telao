@@ -7,7 +7,7 @@ import { criaTela } from '../tela/tela.js';
 import { criaSom } from '../tela/som.js';
 import { Sala } from './rede.js';
 import * as M from '../regras/motor.js';
-import { FASES, PRODUTO, CARTA, FOILS, partes } from '../regras/dados.js';
+import { FASES, PRODUTO, CARTA, FOILS, partes, terror } from '../regras/dados.js';
 const P = new URLSearchParams(location.search), pai = P.has('sala') && window.parent !== window ? window.parent : null, $ = i => document.getElementById(i), canvas = $('mundo'), som = criaSom();
 const aviso = t => { const e = $('carga')?.querySelector('span'); if (e) e.textContent = t; };
 // ---- imagens das cartas para as telas
@@ -45,7 +45,7 @@ function eventos(ev) { for (const e of ev || []) { const c = e.id && l.cli.find(
 // ---- abrir pacote
 let abrindo = false;
 tela.quando.abre = async qual => { if (abrindo || !l) return; const r = pega(qual === 'meianoite' ? { t: 'meianoite' } : { t: 'abre', p: qual }); if (!r.ok) { som.toca('nao'); return tela.recado(r.erro, 'ruim'); } abrindo = true; tela.fecha(); solta(); tela.abertura(true); som.abafa(1); if (r.escuro) som.toca('vira4'); mandaResumo(); salva();
-  await ab.abre({ p: r.escuro ? 'noite' : qual, cartas: r.cartas, escuro: !!r.escuro, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const a = partes(c.v), n = a.lado ? 4 : Math.max(CARTA[c.id].rar, [0, 1, 2, 3, 3][a.nivel], FOILS[a.foil].brilho); if (!junto || n >= 3) som.toca('vira' + n); tela.virou(c); } }); abrindo = false; som.abafa(0); tela.abertura(false); if (modo === 'jogo' && l) { tela.estado(l, ctx); if (r.escuro) { if (ctx.fase === 'noite') tela.vendedor(); } else tela.pacotes(); } };
+  await ab.abre({ p: r.escuro ? 'noite' : qual, cartas: r.cartas, escuro: !!r.escuro, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const a = partes(c.v), n = terror(c.id, c.v) ? 4 : Math.max(a.lado ? 3 : 0, CARTA[c.id].rar, [0, 1, 2, 3, 3][a.nivel], FOILS[a.foil].brilho); if (!junto || n >= 3) som.toca('vira' + n); tela.virou(c); } }); abrindo = false; som.abafa(0); tela.abertura(false); if (modo === 'jogo' && l) { tela.estado(l, ctx); if (r.escuro) { if (ctx.fase === 'noite') tela.vendedor(); } else tela.pacotes(); } };
 tela.quando.pronto = () => { if (pronto) return; pronto = true; som.toca('clique'); sala.manda1({ t: 'pronto', dia, f }); }; tela.quando.saiCaixa = () => mundo.caixa(false); tela.quando.mudo = () => { som.liga(); const v = som.mudo(!som.mudo()); tela.recado(v ? 'Som desligado.' : 'Som ligado.'); };
 tela.quando.janela = a => { if (a) { tec.clear(); solta(); } };
 // ---- mouse e teclado
