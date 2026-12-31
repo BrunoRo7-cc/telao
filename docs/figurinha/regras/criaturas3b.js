@@ -1,0 +1,68 @@
+// Segunda metade da coleção fofa: mais 120 criaturas (números 121 a 240), 24 por reino, no mesmo formato de criaturas3.js.
+export const REINOS3B = {
+  doce: {
+    linhas: {
+      'Porquinho de morango': ['Morangorro|Rolou no canteiro e saiu com cheiro de geleia.|Geleia|Entrou no pote e fechou a tampa por dentro.', 'Morangúcio|Conta as sementinhas antes de dormir.|Feirante|Vende barato e dá um de brinde.', 'Morangalã|Oferece um morango a quem parece cansado.|Fondue|Mergulhou no chocolate de smoking.'],
+      'Esquilo de avelã': ['Avelito|Escondeu a avelã tão bem que perdeu.|Pirata|O mapa leva até o próprio bolso.', 'Avelisco|Passa creme no pão e na bochecha.|Chocolateiro|Mexe o tacho com a cauda.', 'Avelorde|A cauda dele guarda lanche para o inverno inteiro.|Inverno Doce|O casaco tem doze bolsos cheios.'],
+      'Axolote de chiclete': ['Chicloti|Fez uma bola e saiu voando com ela.|Balão|Flutuou até o teto e gostou da vista.', 'Chiclolote|Estica o sorriso de um lado ao outro.|Ginasta|Fez a ponte e esqueceu como desfaz.', 'Chicloral|Sopra bolhas que duram até o pôr do sol.|Sereia de Açúcar|O mar dela tem gosto de tutti-frutti.'],
+      'Vaquinha de doce de leite': ['Mumulina|Tem manchinhas de doce de leite. Ela provou.|Leiteira|Entregou as garrafas e ficou para o café.', 'Mumuleite|Faz bigode de leite em todo mundo.|Fazendeira|O chapéu é de palha. O lenço é de biscoito.', 'Mumulenda|Um sino dela chama a vila para a sobremesa.|Festa Junina|Dançou quadrilha com as quatro patas.'],
+      'Cachorrinho de churros': ['Churrico|Abana o rabo e espalha açúcar pela sala.|Carrinho|Dorme na vitrine para ficar quentinho.', 'Churrauau|Busca o graveto e volta com canela.|Mariachi|Canta uma serenata para o recheio.', 'Churralteza|Tem recheio de coragem e de doce de leite.|Quermesse|Ganhou a pescaria sem molhar a pata.'],
+      'Lhama de waffle': ['Wafelhinha|Os quadradinhos dela guardam mel.|Café da Manhã|Chegou à mesa antes de todo mundo.', 'Wafelhama|Cospe calda, mas só quando ri muito.|Montanhista|Subiu a pilha de waffles e fincou bandeira.'],
+      'Peixinho de gelatina': ['Gelapeixe|Nada no pote e balança a mesa.|Mergulhador|A máscara dele é meia uva.', 'Gelabolha|Brilha colorido quando bate o sol.|Festa na Piscina|Trouxe a boia, a música e a gelatina.'],
+    },
+    soltos: ['Pipocolo|Pulou da panela de tanta animação.|Cinema|Assistiu ao filme e virou o lanche.', 'Rosquilo|Procura o próprio meio há anos.|Salva-vidas|Descobriu que também é boia.'],
+    lendas: ['Macaronina|Cada pena dela tem uma cor e um recheio.|Chá em Paris|A torre dela é de macarons empilhados.|Cisne dos macarons', 'Chocolontra|Desliza no rio de chocolate e convida todo mundo.|Fábrica Encantada|Apertou um botão e choveu bombom.|Barão do cacau', 'Caramelisco|A crina dele derrete em fios de ouro.|Maçã do Amor|O carrossel inteiro ficou caramelado.|Cavalo-marinho de caramelo'],
+  },
+  flor: {
+    linhas: {
+      'Coelhinho de dente-de-leão': ['Dentelim|Espirrou e ficou careca até terça.|Paraquedista|Desceu devagar e acenou para as abelhas.', 'Dentelufo|Cada fiapo que voa leva um desejo.|Meteorologista|A previsão de hoje é vento fofo.', 'Dentelume|Sopra de leve, e o campo inteiro sai voando.|Mil Desejos|Anotou todos, para não esquecer nenhum.'],
+      'Lagartinha de folha': ['Folhagarta|Come a folha e pede desculpa para ela.|Acampamento|Armou a barraca dentro de uma alface.', 'Folhasulo|Dorme enroladinha e sonha com asas.|Rede|Pendurou-se entre dois girassóis.', 'Folhaleta|Voou pela primeira vez e deu tchau à folha.|Baile de Asas|Costurou o vestido com orvalho.'],
+      'Ursinho de musgo': ['Musguito|Sentou para descansar e nasceu grama nele.|Escoteiro|Ganhou a medalha de melhor cochilo.', 'Musgurso|Tem um passarinho alugando a cabeça dele.|Guarda-florestal|Multou uma folha por cair cedo demais.', 'Musgolosso|Quem se perde na mata acorda no colo dele.|Bosque Antigo|Tem cogumelos nos ombros e tempo de sobra.'],
+      'Beija-flor de hibisco': ['Hibisquito|Bate as asas tão rápido que faz cócegas.|Garçom|Serve néctar em copinho de pétala.', 'Hibisbico|Dá um beijo em cada flor e não esquece nenhuma.|Havaiano|Dançou com um colar maior que ele.', 'Hibiscante|Pinta o ar de vermelho quando dança.|Carnaval|Cada pena é uma ala inteira.'],
+      'Gatinho de margarida': ['Margamio|Bem me quer, muito me quer. Só tem essas.|Regador|Tentou regar e virou a própria chuva.', 'Margariau|Ronrona e as flores abrem mais cedo.|Florista|Todo buquê sai com um pelinho.', 'Margarona|A juba de pétalas balança a cada bocejo.|Noiva do Campo|O véu é de renda e de borboletas.'],
+      'Cacto abraço': ['Cactolho|Quer um abraço e avisa antes: devagar.|Caubói|O chapéu serviu de vaso.', 'Cactabraço|Cada espinho ganhou uma bolinha de lã.|Deserto em Festa|Pendurou luzinhas nele mesmo.'],
+      'Formiguinha de pétala': ['Formilinha|Carrega uma pétala e canta o caminho todo.|Carregadora|Levou o piquenique inteiro em uma viagem.', 'Formipétala|Usa guarda-chuva de flor até no sol.|Arquiteta|Fez um castelo com janela para o jardim.'],
+    },
+    soltos: ['Bolotito|Quer ser carvalho, mas só depois da soneca.|Boina|Nasceu de chapéu e trocou por um maior.', 'Abobrim|Rolou da horta até a festa.|Carruagem|À meia-noite, continuou abóbora e feliz.'],
+    lendas: ['Orquilina|Abre a cauda, e cada pluma é uma orquídea.|Estufa Real|O vidro embaça de tanta admiração.|Pavão das orquídeas', 'Carvalhano|Guarda um balanço em cada galho.|Casa na Árvore|A escada é de corda. A senha é rir.|Ancião do bosque', 'Girafassol|Tão alta que dá bom-dia ao sol primeiro.|Campo Dourado|O pescoço ganhou um cachecol de pétalas.|Girafa dos girassóis'],
+  },
+  ceu: {
+    linhas: {
+      'Ursinho de neve': ['Nevico|Pegou o primeiro floco e deu um nome a ele.|Gorro de Lã|O pompom pesa mais que a cabeça.', 'Nevelhudo|Faz bonecos de neve e apresenta um ao outro.|Patinador|Caiu três vezes, todas com estilo.', 'Nevascão|O abraço dele é gelado só por fora.|Festa de Inverno|Acendeu lanternas no alto da montanha.'],
+      'Coelho do amanhecer': ['Alvorim|Acorda o sol com um beijo na testa.|Despertador|Tocou às seis e voltou a dormir.', 'Alvorelho|Pula de nuvem em nuvem pintando de rosa.|Leiteiro|Entrega o orvalho de porta em porta.', 'Alvorante|Onde ele pisa, começa um dia bom.|Primeiro Raio|A capa dele acende às cinco e meia.'],
+      'Elefantinho de balão': ['Balofim|Amarrou um balão na tromba, por segurança.|Aniversariante|Ganhou um balão e virou outro.', 'Balofante|Pousa na ponta dos pés, sem um barulho.|Carteiro Aéreo|Entrega convites pela janela.', 'Balofalto|Leva a turma toda para ver a cidade de cima.|Volta ao Mundo|Voltou em oitenta cochilos.'],
+      'Cachorrinho de trovão manso': ['Trovoau|Late baixinho e pede desculpa pelo raio.|Capa Amarela|Passeia na chuva que ele mesmo fez.', 'Trovolate|Corre atrás do relâmpago e nunca alcança.|Baterista|Toca no ritmo da calha.', 'Trovalente|Fica do seu lado até a tempestade passar.|Guardião da Chuva|O guarda-chuva dele cobre a rua toda.'],
+      'Guaxinim da noite': ['Guaxilua|Lavou a lua no lago e devolveu brilhando.|Lanterninha|Mostra o lugar das estrelas atrasadas.', 'Guaxinoite|Coleciona estrelas cadentes num pote.|Ninja|Muito silencioso, até rir.', 'Guaxinastro|A cauda listrada varre a poeira do céu.|Observatório|O telescópio aponta para você.'],
+      'Cegonha carteira': ['Cegonito|Entregou a carta certa na nuvem errada.|Estagiário|O crachá é maior que a gravata.', 'Cegonhela|Traz boas notícias e espera a resposta.|Aeromoça|Serve pãozinho de nuvem na descida.'],
+      'Água-viva de luar': ['Medulina|Boia no céu como um abajur distraído.|Touca de Banho|Não molha o cabelo. Não tem cabelo.', 'Medulua|Dança devagar e a noite acompanha.|Lustre|O salão inteiro pediu bis.'],
+    },
+    soltos: ['Planetico|Usa o anel como bambolê.|Bambolê|Recorde: três voltas e um tombo.', 'Floquilho|Não existe outro igual, e ele sabe.|Cristal|Vestiu-se de festa e derreteu de emoção.'],
+    lendas: ['Constelina|Cada passo dela liga duas estrelas.|Mapa do Céu|A galhada mostra o caminho de casa.|Cerva das constelações', 'Nimbolão|Deita, e o céu inteiro fica macio.|Castelo de Nuvem|Há sempre uma cama arrumada para visita.|Hipopótamo das nuvens', 'Fenizinha|Apaga à noite e renasce no café da manhã.|Pôr do Sol|Vestiu todas as cores das seis horas.|Fênix do recomeço'],
+  },
+  brinq: {
+    linhas: {
+      'Macaquinho tamborileiro': ['Tamborico|Batuca na panela e chama isso de show.|Fanfarra|O uniforme tem mais botões que música.', 'Tamborilo|Acerta o ritmo e erra a música.|Sambista|O pandeiro não larga mais dele.', 'Tamborilante|Quando ele toca, até a estante dança.|Banda de Um|Toca seis instrumentos e canta junto.'],
+      'Cavalinho de pau': ['Galopito|Galopa sem sair do lugar e chega feliz.|Caubói|A estrela no peito é de papel.', 'Galopinho|Balança para a frente, para trás e para sempre.|Corrida|Chegou em primeiro. Estava sozinho.', 'Galoparque|A crina de fitas conta cada passeio.|Torneio|A lança é um pirulito enorme.'],
+      'Raposa de origami': ['Dobrinha|Uma dobra errada e ganhou uma orelha extra.|Aviãozinho|Atravessou a sala e pousou no bolo.', 'Dobraposa|Escreve bilhetes na própria cauda.|Barquinho|Navegou na pia até a esponja.', 'Dobrilhante|Mil dobras, e nenhuma ruga de preocupação.|Mil Tsurus|Os pássaros de papel seguem o voo dela.'],
+      'Cachorrinho de lata': ['Latidolo|Late em bipes e abana a antena.|Osso Magnético|Grudou na geladeira. Gostou de lá.', 'Latarrau|Busca a bolinha e traz três parafusos.|Carteiro Robô|Ele adora carteiros. É um deles.', 'Latarrei|O coração dele funciona a cafuné.|Cavaleiro|A armadura já veio de fábrica.'],
+      'Pandinha de massinha': ['Massipan|Aperte de leve: ele volta com um sorriso.|Bigode|Modelou um bigode e ficou sério por um minuto.', 'Massipanda|Muda de forma conforme a brincadeira.|Escultor|Fez uma estátua de si mesmo, mais alta.', 'Massimestre|Molda um amigo novo para quem está só.|Ateliê|Tem tinta no nariz e orgulho no rosto.'],
+      'Barquinho de banheira': ['Barcolim|Enfrentou a onda do chuveirinho.|Pirata|O tesouro era o sabonete.', 'Barcoleta|Leva os patinhos para passear na espuma.|Almirante|Dá ordens, e a esponja obedece.'],
+      'Gaivota de pipa': ['Pipeta|A cauda de laços é maior que a coragem.|Laçarote|Embrulhou-se para presente.', 'Pipavoa|Segura o vento pela ponta da linha.|Festival de Pipas|Desenhou um coração no céu.'],
+    },
+    soltos: ['Encaixito|Procura o amigo que encaixa direitinho.|Quadro Pronto|Era a última peça. Todos aplaudiram.', 'Bolholé|Nasce de um sopro e reflete a sala inteira.|Banho de Espuma|Convidou todas as primas.'],
+    lendas: ['Melodina|Gira na caixinha, e o quarto fica em silêncio.|Noite de Gala|A última nota dela virou estrela.|Lebre da caixa de música', 'Baloldrago|Torceu mil balões e nenhum estourou.|Parada de Rua|Passou voando, preso por uma cordinha.|Dragão de balões', 'Matriolina|Dentro dela mora outra, e outra, e outra.|Família Completa|Saíram todas para a foto.|Ursa de encaixar'],
+  },
+  ninho: {
+    linhas: {
+      'Gatinho de novelo': ['Novelim|Puxou um fio e desmontou a própria cauda.|Suéter|Entrou pela manga e ficou por lá.', 'Novelau|Tece a cama enquanto dorme nela.|Costureiro|Mede tudo com o próprio bigode.', 'Novelardo|Liga a vizinhança inteira por um fio só.|Tapeçaria|Cada ponto conta uma tarde.'],
+      'Coelho de travesseiro': ['Fronhico|Afofa a si mesmo antes de deitar.|Guerra de Travesseiros|Perdeu, mas perdeu muito macio.', 'Fronhelho|As orelhas dele servem de encosto.|Hotel|Deixa um bombom em cada cama.', 'Fronhalteza|Quem deita nele acorda de bom humor.|Dossel|A cama tem cortina, coroa e hora do conto.'],
+      'Texuguinho de sopa': ['Sopugo|Assopra a colher e molha o nariz.|Letrinhas|Escreveu "oi" e comeu o "o".', 'Sopexugo|Põe mais um prato, porque sempre chega alguém.|Feira|Escolhe a cenoura pelo sorriso.', 'Sopalhão|O caldeirão dele cura qualquer dia ruim.|Jantar em Família|Tem lugar, tem pão e tem repeteco.'],
+      'Preguiça de rede': ['Preguilim|Começou a acenar ontem.|Domingo|Vestiu-se devagar. Já é segunda.', 'Preguirrede|Balança tão devagar que o relógio espera.|Praia|Passou protetor em uma patinha até agora.', 'Preguilonga|Cabe todo mundo na rede dela, sem pressa.|Varanda|A brisa pediu licença para entrar.'],
+      'Castorzinho carpinteiro': ['Castorico|Fez um banquinho de três pernas e meia.|Aprendiz|O capacete cobre os olhos e os erros.', 'Castorábua|Conserta a porta e deixa um bilhete gentil.|Pintor|Pintou a cerca e a própria cauda.', 'Castorelar|Constrói casas com um quarto a mais para amigos.|Casa Nova|Pendurou a guirlanda antes do telhado.'],
+      'Dragãozinho de chaleira': ['Vaporilho|Assobia quando o chá fica pronto.|Camomila|Dormiu no meio do assobio.', 'Vaporagão|Esquenta as mãos de quem chega da chuva.|Trem a Vapor|Próxima estação: biscoitos.'],
+      'Passarinho de relógio': ['Cuquito|Sai da casinha só para dizer oi.|Atrasado|Correu tanto que chegou ontem.', 'Cucorelo|Canta a hora certa do lanche.|Relojoeiro|Arrumou o tempo e sobrou uma peça.'],
+    },
+    soltos: ['Botonildo|Caiu do casaco e foi viver aventuras.|Coleção|Encontrou cem primos numa lata.', 'Ceralume|Uma velinha com medo do escuro. Ela resolve.|Castiçal|Ganhou um pedestal e ficou tímida.'],
+    lendas: ['Contaposa|Abre um livro, e a história sai para brincar.|Era Uma Vez|A capa dela tem todas as páginas.|Raposa das histórias', 'Domingato|Onde ele se deita, vira domingo.|Café na Cama|A bandeja chegou. Ele não vai levantar.|Senhor da preguiça boa', 'Caracasa|Leva nas costas uma casa com luz acesa.|Vila Iluminada|Cada janela dela tem alguém acenando.|Caracol da casa encantada'],
+  },
+};

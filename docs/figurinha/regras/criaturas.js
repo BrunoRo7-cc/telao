@@ -1,5 +1,6 @@
 import { REINOS2 } from './criaturas2.js';
 import { REINOS3 } from './criaturas3.js';
+import { REINOS3B } from './criaturas3b.js';
 // As 120 criaturas da primeira coleção: 24 por reino. A segunda está em criaturas2.js. Tudo inventado para este jogo.
 // linhas: cada linha evolui da esquerda para a direita (comum, incomum, rara). soltos: comuns sem evolução. lendas: uma de cada, sem evolução.
 // cada criatura: 'Nome|frase|epíteto da mutante|frase da mutante'
@@ -74,4 +75,4 @@ const simples = t => t.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
 const abre = (t, lugar, rar, tipo, de) => { const [nome, frase, ep, mFrase, tp] = t.split('|'); return { id: simples(nome), rar, nome, frase, mNome: nome + ' ' + ep, mFrase, tipo: tp || tipo, de: de ? de.split('|')[0] : '', lugar }; };
 // na ordem do álbum: cada linha de evolução junta, depois os soltos e as lendas
 const lista = (R, col) => Object.entries(R).flatMap(([g, r]) => [...Object.entries(r.linhas).flatMap(([tipo, l]) => l.map((t, i) => abre(t, g, i, tipo, l[i - 1]))), ...r.soltos.map(t => abre(t, g, 0, 'Criatura curiosa')), ...r.lendas.map(t => abre(t, g, 3, ''))]).map((c, i, v) => ({ ...c, col, num: i + 1, total: v.length }));
-export const CRIATURAS = lista(REINOS, 1), CRIATURAS2 = lista(REINOS2, 2), CRIATURAS3 = lista(REINOS3, 3);
+export const CRIATURAS = lista(REINOS, 1), CRIATURAS2 = lista(REINOS2, 2), CRIATURAS3 = [...lista(REINOS3, 3), ...lista(REINOS3B, 3)].map((c, i, v) => ({ ...c, num: i + 1, total: v.length })); // 001 a 120 e 121 a 240
