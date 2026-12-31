@@ -1,0 +1,42 @@
+// Figurantes de vinil: formas lisas e gordinhas, cor chapada, olho grande com brilho, para combinar com os cozinheiros. Pés na origem, olham para +z, ~1,2 m.
+import { PAD, MOV, PI, corL, mix } from './util.js';
+import { ROUPAS } from './vida.js';
+const V = (m, c, r = .27) => m.cor(c, r).pad(PAD.vinil);
+const E = {
+  guara: { p: '#e2662a', f: '#fff0dc', pe: '#2b1c22' }, preguica: { p: '#a98a6a', f: '#f3dfbf', pe: '#7d6248' }, gralha: { p: '#1f63d0', f: '#1b2036', pe: '#2a2a33' }, bemtevi: { p: '#8a5a34', f: '#ffd12e', pe: '#3a2a22' },
+  ovelha: { p: '#fbf1e0', f: '#5a443e', pe: '#4a3632' }, coelho: { p: '#f4e6da', f: '#ffffff', pe: '#ffd0c4' }, gamba: { p: '#6f7486', f: '#fbf4ea', pe: '#f2a6a0' }, quati: { p: '#b0662f', f: '#f8e2c0', pe: '#3a2620' },
+}; export const POVO = Object.keys(E);
+// pose: 0 parado, 1 braços para cima, 2 mãos na frente. o: tinta (cor por instância), sg, simples, sentado, chapeu, cachecol, mao
+export function gente(m, esp, pose = 0, o = {}) {
+  const e = E[esp], sg = o.sg ?? 14, py = o.sentado ? -.10 : 0, cy = .87 + py, R = [.285, .255, .255], roupa = o.tinta ? null : o.cor ? corL(o.cor) : ROUPAS[m.rnd() * ROUPAS.length | 0], T = () => roupa ? V(m, [roupa.r, roupa.g, roupa.b]) : m.cor([.5, .5, .5], .30).pad(PAD.vinilTinta);
+  const na = (x, y) => R[2] * Math.sqrt(Math.max(.02, 1 - (x / R[0]) ** 2 - (y / R[1]) ** 2)); m.mov(MOV.pula, 1, 0);
+  for (const s of [-1, 1]) V(m, e.pe).elip(.095, .075, .13, s * .11, .075 + (o.sentado ? .05 : 0), o.sentado ? .2 : .03, 8);
+  T().torno([[0, .07], [.13, .075], [.225, .15], [.255, .27], [.235, .40], [.17, .54], [.10, .63], [0, .65]], sg, 0, py, 0);
+  if (esp === 'ovelha') { V(m, e.p, .5); m.elip(.29, .26, .25, 0, cy + .02, -.03, sg); if (!o.simples) for (let k = 0; k < 9; k++) { const a = k / 9 * PI * 2; m.bola(.105, Math.cos(a) * .22, cy + .10 + Math.sin(a) * .15, -.02 - Math.cos(a * 2) * .05, 1, 8); } V(m, e.f).elip(.185, .19, .13, 0, cy - .03, .145, sg); }
+  else V(m, esp === 'bemtevi' ? '#2a221f' : e.p).elip(...R, 0, cy, 0, sg);
+  let ox = .105, oy = .015, oz = 0, branco = 0;
+  if (esp === 'guara') { for (const s of [-1, 1]) { V(m, e.p).em(s * .17, cy + .17, -.01, 0, () => m.torno([[.095, 0], [.07, .14], [.025, .27], [0, .29]], 9), 1, 0, -s * .28); V(m, '#2b1c22').em(s * .172, cy + .19, .045, 0, () => m.torno([[.05, 0], [.035, .11], [0, .2]], 7), [1, 1, .6], 0, -s * .28); } V(m, e.f).elip(.165, .10, .12, 0, cy - .10, .16, 10); V(m, '#2b1c22').elip(.045, .035, .03, 0, cy - .055, .275, 7); }
+  else if (esp === 'preguica') { V(m, e.f).elip(.215, .175, .06, 0, cy - .02, .205, sg); V(m, '#5a4030'); for (const s of [-1, 1]) m.elip(.085, .045, .03, s * .125, cy - .005, .245, 8, 0, 0, s * .45); V(m, '#4a332a').elip(.05, .035, .03, 0, cy - .055, .27, 7); oz = .012; branco = 1; }
+  else if (esp === 'gralha') { V(m, e.f).elip(.24, .20, .20, 0, cy - .02, .07, sg); V(m, '#2f7bea'); for (const k of [0, 1, 2]) m.em(0, cy + .21 - k * .02, .04 - k * .07, 0, () => m.torno([[.05, 0], [.03, .10], [0, .17]], 7), 1, -.5 - k * .25); V(m, '#ffb52e').em(0, cy - .06, .24, 0, () => m.torno([[.06, 0], [.035, .09], [0, .15]], 9), [1.1, 1, .8], PI / 2 + .12); branco = 1; }
+  else if (esp === 'bemtevi') { V(m, '#fffaf0').elip(.29, .062, .262, 0, cy + .085, .0, sg); V(m, e.f).elip(.21, .12, .16, 0, cy - .13, .10, sg); V(m, '#2a221f').em(0, cy - .035, .235, 0, () => m.torno([[.05, 0], [.03, .10], [0, .17]], 9), 1, PI / 2 + .08); V(m, '#ffd12e').elip(.08, .05, .10, 0, cy + .235, -.02, 8); oy = .0; branco = 1; }
+  else if (esp === 'ovelha') { for (const s of [-1, 1]) V(m, e.f).elip(.10, .045, .05, s * .27, cy + .02, .04, 8, 0, 0, -s * .5); V(m, '#ffb0a6').elip(.05, .03, .025, 0, cy - .10, .265, 7); ox = .075; oy = .01; oz = .03; branco = 1; }
+  else if (esp === 'coelho') { for (const s of [-1, 1]) { V(m, e.p).elip(.062, .21, .045, s * .11, cy + .36, -.03, 9, -.12, 0, -s * .18); V(m, '#ffb3ae').elip(.034, .15, .02, s * .11, cy + .36, .008, 7, -.12, 0, -s * .18); } V(m, e.f).elip(.12, .075, .06, 0, cy - .085, .215, 9); V(m, '#ff8f94').elip(.03, .024, .02, 0, cy - .05, .272, 6); }
+  else if (esp === 'gamba') { V(m, e.f).elip(.20, .20, .14, 0, cy - .03, .135, sg); for (const s of [-1, 1]) { V(m, '#2e2c38').elip(.088, .088, .04, s * .20, cy + .20, -.02, 9); V(m, '#f2a6a0').elip(.05, .05, .02, s * .20, cy + .195, .015, 7); } V(m, '#ff8f94').elip(.045, .036, .035, 0, cy - .055, .283, 7); oz = .02; }
+  else { V(m, e.f).elip(.12, .09, .15, 0, cy - .08, .19, 10); V(m, '#2a1a18').elip(.045, .036, .03, 0, cy - .045, .335, 7); V(m, '#3a2620'); for (const s of [-1, 1]) m.elip(.08, .065, .03, s * .115, cy + .02, .205, 8, 0, 0, s * .3); for (const s of [-1, 1]) V(m, e.p).elip(.07, .075, .04, s * .19, cy + .20, -.01, 8); oz = .012; branco = 1; }
+  if (!o.simples) for (const s of [-1, 1]) { const z = (esp === 'ovelha' ? .235 : na(ox, oy)) + oz; if (branco) V(m, '#ffffff', .2).elip(.064, .072, .03, s * ox, cy + oy, z, 9); V(m, '#1a1216', .12).elip(.045, .057, .026, s * ox * .97, cy + oy, z + .016, 8); V(m, '#ffffff', .2).luz(.8).bola(.016, s * ox * .97 + .015, cy + oy + .026, z + .040, 1, 5); }
+  for (const s of [-1, 1]) { const a = [s * .19, .49 + py, .02], b = pose === 1 ? [s * .36, .96 + py, .06] : pose === 2 ? [s * .10, .46 + py, .27] : [s * .30, .27 + py, .07], q = a.map((v, i) => mix(v, b[i], .62)); T().barra(a, q, .066, 8, .062); V(m, e.p === '#fbf1e0' ? e.f : e.p).barra(q, b, .056, 7).bola(.066, ...b, 1, 8); }
+  if (o.cachecol) { V(m, o.cachecol, .55).torno([[.15, .575], [.205, .59], [.215, .64], [.17, .685], [.12, .69]], sg, 0, py, 0).em(.10, .62 + py, .17, 0, () => m.caixa(.10, .24, .045, 0, -.24, 0, .02), 1, -.12, .1); m.cor('#fff6e6', .5).pad(PAD.vinil).em(.10, .62 + py, .172, 0, () => m.caixa(.104, .035, .05, 0, -.20, 0, .01), 1, -.12, .1); }
+  if (o.chapeu === 'gorro') { V(m, o.corCh || '#e23a3a', .5).torno([[.262, .10], [.245, .17], [.17, .27], [.06, .33], [0, .34]], sg, 0, cy - .02, -.02); V(m, '#fff6e6', .5).torno([[.268, .07], [.288, .10], [.285, .14], [.255, .16]], sg, 0, cy - .02, -.02).bola(.065, 0, cy + .35, -.02, 1, 8); }
+  if (o.chapeu === 'cone') { V(m, o.corCh || '#ffd12e').em(.03, cy + .20, -.02, 0, () => { m.torno([[.13, 0], [0, .34]], 12); V(m, '#ff4a7a').torno([[.098, .085], [.076, .14]], 12).bola(.045, 0, .35, 0, 1, 7); }, 1, -.1, -.12); }
+  if (o.chapeu === 'cartola') { V(m, '#2a2238', .2).em(0, cy + .19, -.02, 0, () => { m.torno([[.24, 0], [.24, .025], [.15, .03], [.165, .27], [0, .28]], 16); V(m, '#ffce3a').torno([[.158, .04], [.160, .09]], 16); }, 1, -.08, -.08); }
+  if (o.chapeu === 'folha') { V(m, '#58b947', .4).elip(.20, .03, .24, 0, cy + .245, 0, 10, -.1); V(m, '#3f8f35', .4).barra([0, cy + .26, .1], [0, cy + .36, -.22], .018, 5); }
+  const mz = .33, my = .47 + py; if (o.mao === 'caneca') { V(m, '#fff3dc').torno([[0, 0], [.07, 0], [.075, .13], [.06, .13], [.055, .10], [0, .10]], 10, 0, my, mz); m.cor('#6a3a20', .4).pad(PAD.vinil).torno([[.058, .105], [0, .108]], 9, 0, my, mz); }
+  if (o.mao === 'pipoca') { V(m, '#ff3f4f').torno([[0, 0], [.07, 0], [.10, .16], [0, .16]], 8, 0, my - .03, mz); V(m, '#fff6dc', .5); for (let k = 0; k < 6; k++) m.bola(.042, Math.cos(k * 2.4) * .055, my + .15 + (k % 2) * .03, mz + Math.sin(k * 2.4) * .055, 1, 5); }
+  if (o.mao === 'lanterna') { V(m, '#4a3426').torno([[.07, 0], [.07, .03], [0, .03]], 8, 0, my - .10, mz + .02).torno([[.075, .17], [.03, .22], [0, .23]], 8, 0, my - .10, mz + .02); m.cor('#ffc04a', .5).luz(5).torno([[.055, .03], [.06, .10], [.055, .17]], 9, 0, my - .10, mz + .02); }
+  return m.parado();
+}
+// espalha figurantes: lugares {x,y,z,ry,s}. Cada espécie é um desenho só
+export function povo(C, lugares, o = {}) {
+  const tipos = o.tipos || POVO, por = tipos.map(() => []), R = C.massa(o.semente || 37).rnd, corta = o.corta ?? .5, de = (l, i) => Array.isArray(l) ? l[i % l.length] : l; lugares.forEach((p, k) => { if (C.baixa && R() < corta) return; por[p.tipo ?? (k * 3 + (R() * 3 | 0)) % tipos.length].push({ ...p, s: (p.s || 1) * (.92 + R() * .16), cor: ROUPAS[R() * ROUPAS.length | 0] }); });
+  return tipos.map((t, i) => { if (!por[i].length) return null; const m = C.massa(9); gente(m, t, de(o.poses || [0, 1, 2], i), { tinta: true, sg: o.sg ?? (C.baixa ? 9 : 14), simples: o.simples, sentado: o.sentado, chapeu: de(o.chapeu, i), corCh: de(o.corCh, i), cachecol: de(o.cachecol, i), mao: de(o.mao, i) }); return C.inst(m, por[i], C.mats.geral, o.sombra ?? 1, o.pai); });
+}
