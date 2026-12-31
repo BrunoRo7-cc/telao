@@ -1,0 +1,10 @@
+// As imagens das cartas para as telas (álbum, vitrine). Serve à loja e ao modo só de pacotes.
+import { carta, reduz } from '../mundo/pinturas.js';
+const urls = new Map();
+// quem pinta são os pintores, fora da linha principal; se eles não abrirem, a pintura volta para cá
+// cada pintor recebe no máximo 2 cartas por vez, e a pedida por último sai primeiro: é a que está na tela agora
+const pintores = [], espera = new Map(), porPintar = [], distribui = () => { for (let k; porPintar.length && (k = pintores.reduce((a, b) => b.n < a.n ? b : a)).n < 2;) { k.n++; k.postMessage(porPintar.pop()); } }, css = document.querySelector('link[href*="fonts.googleapis"]')?.href; let nPed = 0, semPintor = !css || typeof OffscreenCanvas === 'undefined';
+const aqui = (id, v, w) => carta(id, v).then(c => new Promise(ok => (w === 630 ? c : reduz(c, w)).toBlob(b => ok(b), 'image/webp', .9)));
+function pinta(id, v, w) { if (semPintor) return aqui(id, v, w); if (!pintores.length) for (let i = 0; i < Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2)); i++) { const k = new Worker(URL.createObjectURL(new Blob([`import ${JSON.stringify(new URL('../tela/pintor.js', import.meta.url).href)};`], { type: 'text/javascript' })), { type: 'module' }); k.n = 0; k.onmessage = ({ data: d }) => { k.n--; distribui(); const e = espera.get(d.n); espera.delete(d.n); if (d.b) e.ok(d.b); else { console.warn('pintor', d.erro); aqui(...e.a).then(e.ok); } }; k.onerror = () => { semPintor = true; for (const e of espera.values()) aqui(...e.a).then(e.ok); espera.clear(); porPintar.length = 0; }; pintores.push(k); }
+  return new Promise(ok => { const n = ++nPed; espera.set(n, { ok, a: [id, v, w] }); porPintar.push({ n, id, v, w, css, base: new URL('../cartas/', import.meta.url).href }); distribui(); }); }
+export const cartaImg = (id, v, larg) => { const w = larg > 420 ? 630 : 240, k = id + v + ':' + w; if (!urls.has(k)) urls.set(k, pinta(id, v, w).then(b => URL.createObjectURL(b))); return urls.get(k); };
