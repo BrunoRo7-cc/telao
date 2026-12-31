@@ -34,6 +34,9 @@ const rend = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference
 const [C, guardado] = await Promise.all([capas(), busca()]), ab = criaAbertura(rend, pintada(C.cv)), p = guardado || nova(); let col = p.col;
 capaU = await new Promise(ok => C.cv.toBlob(b => ok(URL.createObjectURL(b)), 'image/jpeg', .9)); som.mudo(!!p.mudo); tela.estado(p, CTX);
 
+// a classe toque muda textos e tamanhos das janelas do jogo
+const DEDO = matchMedia('(pointer:coarse)').matches; document.documentElement.classList.toggle('toque', DEDO);
+
 // ---- a estante
 const ICONE = { som: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>', mudo: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="m17 9.5 5 5m0-5-5 5"/>', mais: '<path d="M4 7h16M4 12h16M4 17h16"/>' };
 const redondo = (i, nome, f) => { const b = h('button', { c: 'redondo', 'aria-label': nome, title: nome, onclick: f }); b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONE[i]}</svg>`; return b; };
@@ -67,7 +70,7 @@ const tamanho = () => { W = Math.max(1, innerWidth); H = Math.max(1, innerHeight
 const aponta = (x, y) => ab.mouse(x * esc, y * esc), centro = () => aponta(W / 2, H / 2);
 const bt = (c, t, f) => h('button', { c, onclick: f }, t);
 function botoes() { // muda junto com a etapa da abertura
-  const e = ab.etapa || ''; if (e === etapa) return; etapa = e; passos.hidden = !e || e === 'sai' || e === 'rasga'; const tq = matchMedia('(pointer:coarse)').matches, v = tq ? 'Toque' : 'Clique';
+  const e = ab.etapa || ''; if (e === etapa) return; etapa = e; passos.hidden = !e || e === 'sai' || e === 'rasga'; const v = DEDO ? 'Toque' : 'Clique';
   passos.replaceChildren(...(e === 'pacote' ? [h('p', {}, v + ' para rasgar o pacote.')] : e === 'cartas' ? [h('p', {}, v + ' para virar e passar.'), bt('leve', 'Mostrar tudo', () => ab.pula())] : e === 'leque' ? [h('div', { c: 'par' }, bt('bt n', 'Voltar', () => ab.clica()), bt('bt', 'Abrir outro', () => { outro = true; ab.clica(); }))] : []));
   if (e === 'leque') { document.querySelector('.abre .bat')?.replaceChildren(); centro(); }
 }
