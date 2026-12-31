@@ -3485,7 +3485,7 @@ const Mesa=(()=>{
   }
   /* falta: a versão da pessoa nem tem este jogo. Ela fica assistindo à sala e recebe um aviso, em vez de um convite que não abre nada */
   const semJogo=id=>diz(id,'A turma vai jogar '+GAME_NAMES[M.v]+', que não existe na sua versão do Telão. Recarregue a página ou atualize o app para entrar.');
-  function chamaVelho(id){ if(id!==me.id&&falta(id,M.v)){ if(!M.vendo.has(id)){ M.vendo.add(id); M.velhos.add(id); semJogo(id) } return } if(M.velhos.delete(id)) M.vendo.delete(id); if(TRES(M.v)&&novo(id)&&!novo(id,M.v)) T.toPeer(id,{t:'mesa',n:++n,m:null}); if(!novo(id,M.v)&&id!==me.id&&!M.ids.includes(id)) T.toPeer(id,{t:'ginvite',v:M.v,by:M.by,name:nameOf(M.by)||'Alguém'}) }
+  function chamaVelho(id){ if(id!==me.id&&falta(id,M.v)){ if(!M.vendo.has(id)){ T.toPeer(id,{t:'mesa',n:++n,m:null}); M.vendo.add(id); M.velhos.add(id); semJogo(id) } return } if(M.velhos.delete(id)) M.vendo.delete(id); if(TRES(M.v)&&novo(id)&&!novo(id,M.v)) T.toPeer(id,{t:'mesa',n:++n,m:null}); if(!novo(id,M.v)&&id!==me.id&&!M.ids.includes(id)) T.toPeer(id,{t:'ginvite',v:M.v,by:M.by,name:nameOf(M.by)||'Alguém'}) }
   /* de: veio do botão "Trocar de jogo". Quem estava naquele jogo já começa sentado, e quem abriu a mesa começa quando quiser */
   function abre(v,from,de){
     if(!INI[v]) return; const o=activeGameMod(), n0=nameOf(from)||'Alguém', dm=INI[de]?mods()[de]:null;
@@ -3495,7 +3495,7 @@ const Mesa=(()=>{
     if(M){
       if(M.v===v){ senta(from,true); return }
       if(from!==M.by&&from!==me.id){ M.sug={v,nome:n0}; T.toAll({t:'sys',text:n0+' sugeriu trocar '+GAME_NAMES[M.v]+' por '+GAME_NAMES[v]+'.'}); manda(); return }
-      M.v=v; M.ids=M.ids.filter(id=>id===me.id||!falta(id,v)); M.sug=null; M.ini=0; M.segura=false; T.toAll({t:'sys',text:n0+' trocou a mesa para '+GAME_NAMES[v]+'.'}); for(const p of roster) chamaVelho(p.id); confere(); return
+      M.v=v; M.ids=M.ids.filter(id=>id===me.id||!falta(id,v)); if(!M.ids.length) M.ids=[from]; if(!M.ids.includes(M.by)) M.by=from; M.sug=null; M.ini=0; M.segura=false; T.toAll({t:'sys',text:n0+' trocou a mesa para '+GAME_NAMES[v]+'.'}); for(const p of roster) chamaVelho(p.id); confere(); return
     }
     // de novo o mesmo jogo: quem jogou a última já começa sentado
     const outra=ult&&ult.v===v&&Date.now()-ult.h<9e5, ids=[from,...(turma.length?turma:outra?roster.filter(p=>p.id!==from&&novo(p.id,v)&&ult.ks.has(chave(p.id))&&!gameOut.has(p.id)).map(p=>p.id):[])];
@@ -3956,7 +3956,7 @@ function roomTransport(code,isHost,opts){
     me.id=id; updateMe();
     espServ=1000; if(caiuServ){ caiuServ=false; sys('O servidor de salas voltou. Já dá para entrar gente nova.') }
     if(abriu){ if(!isHost&&!hostConn) connectHost(); return } abriu=true;
-    if(isHost){ keepLast(); setNet('Conectado','ok'); broadcast(); sys(opts.trocou?'A sala mudou para o código novo. Mande o convite de novo para quem não está aqui.':opts.takeover?'Agora você comanda a sala. O código continua o mesmo.':'Sala criada. Mande o código para seus amigos.'); if(opts.takeover&&!opts.trocou) { Partida.assume(); Mesa.assume(Mesa.eu) } }
+    if(isHost){ keepLast(); setNet('Conectado','ok'); broadcast(); sys(opts.trocou?'A sala mudou para o código novo. Mande o convite de novo para quem não está aqui.':opts.takeover?'Agora você comanda a sala. O código continua o mesmo.':'Sala criada. Mande o código para seus amigos.'); if(opts.takeover&&!opts.trocou) { Partida.assume(); Quem.assume(); Mesa.assume(Mesa.eu) } }
     else if(!hostConn) connectHost();
   });
   peer.on('connection',c=>{
@@ -4048,7 +4048,7 @@ function roomTransport(code,isHost,opts){
     sys('Você passou o comando da sala para '+i.name+'.');
     setTimeout(()=>{ api.close(); if(T===api){ T=null; clearScreens(true); setNet('Trocando…'); setTimeout(()=>{ T=roomTransport(code,false,{rejoin:true,sala}) },1500) } },400);
   };
-  api.bye=()=>{ try{ if(isHost){ const sc=successor(), j=sc&&Partida.empacota(true); conns.forEach((c,x)=>{ try{c.send(sc?{t:'migrate',to:sc.id,name:sc.name,...(x===sc.id&&j?{jogo:j}:{})}:{t:'end'})}catch{} }) } else if(hostConn&&hostConn.open) hostConn.send({t:'bye'}) }catch{} };
+  api.bye=()=>{ try{ if(isHost){ const sc=Quem.hostBusy()&&roster.find(p=>p.id!==me.id&&Mesa.nova(p.id,'quemView'))||successor(), j=sc&&Partida.empacota(true); conns.forEach((c,x)=>{ try{c.send(sc?{t:'migrate',to:sc.id,name:sc.name,...(x===sc.id&&j?{jogo:j}:{})}:{t:'end'})}catch{} }) } else if(hostConn&&hostConn.open) hostConn.send({t:'bye'}) }catch{} };
   api.state=()=>{ if(isHost) broadcast(); else sendC(hostConn,{t:'state',muted:me.muted,deaf:me.deaf,pic:me.pic,name:me.name,sm:!hasMic,nr:!!S.semRab}) };
   api.startShare=()=>{ if(isHost) broadcast(); else { sendC(hostConn,{t:'share',on:true}); syncScreen() } };
   api.stopShare=()=>{ screenCalls.forEach(c=>c.close()); screenCalls.clear(); if(isHost) broadcast(); else sendC(hostConn,{t:'share',on:false}) };
@@ -9938,7 +9938,7 @@ const QuemTela=api=>{
 };
 const Quem=(()=>{
   const TEMAS=['leve','nostalgia','ese','semfiltro'], MIN=3, MAX=8, TXT=140, PERG=90, POR=5, BANCO=Object.fromEntries(TEMAS.map(t=>[t,QUEM_BANCO[t].trim().split('\n').map(x=>x.trim())]));
-  const S={phase:'lobby',settings:{temas:['leve','nostalgia','ese'],rounds:5,write:60,vote:25},round:0,lance:0,q:null,players:[],names:{},scores:{},textos:{},prontos:new Set(),itens:[],i:0,endsAt:0,fila:[],turma:{},stat:{},trocas:0,pouca:0,seq:{},played:new Set(),timer:null};
+  const S={phase:'lobby',settings:{temas:['leve','nostalgia','ese'],rounds:5,write:60,vote:25},round:0,lance:0,q:null,players:[],names:{},scores:{},textos:{},prontos:new Set(),itens:[],ordem:[],i:0,endsAt:0,fila:[],turma:{},stat:{},trocas:0,pouca:0,seq:{},played:new Set(),timer:null};
   const VAZIO={txt:'',enviou:false,pulou:false,minha:false,voto:'',usados:[]};
   let V={phase:'lobby',settings:S.settings,round:0,rounds:5,lance:0,players:[],names:{},scores:{},turma:0}, EU={...VAZIO}, localEnds=0, sendT=null, minhas=[], mandei='', seq=0;
   const isHost=()=>!!(T&&T.isHost), rt=()=>roster.map(p=>p.id);
@@ -9956,18 +9956,18 @@ const Quem=(()=>{
     const o={t:'qd-state',phase:S.phase,settings:S.settings,round:S.round,rounds:S.settings.rounds,lance:S.lance,q:hostBusy()&&S.q?{txt:S.q.txt,tema:S.q.tema,k:S.q.k}:null,left:S.endsAt?Math.max(0,S.endsAt-Date.now()):0,players:S.players,names:S.names,scores:S.scores,
       turma:rt().reduce((n,id)=>n+(S.turma[id]||[]).length,0)};
     if(S.phase==='escreve') o.feitos=ativos().filter(id=>S.prontos.has(id));
-    if(S.phase==='palpite'||S.phase==='revela'){ const x=item(); o.i=S.i; o.n=S.itens.length; o.txt=x.txt; o.autores=S.players.filter(id=>S.itens.some(y=>y.a===id)).concat(S.itens.map(y=>y.a).filter(a=>!S.players.includes(a)));
-      if(S.phase==='palpite'){ const v=votantes(x); o.nt=v.length; o.nf=v.filter(id=>x.votos[id]).length } else { o.aut=donos(x); o.votos=x.votos; o.ganho=x.ganho||{} } }
+    if(S.phase==='palpite'||S.phase==='revela'){ const x=item(); o.i=S.i; o.n=S.itens.length; o.txt=x.txt; o.autores=S.ordem;
+      if(S.phase==='palpite'){ o.nt=x.nt; o.nf=Object.keys(x.votos).length } /* a conta não muda quando alguém sai: a diferença diria se era o autor */ else { o.aut=donos(x); o.votos=x.votos; o.ganho=x.ganho||{} } }
     if(S.phase==='over'){ const top=c=>{ const m=Math.max(0,...Object.values(S.stat).map(s=>s[c])); return [m?Object.keys(S.stat).filter(id=>S.stat[id][c]===m):[],m] }, [d,nd]=top('a'), [l,nl]=top('e'); o.premios={detetive:d,nd,lorota:l,nl} }
     return o;
   }
-  function eu(id){
-    const o={t:'qd-eu',lance:S.lance,n:S.seq[id]||0}; if(id in S.turma) o.tur=S.turma[id];
+  function eu(id,v){
+    const o={t:'qd-eu',lance:S.lance,v:v?1:0,n:S.seq[id]||0}; if(id in S.turma) o.tur=S.turma[id];
     if(S.phase==='escreve'){ o.txt=S.textos[id]||''; o.enviou=S.prontos.has(id)&&!!S.textos[id]; o.pulou=S.prontos.has(id)&&!S.textos[id] }
     if(S.phase==='palpite'){ const x=item(); o.minha=donos(x).includes(id); o.voto=x.votos[id]||''; o.usados=S.itens.slice(0,S.i).map(y=>y.votos[id]).filter(Boolean) }
     return o;
   }
-  function send(){ T.toAll(pub()); for(const id of hostBusy()?S.players:rt()) if(rt().includes(id)) T.toPeer(id,eu(id)) }
+  function send(v){ T.toAll(pub()); for(const id of hostBusy()?S.players:rt()) if(rt().includes(id)) T.toPeer(id,eu(id,v)) }
   /* quem escreveu a mesma coisa é dono das duas respostas: ninguém perde ponto por não separar dois textos iguais */
   const igual=(a,b)=>a===b||!!norm(a)&&norm(a)===norm(b), donos=x=>[x.a,...S.itens.filter(y=>y!==x&&igual(y.txt,x.txt)).map(y=>y.a)], votantes=x=>{ const d=donos(x); return ativos().filter(id=>!d.includes(id)) };
   function sorteia(){
@@ -9982,13 +9982,13 @@ const Quem=(()=>{
     const busy=hostBusyOther('quem'); if(busy){ toast('Termine o jogo '+busy+' primeiro'); return }
     if(ids().length<MIN){ toast('Precisa de pelo menos '+MIN+' pessoas'); return }
     S.scores={}; S.names={}; S.stat={}; S.players=[]; S.round=0; S.trocas=0; S.pouca=0; S.usadas=new Set(); S.porTema={}; S.played=new Set();
-    S.fila=shuffle(ids().flatMap(id=>(S.turma[id]||[]).map(txt=>({txt,tema:'turma',de:id})))); clearInterval(S.timer); S.timer=setInterval(tick,300);
+    S.fila=shuffle(ids().flatMap(id=>S.turma[id]||[])).filter((t,i,l)=>l.findIndex(x=>igual(x,t))===i).map(txt=>({txt,tema:'turma'})); clearInterval(S.timer); S.timer=setInterval(tick,300);
     T.toAll({t:'sys',text:'Quem disse isso? começou! Escreva sua resposta em segredo e depois descubra quem escreveu cada uma.'}); pergunta();
   }
   function pergunta(troca){
     if(!troca){ S.round++; S.trocas=0 } if(S.round>S.settings.rounds){ acaba(); return }
     const la=ids(); S.players=[...S.players.filter(id=>la.includes(id)),...la.filter(id=>!S.players.includes(id))].slice(0,MAX); for(const id of S.players){ S.scores[id]=S.scores[id]||0; S.names[id]=nameOf(id)||S.names[id]||'?'; S.stat[id]=S.stat[id]||{a:0,e:0} }
-    S.q=sorteia(); if(S.q.k) S.usadas.add(S.q.k); else if(S.turma[S.q.de]) S.turma[S.q.de]=S.turma[S.q.de].filter(t=>t!==S.q.txt);
+    S.q=sorteia(); if(S.q.k) S.usadas.add(S.q.k); else for(const id in S.turma) S.turma[id]=S.turma[id].filter(t=>!igual(t,S.q.txt));
     S.lance++; S.textos={}; S.prontos=new Set(); S.itens=[]; S.i=0; S.seq={}; S.phase='escreve'; S.endsAt=Date.now()+S.settings.write*1000; send();
   }
   function recolhe(){
@@ -9997,9 +9997,9 @@ const Quem=(()=>{
     if(quem.length<min){
       if(++S.trocas>6){ acaba('Quase ninguém respondeu, então o Quem disse isso? acabou.'); return }
       T.toAll({t:'sys',av:1,text:'Vieram poucas respostas. Saiu outra pergunta, e esta não conta.'}); pergunta(true); return }
-    S.itens=shuffle(quem.map(id=>({a:id,txt:S.textos[id],votos:{}}))); S.i=0; palpite();
+    S.itens=shuffle(quem.map(id=>({a:id,txt:S.textos[id],votos:{}}))); S.ordem=quem; S.i=0; palpite();
   }
-  function palpite(){ S.phase='palpite'; S.endsAt=Date.now()+S.settings.vote*1000; send() }
+  function palpite(){ S.seq={}; item().nt=votantes(item()).length; S.phase='palpite'; S.endsAt=Date.now()+S.settings.vote*1000; send() }
   function revela(){
     const x=item(), d=donos(x); S.phase='revela'; x.ganho={}; for(const v in x.votos){ const certo=d.includes(x.votos[v]), g=certo?v:x.a; x.ganho[g]=(x.ganho[g]||0)+(certo?2:1); if(S.stat[g]) S.stat[g][certo?'a':'e']++ }
     for(const id in x.ganho) S.scores[id]=(S.scores[id]||0)+x.ganho[id]; for(const id of S.players) S.played.add(id);
@@ -10007,10 +10007,11 @@ const Quem=(()=>{
   }
   function segue(){ if(S.phase==='palpite'){ if(++S.i<S.itens.length) palpite(); else { S.i=0; revela() } } else if(S.phase==='revela'){ if(++S.i<S.itens.length) revela(); else pergunta() } }
   const linhas=()=>[...S.played].map(id=>({id,name:S.names[id],pts:S.scores[id]||0}));
-  function apaga(){ S.textos={}; S.itens=[]; S.i=0; S.q=null; S.fila=[]; S.prontos=new Set(); S.endsAt=0; clearInterval(S.timer) }
+  function apaga(){ S.textos={}; S.itens=[]; S.ordem=[]; S.i=0; S.q=null; S.fila=[]; S.prontos=new Set(); S.endsAt=0; clearInterval(S.timer) }
   function guarda(){ const l=linhas(); if(l.some(x=>x.pts)) Placar.fim('quemdisse',l) }
   function acaba(t){ if(t) T.toAll({t:'sys',av:1,text:t}); guarda(); S.phase=S.played.size?'over':'lobby'; apaga(); send() }
   function tick(){
+    if(!T) return; if(!isHost()){ apaga(); S.phase='lobby'; S.turma={}; return } // passou o comando: a partida agora é de outra pessoa
     if(Partida.segura(S)) return; const n=Date.now(), a=ativos();
     if(!hostBusy()) return;
     if(a.length<MIN){ if(!S.pouca){ S.pouca=n; T.toAll({t:'sys',av:1,text:'Faltou gente para o Quem disse isso?. Se ninguém voltar em 25 segundos, a partida acaba.'}) } if(n-S.pouca>25000){ acaba('Ficaram menos de '+MIN+' pessoas, e o Quem disse isso? acabou.'); return } } else S.pouca=0;
@@ -10033,10 +10034,13 @@ const Quem=(()=>{
       case 'qd-segue': if(from===me.id||from===gameOpener) if(m.l===S.lance&&m.i===S.i&&m.f===S.phase) segue(); return;
     }
   }
-  function onJoin(id){ if(!isHost()) return; T.toPeer(id,pub()); if(!hostBusy()||S.players.includes(id)) T.toPeer(id,eu(id)) }
+  function onJoin(id){ if(!isHost()) return; T.toPeer(id,pub()); if(!hostBusy()||S.players.includes(id)) T.toPeer(id,eu(id,1)) }
+  /* assumiu a sala sem partida para continuar: as opções e as próprias perguntas vêm da tela; as dos outros chegam quando eles voltam */
+  function assume(){ if(hostBusy()) return; S.phase='lobby'; S.settings=V.settings; S.turma={}; if(minhas.length) S.turma[me.id]=minhas.slice(); mandei=''; send() }
   function onLeave(id){ if(!isHost()) return; if(!hostBusy()){ if(!rt().includes(id)&&S.turma[id]){ delete S.turma[id]; send() } return } if(gameOut.has(id)&&S.players.includes(id)){ S.players=S.players.filter(x=>x!==id); S.prontos.delete(id); send() } }
   function hostJoin(id){
     if(!hostBusy()) return 'ok'; if(S.players.includes(id)) return ''; if(ativos().length>=MAX) return 'full'; if(S.phase==='revela') return 'nextround';
+    if(S.phase==='palpite'&&!(id in S.names)) item().nt++;
     S.players.push(id); S.scores[id]=S.scores[id]||0; S.names[id]=nameOf(id); S.stat[id]=S.stat[id]||{a:0,e:0}; send(); return 'ok' }
 
   /* ---- cliente ---- */
@@ -10065,26 +10069,31 @@ const Quem=(()=>{
   function onClient(m){
     if(m.t==='qd-eu'){
       if(m.lance!==V.lance) return;
+      // voltou de uma queda e o último clique se perdeu no caminho: manda de novo o que está na tela
+      if(m.v&&m.n<seq&&hostBusyV()){ if(V.phase==='escreve') escreve(EU.enviou?{ok:1}:EU.pulou?{pula:1}:{}); else if(V.phase==='palpite'&&EU.voto) toHost({t:'qd-voto',l:V.lance,n:++seq,i:V.i,v:EU.voto}); return }
       /* o rascunho mora aqui: o que volta de quem comanda só serve para quem recarregou a página. n menor que o meu é resposta a um clique antigo */
       if(!(m.n<seq)){ seq=m.n|0; const dig=EU.viva&&V.phase==='escreve'&&!m.enviou&&!m.pulou; EU={...VAZIO,viva:1,txt:dig?EU.txt:String(m.txt||''),enviou:!!m.enviou,pulou:!!m.pulou,minha:!!m.minha,voto:String(m.voto||''),usados:(Array.isArray(m.usados)?m.usados:[]).map(String)} }
       if(Array.isArray(m.tur)){ if(V.phase==='lobby'||V.phase==='over'){ const l=m.tur.map(String); if(JSON.stringify(l)===mandei||!mandei) minhas=l; if(JSON.stringify(l)===mandei) mandei='' } else minhas=m.tur.map(String) }
-      else if(minhas.length&&V.phase==='lobby'&&mandei!==JSON.stringify(minhas)) mandaTurma(); // outra pessoa passou a comandar a sala
+      else if(minhas.length&&!hostBusyV()&&(m.v||mandei!==JSON.stringify(minhas))) mandaTurma(); // outra pessoa passou a comandar a sala
       render(); return }
     if(m.t!=='qd-state') return;
     const was=V.phase, l0=V.lance, i0=V.i; V={...m,settings:m.settings||S.settings,players:(m.players||[]).map(String),names:m.names||{},scores:m.scores||{}}; localEnds=m.left?Date.now()+m.left:0;
     const novo=hostBusyV()&&(V.lance!==l0||['lobby','over'].includes(was)), muda=novo||V.phase!==was||V.i!==i0;
-    if(novo||!hostBusyV()) seq=0; if(muda){ clearTimeout(sendT); sendT=null; EU={...VAZIO} }
+    if(muda){ seq=0; clearTimeout(sendT); sendT=null; EU={...VAZIO} }
     if(novo&&V.phase==='escreve'){ if(V.q) viu(V.q.k); if(jogando()) showView('quemView'); api.som('carta') }
     if(V.phase==='over'&&was!=='over'&&was!=='lobby') api.som('fim');
     if(muda&&jogando()&&/^(escreve|palpite)$/.test(V.phase)) return; // o que é meu (qd-eu) vem logo atrás: desenhar antes mostraria botões de voto a quem escreveu a resposta
     render();
   }
-  setInterval(()=>{ if($('quemView').classList.contains('hidden')&&V.phase!=='escreve') return; const s=localEnds&&hostBusyV()?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; if(sendT&&s<=1&&V.phase==='escreve') escreve({}); tela.relogio(s) },250);
+  let orfa=0;
+  setInterval(()=>{
+    if(hostBusyV()&&antigo()){ if(++orfa>12){ orfa=0; V={...V,phase:'lobby',players:[],scores:{},q:null,turma:0}; localEnds=0; sys('A partida de Quem disse isso? parou: quem assumiu a sala está numa versão antiga do Telão, que não tem este jogo.'); render() } } else orfa=0;
+    if($('quemView').classList.contains('hidden')&&V.phase!=='escreve') return; const s=localEnds&&hostBusyV()?Math.max(0,Math.ceil((localEnds-Date.now())/1000)):0; if(sendT&&s<=1&&V.phase==='escreve') escreve({}); tela.relogio(s) },250);
   const hostBusyV=()=>!['lobby','over'].includes(V.phase);
   $('qdEnd').onclick=()=>toHost({t:'qd-end'});
   render();
-  const passa={st:S,manda:()=>send(),liga(){ clearInterval(S.timer); S.timer=setInterval(tick,300) }}, parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
-  return {mesa:()=>[MIN,MAX],_S:S,_V:()=>V,_EU:()=>EU,_BANCO:BANCO,passa,parcial,onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>V.players.includes(id)||!hostBusyV()&&!gameOut.has(id),active:hostBusyV};
+  const passa={st:S,manda:()=>send(1),liga(){ clearInterval(S.timer); S.timer=setInterval(tick,300) }}, parcial=()=>Object.keys(V.scores).map(id=>({id,name:V.names[id],pts:V.scores[id]||0}));
+  return {assume,mesa:()=>[MIN,MAX],_S:S,_V:()=>V,_EU:()=>EU,_BANCO:BANCO,passa,parcial,onHost,onClient,onJoin,onLeave,hostBusy,render,hostJoin,isPlayer:id=>V.players.includes(id)||!hostBusyV()&&!gameOut.has(id),active:hostBusyV};
 })();
 window.__quem=Quem;
 
