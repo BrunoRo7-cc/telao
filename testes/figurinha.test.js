@@ -76,6 +76,18 @@ roda('figurinha', {
     await g[2].reload(); await g[2].click('#lastGo'); await noJogo(g[2], 3); const l = await le(g[2]); assert.equal(l.s, s); assert.equal(l.dona, true);
     assert.equal(await g[2].evaluate(() => document.getElementById('fgQuadro').getAttribute('sandbox')), 'allow-scripts allow-pointer-lock', 'o quadro continua isolado');
   },
+  'Figurinha Rara: só abrir pacotes não ocupa a sala, guarda a coleção à parte e dá lugar ao jogo': async b => {
+    const g = await b.sala(['Ana', 'Beto']), PAC = '<!DOCTYPE html><meta charset="utf-8"><script>const X={};addEventListener("message",e=>{if(e.data.figurinha)X[e.data.k]=e.data});const manda=m=>parent.postMessage({figurinha:1,...m},"*");manda({k:"pronto"})</script>';
+    for (const p of g) { await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO })); await p.context().route('**/figurinha/pacotes.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: PAC })); }
+    const pac = p => p.frames().find(f => /figurinha\/pacotes\.html/.test(f.url())), abrePac = async p => { await p.evaluate(() => { window.showView('figuView'); window.__figurinha.render(); }); await p.click('.setup-figurinha .su-so'); await ate(() => pac(p) && pac(p).evaluate(() => !!X.vista), 8000, 'pacotes em ' + p.nome); };
+    const le = async p => { await pac(p).evaluate(() => { delete X.pacotes; manda({ k: 'le-pacotes' }); }); return ate(() => pac(p).evaluate(() => X.pacotes), 8000, 'coleção'); };
+    await abrePac(g[1]); assert.equal(await V(g[0]), null, 'a sala não entrou em jogo nenhum'); assert.equal(await V(g[1]), null); assert.equal(await g[1].evaluate(() => document.getElementById('fgPacotes').getAttribute('sandbox')), 'allow-scripts');
+    assert.deepEqual(await le(g[1]), { figurinha: 1, k: 'pacotes', s: '', dona: true }); await pac(g[1]).evaluate(() => { manda({ k: 'guarda-pacotes', s: '{"v":1}' }); manda({ k: 'guarda', s: 'loja falsa' }); }); await espera(300);
+    assert.deepEqual(await g[1].evaluate(() => [localStorage.getItem('telao-figurinha-pacotes'), localStorage.getItem('telao-figurinha')]), ['{"v":1}', null], 'os pacotes não mexem na loja');
+    await g[1].click('#fgPacFim'); await ate(() => !pac(g[1]), 5000, 'fechar os pacotes'); await abrePac(g[1]); assert.equal((await le(g[1])).s, '{"v":1}', 'a coleção volta');
+    // a Ana abre o jogo e o Beto aceita: os pacotes dão lugar à loja
+    await manda(g[0], { t: 'fg-start' }); await noJogo(g[0], 1); assert(pac(g[1]), 'o convite não fecha os pacotes de ninguém'); await manda(g[1], { t: 'gjoin' }); await noJogo(g[1], 2); assert.equal(pac(g[1]), undefined);
+  },
   'Figurinha Rara: os outros jogos esperam ele acabar': async b => {
     const g = await abre(b); await manda(g[0], { t: 'k-start' }); await espera(500); assert.equal(await g[0].evaluate(() => window.__cards._C.phase), 'lobby'); await manda(g[2], { t: 'fg-end' }); await espera(600); assert(await V(g[0]), 'só quem abriu ou quem comanda a sala encerra'); await manda(g[0], { t: 'fg-end' }); await ate(async () => !(await V(g[2])), 8000, 'encerrar');
   },

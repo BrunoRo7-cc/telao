@@ -9,9 +9,11 @@ const base = new URL('../cartas/', import.meta.url).href;
 export const urlArte = (id, mut) => base + id + (mut ? '-m' : '') + '.webp', urlProf = (id, mut) => base + id + (mut ? '-m' : '') + '-z.webp';
 // enquanto a arte de uma criatura não existe, aparece um desenho simples com o número
 export async function arte(id, mut) { try { return await imagem(urlArte(id, mut)); } catch { const c = CARTA[id], l = LUGARES[c.lugar], [cv, x] = folha(360, 450), g = x.createRadialGradient(180, 200, 20, 180, 225, 320); const ter = mut && c.col !== 3; g.addColorStop(0, ter ? '#7a1512' : l.cor); g.addColorStop(1, ter ? '#0b0304' : l.cor2); x.fillStyle = g; x.fillRect(0, 0, 360, 450); x.fillStyle = '#fff3'; x.font = '400 190px Caprasimo'; x.textAlign = 'center'; x.fillText(c.num, 180, 270); return cv; } }
-const memo = new Map();
+const memo = new Map(), GUARDA = 28;
+// só as últimas ficam na memória: cada uma ocupa uns 2 MB, e o iPhone fecha a página de quem abre muitos pacotes. Quem pediu copia na hora; o tempo de espera é folga
+const enxuga = () => { while (memo.size > GUARDA) { const [k, p] = memo.entries().next().value; memo.delete(k); p.then(c => setTimeout(() => { c.width = c.height = 0; }, 20000), () => {}); } };
 /* canvas da frente da carta, pronto para a tela ou para virar textura */
-export function carta(id, v = 0, vivo = false) { const k = id + v + (vivo ? 'v' : ''); if (!memo.has(k)) memo.set(k, (async () => { await carregaFontes(); const im = await arte(id, v & 1), [prof, traco] = partes(v).foil ? await Promise.all([urlProf(id, v & 1), urlProf(id, v & 1).replace('-z.webp', '-t.webp')].map(u => imagem(u).catch(() => null))) : [], c = document.createElement('canvas'); return frente(c, CARTA[id], im, { mut: !!(v & 1), ...partes(v), prof, traco, vivo }); })()); return memo.get(k); }
+export function carta(id, v = 0, vivo = false) { const k = id + v + (vivo ? 'v' : ''); if (memo.has(k)) { const p = memo.get(k); memo.delete(k); memo.set(k, p); } else memo.set(k, (async () => { await carregaFontes(); const im = await arte(id, v & 1), [prof, traco] = partes(v).foil ? await Promise.all([urlProf(id, v & 1), urlProf(id, v & 1).replace('-z.webp', '-t.webp')].map(u => imagem(u).catch(() => null))) : [], c = document.createElement('canvas'); return frente(c, CARTA[id], im, { mut: !!(v & 1), ...partes(v), prof, traco, vivo }); })()); enxuga(); return memo.get(k); }
 export const costas = mut => { const c = document.createElement('canvas'); return verso(c, mut); };
 export const reduz = (cv, w) => { const h = Math.round(w * cv.height / cv.width), [c, x] = folha(w, h); x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, w, h); return c; };
 

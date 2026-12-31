@@ -1,7 +1,8 @@
 // Junta tudo: relógio, teclado e mouse, a loja desta pessoa, o 3D, as telas e a sala.
 import { criaMundo } from '../mundo/mundo.js';
 import { criaAbertura } from '../mundo/abertura.js';
-import { capas, carta, reduz } from '../mundo/pinturas.js';
+import { capas } from '../mundo/pinturas.js';
+import { cartaImg } from './imagens.js';
 import { pintada } from '../mundo/util.js';
 import { criaTela } from '../tela/tela.js';
 import { criaSom } from '../tela/som.js';
@@ -11,15 +12,8 @@ import * as M from '../regras/motor.js';
 import { FASES, PRODUTO, CARTA, FOILS, partes, terror } from '../regras/dados.js';
 const P = new URLSearchParams(location.search), pai = P.has('sala') && window.parent !== window ? window.parent : null, $ = i => document.getElementById(i), canvas = $('mundo'), som = criaSom();
 const aviso = t => { const e = $('carga')?.querySelector('span'); if (e) e.textContent = t; };
-// ---- imagens das cartas para as telas
-const urls = new Map(); let capaU = '';
-// quem pinta são os pintores, fora da linha principal; se eles não abrirem, a pintura volta para cá
-// cada pintor recebe no máximo 2 cartas por vez, e a pedida por último sai primeiro: é a que está na tela agora
-const pintores = [], espera = new Map(), porPintar = [], distribui = () => { for (let k; porPintar.length && (k = pintores.reduce((a, b) => b.n < a.n ? b : a)).n < 2;) { k.n++; k.postMessage(porPintar.pop()); } }, css = document.querySelector('link[href*="fonts.googleapis"]')?.href; let nPed = 0, semPintor = !css || typeof OffscreenCanvas === 'undefined';
-const aqui = (id, v, w) => carta(id, v).then(c => new Promise(ok => (w === 630 ? c : reduz(c, w)).toBlob(b => ok(b), 'image/webp', .9)));
-function pinta(id, v, w) { if (semPintor) return aqui(id, v, w); if (!pintores.length) for (let i = 0; i < Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 4) - 2)); i++) { const k = new Worker(URL.createObjectURL(new Blob([`import ${JSON.stringify(new URL('../tela/pintor.js', import.meta.url).href)};`], { type: 'text/javascript' })), { type: 'module' }); k.n = 0; k.onmessage = ({ data: d }) => { k.n--; distribui(); const e = espera.get(d.n); espera.delete(d.n); if (d.b) e.ok(d.b); else { console.warn('pintor', d.erro); aqui(...e.a).then(e.ok); } }; k.onerror = () => { semPintor = true; for (const e of espera.values()) aqui(...e.a).then(e.ok); espera.clear(); porPintar.length = 0; }; pintores.push(k); }
-  return new Promise(ok => { const n = ++nPed; espera.set(n, { ok, a: [id, v, w] }); porPintar.push({ n, id, v, w, css, base: new URL('../cartas/', import.meta.url).href }); distribui(); }); }
-const cartaImg = (id, v, larg) => { const w = larg > 420 ? 630 : 240, k = id + v + ':' + w; if (!urls.has(k)) urls.set(k, pinta(id, v, w).then(b => URL.createObjectURL(b))); return urls.get(k); };
+// ---- imagens das cartas para as telas: quem pinta é o imagens.js
+let capaU = '';
 const tela = criaTela({ raiz: $('tela'), som, cartaImg, capaURL: () => capaU });
 const DEDO = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches; let q = P.get('q') || (DEDO ? 'media' : 'alta'); const mundo = await criaMundo({ canvas, qualidade: q, aviso }); const C = await capas(); capaU = C.cv.toDataURL('image/webp', .9); const ab = criaAbertura(mundo.rend, pintada(C.cv));
 let l = null, partida = '', dia = 1, f = 0, ctx = { fase: 'manha', dia: 1, resta: 60, hora: .1 }, pronto = false, modo = '', tSave = 0, tRes = 0, resAnt = '', sujo = false;

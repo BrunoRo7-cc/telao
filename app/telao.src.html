@@ -1071,7 +1071,7 @@ html[data-tema=claro] button:hover{filter:brightness(.96)}html[data-tema=claro] 
 #figuView{background:#1d0c26;color:#fff1d0;--ink:#fff1d0;--line:#ffffff33;--mute:#dcc3ea;color-scheme:dark}
 #figuView .gtop b{font:400 26px/1 Caprasimo,Georgia,serif;color:#ffd05c}
 #fgLobby{flex:1;min-height:0;overflow:auto}#fgGame{flex:1;min-height:0;display:flex}#fgLobby.hidden,#fgGame.hidden{display:none}
-#fgQuadro{flex:1;width:100%;height:100%;border:0;border-radius:10px;background:#1c0c14}
+#fgQuadro,#fgPacotes{flex:1;width:100%;height:100%;border:0;border-radius:10px;background:#1c0c14}
 .setup-figurinha{--su-ink:#fff1d0;--su-mute:#e6cdf2;--su-acc:#ffd05c;--su-on-ink:#2a0d33;background:linear-gradient(160deg,#6b2478,#2a0d38);border-radius:18px}
 .setup-figurinha .su-title{font:400 52px/1 Caprasimo,Georgia,serif;color:#ffd05c}
 #lendaView{background:#0d2145;color:#eaf4ff;--ink:#eaf4ff;--line:#ffffff33;--mute:#b9cfe6;color-scheme:dark}
@@ -1501,7 +1501,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
    <div id="czGame" class="hidden"></div>
   </div>
   <div id="figuView" class="gview hidden">
-   <div class="gtop"><b>Figurinha Rara</b><span class="sp"></span><button id="fgTroca" class="ghost hidden" type="button">Trocar de jogo</button><button id="fgEnd" class="ghost hidden">Encerrar jogo</button><button class="ghost gback">Voltar às telas</button></div>
+   <div class="gtop"><b>Figurinha Rara</b><span class="sp"></span><button id="fgPacFim" class="ghost hidden" type="button">Fechar os pacotes</button><button id="fgTroca" class="ghost hidden" type="button">Trocar de jogo</button><button id="fgEnd" class="ghost hidden">Encerrar jogo</button><button class="ghost gback">Voltar às telas</button></div>
    <div id="fgLobby"></div>
    <div id="fgGame" class="hidden"></div>
   </div>
@@ -1639,7 +1639,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li>nome e foto do perfil;</li>
     <li>configurações de voz, tela e sons, e o volume que você escolheu para cada pessoa;</li>
     <li>os sons que você adicionou à soundboard;</li>
-    <li>a sua loja do Figurinha Rara: dia, dinheiro, estoque, preços, cartas e álbuns;</li>
+    <li>a sua loja do Figurinha Rara: dia, dinheiro, estoque, preços, cartas e álbuns, e a coleção do modo só de pacotes;</li>
     <li>recordes da Tijolada, as estrelas do Corre que Queima e as palavras do Rabisco e as perguntas do Tá Sabendo? que já saíram;</li>
     <li>o placar da turma: nome, pontos e data das partidas em que você estava na sala;</li>
     <li>o nome e o código das salas fixas, uma chave feita a partir da senha delas, se houver, e os códigos aleatórios de quem já esteve nelas;</li>
@@ -9767,6 +9767,7 @@ window.__cozinha=Cozinha;
    Funciona como o Figurinha Rara: uma pessoa do jogo conduz (V.l), quem comanda a sala leva os recados e guarda quem está no jogo (H.g),
    e com um Telão antigo no comando quem abriu monta uma mesa à parte. Cada pessoa cuida da própria loja, que não tem dia para acabar.
    O quadro isolado não consegue guardar nada: a loja inteira fica aqui (telao-figurinha), como texto que só o jogo entende.
+   Só abrir pacotes (P) é outra página, pacotes.html, só desta pessoa: não ocupa a sala, não convida ninguém e guarda em telao-figurinha-pacotes.
    fg-set: quem está no jogo; fg-on: o quadro desta pessoa carregou; fg-m e fg-d: recado. */
 const Figu=(()=>{
   const isHost=()=>!!(T&&T.isHost), viewOn=()=>!$('figuView').classList.contains('hidden');
@@ -9907,8 +9908,26 @@ const Figu=(()=>{
     navigator.locks.request(CHAVE,{signal:AbortSignal.timeout(1500)},()=>{ if(F!==f) return; diz(true); return new Promise(r=>larga=r) }).catch(()=>diz(false));
   }
   const largaLoja=()=>{ dona=false; if(larga) larga(); larga=null };
+  /* só abrir pacotes: quadro à parte, com a coleção dele */
+  const CHAVEP='telao-figurinha-pacotes'; let P=null, donaP=false, largaP=null;
+  const poeP=m=>{ if(P) P.contentWindow.postMessage({figurinha:1,...m},'*') };
+  function abreP(){
+    if(P||F) return; P=document.createElement('iframe'); P.id='fgPacotes'; P.title='Figurinha Rara: abrir pacotes'; P.setAttribute('sandbox','allow-scripts'); P.allow='autoplay'; P.src=onde().replace('index.html?sala=1','pacotes.html?telao=1'); $('fgGame').append(P); render(); P.focus();
+  }
+  function fechaP(){ if(!P) return; P.remove(); P=null; donaP=false; if(largaP) largaP(); largaP=null }
+  function cartasP(){
+    const p=P, diz=ok=>{ if(P!==p) return; donaP=ok; poeP({k:'pacotes',s:store.get(CHAVEP),dona:ok}) };
+    if(donaP||!navigator.locks) return diz(true);
+    navigator.locks.request(CHAVEP,{signal:AbortSignal.timeout(1500)},()=>{ if(P!==p) return; diz(true); return new Promise(r=>largaP=r) }).catch(()=>diz(false));
+  }
   addEventListener('message',e=>{
-    const d=e.data; if(!F||e.source!==F.contentWindow||!d||d.figurinha!==1) return;
+    const d=e.data, daP=!!P&&e.source===P.contentWindow; if(!daP&&(!F||e.source!==F.contentWindow)||!d||d.figurinha!==1) return;
+    if(daP){
+      if(d.k==='le-pacotes') cartasP();
+      else if(d.k==='guarda-pacotes'){ if(donaP&&typeof d.s==='string'&&d.s.length<5e5) try{ localStorage.setItem(CHAVEP,d.s) }catch{ poeP({k:'cheio'}) } }
+      else if(d.k==='pronto') vista();
+      if(d.k!=='solta'&&d.k!=='tecla') return;
+    }
     if(d.k==='le') return loja();
     if(d.k==='guarda'){ if(dona&&typeof d.s==='string'&&d.s.length<5e5) try{ localStorage.setItem(CHAVE,d.s) }catch{ poe({k:'cheio'}) } return }
     if(d.k==='pronto'){ pronto=true; papel(); vista(); return }
@@ -9921,7 +9940,7 @@ const Figu=(()=>{
   });
 
   /* ---- tela ---- */
-  const vista=()=>{ poe({k:'vista',on:viewOn()}); if(viewOn()&&F) F.focus() };
+  const vista=()=>{ poe({k:'vista',on:viewOn()}); poeP({k:'vista',on:viewOn()}); if(viewOn()&&(F||P)) (F||P).focus() };
   function abre(){
     F=document.createElement('iframe'); F.id='fgQuadro'; F.title='Figurinha Rara'; F.setAttribute('sandbox','allow-scripts allow-pointer-lock'); F.allow='autoplay'; F.src=onde(); pronto=false; $('fgGame').append(F); if(!viewOn()) showView('figuView');
     const f=F; setTimeout(()=>{ if(F===f&&!pronto) toast('O Figurinha Rara está demorando para baixar. Se não abrir, confira a internet, saia do jogo e entre de novo.') },60000);
@@ -9929,20 +9948,21 @@ const Figu=(()=>{
   function lobby(){
     const b=$('fgLobby'); b.textContent=''; const U=Setup.sheet('figurinha','Figurinha Rara','Abra a sua loja de cartas, venda pacotes e fique com as melhores para a sua coleção.');
     U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas. Cada uma cuida da própria loja, ao mesmo tempo.','De manhã você arruma a loja, de dia atende e à noite abre pacotes. Não tem dia para acabar.','São 600 criaturas, com foils e versões raras. O placar mostra quem tem a melhor coleção.','A sua loja fica guardada neste aparelho: feche quando quiser e continue de onde parou, sozinho ou na sala.']));
-    U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. Começa com uns 4 MB, e as artes das cartas vêm aos poucos.','Precisa de placa de vídeo. Se travar, o jogo baixa a qualidade sozinho.','Joga com teclado e mouse, no computador.']));
+    U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. Começa com uns 4 MB, e as artes das cartas vêm aos poucos.','Precisa de placa de vídeo. Se travar, o jogo baixa a qualidade sozinho.','Joga com teclado e mouse ou, no celular, por toque.']));
     if(V) U.foot.append(Setup.el('p','su-count','No jogo: '+V.g.map(p=>p.nome).join(', ')),Setup.go('Entrar no jogo',()=>toHost({t:'gjoin'})));
     else U.foot.append(...Mesa.pe('figuView',Setup.el('p','su-count',T&&roster.length>1?'A sala recebe um convite quando você abrir.':'Dá para jogar sozinho, contra lojas do computador.'),'Abrir o Figurinha Rara',()=>{ const b=U.foot.querySelector('.su-go'); b.disabled=true; b.textContent='Abrindo…'; toHost({t:'fg-start'}); const p=pediu=performance.now();
       setTimeout(()=>{ if(p!==pediu||V||!T) return; if(!isHost()&&!anyGameActive()) abreMesa(); else if(!F&&viewOn()) lobby() },5000) }));
-    b.append(U.w);
+    const so=Setup.el('button','su-so ghost','Só abrir pacotes, de graça'); so.type='button'; so.onclick=abreP; U.foot.append(so); b.append(U.w);
   }
   function render(){
     if(!T&&!V) H=null;
-    if(!V||V.t===T&&!meu()){ if(F){ F.remove(); F=null; pronto=false; largaLoja() } } else if(!F&&V.t===T) abre();
-    $('fgLobby').classList.toggle('hidden',!!F); $('fgGame').classList.toggle('hidden',!F); for(const x of ['fgEnd','fgTroca']) $(x).classList.toggle('hidden',!(V&&(naMesa()?minha():canEndGame())));
-    if(!F&&viewOn()) lobby(); window.updateQuitBtns&&updateQuitBtns();
+    if(!V||V.t===T&&!meu()){ if(F){ F.remove(); F=null; pronto=false; largaLoja() } } else if(!F&&V.t===T){ fechaP(); abre() }
+    if(!T&&!V) fechaP(); const q=!!(F||P);
+    $('fgLobby').classList.toggle('hidden',q); $('fgGame').classList.toggle('hidden',!q); $('fgPacFim').classList.toggle('hidden',!P); for(const x of ['fgEnd','fgTroca']) $(x).classList.toggle('hidden',!(V&&(naMesa()?minha():canEndGame())));
+    if(!q&&viewOn()) lobby(); window.updateQuitBtns&&updateQuitBtns();
   }
   new MutationObserver(vista).observe($('figuView'),{attributes:true,attributeFilter:['class']});
-  $('fgEnd').onclick=()=>toHost({t:'fg-end'}); $('fgTroca').onclick=()=>abreJogos('figuView');
+  $('fgPacFim').onclick=()=>{ fechaP(); render() }; $('fgEnd').onclick=()=>toHost({t:'fg-end'}); $('fgTroca').onclick=()=>abreJogos('figuView');
   setInterval(()=>{
     cuidaMesa();
     if(minha()&&H){ if(!H.l&&H.g.some(p=>p.on)){ lidera(); if(H.l) espalha() } if(!H.g.length&&performance.now()>H.ate) finish() }
@@ -9950,7 +9970,7 @@ const Figu=(()=>{
     // a sala trocou de comando ou caiu: o jogo espera um pouco a lista nova antes de fechar
     if(V&&V.t!==T){ velho=velho||performance.now(); if(performance.now()-velho>25000){ V=null; velho=0; render() } }
   },700);
-  return {mesa:()=>[1,99],encerra:()=>toHost({t:'fg-end'}),chega,aparte:naMesa,recado:m=>{ if(!naMesa()) return false; toHost(m); return true },onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!V,isPlayer:id=>V?V.g.some(p=>p.id===id):!gameOut.has(id),_test:{get mesa(){return mesa},get H(){return H},get V(){return V},get F(){return F},get pronto(){return pronto}}};
+  return {mesa:()=>[1,99],encerra:()=>toHost({t:'fg-end'}),chega,aparte:naMesa,recado:m=>{ if(!naMesa()) return false; toHost(m); return true },onHost,onClient,onJoin,onLeave,hostJoin,render,hostBusy,active:()=>!!V,isPlayer:id=>V?V.g.some(p=>p.id===id):!gameOut.has(id),_test:{get mesa(){return mesa},get H(){return H},get V(){return V},get F(){return F},get P(){return P},get pronto(){return pronto}}};
 })();
 window.__figurinha=Figu;
 
@@ -10807,7 +10827,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.43.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.44.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));

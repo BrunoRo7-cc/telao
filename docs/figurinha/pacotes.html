@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Figurinha Rara</title>
+<meta name="description" content="Abra pacotes de graça, vire as cartas e complete o álbum de 600 criaturas.">
+<meta name="theme-color" content="#1c0c14">
+<link rel="manifest" href="./figurinha.webmanifest">
+<link rel="icon" href="./icones/figurinha-192.png"><link rel="apple-touch-icon" href="./icones/figurinha-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Figurinha"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,500;0,800;1,500&family=Lilita+One&family=Caprasimo&family=UnifrakturCook:wght@700&display=swap"><link rel="stylesheet" href="./tela/tela.css"><link rel="stylesheet" href="./tela/pacotes.css">
+</head>
+<body>
+<main id="casa" hidden></main>
+<canvas id="mundo" hidden></canvas>
+<div id="tela"></div>
+<div id="passos" hidden></div>
+<div id="carga" role="status"><i></i><span>Arrumando os pacotes…</span></div>
+<div id="erro" role="alert" hidden></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.module.js","three/":"https://cdn.jsdelivr.net/npm/three@0.149.0/"}}</script>
+<script>/* sem módulos ou sem rede: a pessoa não fica olhando a rodinha para sempre */setTimeout(function(){if(!window.PRONTO){var e=document.getElementById('erro');e.hidden=false;e.textContent='Os pacotes estão demorando para chegar. Confira a internet e atualize a página.';var t=setInterval(function(){if(window.PRONTO){clearInterval(t);e.hidden=true}},300)}},25000)</script>
+<script type="module" src="./app/pacotes.js"></script>
+</body>
+</html>
