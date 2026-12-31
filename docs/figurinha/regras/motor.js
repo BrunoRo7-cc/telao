@@ -1,5 +1,5 @@
 // Regras de uma loja. Cada pessoa roda a sua; a sala só combina o relógio e o placar. Sem tela, sem 3D, sem relógio próprio: tudo entra por `passo` e `age`.
-import { CARTAS, CARTA, LUGARES, PRODUTOS, PRODUTO, MELHORIAS, PONTOS, PONTOS_LUGAR, VALOR, MEIANOITE, DINHEIRO, DIAS, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, versao, extra, vezes, parteFoil } from './dados.js';
+import { CARTAS, CARTA, LUGARES, PRODUTOS, PRODUTO, MELHORIAS, PONTOS, PONTOS_LUGAR, VALOR, MEIANOITE, DINHEIRO, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, versao, extra, vezes, parteFoil } from './dados.js';
 export const PLANTA = { // metros; a porta fica na frente (z positivo)
   larg: 10, fundo: 8, porta: [-2.6, 4.0], rua: [-2.6, 6.2], entrega: [-4.1, 3.0],
   prat: [[-3.1, -3.55, 0], [-.6, -3.55, 0], [1.9, -3.55, 0], [-4.6, -.8, Math.PI / 2]], // x, z, giro
@@ -13,7 +13,8 @@ const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 // ---- mercado: igual para todos na sala
 export const moda = (semente, dia) => Object.keys(LUGARES)[Math.floor(mb(mistura(semente, dia, 77))[0] * Object.keys(LUGARES).length)];
 const memo = new Map();
-export function valor(semente, dia, id, ver = 0) { const k = semente + ':' + dia + ':' + id + ver; let v = memo.get(k); if (v) return v; const c = CARTA[id]; let f = 1; for (let d = 1; d <= dia; d++) f *= .82 + .40 * mb(mistura(semente, d, c.i * 3 + (ver & 1) * 2))[0]; f = lim(f, .55, 1.9); if (moda(semente, dia) === c.lugar) f *= 1.25; v = Math.max(1, Math.round(VALOR[ver & 1][c.rar] * vezes(ver) * f)); if (memo.size > 4000) memo.clear(); memo.set(k, v); return v; }
+// o preço anda com os últimos 8 dias: assim ele sobe e desce para sempre, sem encostar no teto numa loja antiga
+export function valor(semente, dia, id, ver = 0) { const k = semente + ':' + dia + ':' + id + ver; let v = memo.get(k); if (v) return v; const c = CARTA[id]; let f = 1; for (let d = Math.max(1, dia - 7); d <= dia; d++) f *= .82 + .40 * mb(mistura(semente, d, c.i * 3 + (ver & 1) * 2))[0]; f = lim(f, .55, 1.9); if (moda(semente, dia) === c.lugar) f *= 1.25; v = Math.max(1, Math.round(VALOR[ver & 1][c.rar] * vezes(ver) * f)); if (memo.size > 4000) memo.clear(); memo.set(k, v); return v; }
 
 // ---- pacotes
 const listas = new Map(), doLugar = (lugar, rar, col = 0) => { const k = lugar + ':' + rar + ':' + col; if (!listas.has(k)) listas.set(k, CARTAS.filter(c => c.rar === rar && (!lugar || c.lugar === lugar) && (!col || c.col === col))); return listas.get(k); };
@@ -98,7 +99,7 @@ const vira = (c, x, z, dt) => { const a = Math.atan2(x - c.x, z - c.z), e = ((a 
 export function passo(l, dt, ctx) {
   const ev = []; l.t += dt; l.dia = ctx.dia; const aberta = ctx.fase === 'aberta';
   for (const p of l.chegando) p.t -= dt; for (const p of l.chegando.filter(p => p.t <= 0)) { poeCaixa(l, p.p, CAPAC(p.p)); ev.push({ t: 'chegou', p: p.p }); } l.chegando = l.chegando.filter(p => p.t > 0);
-  if (aberta && ctx.resta > 12) { l.prox -= dt; if (l.prox <= 0 && l.cli.length < 11) { l.cli.push(nasce(l)); ev.push({ t: 'entra', id: l.cli.at(-1).id }); l.prox = (8.8 - 4.2 * l.fama / 100) * (l.mel?.letreiro ? .8 : 1) * (.65 + .7 * R(l)) * (1 - .035 * (l.dia - 1)); } }
+  if (aberta && ctx.resta > 12) { l.prox -= dt; if (l.prox <= 0 && l.cli.length < 11) { l.cli.push(nasce(l)); ev.push({ t: 'entra', id: l.cli.at(-1).id }); l.prox = (8.8 - 4.2 * l.fama / 100) * (l.mel?.letreiro ? .8 : 1) * (.65 + .7 * R(l)) * (1 - .035 * Math.min(6, l.dia - 1)); } }
   for (const c of l.cli) {
     c.te = (c.te || 0) + dt; caminha(c, dt); const parado = !c.rota?.length;
     if (c.est === 'entra') { if (vai(c, PLANTA.porta[0] + .3, 3.1)) { c.est = 'segue'; } }
@@ -124,14 +125,25 @@ function decide(l, c, p, ev) {
   const lim2 = P.ref * c.bolso * m; let k = 0; for (let i = 0; i < n; i++) if (l.precos[s.p] <= lim2 * (1 - .07 * i)) { s.q--; k++; c.itens.push({ p: s.p, preco: l.precos[s.p] }); } if (k) { c.humor = 'feliz'; ev.push({ t: 'tirou', i: p.s }); } else { c.humor = 'caro'; fama(l, -.2); ev.push({ t: 'caro', id: c.id }); }
 }
 /* vira a página do dia: chamado uma vez quando a noite acaba */
-export function viraDia(l) { l.dias.push(l.hoje); l.hoje = zera(); l.mn = 0; l.prox = 3; l.cli = []; l.fila = []; l.cx = null; }
+export function viraDia(l) { l.dias.push(l.hoje); l.dias = l.dias.slice(-30); l.hoje = zera(); l.mn = 0; l.prox = 3; l.cli = []; l.fila = []; l.cx = null; }
 /* fecha as portas no fim da tarde: quem ainda está na fila paga; os outros vão embora */
-export function fechaPortas(l) { const ev = []; for (const c of l.cli) { if (c.est === 'fila') { const t = c.itens.reduce((n, k) => n + k.preco, 0); l.din += t; l.hoje.vendas += t; l.hoje.clientes++; ev.push({ t: 'venda', v: t, id: c.id }); } else { for (const f of [...c.furto, ...c.itens.map(k => k.carta ? { carta: k.carta } : { p: k.p })]) devolve(l, f); } } l.cli = []; l.fila = []; l.cx = null; return ev; }
+export function fechaPortas(l) { const ev = []; for (const c of l.cli) { if (c.est === 'fila') { const t = c.itens.reduce((n, k) => n + k.preco, 0); l.din += t; l.hoje.vendas += t; l.hoje.clientes++; ev.push({ t: 'venda', v: t, id: c.id }); } else if (c.est !== 'sai') { for (const f of [...c.furto, ...c.itens.map(k => k.carta ? { carta: k.carta } : { p: k.p })]) devolve(l, f); } } l.cli = []; l.fila = []; l.cx = null; return ev; }
+/* o que vai para o computador da pessoa: a loja inteira, com a fase e o tempo que faltava. Quem estava lá dentro sai como no fim da tarde, e a mercadoria não se perde */
+export function retrato(l, f, resta) { const c = structuredClone(l); fechaPortas(c); c.f = f; c.resta = Math.max(0, Math.round(resta * 10) / 10 || 0); return c; }
+/* abre uma loja guardada, mesmo que o jogo tenha mudado de cartas ou produtos desde então; null se não der para ler */
+export function reabre(s) {
+  if (!s || s.v !== 2 || !(s.dia >= 1) || !Number.isFinite(s.din) || !s.alb || !Array.isArray(s.slots) || !Array.isArray(s.vit)) return null;
+  const n = criaLoja(s.semente | 0), so = o => Object.fromEntries(Object.entries(o || {}).filter(([id]) => CARTA[id])), ha = c => !!c && !!PRODUTO[c.p] && c.q > 0;
+  return { ...n, ...s, precos: { ...n.precos, ...s.precos }, alb: so(s.alb), tem: so(s.tem), slots: s.slots.map(x => ha(x) ? x : null), caixas: (s.caixas || []).filter(ha), chegando: (s.chegando || []).filter(c => PRODUTO[c?.p]), mao: ha(s.mao) ? s.mao : null, vit: s.vit.map(v => v && CARTA[v.id] ? v : null), cli: [], fila: [], cx: null };
+}
 export const resumo = l => ({ pts: pontos(l.alb), din: l.din, alb: codifica(l.alb), fama: Math.round(l.fama), hoje: { v: l.hoje.vendas, p: l.hoje.pacotes }, novas: l.novas });
 
-/* loja do computador: só o placar, calculado pela semente. frac = quanto do dia já passou */
+/* loja do computador: só o placar, calculado pela semente. frac = quanto do dia já passou.
+   Os dias que já fecharam ficam na memória, senão uma partida longa refaria tudo a cada conta; do dia 400 em diante ela para de crescer */
+const POR_DIA = [6, 9, 12, 15, 18], TETO = 400, contas = new Map();
+function diaRival(b, d, f, dd, forca) { const l = b.l, q = Math.round(POR_DIA[Math.min(d, 5) - 1] * forca * (.8 + .4 * R(l)) * (SEGUNDA ? .84 : 1)), lug = pega(l, Object.keys(LUGARES)), lug2 = pega(l, Object.keys(LUGARES)), mn = R(l) < .6 ? 1 : 2, g = Math.round(90 + 60 * Math.min(d, 5) + 80 * R(l)); b.din += Math.round(g * dd); for (let i = 0; i < q; i++) { const cs = sorteia(l, i % 2 ? lug : lug2); if (i / q < f) { poeNoAlbum(l, cs); b.pk++; } } for (let i = 0; i < mn; i++) { const cs = sorteiaMeianoite(l); if (f >= 1) { poeNoAlbum(l, cs); b.din -= MEIANOITE.preco; } } }
 export function rival(semente, n, dia, frac, forca = 1) {
-  const l = { rng: mistura(semente, n, 991), tem: {}, alb: {}, novas: 0, aberto: 0, hoje: zera() }, porDia = [6, 9, 12, 15, 18]; let din = DINHEIRO, pk = 0;
-  for (let d = 1; d <= Math.min(dia, DIAS); d++) { const f = d < dia ? 1 : lim((frac - .55) / .4, 0, 1), q = Math.round(porDia[d - 1] * forca * (.8 + .4 * R(l)) * (SEGUNDA ? .84 : 1)), lug = pega(l, Object.keys(LUGARES)), lug2 = pega(l, Object.keys(LUGARES)), mn = R(l) < .6 ? 1 : 2, g = Math.round(90 + 60 * d + 80 * R(l)); const dd = d < dia ? 1 : lim(frac / .7, 0, 1); din += Math.round(g * dd); for (let i = 0; i < q; i++) { const cs = sorteia(l, i % 2 ? lug : lug2); if (i / q < f) { poeNoAlbum(l, cs); pk++; } } for (let i = 0; i < mn; i++) { const cs = sorteiaMeianoite(l); if (f >= 1) { poeNoAlbum(l, cs); din -= MEIANOITE.preco; } } }
-  return { pts: pontos(l.alb), din: Math.max(20, din), alb: codifica(l.alb), fama: 40, nome: RIVAIS[n % RIVAIS.length], hoje: { v: 0, p: pk } };
+  if (dia > TETO) { dia = TETO + 1; frac = 0; } const k = semente + ':' + n + ':' + forca; let b = contas.get(k); if (!b || b.d > dia) { if (contas.size > 24) contas.clear(); b = { d: 1, din: DINHEIRO, pk: 0, l: { rng: mistura(semente, n, 991), tem: {}, alb: {}, novas: 0, aberto: 0, hoje: zera() } }; contas.set(k, b); }
+  for (; b.d < dia; b.d++) { diaRival(b, b.d, 1, 1, forca); b.l.tem = {}; } const h = structuredClone(b); diaRival(h, dia, lim((frac - .55) / .4, 0, 1), lim(frac / .7, 0, 1), forca);
+  return { pts: pontos(h.l.alb), din: Math.max(20, h.din), alb: codifica(h.l.alb), fama: 40, nome: RIVAIS[n % RIVAIS.length], hoje: { v: 0, p: h.pk } };
 }
