@@ -1639,6 +1639,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li>nome e foto do perfil;</li>
     <li>configurações de voz, tela e sons, e o volume que você escolheu para cada pessoa;</li>
     <li>os sons que você adicionou à soundboard;</li>
+    <li>a sua loja do Figurinha Rara: dia, dinheiro, estoque, preços, cartas e álbuns;</li>
     <li>recordes da Tijolada, as estrelas do Corre que Queima e as palavras do Rabisco e as perguntas do Tá Sabendo? que já saíram;</li>
     <li>o placar da turma: nome, pontos e data das partidas em que você estava na sala;</li>
     <li>o nome e o código das salas fixas, uma chave feita a partir da senha delas, se houver, e os códigos aleatórios de quem já esteve nelas;</li>
@@ -9764,7 +9765,8 @@ window.__cozinha=Cozinha;
 /* ================= Figurinha Rara: loja de cartas em 3D (prefixo fg-) =================
    O jogo mora em docs/figurinha e roda num quadro isolado (sandbox), que só é baixado quando a pessoa entra nele.
    Funciona como o Figurinha Rara: uma pessoa do jogo conduz (V.l), quem comanda a sala leva os recados e guarda quem está no jogo (H.g),
-   e com um Telão antigo no comando quem abriu monta uma mesa à parte. Cada pessoa cuida da própria loja; vence a melhor coleção.
+   e com um Telão antigo no comando quem abriu monta uma mesa à parte. Cada pessoa cuida da própria loja, que não tem dia para acabar.
+   O quadro isolado não consegue guardar nada: a loja inteira fica aqui (telao-figurinha), como texto que só o jogo entende.
    fg-set: quem está no jogo; fg-on: o quadro desta pessoa carregou; fg-m e fg-d: recado. */
 const Figu=(()=>{
   const isHost=()=>!!(T&&T.isHost), viewOn=()=>!$('figuView').classList.contains('hidden');
@@ -9897,8 +9899,18 @@ const Figu=(()=>{
     const eu=meu(); if(!eu||!pronto||V.t!==T) return; if(!eu.on){ toHost({t:'fg-on'}); return }
     if(V.l) poe({k:'papel',eu:me.id,v:eu.n,lider:V.l,gente:V.g.filter(p=>p.on).map(p=>({id:p.id,name:p.nome,k:p.k}))});
   }
+  /* a loja desta pessoa. Só uma aba guarda por vez: com duas abertas, uma apagaria o que a outra fez */
+  const CHAVE='telao-figurinha'; let dona=false, larga=null;
+  function loja(){
+    const f=F, diz=ok=>{ if(F!==f) return; dona=ok; f.contentWindow.postMessage({figurinha:1,k:'loja',s:store.get(CHAVE),dona:ok},'*') };
+    if(dona||!navigator.locks) return diz(true);
+    navigator.locks.request(CHAVE,{signal:AbortSignal.timeout(1500)},()=>{ if(F!==f) return; diz(true); return new Promise(r=>larga=r) }).catch(()=>diz(false));
+  }
+  const largaLoja=()=>{ dona=false; if(larga) larga(); larga=null };
   addEventListener('message',e=>{
     const d=e.data; if(!F||e.source!==F.contentWindow||!d||d.figurinha!==1) return;
+    if(d.k==='le') return loja();
+    if(d.k==='guarda'){ if(dona&&typeof d.s==='string'&&d.s.length<5e5) try{ localStorage.setItem(CHAVE,d.s) }catch{ poe({k:'cheio'}) } return }
     if(d.k==='pronto'){ pronto=true; papel(); vista(); return }
     if(d.k==='solta'){ pttDown=false; return }
     if(d.k==='tecla'){ if((d.n==='keydown'||d.n==='keyup')&&typeof d.code==='string'&&typeof d.key==='string') dispatchEvent(new KeyboardEvent(d.n,{code:d.code,key:d.key,ctrlKey:!!d.ctrlKey,shiftKey:!!d.shiftKey,altKey:!!d.altKey,cancelable:true})); return }
@@ -9916,7 +9928,7 @@ const Figu=(()=>{
   }
   function lobby(){
     const b=$('fgLobby'); b.textContent=''; const U=Setup.sheet('figurinha','Figurinha Rara','Abra a sua loja de cartas, venda pacotes e fique com as melhores para a sua coleção.');
-    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas. Cada uma cuida da própria loja, ao mesmo tempo.','São 5 dias. De manhã você arruma a loja, de dia atende e à noite abre pacotes.','São 600 criaturas, com foils e versões raras. Vence a melhor coleção.','Quem cai e volta encontra a loja do jeito que deixou.']));
+    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas. Cada uma cuida da própria loja, ao mesmo tempo.','De manhã você arruma a loja, de dia atende e à noite abre pacotes. Não tem dia para acabar.','São 600 criaturas, com foils e versões raras. O placar mostra quem tem a melhor coleção.','A sua loja fica guardada neste aparelho: feche quando quiser e continue de onde parou, sozinho ou na sala.']));
     U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. Começa com uns 4 MB, e as artes das cartas vêm aos poucos.','Precisa de placa de vídeo. Se travar, o jogo baixa a qualidade sozinho.','Joga com teclado e mouse, no computador.']));
     if(V) U.foot.append(Setup.el('p','su-count','No jogo: '+V.g.map(p=>p.nome).join(', ')),Setup.go('Entrar no jogo',()=>toHost({t:'gjoin'})));
     else U.foot.append(...Mesa.pe('figuView',Setup.el('p','su-count',T&&roster.length>1?'A sala recebe um convite quando você abrir.':'Dá para jogar sozinho, contra lojas do computador.'),'Abrir o Figurinha Rara',()=>{ const b=U.foot.querySelector('.su-go'); b.disabled=true; b.textContent='Abrindo…'; toHost({t:'fg-start'}); const p=pediu=performance.now();
@@ -9925,7 +9937,7 @@ const Figu=(()=>{
   }
   function render(){
     if(!T&&!V) H=null;
-    if(!V||V.t===T&&!meu()){ if(F){ F.remove(); F=null; pronto=false } } else if(!F&&V.t===T) abre();
+    if(!V||V.t===T&&!meu()){ if(F){ F.remove(); F=null; pronto=false; largaLoja() } } else if(!F&&V.t===T) abre();
     $('fgLobby').classList.toggle('hidden',!!F); $('fgGame').classList.toggle('hidden',!F); for(const x of ['fgEnd','fgTroca']) $(x).classList.toggle('hidden',!(V&&(naMesa()?minha():canEndGame())));
     if(!F&&viewOn()) lobby(); window.updateQuitBtns&&updateQuitBtns();
   }
@@ -10795,7 +10807,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.41.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.42.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));

@@ -2,7 +2,7 @@
 const roda = require('./lib/teste'), assert = require('assert'); const { ate, espera, PAGINA } = require('./lib/sala'); const { PERFIS } = require('./lib/rede');
 const FALSO = `<!DOCTYPE html><meta charset="utf-8"><script>
 const X={papel:null,papeis:0,de:[]}; const manda=m=>parent.postMessage({figurinha:1,...m},'*');
-addEventListener('message',e=>{const d=e.data;if(!d||!d.figurinha)return;if(d.k==='papel'){X.papel=d;X.papeis++}else if(d.k==='de')X.de.push([d.id,d.m]);});
+addEventListener('message',e=>{const d=e.data;if(!d||!d.figurinha)return;if(d.k==='papel'){X.papel=d;X.papeis++}else if(d.k==='de')X.de.push([d.id,d.m]);else if(d.k==='loja')X.loja=d;});
 manda({k:'pronto'});</script>`;
 const manda = (p, m) => p.evaluate(m => window.__telao.T.toHost(m), m);
 const quadro = p => p.frames().find(f => /figurinha\/index\.html/.test(f.url()));
@@ -68,6 +68,13 @@ roda('figurinha', {
     await g[1].click('#lastGo'); await noJogo(g[2], 3); await noJogo(g[1], 3);
     // a Ana comanda a sala e o jogo: as duas funções passam adiante e a partida continua nos mesmos quadros
     await g[0].close(); g.splice(0, 1); b.gente = b.gente.filter(p => g.includes(p)); for (const p of g) await ate(async () => { const x = await X(p); return x && x.papel.gente.length === 2 && x.papel.gente.some(q => q.id === x.papel.lider) && x.papel.gente.every(q => ['Beto', 'Caio'].includes(q.name)); }, 60000, 'nova sala em ' + p.nome);
+  },
+  'Figurinha Rara: a loja fica guardada neste aparelho e volta depois de recarregar a página': async b => {
+    const g = await abre(b), s = JSON.stringify({ v: 2, dia: 9, din: 1234 }), le = async p => { await joga(p, { k: 'le' }); return ate(async () => (await X(p)).loja, 8000, 'loja em ' + p.nome); };
+    assert.deepEqual(await le(g[2]), { figurinha: 1, k: 'loja', s: '', dona: true }); await joga(g[2], { k: 'guarda', s }); await joga(g[2], { k: 'guarda', s: { v: 1 } }); await espera(300);
+    assert.equal(await g[2].evaluate(() => localStorage.getItem('telao-figurinha')), s); assert.equal(await g[1].evaluate(() => localStorage.getItem('telao-figurinha')), null, 'cada um com a sua');
+    await g[2].reload(); await g[2].click('#lastGo'); await noJogo(g[2], 3); const l = await le(g[2]); assert.equal(l.s, s); assert.equal(l.dona, true);
+    assert.equal(await g[2].evaluate(() => document.getElementById('fgQuadro').getAttribute('sandbox')), 'allow-scripts allow-pointer-lock', 'o quadro continua isolado');
   },
   'Figurinha Rara: os outros jogos esperam ele acabar': async b => {
     const g = await abre(b); await manda(g[0], { t: 'k-start' }); await espera(500); assert.equal(await g[0].evaluate(() => window.__cards._C.phase), 'lobby'); await manda(g[2], { t: 'fg-end' }); await espera(600); assert(await V(g[0]), 'só quem abriu ou quem comanda a sala encerra'); await manda(g[0], { t: 'fg-end' }); await ate(async () => !(await V(g[2])), 8000, 'encerrar');
