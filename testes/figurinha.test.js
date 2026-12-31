@@ -1,0 +1,82 @@
+// Figurinha Rara: a sala leva os recados certos, com um jogo de mentira no lugar do quadro (o de verdade precisa de placa de vídeo; ele tem as próprias provas).
+const roda = require('./lib/teste'), assert = require('assert'); const { ate, espera, PAGINA } = require('./lib/sala'); const { PERFIS } = require('./lib/rede');
+const FALSO = `<!DOCTYPE html><meta charset="utf-8"><script>
+const X={papel:null,papeis:0,de:[]}; const manda=m=>parent.postMessage({figurinha:1,...m},'*');
+addEventListener('message',e=>{const d=e.data;if(!d||!d.figurinha)return;if(d.k==='papel'){X.papel=d;X.papeis++}else if(d.k==='de')X.de.push([d.id,d.m]);});
+manda({k:'pronto'});</script>`;
+const manda = (p, m) => p.evaluate(m => window.__telao.T.toHost(m), m);
+const quadro = p => p.frames().find(f => /figurinha\/index\.html/.test(f.url()));
+const X = async p => { const f = quadro(p); return f ? f.evaluate(() => X) : null; };
+const joga = (p, m) => quadro(p).evaluate(m => manda(m), m);
+const eu = p => p.evaluate(() => window.__telao.me.id), V = p => p.evaluate(() => window.__figurinha._test.V);
+const convite = async p => { await ate(() => p.evaluate(() => { const b = [...document.querySelectorAll('.ginv button')].find(x => /^(Participar|Tô dentro)$/.test(x.textContent)); if (b) b.click(); return !!b; }), 40000, 'convite em ' + p.nome); };
+const noJogo = (p, n) => ate(async () => { const x = await X(p); return x && x.papel && x.papel.gente.length === n && x.papel; }, 20000, n + ' no jogo em ' + p.nome);
+async function abre(b, rede) {
+  const g = await b.sala(['Ana', 'Beto', 'Caio'], rede ? { rede } : {}); for (const p of g) await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+  await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=figuView]').onclick()); assert.equal(await quadro(g[0]), undefined, 'baixou sem ninguém abrir');
+  await g[1].click('#figuView .mesa [data-a=abre]'); for (const p of [g[0], g[2]]) { await p.waitForSelector('.ginv', { timeout: 40000 }); assert.equal(quadro(p), undefined, p.nome + ' baixou sem aceitar'); }
+  assert.equal(quadro(g[1]), undefined, 'começou antes das respostas'); for (const p of [g[0], g[2]]) await convite(p); // todos responderam: começa sozinho em 5 s
+  for (const p of g) await noJogo(p, 3); return g;
+}
+// quem comanda a sala com um Telão de antes do Figurinha Rara: não entende nenhum recado do jogo
+const antigo = p => p.evaluate(() => { const L = window.__figurinha; L.onHost = L.onJoin = L.onLeave = L.onClient = () => {}; L.hostJoin = () => 'ok'; });
+async function abreAparte(b, nomes, rede) {
+  const g = await b.sala(nomes, { rede, versoes: { Ana: '1.18.0' } }); await antigo(g[0]); for (const p of g) await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+  await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=figuView]').onclick()); await g[1].click('.setup-figurinha .su-go'); await noJogo(g[1], 1);
+  for (const p of g.slice(2)) { assert.equal(quadro(p), undefined, p.nome + ' baixou sem aceitar'); await convite(p); } for (const p of g.slice(1)) await noJogo(p, g.length - 1); return g;
+}
+roda('figurinha', {
+  'Figurinha Rara: abre e joga mesmo com quem comanda a sala numa versão antiga': async b => {
+    const g = await abreAparte(b, ['Ana', 'Beto', 'Caio', 'Duda'], b.rede(PERFIS.ruim)), ids = await Promise.all(g.map(eu)); assert.equal((await X(g[2])).papel.lider, ids[1], 'quem abriu conduz'); assert.equal(quadro(g[0]), undefined);
+    for (let i = 0; i < 40; i++) await joga(g[1], { k: 'para', p: '*', m: { i } }); for (const p of g.slice(2)) { await ate(async () => (await X(p)).de.length === 40, 20000, 'recados em ' + p.nome); assert.deepEqual((await X(p)).de.map(d => d[1].i), [...Array(40).keys()]); }
+    await joga(g[2], { k: 'para', p: 'lider', m: { oi: 1 } }); await ate(async () => (await X(g[1])).de.length === 1, 10000, 'resposta'); await joga(g[2], { k: 'para', p: '*', m: { falso: 1 } }); await espera(800); assert.equal((await X(g[3])).de.length, 40);
+    await joga(g[1], { k: 'fim', r: [{ id: ids[2], name: 'Caio', pos: 1 }, { id: ids[1], name: 'Beto', pos: 2 }] }); for (const p of g.slice(1)) await ate(() => p.evaluate(() => window.__placar._test.D.r.some(x => x.g === 'figurinha')), 15000, 'placar em ' + p.nome);
+    // sai pelo botão, volta, e só quem abriu encerra
+    await g[2].click('#figuView .gquit'); await ate(() => !quadro(g[2]), 8000, 'fechar o quadro do Caio'); await noJogo(g[1], 2); await g[2].click('#figuView .gquit'); await noJogo(g[1], 3); await noJogo(g[2], 3);
+    assert(await g[2].evaluate(() => document.getElementById('fgEnd').classList.contains('hidden'))); await g[1].click('#fgEnd'); for (const p of g) await ate(() => !quadro(p), 10000, 'fechar em ' + p.nome);
+    // e agora outra pessoa abre a dela
+    await espera(1500); await g[3].evaluate(() => document.querySelector('#gamesDlg [data-game=figuView]').onclick()); await g[3].click('.setup-figurinha .su-go'); await noJogo(g[3], 1); await convite(g[1]); await noJogo(g[1], 2);
+  },
+  'Figurinha Rara: encerrar a partida à parte fecha para todos, mesmo quando o aviso atrasa': async b => {
+    const rede = b.rede(PERFIS.comum), n = ['Ana', 'Beto', 'Caio', 'Duda'], g = await b.sala(n, { rede, versoes: { Ana: '1.18.0' } }); await antigo(g[0]);
+    for (const p of g) await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+    await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=figuView]').onclick()); await g[1].click('.setup-figurinha .su-go'); await noJogo(g[1], 1); for (const p of g.slice(2)) await convite(p); await noJogo(g[1], 3);
+    rede.corta('Duda'); await g[1].click('#fgEnd'); await espera(1500); rede.volta('Duda'); for (const p of g) await ate(() => !quadro(p), 6000, 'fechar em ' + p.nome);
+    await espera(8000); for (const p of g) assert.equal(await V(p), null, p.nome + ' continuou uma partida encerrada');
+  },
+  'Figurinha Rara: na partida à parte, quem abriu cai, volta, e depois a sala troca de comando': async b => {
+    const g = await abreAparte(b, ['Ana', 'Beto', 'Caio', 'Duda']);
+    await g[1].reload(); await ate(async () => { const x = await X(g[2]), y = await X(g[3]); return x && y && x.papel.gente.length === 2 && y.papel.gente.length === 2 && x.papel.lider === y.papel.lider; }, 40000, 'outra pessoa continua a partida');
+    await g[1].click('#lastGo'); for (const p of g.slice(1)) await noJogo(p, 3);
+    await g[0].close(); b.gente = b.gente.filter(p => p !== g[0]); g.shift(); await ate(async () => (await Promise.all(g.map(X))).every(x => x && x.papel.gente.length === 3 && x.papel.lider && x.papel.gente.some(q => q.id === x.papel.lider)) && (await Promise.all(g.map(p => p.evaluate(() => !window.__figurinha.aparte())))).every(Boolean), 70000, 'a partida passa para a sala');
+  },
+  'Figurinha Rara: só baixa para quem entra, os recados chegam em ordem e o resultado é guardado': async b => {
+    const g = await abre(b, b.rede(PERFIS.ruim)), ids = await Promise.all(g.map(eu)); assert((await Promise.all(g.map(X))).every(x => x.papel.lider === ids[1]), 'quem abriu conduz');
+    for (let i = 0; i < 40; i++) await joga(g[1], { k: 'para', p: '*', m: { i } }); for (const p of [g[0], g[2]]) { await ate(async () => (await X(p)).de.length === 40, 20000, 'recados em ' + p.nome); assert.deepEqual((await X(p)).de.map(d => d[1].i), [...Array(40).keys()]); }
+    await joga(g[2], { k: 'para', p: 'lider', m: { oi: 1 } }); await ate(async () => (await X(g[1])).de.length === 1, 10000, 'resposta'); assert.deepEqual((await X(g[1])).de[0], [ids[2], { oi: 1 }]); assert.equal((await X(g[0])).de.length, 40);
+    await joga(g[1], { k: 'para', p: ids[0], m: { so: 1 } }); await ate(async () => (await X(g[0])).de.length === 41, 10000, 'recado só para a Ana'); assert.equal((await X(g[2])).de.length, 40);
+    // convidado não fala com todos no lugar de quem conduz
+    await joga(g[2], { k: 'para', p: '*', m: { falso: 1 } }); await espera(800); assert.equal((await X(g[0])).de.length, 41);
+    await joga(g[1], { k: 'fim', r: [{ id: ids[0], name: 'Ana', pos: 2 }, { id: ids[1], name: 'Beto', pos: 1 }, { id: ids[2], name: 'Caio', pos: 3 }, { id: null, name: 'Capivara', pos: 4, bot: true }] });
+    for (const p of g) await ate(() => p.evaluate(() => window.__placar._test.D.r.some(x => x.g === 'figurinha')), 15000, 'placar em ' + p.nome); const r = await g[2].evaluate(() => window.__placar._test.D.r.find(x => x.g === 'figurinha')); assert.deepEqual(r.p.map(a => [a[1], a[2], a[3]]), [['Beto', 3, 1], ['Ana', 2, 2], ['Caio', 1, 3]]);
+    await manda(g[1], { t: 'fg-end' }); for (const p of g) await ate(() => !quadro(p), 10000, 'fechar em ' + p.nome);
+  },
+  'Figurinha Rara: sai, volta, quem conduz cai e quem comanda a sala cai': async b => {
+    const g = await abre(b); await joga(g[2], { k: 'sai' }); await noJogo(g[1], 2); await ate(() => !quadro(g[2]), 8000, 'fechar o quadro do Caio'); assert(await V(g[2]), 'o jogo continua para os outros');
+    await g[2].click('#figuView .gquit'); await noJogo(g[1], 3); await noJogo(g[2], 3);
+    await g[1].reload(); await ate(async () => { const x = await X(g[2]), v = await V(g[2]); return x && x.papel.gente.length === 2 && x.papel.lider === v.g[0].id; }, 30000, 'outra pessoa conduz');
+    await g[1].click('#lastGo'); await noJogo(g[2], 3); await noJogo(g[1], 3);
+    // a Ana comanda a sala e o jogo: as duas funções passam adiante e a partida continua nos mesmos quadros
+    await g[0].close(); g.splice(0, 1); b.gente = b.gente.filter(p => g.includes(p)); for (const p of g) await ate(async () => { const x = await X(p); return x && x.papel.gente.length === 2 && x.papel.gente.some(q => q.id === x.papel.lider) && x.papel.gente.every(q => ['Beto', 'Caio'].includes(q.name)); }, 60000, 'nova sala em ' + p.nome);
+  },
+  'Figurinha Rara: os outros jogos esperam ele acabar': async b => {
+    const g = await abre(b); await manda(g[0], { t: 'k-start' }); await espera(500); assert.equal(await g[0].evaluate(() => window.__cards._C.phase), 'lobby'); await manda(g[2], { t: 'fg-end' }); await espera(600); assert(await V(g[0]), 'só quem abriu ou quem comanda a sala encerra'); await manda(g[0], { t: 'fg-end' }); await ate(async () => !(await V(g[2])), 8000, 'encerrar');
+  },
+  'Figurinha Rara: no app instalado (file:) o Telão abre inteiro e o jogo vem do site': async b => {
+    const p = await b.pessoa('Ana', { url: require('url').pathToFileURL(PAGINA).href }); assert(await p.evaluate(() => location.protocol === 'file:' && !!window.__placar && !!document.getElementById('gameBtn').onclick), 'a página parou no meio');
+    await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
+    await p.click('#create'); await ate(() => p.evaluate(() => document.getElementById('net').textContent === 'Conectado'), 8000, 'sala criada');
+    await p.evaluate(() => document.querySelector('#gamesDlg [data-game=figuView]').onclick()); await p.click('.setup-figurinha .su-go'); await noJogo(p, 1);
+    assert.equal(quadro(p).url(), 'https://brunoro7-cc.github.io/telao/figurinha/index.html?sala=1');
+  },
+});

@@ -1,0 +1,22 @@
+// Junta os fundos exclusivos das criaturas de 3 e 4 estrelas da segunda colecao.
+import gelo_a from './gelo-a.js';
+import gelo_b from './gelo-b.js';
+import gelo_c from './gelo-c.js';
+import gelo_d from './gelo-d.js';
+import duna_a from './duna-a.js';
+import duna_b from './duna-b.js';
+import duna_c from './duna-c.js';
+import duna_d from './duna-d.js';
+import neon_a from './neon-a.js';
+import neon_b from './neon-b.js';
+import neon_c from './neon-c.js';
+import neon_d from './neon-d.js';
+import gema_a from './gema-a.js';
+import gema_b from './gema-b.js';
+import gema_c from './gema-c.js';
+import gema_d from './gema-d.js';
+import medo_a from './medo-a.js';
+import medo_b from './medo-b.js';
+import medo_c from './medo-c.js';
+import medo_d from './medo-d.js';
+export const GRAVURAS = { ...gelo_a, ...gelo_b, ...gelo_c, ...gelo_d, ...duna_a, ...duna_b, ...duna_c, ...duna_d, ...neon_a, ...neon_b, ...neon_c, ...neon_d, ...gema_a, ...gema_b, ...gema_c, ...gema_d, ...medo_a, ...medo_b, ...medo_c, ...medo_d };
