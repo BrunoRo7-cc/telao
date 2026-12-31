@@ -55,7 +55,7 @@ roda('conforto', {
   'menu de jogos: mouse, teclado e toque mostram a cena e abrem o jogo certo, sem rolagem de lado': async b => {
     const p = await b.pessoa('Ana', { url: require('url').pathToFileURL(require('./lib/sala').PAGINA).href }); await p.click('#create'); await p.waitForSelector('#gameBtn:visible');
     const nome = () => p.textContent('#gmNome'), aberto = v => p.evaluate(v => !document.getElementById('gamesDlg').open && !document.getElementById(v).classList.contains('hidden'), v);
-    const jogos = await p.evaluate(() => [...document.querySelectorAll('#gmFila [data-game]')].map(x => [x.dataset.game, x.textContent])); assert.equal(jogos.length, 11);
+    const jogos = await p.evaluate(() => [...document.querySelectorAll('#gmFila [data-game]')].map(x => [x.dataset.game, x.textContent])); assert.equal(jogos.length, 12);
     for (const [v, n] of jogos) {
       await p.click('#gameBtn'); await p.hover('[data-game=' + v + ']'); assert.equal(await nome(), n); assert.match(await p.evaluate(() => getComputedStyle(document.getElementById('gmCena')).backgroundImage), /^url\("data:image\/webp/, 'cena de ' + n);
       if (v === 'stopView') await p.click('[data-game=' + v + ']'); else await p.click('#gmAbre'); assert(await aberto(v), n + ' não abriu');

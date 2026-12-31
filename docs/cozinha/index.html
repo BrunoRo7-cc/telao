@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Cozinha</title>
+<link rel="stylesheet" href="./tela/tela.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#2a1610;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#mundo{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#carga,#erro{position:fixed;inset:0;display:grid;place-content:center;gap:14px;text-align:center;padding:24px;background:#2a1610;color:#fff1d0;font:700 20px/1.4 system-ui,sans-serif;z-index:99}
+#carga{transition:opacity .4s}#carga.some{opacity:0;pointer-events:none}
+#carga i{width:44px;height:44px;border-radius:50%;border:6px solid #6b3420;border-top-color:#f5b51b;justify-self:center;animation:gira .9s linear infinite}
+@keyframes gira{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){#carga i{animation-duration:3s}}
+#semplaca{position:fixed;inset:0;z-index:120;display:grid;place-items:center;overflow:auto;padding:20px;background:#2a1610e6;color:#3a1d12;font:500 17px/1.5 system-ui,sans-serif}
+#semplaca>div{max-width:560px;background:#fff1d0;border-radius:20px;padding:26px 30px}
+#semplaca h2{margin:0 0 8px;font-size:24px;line-height:1.2}#semplaca ol{padding-left:22px;margin:0 0 18px}#semplaca p{margin:0 0 10px}#semplaca b{-webkit-user-select:all;user-select:all}
+#semplaca button{font:700 16px system-ui,sans-serif;border:0;border-radius:12px;padding:12px 18px;margin:0 8px 8px 0;background:#c8431f;color:#fff;cursor:pointer}#semplaca #spf{background:#6b3420}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="mundo"></canvas>
+<div id="tela"></div>
+<div id="carga" role="status"><i></i><span>Acendendo o fogo…</span></div>
+<div id="erro" role="alert" hidden></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.module.js","three/":"https://cdn.jsdelivr.net/npm/three@0.149.0/"}}</script>
+<script>/* sem módulos ou sem rede: a pessoa não fica olhando a rodinha para sempre */setTimeout(function(){if(!window.PRONTO){var e=document.getElementById('erro');e.hidden=false;e.textContent='A cozinha está demorando para abrir. Confira a internet e atualize a página.';addEventListener('error',function(){});var t=setInterval(function(){if(window.PRONTO){clearInterval(t);e.hidden=true}},300)}},25000)</script>
+<script>/* sem a placa de vídeo o jogo roda a 1 quadro por segundo: avisa e ensina a ligar, em vez de só travar */
+(function(){
+  var nome='',gl=null;try{gl=document.createElement('canvas').getContext('webgl2');if(gl){var x=gl.getExtension('WEBGL_debug_renderer_info');nome=String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER));var p=gl.getExtension('WEBGL_lose_context');if(p)p.loseContext()}}catch(e){}
+  window.PLACA=nome;if(gl&&!/swiftshader|llvmpipe|software|basic render/i.test(nome))return;
+  var u=navigator.userAgent,end=/OPR\//.test(u)?'opera://settings/system':/Edg\//.test(u)?'edge://settings/system':/Chrome\//.test(u)?'chrome://settings/system':'';
+  var d=document.createElement('div');d.id='semplaca';d.setAttribute('role','alertdialog');d.setAttribute('aria-labelledby','spt');
+  d.innerHTML='<div><h2 id="spt">A placa de vídeo está desligada neste navegador</h2><p>Assim o jogo trava muito. Para ligar:</p><ol>'+(end?'<li>Copie este endereço e abra em uma aba nova: <b>'+end+'</b></li><li>Ligue a opção de <b>aceleração de hardware</b> (ou aceleração gráfica).</li>':'<li>Abra as configurações do navegador e ligue a <b>aceleração de hardware</b>.</li>')+'<li>Feche o navegador inteiro, abra de novo e volte ao jogo.</li></ol><p>'+(end?'<button id="spc">Copiar endereço</button> ':'')+'<button id="spf">Continuar assim mesmo</button></p></div>';
+  document.body.appendChild(d);document.getElementById('spf').onclick=function(){d.remove()};
+  var c=document.getElementById('spc');if(c)c.onclick=function(){var ok=false,s=document.createElement('textarea');s.value=end;s.style.cssText='position:fixed;opacity:0';d.appendChild(s);s.select();try{ok=document.execCommand('copy')}catch(e){}s.remove();c.textContent=ok?'Copiado':'Copie à mão: '+end}; /* dentro do Telão o quadro é isolado e navigator.clipboard não vale */
+})()</script>
+<script type="module" src="./app/jogo.js"></script>
+</body>
+</html>
