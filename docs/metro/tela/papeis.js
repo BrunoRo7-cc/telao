@@ -32,7 +32,7 @@ export function ajudantes(dados, regras) {
   function escritura(i, E, { carimbo, eu } = {}) {
     const c = CASAS[i], s = E?.casas?.[i] || {}, cor = corCasa(i), dono = s.dono && jog(E, s.dono);
     if (!ehBem(c)) return h('article.escritura.lugar', { estilo: { '--c': cor } },
-      h('header.esc-topo', null, selo(i, 'grande'), h('div', null, h('h3', null, c.nome))), h('p', null, textoLugar(c)));
+      h('header.esc-topo', null, selo(i, 'grande'), h('div', null, h('h3', null, c.nome))), h('p', null, textoLugar(c)), c.tipo === 'prefeitura' && E && jog(E, eu) && !jog(E, eu).falido && h('p.esc-agora', null, 'Sua próxima passagem rende ', h('b', null, contos(regras.valorRepasse(E, eu, false)))));
     const linhas = [];
     let rua;
     if (c.tipo === 'terreno') {
@@ -45,14 +45,14 @@ export function ajudantes(dados, regras) {
       const n = dono ? casasDo(E, s.dono).filter(k => CASAS[k].tipo === 'companhia').length : 0;
       rua = c.fatores.map((v, k) => ({ rot: k ? 'Com as duas' : 'Com uma', v: `${v} × dados`, des: icone(sinalCasa(c), 'fachada bonde'), on: dono && !s.penhor && k === n - 1 }));
     }
-    linhas.push(['Penhor rende', contos(regras.valorPenhor ? regras.valorPenhor(i) : Math.floor(c.preco / 2))]);
+    linhas.push(s.penhor ? [`Resgatar a hipoteca (juros de ${regras.jurosPenhor(i, E)}%)`, contos(regras.custoResgate(i, E))] : [s.nivel ? 'Hipoteca com as obras' : 'Hipoteca', contos(regras.valorPenhor(i, E))]);
     const agora = dono && !s.penhor ? (c.tipo === 'companhia' ? null : aluguel(E, i)) : null;
     return h('article.escritura', { estilo: { '--c': cor } },
       !c.ponto && roseta(7 + i % 5),
       h('header.esc-topo', { classe: c.ponto ? 'com-vista' : '' }, c.ponto && h('figure.vista', null, ponto(c.ponto, { festa: s.nivel === 5 }), adesivo(cidadeDe(i))), selo(i, 'grande'),
         h('div', null, h('h3', null, c.nome), h('p.esc-bairro', null, c.tipo === 'terreno' ? s.nivel === 5 ? `Em festa: ${bairro(c.bairro).marco}` : bairro(c.bairro).nome : c.tipo === 'estacao' ? `Estação, ${dados.CIDADES[cidadeDe(i)]}` : 'Atende as três cidades'))),
       h('p.esc-dono', null, !dono ? [E?.leilao?.casa === i ? 'Preço de tabela: ' : 'À venda por ', h('b', null, contos(c.preco))]
-        : [dono.id === eu ? 'Sua propriedade' : ['Pertence a ', h('b', null, dono.nome)], s.penhor ? ', penhorada: não cobra aluguel' : '']),
+        : [dono.id === eu ? 'Sua propriedade' : ['Pertence a ', h('b', null, dono.nome)], s.penhor ? ', hipotecada: não cobra aluguel' : '']),
       h('div.rua', { classe: 'rua' + rua.length }, rua.map(r => h('div.lote', { classe: r.on ? 'acesa' : '' }, r.des, h('b', null, r.v), h('small', null, r.rot)))),
       agora != null && h('p.esc-agora', null, dono.id !== eu && jog(E, eu) && regras.aluguelPara ? ['Se você parar aqui, paga ', h('b', null, contos(regras.aluguelPara(E, i, eu)))] : ['Quem parar aqui paga ', h('b', null, contos(agora))]),
       h('dl.esc-linhas', null, linhas.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))),
@@ -63,7 +63,7 @@ export function ajudantes(dados, regras) {
   function textoLugar(c) {
     const R = REGRAS;
     return {
-      prefeitura: `Passar por aqui rende ${contos(R.repasse)}. Parar em cima rende ${contos(R.repasseEmCima)}.`,
+      prefeitura: `A primeira volta rende ${contos(R.repasse.base)}. Cada volta que você completa soma ${num(R.repasse.volta)} à próxima, até ${num(R.repasse.teto)}. Parar em cima rende ${num(R.repasse.emCima)} a mais.`,
       engarrafamento: `Quem só passa não sofre nada. Quem fica preso sai tirando uma dupla, pagando ${contos(R.saida)} ou usando um passe livre.`,
       festa: 'Escolha um bairro onde você tenha terreno. O aluguel dali dobra até a próxima festa.',
       heliponto: `Por ${contos(R.voo)}, voe até qualquer casa. O destino vale como parada normal.`,
@@ -88,7 +88,7 @@ export function ajudantes(dados, regras) {
       case 'ordem': return ['Ordem da partida: ', ...ev.lista.flatMap((x, i) => [i ? ', ' : '', J(x.j)])];
       case 'dados': if (ev.ordem) return [J(ev.j), ` tirou ${ev.a + ev.b} para a ordem`]; return [J(ev.j), ` tirou ${ev.a} e ${ev.b}${ev.dupla ? ', dupla' : ''}`];
       case 'voa': return [J(ev.j), ` voou para ${c(ev.ate)}`];
-      case 'repasse': return [J(ev.j), ` recebeu ${contos(ev.valor)} da Prefeitura`];
+      case 'repasse': return [J(ev.j), ev.volta ? ` completou ${ev.volta} ${ev.volta > 1 ? 'voltas' : 'volta'} e recebeu ${contos(ev.valor)} da Prefeitura` : ` recebeu ${contos(ev.valor)} da Prefeitura`];
       case 'paga': return motivo(ev);
       case 'compra': return [J(ev.j), ` comprou ${c(ev.casa)} por ${contos(ev.valor)}`];
       case 'leilao': return [`${c(ev.casa)} vai a leilão`];
@@ -98,8 +98,8 @@ export function ajudantes(dados, regras) {
       case 'encalha': return [`Ninguém quis ${c(ev.casa)}`];
       case 'obra': return [J(ev.j), ev.nivel === 5 ? ` pôs ${c(ev.casa)} em festa: ${nomeNivel(ev.casa, 5)}` : ` ergueu ${['', 'uma barraca', 'uma loja', 'uma pousada', 'um hotel'][ev.nivel]} em ${c(ev.casa)}`];
       case 'demole': return [J(ev.j), ` vendeu uma obra em ${c(ev.casa)}`];
-      case 'penhora': return [J(ev.j), ` penhorou ${c(ev.casa)}`];
-      case 'resgata': return [J(ev.j), ` resgatou ${c(ev.casa)}`];
+      case 'penhora': return [J(ev.j), ` hipotecou ${c(ev.casa)}`];
+      case 'resgata': return [J(ev.j), ` pagou a hipoteca de ${c(ev.casa)}`];
       case 'noticia': return [ev.titulo];
       case 'noticia_fim': return [`Perdeu a validade: ${noticia(ev.id)?.titulo || 'a notícia'}`];
       case 'preso': return [J(ev.j), ' ficou no Engarrafamento'];
@@ -114,7 +114,7 @@ export function ajudantes(dados, regras) {
       default: return null;
     }
   }
-  const MOTIVOS = { aluguel: 'de aluguel', saida: 'para sair do Engarrafamento', voo: 'pelo voo', noticia: 'por causa da notícia', imposto: 'de imposto', divida: 'de dívida', juros: 'de juros', poder: 'pelo poder da peça', obra: 'pela obra', venda: 'pela obra vendida', penhor: 'pelo penhor', resgate: 'pelo resgate', falencia: 'na falência' };
+  const MOTIVOS = { aluguel: 'de aluguel', saida: 'para sair do Engarrafamento', voo: 'pelo voo', noticia: 'por causa da notícia', imposto: 'de imposto', divida: 'de dívida', juros: 'de juros', poder: 'pelo poder da peça', obra: 'pela obra', venda: 'pela obra vendida', penhor: 'pela hipoteca', resgate: 'para resgatar a hipoteca', falencia: 'na falência' };
   function motivo(ev) {
     const m = ev.motivo ? ' ' + (MOTIVOS[ev.motivo] || `(${ev.motivo})`) : '';
     if (!ev.de) return [J(ev.para), ` recebeu ${contos(ev.valor)}${m}`];
@@ -132,7 +132,7 @@ export function ajudantes(dados, regras) {
     return [
       sec('ideia', 'A ideia', p(`Compre pontos turísticos ${ONDE}, feche bairros, construa e cobre aluguel. Vence quem sobrar sozinho na mesa ou quem tiver o maior patrimônio quando as rodadas acabarem.`)),
       sec('vez', 'Sua vez', p('No começo, cada um rola os dois dados. Quem tira mais joga primeiro, e quem empata rola de novo. Quem joga depois começa com um pouco mais de dinheiro.'), p('Role os dois dados e ande. Uma dupla dá direito a rolar de novo, mas a terceira dupla seguida leva ao Engarrafamento.'),
-        p('Antes de encerrar a vez você pode construir, penhorar e propor trocas.')),
+        p('Antes de encerrar a vez você pode construir, hipotecar e propor trocas.')),
       sec('comprar', 'Comprar e leiloar', p('Parou em um terreno, estação ou companhia sem dono? Compre pelo preço da escritura ou mande a leilão. No leilão, todos dão lances em rodízio e quem passa não volta.')),
       sec('obras', 'Bairros e obras', p('Ter os três terrenos de um bairro dobra o aluguel e libera as obras. Elas sobem por igual: nenhum terreno fica dois níveis à frente dos vizinhos.'),
         h('div.niveis', { estilo: { '--c': '#2347C5' } }, NIVEIS.map((n, i) => h('div', null, fachada(i), h('small', null, n)))),
@@ -143,7 +143,9 @@ export function ajudantes(dados, regras) {
       sec('lugares', 'Casas especiais', h('dl.lugares', null, ['prefeitura', 'engarrafamento', 'festa', 'heliponto', 'blitz', 'noticia'].map(t => {
         const c = CASAS.find(x => x.tipo === t); return c && h('div', null, h('dt', null, icone(t), c.nome), h('dd', null, textoLugar(c)));
       }))),
-      sec('aperto', 'Quando falta dinheiro', p(`Venda obras ou penhore terrenos. Penhorado não cobra aluguel, e o resgate custa ${Math.round(R.jurosPenhor * 100)}% a mais do que você recebeu. Se nem assim der para pagar, é falência.`)),
+      sec('aperto', 'Quando falta dinheiro', p('Venda obras ou hipoteque o que é seu. O banco empresta metade do valor do terreno e das obras. Elas continuam de pé, mas nada ali cobra aluguel até você pagar a hipoteca.'),
+        p(`Para resgatar, você devolve o que recebeu mais juros de ${R.juros.inicio}%. Cada rodada que passa soma ${R.juros.rodada}%, até ${R.juros.teto}%.`),
+        p('Quando o dinheiro em caixa não cobre uma conta, você também pode declarar falência, mesmo que ainda dê para pagar hipotecando. Quem faliu vende tudo ao banco pela metade do valor e paga o que der, sem passar do valor da dívida. Os imóveis ficam livres, sem obras, para quem parar neles comprar.')),
       R.cidadeCara && sec('sem-fim', 'Partida sem fim', p(`Sem limite de rodadas, tudo encarece a partir da rodada ${R.cidadeCara.inicio}: os aluguéis sobem ${R.cidadeCara.aluguel}% a cada ${R.cidadeCara.cada} rodadas e o repasse da Prefeitura vai sumindo.`)),
       sec('poderes', 'Poderes', PEOES.some(x => x.poder?.nome) ? h('dl.lugares', null, poderes().map(x => h('div', null, h('dt', null, x.poder.nome), h('dd', null, x.poder.texto, h('small.de-quem', null, lista(x.pecas.map(q => q.nome))))))) : p('Cada peça tem um poder pequeno, mostrado no lugar dela à mesa. Dá para desligar antes de começar.')),
       sec('teclas', 'Teclado', h('dl.teclas', null, tecla('Espaço', 'Faz a ação principal'), tecla('Enter', 'Também faz a ação principal'), tecla('Esc', 'Fecha a janela aberta'), tecla('B', 'Abre seus bens'), tecla('T', 'Abre a mesa de troca'), tecla('C', 'Muda a câmera'), tecla('R', 'Abre o registro'), tecla('H', 'Abre esta ajuda'))),

@@ -35,7 +35,6 @@ const jog = (s, id) => s.jogadores.find(j => j.id === id);
 const vivos = s => s.jogadores.filter(j => !j.falido);
 const casaValida = i => Number.isInteger(i) && i >= 0 && i < TAMANHO;
 const poder = (s, j, chave) => (s.poderes && PODER[j.peao] && PODER[j.peao][chave]) || 0;
-const temObra = (s, bairro) => CASAS_DO_BAIRRO[bairro].some(i => s.casas[i].nivel > 0);
 const completo = (s, bairro, id) => CASAS_DO_BAIRRO[bairro].every(i => s.casas[i].dono === id);
 const quantas = (s, tipo, id) => TIPO[tipo].reduce((n, i) => n + (s.casas[i].dono === id), 0);
 
@@ -66,10 +65,15 @@ export function custoObra(casa, s, n) {
 // metade do que custou: a obra do nível `n`, ou todas até ele
 export const valorVenda = (casa, n) => (n && CASAS[casa] && CASAS[casa].bairro ? Math.floor(precoObra(CASAS[casa].bairro, n) / 2) : 0);
 const vendaTudo = (casa, n) => { let v = 0; for (let k = 1; k <= n; k++) v += valorVenda(casa, k); return v; };
-export const valorPenhor = casa => (CASAS[casa] && CASAS[casa].preco ? Math.floor(CASAS[casa].preco / 2) : 0);
+// hipoteca: metade do terreno e das obras que estão nele (sem `s`, só o terreno)
+export const valorPenhor = (casa, s) => (CASAS[casa] && CASAS[casa].preco ? Math.floor(CASAS[casa].preco / 2) + (s ? vendaTudo(casa, s.casas[casa].nivel) : 0) : 0);
+export function jurosPenhor(casa, s) { // em %
+  const J = REGRAS.juros, e = s && s.casas[casa];
+  return Math.min(J.teto, J.inicio + J.rodada * (e && e.penhor ? Math.max(0, s.rodada - (e.desde || s.rodada)) : 0));
+}
 export function custoResgate(casa, s, id) {
-  const v = valorPenhor(casa), j = s && id != null && jog(s, id);
-  return j && poder(s, j, 'semJuros') ? v : v + Math.ceil(v * REGRAS.jurosPenhor);
+  const v = valorPenhor(casa, s), j = s && id != null && jog(s, id);
+  return j && poder(s, j, 'semJuros') ? v : v + Math.ceil(v * jurosPenhor(casa, s) / 100);
 }
 export function custoSaida(s, id) { const j = jog(s, id); return j && poder(s, j, 'saidaGratis') ? 0 : REGRAS.saida; }
 export function custoVoo(s, id) { const j = jog(s, id); return j && poder(s, j, 'vooGratis') ? 0 : REGRAS.voo; }
@@ -96,10 +100,10 @@ export function aluguelPara(s, casa, id, soma) {
   return j ? Math.ceil(v * (1 - poder(s, j, 'desconto') / 100)) : v;
 }
 export function valorRepasse(s, id, emCima) {
-  let v = emCima ? REGRAS.repasseEmCima : REGRAS.repasse;
+  const j = jog(s, id), R = REGRAS.repasse;
+  let v = Math.min(R.teto, R.base + R.volta * ((j && j.voltas) || 0)) + (emCima ? R.emCima : 0);
   for (const n of s.cidade) if (NOTICIA[n.id] && NOTICIA[n.id].repasse) v *= NOTICIA[n.id].repasse;
   v *= Math.max(0, 1 - degrau(s) * REGRAS.cidadeCara.repasse / 100);
-  const j = jog(s, id);
   return Math.round(v) + (j ? poder(s, j, 'repasse') : 0);
 }
 export function patrimonio(s, id) {
@@ -107,16 +111,16 @@ export function patrimonio(s, id) {
   if (!j) return 0;
   let v = j.dinheiro;
   s.casas.forEach((e, i) => {
-    if (e.dono === id) v += (e.penhor ? CASAS[i].preco - valorPenhor(i) : CASAS[i].preco) + (e.nivel ? obrasAte(CASAS[i].bairro, e.nivel) : 0);
+    if (e.dono === id) v += CASAS[i].preco + (e.nivel ? obrasAte(CASAS[i].bairro, e.nivel) : 0) - (e.penhor ? custoResgate(i, s, id) : 0); // a hipoteca é dívida
   });
   return v;
 }
-// dinheiro que dá para levantar vendendo toda obra e penhorando tudo
+// dinheiro que dá para levantar hipotecando tudo (vender as obras antes dá no mesmo)
 export function liquidez(s, id) {
   const j = jog(s, id);
   if (!j) return 0;
   let v = j.dinheiro;
-  s.casas.forEach((e, i) => { if (e.dono === id) v += vendaTudo(i, e.nivel) + (e.penhor ? 0 : valorPenhor(i)); });
+  s.casas.forEach((e, i) => { if (e.dono === id && !e.penhor) v += valorPenhor(i, s); });
   return v;
 }
 
@@ -132,7 +136,7 @@ export function criaPartida({ semente = 1, jogadores, rodadas = 20, poderes = tr
       const peao = PEOES.find(p => p.id === j.peao) || PEOES[i];
       return {
         id: j.id, nome: String(j.nome || peao.nome), peao: peao.id, cor: j.cor || peao.cor, bot: [0, 1, 2].includes(j.bot) ? j.bot : null,
-        dinheiro: REGRAS.inicio + i * REGRAS.compensa, pos: 0, preso: 0, passes: 0, falido: false, lugar: null,
+        dinheiro: REGRAS.inicio + i * REGRAS.compensa, pos: 0, preso: 0, passes: 0, voltas: 0, falido: false, lugar: null,
       };
     }),
     casas: CASAS.map(() => ({ dono: null, nivel: 0, penhor: false })),
@@ -157,11 +161,12 @@ function paga(s, ev, de, para, valor, motivo, casa) {
   ev.push(e);
 }
 const cobra = (s, de, para, valor, motivo, casa) => { if (valor > 0) s.fila.push({ de, para, valor, motivo, casa: casa == null ? null : casa }); };
-function repasse(s, ev, j, emCima) {
+function repasse(s, ev, j, emCima, volta = true) { // recuar até a Prefeitura paga, mas não conta como volta
   const valor = valorRepasse(s, j.id, emCima);
+  if (volta) j.voltas = (j.voltas || 0) + 1;
   if (!valor) return;
   j.dinheiro += valor; s.banco -= valor;
-  ev.push({ t: 'repasse', j: j.id, valor });
+  ev.push({ t: 'repasse', j: j.id, valor, ...(volta ? { volta: j.voltas } : {}) });
 }
 
 // ---------- movimento e parada ----------
@@ -169,7 +174,7 @@ function anda(s, ev, j, passos) {
   const de = j.pos, ate = (((de + passos) % TAMANHO) + TAMANHO) % TAMANHO;
   j.pos = ate;
   ev.push({ t: 'anda', j: j.id, de, ate, passos });
-  if (ate === 0) repasse(s, ev, j, true);
+  if (ate === 0) repasse(s, ev, j, true, passos > 0);
   else if (passos > 0 && ate < de) repasse(s, ev, j, false);
 }
 function prende(s, ev, j) {
@@ -282,21 +287,18 @@ function acaba(s, ev) {
   ev.push({ t: 'fim', vencedor: s.vencedor, lugares: s.jogadores.slice().sort((a, b) => a.lugar - b.lugar).map(j => j.id) });
 }
 
-function quebra(s, ev, j, credor) {
+function quebra(s, ev, j, credor, divida) {
   const para = credor && !jog(s, credor).falido ? credor : null;
-  let obras = 0;
-  s.casas.forEach((e, i) => {
-    if (e.dono !== j.id || !e.nivel) return;
-    obras += vendaTudo(i, e.nivel); e.nivel = 0;
-    ev.push({ t: 'demole', j: j.id, casa: i, nivel: 0 });
-  });
-  paga(s, ev, null, j.id, obras, 'venda');
-  paga(s, ev, j.id, para, j.dinheiro, 'falencia');
+  // vende tudo ao banco pela metade do valor, as obras junto, e entrega o dinheiro a quem cobrava
+  paga(s, ev, null, j.id, liquidez(s, j.id) - j.dinheiro, 'falencia');
+  if (para) paga(s, ev, j.id, para, Math.min(j.dinheiro, divida), 'falencia'); // o credor não recebe mais do que a dívida
+  paga(s, ev, j.id, null, j.dinheiro, 'falencia');
   if (para) jog(s, para).passes += j.passes;
+  // os bens ficam sem dono, para quem parar neles comprar pelo preço de tabela
   s.casas.forEach((e, i) => {
     if (e.dono !== j.id) return;
-    e.dono = para;
-    if (!para) { e.penhor = false; s.pregao.push(i); }
+    if (e.nivel) ev.push({ t: 'demole', j: j.id, casa: i, nivel: 0 });
+    e.dono = null; e.penhor = false; e.nivel = 0;
   });
   j.lugar = vivos(s).length; j.falido = true; j.preso = 0; j.passes = 0;
   ev.push({ t: 'falencia', j: j.id, para });
@@ -351,7 +353,7 @@ function erroLado(s, j, l, eu) {
   if (l.passes > j.passes) return eu ? 'Você não tem tantos passes.' : `${j.nome} não tem tantos passes.`;
   for (const i of l.casas) {
     if (s.casas[i].dono !== j.id) return `${CASAS[i].nome} não é ${eu ? 'sua' : 'de ' + j.nome}.`;
-    if (CASAS[i].bairro && temObra(s, CASAS[i].bairro)) return `Venda as obras de ${BAIRRO[CASAS[i].bairro].nome} antes de trocar terreno dali.`;
+    if (CASAS[i].bairro && CASAS_DO_BAIRRO[CASAS[i].bairro].some(k => s.casas[k].dono === j.id && s.casas[k].nivel)) return `Venda as obras de ${BAIRRO[CASAS[i].bairro].nome} antes de trocar terreno dali.`;
   }
   return null;
 }
@@ -394,7 +396,7 @@ const CONFERE = {
     if (!c.bairro) return 'Só terrenos recebem obras.';
     const grupo = CASAS_DO_BAIRRO[c.bairro].map(i => s.casas[i]);
     if (!completo(s, c.bairro, j.id)) return `Para construir, tenha todo o bairro ${BAIRRO[c.bairro].nome}.`;
-    if (grupo.some(x => x.penhor)) return 'Resgate os terrenos penhorados do bairro antes de construir.';
+    if (grupo.some(x => x.penhor)) return 'Resgate os terrenos hipotecados do bairro antes de construir.';
     if (e.nivel >= 5) return 'Aqui já está o marco do bairro.';
     if (e.nivel === 4 && grupo.some(x => x.nivel === 5)) return 'O bairro já tem o seu marco.';
     if (grupo.some(x => x.nivel < e.nivel)) return 'Construa por igual: primeiro os terrenos mais baixos do bairro.';
@@ -406,18 +408,18 @@ const CONFERE = {
     if (erro) return erro;
     const e = s.casas[a.casa];
     if (!e.nivel) return 'Não há obra para vender aqui.';
+    if (e.penhor) return 'Resgate a hipoteca antes de vender a obra.';
     return CASAS_DO_BAIRRO[CASAS[a.casa].bairro].some(i => s.casas[i].nivel > e.nivel) ? 'Venda por igual: primeiro as obras mais altas do bairro.' : null;
   },
   penhorar: (s, j, a) => {
     const erro = erroLevantar(s, j) || erroMinha(s, j, a.casa);
     if (erro) return erro;
-    if (s.casas[a.casa].penhor) return 'Já está penhorado.';
-    return CASAS[a.casa].bairro && temObra(s, CASAS[a.casa].bairro) ? 'Venda as obras do bairro antes de penhorar.' : null;
+    return s.casas[a.casa].penhor ? 'Já está hipotecado.' : null;
   },
   resgatar: (s, j, a) => {
     const erro = erroVez(s, j, ADM) || erroMinha(s, j, a.casa);
     if (erro) return erro;
-    if (!s.casas[a.casa].penhor) return 'Não está penhorado.';
+    if (!s.casas[a.casa].penhor) return 'Não está hipotecado.';
     return j.dinheiro < custoResgate(a.casa, s, j.id) ? 'Falta dinheiro para o resgate.' : null;
   },
   propor: (s, j, a) => {
@@ -450,8 +452,8 @@ const CONFERE = {
     return j.dinheiro < custoVoo(s, j.id) ? 'Falta dinheiro para voar.' : null;
   },
   ficar: (s, j) => erroVez(s, j, ['voo']),
-  quitar: (s, j) => (s.fase !== 'divida' ? 'Não há dívida em aberto.' : s.divida.de !== j.id ? 'Esta dívida não é sua.' : j.dinheiro < s.divida.valor ? 'Ainda falta dinheiro: venda obras ou penhore.' : null),
-  falir: (s, j) => (s.fase !== 'divida' ? 'Só dá para falir com uma dívida em aberto.' : s.divida.de !== j.id ? 'Esta dívida não é sua.' : liquidez(s, j.id) >= s.divida.valor ? 'Você ainda consegue pagar vendendo obras ou penhorando.' : null),
+  quitar: (s, j) => (s.fase !== 'divida' ? 'Não há dívida em aberto.' : s.divida.de !== j.id ? 'Esta dívida não é sua.' : j.dinheiro < s.divida.valor ? 'Ainda falta dinheiro: venda obras ou hipoteque.' : null),
+  falir: (s, j) => (s.fase !== 'divida' ? 'Só dá para falir com uma dívida em aberto.' : s.divida.de !== j.id ? 'Esta dívida não é sua.' : null),
 };
 
 export function confere(s, a) {
@@ -525,9 +527,9 @@ const FAZ = {
     paga(s, ev, null, j.id, valor, 'venda', a.casa);
   },
   penhorar(s, ev, j, a) {
-    s.casas[a.casa].penhor = true;
+    s.casas[a.casa].penhor = true; s.casas[a.casa].desde = s.rodada;
     ev.push({ t: 'penhora', j: j.id, casa: a.casa });
-    paga(s, ev, null, j.id, valorPenhor(a.casa), 'penhor', a.casa);
+    paga(s, ev, null, j.id, valorPenhor(a.casa, s), 'penhor', a.casa);
   },
   resgatar(s, ev, j, a) {
     paga(s, ev, j.id, null, custoResgate(a.casa, s, j.id), 'resgate', a.casa);
@@ -573,7 +575,7 @@ const FAZ = {
   },
   ficar(s, ev) { segue(s, ev); },
   quitar(s, ev) { const d = s.divida; s.divida = null; paga(s, ev, d.de, d.para, d.valor, d.motivo, d.casa); segue(s, ev); },
-  falir(s, ev, j) { const d = s.divida; s.divida = null; quebra(s, ev, j, d.para); segue(s, ev); },
+  falir(s, ev, j) { const d = s.divida; s.divida = null; quebra(s, ev, j, d.para, d.valor); segue(s, ev); },
 };
 
 export function aplica(estado, acao) {
