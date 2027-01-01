@@ -916,6 +916,8 @@ html:not([data-tema=claro]) .lt-stopView{color:#ff6a5e}html:not([data-tema=claro
 .kgem b{transform:rotate(-45deg);font:900 22px/1 system-ui}
 .ksh{position:absolute;bottom:6px;left:8px;font-size:12px;opacity:.9}
 .kc[data-c=w] .kgem{background:none;color:#fff}
+.kduo{width:max-content;max-width:92%}.kduo .kcbtn{white-space:nowrap;flex:1 0 auto}
+.kc.duo::after{content:"×2";position:absolute;top:4px;right:4px;padding:2px 5px;border-radius:99px;background:#fff;color:#1b1830;font:900 13px/1 system-ui;box-shadow:0 1px 4px #0006}
 .kc.back{background:linear-gradient(135deg,#145a4a,#0c3a30)}.kc.back::before{background:repeating-linear-gradient(45deg,#ffffff10 0 5px,transparent 5px 11px)}
 .kb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 16px/1 system-ui;transform:rotate(-30deg);color:#ffd9a8}
 .kdc{position:absolute;bottom:4px;right:6px;font-size:12px;font-weight:700}
@@ -5034,9 +5036,11 @@ const CCOL={r:{n:'Coral',h:'#ff6f59',s:'●'},g:{n:'Lima',h:'#7ccf3f',s:'▲'},b
 const CVAL={skip:'⊘',rev:'⇄',d2:'+2',wild:'★',w4:'+4'};
 const CNAME={skip:'Pula',rev:'Inverte',d2:'Compra 2',wild:'Curinga',w4:'Curinga Compra 4'};
 const cardLabel=c=>(c.c==='w'?'':CCOL[c.c].n+' ')+(CNAME[c.v]||c.v);
+/* modo turbo: cada carta comprada é sorteada por esta porcentagem, sem baralho contado. O que falta para 100 são os números. No baralho comum dá 7,4% para cada carta de ação e 3,7% para cada curinga */
+const TURBO={skip:15,rev:15,d2:15,wild:8,w4:7};
 const Cards=(()=>{
-  const C={phase:'lobby',settings:{stack:true,seven0:false,goal:0,turn:30},deck:[],discard:[],hands:{},order:[],cur:0,dir:1,color:'r',pending:0,drew:null,called:new Set(),vuln:null,scores:{},names:{},endsAt:0,log:[],winner:null,roundPts:{},fora:{},timer:null};
-  let V={phase:'lobby',settings:C.settings,order:[],counts:{},scores:{},names:{},log:[],called:[]}, hand=[], localEnds=0, wildPick=null, swapPick=null, pileHist=[], shownTurn=null, lastPlay=null;
+  const C={phase:'lobby',settings:{stack:true,seven0:false,turbo:false,goal:0,turn:30},deck:[],discard:[],hands:{},order:[],cur:0,dir:1,color:'r',pending:0,drew:null,called:new Set(),vuln:null,scores:{},names:{},endsAt:0,log:[],winner:null,roundPts:{},fora:{},timer:null};
+  let V={phase:'lobby',settings:C.settings,order:[],counts:{},scores:{},names:{},log:[],called:[]}, hand=[], localEnds=0, wildPick=null, swapPick=null, duoPick=null, pileHist=[], shownTurn=null, lastPlay=null;
   const isHost=()=>!!(T&&T.isHost);
   const toHost=m=>{ if(!T) return; if(isHost()) hostReceive(m,me.id); else T.toHost(m) };
   const ids=()=>roster.map(p=>p.id).filter(id=>!gameOut.has(id));
@@ -5051,17 +5055,27 @@ const Cards=(()=>{
     for(let k=0;k<4;k++){ d.push({id:id++,c:'w',v:'wild'}); d.push({id:id++,c:'w',v:'w4'}) }
     return shuffle(d);
   }
+  function sorteia(){
+    C.nid=(C.nid||0)+1; const cor='rgby'[Math.floor(Math.random()*4)]; let x=Math.random()*100;
+    for(const v in TURBO) if((x-=TURBO[v])<0) return {id:C.nid,c:v==='wild'||v==='w4'?'w':cor,v};
+    return {id:C.nid,c:cor,v:String(Math.floor(Math.random()*10))};
+  }
+  /* dupla do turbo: a outra carta da mão com a mesma cor e o mesmo símbolo. Curinga não tem cor, então não faz dupla */
+  const par=(h,c)=>c.c==='w'?null:h.find(x=>x.id!==c.id&&x.c===c.c&&x.v===c.v)||null;
+  // com a dupla dá para ir de 3 cartas direto para 1, então o aviso vale já com 3
+  const podeAvisar=(h,turbo)=>h.length<=2||!!turbo&&h.length===3&&h.some(c=>par(h,c));
   const L=t=>{ C.log.push(t); if(C.log.length>8) C.log.shift() };
   const nm=id=>C.names[id]||nameOf(id)||'?';
   function pub(){
     const counts={}; for(const id of C.order) counts[id]=(C.hands[id]||[]).length;
     return {t:'k-state',phase:C.phase,settings:C.settings,order:C.order,counts,cur:C.order[C.cur]||null,dir:C.dir,top:top()||null,color:C.color,pending:C.pending,drew:C.drew?C.drew.id:null,
-      called:[...C.called],vuln:C.vuln,scores:C.scores,names:C.names,left:C.endsAt?Math.max(0,C.endsAt-Date.now()):0,log:C.log,winner:C.winner,roundPts:C.roundPts,deck:C.deck.length};
+      called:[...C.called],vuln:C.vuln,scores:C.scores,names:C.names,left:C.endsAt?Math.max(0,C.endsAt-Date.now()):0,log:C.log,winner:C.winner,roundPts:C.roundPts,deck:C.deck.length,par:!!C.par};
   }
   function send(){ T.toAll(pub()); for(const id of C.order) T.toPeer(id,{t:'k-hand',hand:C.hands[id]||[]}) }
   function draw(id,n){
     const got=[];
     for(let i=0;i<n;i++){
+      if(C.settings.turbo){ const c=sorteia(); C.hands[id].push(c); got.push(c); continue }
       if(!C.deck.length){ const t=C.discard.pop(); C.deck=shuffle(C.discard); C.discard=t?[t]:[]; if(!C.deck.length) break; L('O monte acabou e foi embaralhado de novo.') }
       const c=C.deck.pop(); C.hands[id].push(c); got.push(c);
     }
@@ -5075,15 +5089,15 @@ const Cards=(()=>{
     if(ids().length<2){ toast('Precisa de pelo menos 2 pessoas na sala'); return }
     C.played=new Set(); C.scores={}; C.names={}; for(const p of roster){ C.scores[p.id]=0; C.names[p.id]=p.name }
     clearInterval(C.timer); C.timer=setInterval(tick,400);
-    T.toAll({t:'sys',text:'Cartada começou! Combine cor ou símbolo com a carta da mesa. Com uma carta só na mão, aperte "Última!".'});
+    T.toAll({t:'sys',text:(C.settings.turbo?'Cartada turbo começou! Carta especial sai em '+Object.values(TURBO).reduce((a,b)=>a+b)+'% das compras, e duas cartas iguais podem ser jogadas juntas. ':'Cartada começou! ')+'Combine cor ou símbolo com a carta da mesa. Com uma carta só na mão, aperte "Última!".'});
     C.order=[]; deal(); C.endsAt+=Sorteio.FOLGA; send(); Sorteio.manda('cardView','Quem joga primeiro',C.order.map(nm));
   }
   function deal(){
     // a ordem é sorteada na primeira mão; nas outras, quem começa é o seguinte da mesa
     { const aqui=ids(), era=C.order.filter(id=>aqui.includes(id)); if(era.length) era.push(era.shift()); C.order=[...era,...shuffle(aqui.filter(id=>!era.includes(id)))].slice(0,10) } for(const p of roster){ if(!(p.id in C.scores)) C.scores[p.id]=0; C.names[p.id]=p.name }
-    C.deck=deckNew(); C.discard=[]; C.hands={}; C.called=new Set(); C.vuln=null; C.pending=0; C.dir=1; C.cur=0; C.winner=null; C.roundPts={}; C.log=[]; C.fora={};
+    C.deck=C.settings.turbo?[]:deckNew(); C.par=false; C.discard=[]; C.hands={}; C.called=new Set(); C.vuln=null; C.pending=0; C.dir=1; C.cur=0; C.winner=null; C.roundPts={}; C.log=[]; C.fora={};
     for(const id of C.order){ C.hands[id]=[]; draw(id,7) }
-    let t; do{ t=C.deck.pop(); if(!/^\d$/.test(t.v)){ C.deck.unshift(t); t=null } }while(!t); // só número: carta de efeito tiraria a vez de quem foi sorteado
+    let t; if(C.settings.turbo) do t=sorteia(); while(!/^\d$/.test(t.v)); else do{ t=C.deck.pop(); if(!/^\d$/.test(t.v)){ C.deck.unshift(t); t=null } }while(!t); // só número: carta de efeito tiraria a vez de quem foi sorteado
     C.discard=[t]; C.color=t.c; C.phase='play';
     L('Primeira carta: '+cardLabel(t)+'.');
     step(0);
@@ -5107,10 +5121,11 @@ const Cards=(()=>{
     if(C.drew&&C.drew.id!==c.id) return;
     if(!playable(c)) return;
     if(c.c==='w'&&!CCOL[m.color]) return;
-    if(C.settings.seven0&&c.v==='7'&&h.length>1&&(!C.order.includes(String(m.swap||''))||String(m.swap)===from)) return; // 7: precisa escolher com quem trocar
+    const c2=C.settings.turbo&&m.par?par(h,c):null, q=c2?2:1;
+    if(C.settings.seven0&&c.v==='7'&&h.length>q&&(!C.order.includes(String(m.swap||''))||String(m.swap)===from)) return; // 7: precisa escolher com quem trocar
     afterAct(from);
-    h.splice(i,1); C.discard.push(c); C.color=c.c==='w'?m.color:c.c;
-    L(nm(from)+' jogou '+cardLabel(c)+(c.c==='w'?' e escolheu '+CCOL[C.color].n:'')+'.');
+    h.splice(i,1); if(c2){ h.splice(h.indexOf(c2),1); C.discard.push(c2) } C.discard.push(c); C.par=!!c2; if(C.settings.turbo) C.discard=C.discard.slice(-8); C.color=c.c==='w'?m.color:c.c;
+    L(nm(from)+' jogou '+(c2?'duas de uma vez: ':'')+cardLabel(c)+(c.c==='w'?' e escolheu '+CCOL[C.color].n:'')+'.');
     if(C.settings.seven0&&h.length&&c.v==='7'){
       const tg=String(m.swap);
       const mine=C.hands[from]; C.hands[from]=C.hands[tg]; C.hands[tg]=mine; C.called.delete(from); C.called.delete(tg); C.vuln=null;
@@ -5122,13 +5137,13 @@ const Cards=(()=>{
     }
     else if(h.length===1&&!C.called.has(from)) C.vuln=from;
     if(!h.length){
-      if(c.v==='d2'||c.v==='w4'){ step(1); const n=C.pending+(c.v==='d2'?2:4); C.pending=0; draw(C.order[C.cur],n); L(nm(C.order[C.cur])+' comprou '+n+'.') }
+      if(c.v==='d2'||c.v==='w4'){ step(1); const n=C.pending+(c.v==='d2'?2*q:4); C.pending=0; draw(C.order[C.cur],n); L(nm(C.order[C.cur])+' comprou '+n+'.') }
       finishRound(from); return;
     }
-    if(c.v==='skip'){ step(1); L(nm(C.order[C.cur])+' perdeu a vez.'); step(1) }
-    else if(c.v==='rev'){ C.dir*=-1; step(C.order.length===2?2:1) }
+    if(c.v==='skip'){ for(let k=Math.min(q,C.order.length-1);k>0;k--){ step(1); L(nm(C.order[C.cur])+' perdeu a vez.') } step(1) } // com duas pessoas, a dupla não bloqueia quem jogou
+    else if(c.v==='rev'){ if(!c2) C.dir*=-1; step(C.order.length===2?2:1) }
     else if(c.v==='d2'||c.v==='w4'){
-      const n=c.v==='d2'?2:4;
+      const n=c.v==='d2'?2*q:4;
       // sempre espera a pessoa clicar em Comprar (antes, quem não tinha carta para empilhar comprava na hora, e isso entregava a mão)
       C.pending+=n; step(1);
     }
@@ -5153,13 +5168,13 @@ const Cards=(()=>{
   function onHost(m,from){
     switch(m.t){
       case 'k-settings': if(from!==me.id||hostBusy()) return;
-        C.settings={stack:!!m.stack,seven0:!!m.seven0,goal:[0,200,300,500].includes(m.goal|0)?m.goal|0:0,turn:[20,30,45,60].includes(m.turn|0)?m.turn|0:30}; if(C.phase==='over') C.phase='lobby'; send(); return;
+        C.settings={stack:!!m.stack,seven0:!!m.seven0,turbo:!!m.turbo,goal:[0,200,300,500].includes(m.goal|0)?m.goal|0:0,turn:[20,30,45,60].includes(m.turn|0)?m.turn|0:30}; if(C.phase==='over') C.phase='lobby'; send(); return;
       case 'k-start': if(from===me.id) startGame(); return;
       case 'k-next': if(from===me.id&&C.phase==='roundover') deal(); return;
       case 'k-end': if(from===me.id){ if(hostBusy()) parou(); clearInterval(C.timer); C.phase='lobby'; C.order=[]; C.endsAt=0; send(); T.toAll({t:'sys',text:'A Cartada foi encerrada.'}) } return;
       case 'k-play': play(from,m); return;
       case 'k-draw': doDraw(from,false); return;
-      case 'k-call': if(C.phase!=='play'||!C.hands[from]||C.hands[from].length>2) return; C.called.add(from); if(C.vuln===from) C.vuln=null; L(nm(from)+' avisou: Última!'); send(); return;
+      case 'k-call': if(C.phase!=='play'||!C.hands[from]||!podeAvisar(C.hands[from],C.settings.turbo)) return; C.called.add(from); if(C.vuln===from) C.vuln=null; L(nm(from)+' avisou: Última!'); send(); return;
       case 'k-catch': if(C.phase!=='play'||!C.vuln||C.vuln===from||!C.order.includes(from)) return; { const v=C.vuln; C.vuln=null; draw(v,2); L(nm(from)+' pegou '+nm(v)+', que esqueceu de avisar e comprou 2.'); send() } return;
     }
   }
@@ -5188,6 +5203,7 @@ const Cards=(()=>{
     return e;
   }
   const myTurn=()=>V.phase==='play'&&V.cur===me.id;
+  const joga=(c,dois)=>{ if(V.settings.seven0&&c.v==='7'&&hand.length>(dois?2:1)&&V.order.length>1){ swapPick=c; swapPick.dois=dois; render() } else toHost({t:'k-play',id:c.id,par:dois}) };
   function canPlay(c){
     if(!myTurn()||!V.top) return false;
     if(V.drew!=null&&V.drew!==c.id) return false;
@@ -5196,7 +5212,7 @@ const Cards=(()=>{
   }
   function render(){
     const nmv=id=>V.names[id]||nameOf(id)||'?';
-    $('kTitle').textContent=V.phase==='lobby'?'Cartada':V.phase==='over'?'Fim da Cartada':V.settings.goal?'Cartada · até '+V.settings.goal+' pontos':'Cartada';
+    $('kTitle').textContent=V.phase==='lobby'?'Cartada':V.phase==='over'?'Fim da Cartada':(V.settings.turbo?'Cartada turbo':'Cartada')+(V.settings.goal?' · até '+V.settings.goal+' pontos':'');
     $('kEnd').classList.toggle('hidden',!(canEndGame()&&(V.phase==='play'||V.phase==='roundover')));
     const b=$('kBody'); b.textContent='';
     const host=true /* qualquer pessoa da sala controla o jogo */;
@@ -5204,9 +5220,10 @@ const Cards=(()=>{
       const U=Setup.sheet('card','Cartada','Descarte por cor ou símbolo. Quem ficar sem cartas primeiro ganha a mão.');
       U.opts.append(Setup.seg('Partida',[[0,'Uma mão só'],[200,'Até 200'],[300,'Até 300'],[500,'Até 500']],V.settings.goal,v=>toHost({t:'k-settings',...V.settings,goal:+v})));
       U.opts.append(Setup.seg('Tempo por vez',[20,30,45,60].map(x=>[x,x+'s']),V.settings.turn,v=>toHost({t:'k-settings',...V.settings,turn:+v})));
+      U.opts.append(Setup.sw('Modo turbo','Pula, inverte, +2 e curingas vêm o dobro de vezes, e duas cartas iguais podem ser jogadas juntas',V.settings.turbo,v=>toHost({t:'k-settings',...V.settings,turbo:v})));
       U.opts.append(Setup.sw('Acumular +2 e +4','Quem recebe pode jogar outro em cima e passar a compra adiante',V.settings.stack,v=>toHost({t:'k-settings',...V.settings,stack:v})));
       U.opts.append(Setup.sw('Modo 7-0','O 7 troca a sua mão com a de quem você escolher. O 0 gira todas as mãos no sentido do jogo.',V.settings.seven0,v=>toHost({t:'k-settings',...V.settings,seven0:v})));
-      U.side.append(Setup.rules('Como joga',['Cada um recebe 7 cartas. Jogue uma carta da mesma cor ou do mesmo símbolo da carta da mesa.','Sem carta para jogar? Compre uma. Se ela servir, pode jogar na hora.','⊘ Pula: o próximo perde a vez. ⇄ Inverte: muda o sentido. +2: o próximo compra 2.','★ Curinga: você escolhe a cor. +4: escolhe a cor e o próximo compra 4.','Ficou com 1 carta? Aperte "Última!" antes que alguém te pegue, ou compra 2.','Quem acabar com as cartas primeiro ganha os pontos das cartas dos outros.']));
+      U.side.append(Setup.rules('Como joga',['Cada um recebe 7 cartas. Jogue uma carta da mesma cor ou do mesmo símbolo da carta da mesa.','Sem carta para jogar? Compre uma. Se ela servir, pode jogar na hora.','⊘ Pula: o próximo perde a vez. ⇄ Inverte: muda o sentido. +2: o próximo compra 2.','★ Curinga: você escolhe a cor. +4: escolhe a cor e o próximo compra 4.','Ficou com 1 carta? Aperte "Última!" antes que alguém te pegue, ou compra 2.','Quem acabar com as cartas primeiro ganha os pontos das cartas dos outros.',...(V.settings.turbo?['Turbo: cada carta é sorteada na hora. '+TURBO.skip+'% pula, '+TURBO.rev+'% inverte, '+TURBO.d2+'% +2, '+TURBO.wild+'% curinga, '+TURBO.w4+'% +4 e o resto é número.','Turbo: duas cartas da mesma cor e do mesmo símbolo saem juntas, e o efeito vale em dobro. Dois pula bloqueiam duas pessoas, dois +2 viram +4 e dois inverte deixam o sentido como estava.']:[])]));
       U.foot.append(...Mesa.pe('cardView',Setup.players(2,10),'Distribuir cartas',()=>toHost({t:'k-start'})));
       b.append(U.w);
       return;
@@ -5226,7 +5243,7 @@ const Cards=(()=>{
     if(V.dir===1){ arc(-0.5,0.5); arc(Math.PI-0.5,Math.PI+0.5) } else { arc(0.5,-0.5); arc(Math.PI+0.5,Math.PI-0.5) }
     round.append(svg);
     const center=mk('div','kcenter');
-    const deck=cardEl(null); deck.classList.add('deck'); deck.append(mk('span','kdc',String(V.deck||0)));
+    const deck=cardEl(null); deck.classList.add('deck'); deck.append(mk('span','kdc',V.settings.turbo?'∞':String(V.deck||0)));
     if(myTurn()){ deck.classList.add('can'); deck.title=V.pending>0?'Comprar '+V.pending:V.drew!=null?'Passar a vez':'Comprar uma carta'; deck.onclick=()=>toHost({t:'k-draw'}) }
     const pile=mk('div','kpile');
     for(const u of pileHist.slice(-3,-1)){ const e=cardEl(u.c); e.classList.add('under'); e.style.transform='rotate('+u.r+'deg)'; pile.append(e) }
@@ -5271,17 +5288,24 @@ const Cards=(()=>{
       const h=mk('div','khand');
       const sorted=hand.slice().sort((a,b)=>('rgbyw'.indexOf(a.c)-'rgbyw'.indexOf(b.c))||(a.v<b.v?-1:a.v>b.v?1:0));
       const nH=sorted.length, step=Math.min(4,36/Math.max(1,nH));
-      for(const [hi,c] of sorted.entries()){ const e=cardEl(c); e.dataset.cid=c.id; const off=hi-(nH-1)/2; e.style.setProperty('--rot',(off*step).toFixed(1)+'deg'); e.style.setProperty('--arc',(Math.abs(off)*Math.abs(off)*step*.35).toFixed(1)+'px'); const ok=canPlay(c); e.classList.toggle('ok',ok); e.classList.toggle('dim',myTurn()&&!ok); if(ok){ e.tabIndex=0; const go=()=>{ lastPlay={id:c.id,rect:e.getBoundingClientRect()}; if(c.c==='w'){ wildPick=c; render() } else if(V.settings.seven0&&c.v==='7'&&hand.length>1&&V.order.length>1){ swapPick=c; render() } else toHost({t:'k-play',id:c.id}) }; e.onclick=go; e.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go() } } } h.append(e) }
+      for(const [hi,c] of sorted.entries()){ const e=cardEl(c); e.dataset.cid=c.id; const off=hi-(nH-1)/2; e.style.setProperty('--rot',(off*step).toFixed(1)+'deg'); e.style.setProperty('--arc',(Math.abs(off)*Math.abs(off)*step*.35).toFixed(1)+'px'); const ok=canPlay(c), duo=ok&&V.settings.turbo&&!!par(hand,c); e.classList.toggle('duo',duo); e.classList.toggle('ok',ok); e.classList.toggle('dim',myTurn()&&!ok); if(ok){ e.tabIndex=0; const go=()=>{ lastPlay={id:c.id,rect:e.getBoundingClientRect()}; if(c.c==='w'){ wildPick=c; render() } else if(duo){ duoPick=c; render() } else joga(c,false) }; e.onclick=go; e.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go() } } } h.append(e) }
       const side=mk('div','kside');
       side.append(mk('small',null,myTurn()?'As cartas que dá para jogar ficam levantadas':''));
-      const call=mk('button','kcall','Última!'); call.type='button'; call.disabled=!(hand.length<=2&&!V.called.includes(me.id)); call.title='Aperte quando for ficar com 1 carta'; call.onclick=()=>toHost({t:'k-call'});
-      side.append(call); if(!call.disabled) side.append(mk('span','kcallhint','Avise agora: você vai ficar com 1 carta!'));
+      const call=mk('button','kcall','Última!'); call.type='button'; call.disabled=!(podeAvisar(hand,V.settings.turbo)&&!V.called.includes(me.id)); call.title='Aperte quando for ficar com 1 carta'; call.onclick=()=>toHost({t:'k-call'});
+      side.append(call); if(!call.disabled) side.append(mk('span','kcallhint',hand.length===3?'Vai jogar a dupla? Avise antes!':'Avise agora: você vai ficar com 1 carta!'));
       bot.append(mine,h,side); b.append(bot);
     } else if(V.phase==='play') b.append(mk('p','mute','Você está assistindo. Entra na próxima partida.'));
+    // turbo: jogar as duas iguais ou uma só
+    if(duoPick){
+      const c=duoPick, pk=mk('div','kpick kduo'); pk.append(mk('h3',null,'Você tem duas: '+cardLabel(c)));
+      const r=mk('div','row'), fim=d=>()=>{ duoPick=null; joga(c,d); render() }; for(const [d,t] of [[true,'Jogar as duas'],[false,'Só uma']]){ const x=mk('button','kcbtn',t); x.type='button'; x.style.setProperty('--k',d?CCOL[c.c].h:'#cfc6ea'); x.onclick=fim(d); r.append(x) }
+      const cn=mk('button','ghost','Cancelar'); cn.type='button'; cn.onclick=()=>{ duoPick=null; render() };
+      pk.append(r,cn); b.append(pk);
+    }
     // modo 7-0: escolher com quem trocar de mão
     if(swapPick){
       const pk=mk('div','kpick'); pk.append(mk('h3',null,'Trocar de mão com quem?'));
-      const r=mk('div','row'); for(const id of V.order){ if(id===me.id) continue; const x=mk('button','kcbtn',nmv(id)+' · '+(V.counts[id]||0)+' cartas'); x.type='button'; x.style.setProperty('--k','#7b4fd6'); x.onclick=()=>{ toHost({t:'k-play',id:swapPick.id,swap:id}); swapPick=null; render() }; r.append(x) }
+      const r=mk('div','row'); for(const id of V.order){ if(id===me.id) continue; const x=mk('button','kcbtn',nmv(id)+' · '+(V.counts[id]||0)+' cartas'); x.type='button'; x.style.setProperty('--k','#7b4fd6'); x.onclick=()=>{ toHost({t:'k-play',id:swapPick.id,swap:id,par:!!swapPick.dois}); swapPick=null; render() }; r.append(x) }
       const cn=mk('button','ghost','Cancelar'); cn.type='button'; cn.onclick=()=>{ swapPick=null; render() };
       pk.append(r,cn); b.append(pk);
     }
@@ -5352,13 +5376,14 @@ const Cards=(()=>{
   const nameOf=id=>String((V.names&&V.names[id])||'Alguém').slice(0,24);
   function cardFx(c,who,next){
     const col=c.c==='w'&&V.color&&CCOL[V.color]?CCOL[V.color]:null;
-    if(c.v==='skip') fx({kind:'skip',icon:'skip',text:'BLOQUEADO!',sub:next?nameOf(next)+' perdeu a vez':''});
-    else if(c.v==='rev') fx({kind:'rev',icon:'rev',text:'INVERTEU!',sub:V.dir===1?'sentido horário':'sentido anti-horário'});
-    else if(c.v==='d2') fx({kind:'plus',text:'+2',sub:V.pending>2?'acumulado: +'+V.pending:(next?nameOf(next)+' compra 2':'')});
+    if(c.v==='skip') fx({kind:'skip',icon:'skip',text:'BLOQUEADO!',sub:V.par&&V.order.length>2?'duas pessoas perderam a vez':next?nameOf(next)+' perdeu a vez':''});
+    else if(c.v==='rev') fx({kind:'rev',icon:'rev',text:V.par?'INVERTEU 2×!':'INVERTEU!',sub:V.par?'o sentido continua o mesmo':V.dir===1?'sentido horário':'sentido anti-horário'});
+    else if(c.v==='d2') fx({kind:'plus',text:V.par?'+2 +2':'+2',sub:V.pending>2?'acumulado: +'+V.pending:(next?nameOf(next)+' compra 2':'')});
     else if(c.v==='w4') fx({kind:'plus four',text:'+4',color:col&&col.h,sub:(V.pending>4?'acumulado: +'+V.pending+' · ':'')+(col?'cor: '+col.n:'')});
     else if(c.c==='w') fx({kind:'color',text:col?col.n.toUpperCase()+'!':'TROCA DE COR',color:col&&col.h,sub:'nova cor'});
     else if(V.settings.seven0&&c.v==='7') fx({kind:'swap',icon:'swap',text:'TROCA DE MÃO!',sub:nameOf(who)});
     else if(V.settings.seven0&&c.v==='0') fx({kind:'swap',icon:'spin',text:'GIROU AS MÃOS!',sub:'todas passaram para o próximo'});
+    else if(V.par) fx({kind:'color',text:'DUPLA!',color:CCOL[c.c]&&CCOL[c.c].h,sub:nameOf(who)+' jogou duas '+cardLabel(c)});
   }
   /* pouso na mesa: a carta assenta, as de baixo tremem e sai um anel no feltro */
   function landing(tc,rr){
@@ -5369,7 +5394,7 @@ const Cards=(()=>{
   }
   function onClient(m){
     if(m.t==='k-hand'){ const old=new Set(hand.map(c=>c.id)), had=hand.length;
-      hand=(m.hand||[]).filter(c=>c&&('rgbyw').includes(c.c)).map(c=>({id:c.id|0,c:c.c,v:String(c.v)})); if(wildPick&&!hand.some(c=>c.id===wildPick.id)) wildPick=null;
+      hand=(m.hand||[]).filter(c=>c&&('rgbyw').includes(c.c)).map(c=>({id:c.id|0,c:c.c,v:String(c.v)})); if(wildPick&&!hand.some(c=>c.id===wildPick.id)) wildPick=null; if(duoPick&&!hand.some(c=>c.id===duoPick.id)) duoPick=null;
       const deckR=rectOf('.kcenter .deck'); const before={}; document.querySelectorAll('.khand [data-cid]').forEach(e=>before[e.dataset.cid]=e.getBoundingClientRect()); render();
       document.querySelectorAll('.khand [data-cid]').forEach(e=>{ const o=before[e.dataset.cid]; if(!o||!e.animate) return; const n=e.getBoundingClientRect(); const dx=o.left-n.left; if(Math.abs(dx)>1) e.animate([{translate:dx+'px 0'},{translate:'0 0'}],{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'}) });
       const fresh=hand.filter(c=>!old.has(c.id));
@@ -5382,7 +5407,7 @@ const Cards=(()=>{
     if(V.phase==='play'&&was!=='play'&&!gameOut.has(me.id)) showView('cardView'); // quem disse que agora não fica com a tela como estava
     if(V.phase==='play'&&V.cur!==wasCur&&was==='play') beep(V.cur===me.id?'myturn':'turn');
     else if(V.phase==='play'&&V.cur===me.id&&wasCur!==me.id) beep('myturn');
-    if(V.cur!==me.id){ wildPick=null; swapPick=null }
+    if(V.cur!==me.id){ wildPick=null; swapPick=null; duoPick=null }
     if(V.phase!=='play') hand=V.phase==='lobby'?[]:hand;
     const newTop=!!(V.top&&V.top.id!==wasTop);
     if(was==='play'&&V.phase==='play'){
@@ -5391,7 +5416,7 @@ const Cards=(()=>{
       const lg=V.log[V.log.length-1]||''; if(lg!==wasLog&&/ pegou /.test(lg)) fx({kind:'skip',text:'PEGO!',sub:lg.replace(/, que esqueceu.*/,'')});
     }
     if(V.phase==='lobby') pileHist=[];
-    if(newTop){ if(was!=='play'&&V.phase==='play') pileHist=[]; pileHist.push({c:V.top,r:Math.round(Math.random()*40-20)}); if(pileHist.length>6) pileHist.shift() }
+    if(newTop){ if(was!=='play'&&V.phase==='play') pileHist=[]; if(V.par) pileHist.push({c:V.top,r:Math.round(Math.random()*16+14)*(Math.random()<.5?-1:1)}); pileHist.push({c:V.top,r:Math.round(Math.random()*40-20)}); if(pileHist.length>6) pileHist.shift() }
     // de onde a carta saiu: da minha mão ou do assento de quem jogou
     let from=null;
     if(newTop&&was==='play'){ if(lastPlay&&lastPlay.id===V.top.id) from=lastPlay.rect; else { const se=document.querySelector('.kseat[data-kid="'+CSS.escape(String(wasCur||''))+'"] .kav'); if(se) from=se.getBoundingClientRect() } }
@@ -10830,7 +10855,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.47.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.48.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
