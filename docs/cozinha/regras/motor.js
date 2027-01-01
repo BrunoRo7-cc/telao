@@ -382,7 +382,7 @@ function naEstacao(E, P, c, s, faz, R) {
   }
   const v = aceita(P, s, m); if (v && faz) { s.item = m; s.prog = 0; c.mao = null; poe(m.t === 'ing' && FAZ[s.e] || ehVas(m) ? 'poe' : 'larga'); } return v;
 }
-const usavel = s => !(s.fogo > 0) && ((s.e === 'tabua' || s.e === 'pilao') ? s.item?.t === 'ing' && s.item.p === 'cru' && FAZ[s.e].i.includes(s.item.i) : s.e === 'pia' && s.n > 0);
+export const usavel = s => !(s.fogo > 0) && ((s.e === 'tabua' || s.e === 'pilao') ? s.item?.t === 'ing' && s.item.p === 'cru' && FAZ[s.e].i.includes(s.item.i) : s.e === 'pia' && s.n > 0);
 
 // ---------- escolha do alvo ----------
 let alvoS = null, alvoC = null; const atrai = v => Math.min(v, 3) * .13 + (v >= 2 ? .2 : 0);
