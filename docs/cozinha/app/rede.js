@@ -64,7 +64,7 @@ export function acomoda(donos, gente) {
 // ---------- retrato do canal rápido ----------
 // campos do cozinheiro que mudam a cada passo; o resto (mão, ação, alvo, sinal, prêmios) vai pelo certo
 export const CORPO = ['x', 'z', 'vx', 'vz', 'ang', 'jeito', 'mira', 'corre', 'rec', 'bp', 'bd', 'tonto', 'caiu', 'imu', 'pul'];
-const FORA_COZ = new Set([...CORPO, 'ac', 'voo']), FORA_CHAO = new Set(['x', 'y', 'z', 'vx', 'vy', 'vz']);
+const FORA_COZ = new Set([...CORPO, 'ac', 'voo', 'pm']), FORA_CHAO = new Set(['x', 'y', 'z', 'vx', 'vy', 'vz']);
 const mil = v => Math.round((+v || 0) * 1000), GROSSO = new Set(['vx', 'vz', 'ang', 'jeito', 'mira']), ESCALA = CORPO.map(k => (GROSSO.has(k) ? 100 : 1000));
 export function vista(E) { // o que viaja pelo canal certo
   const o = {}; for (const k in E) o[k] = k === 'coz' ? E.coz.map(c => enxuga(c, FORA_COZ)) : k === 'chao' ? E.chao.map(c => enxuga(c, FORA_CHAO)) : enxuga(E[k]); return o;
@@ -86,11 +86,11 @@ function leCorpos(l) {
 function leChao(l) { const o = new Map(); if (Array.isArray(l)) for (const v of l.slice(0, 80)) if (Array.isArray(v)) o.set(v[0], { x: num(v[1]) / 1000, y: num(v[2]) / 1000, z: num(v[3]) / 1000, vx: num(v[4]) / 1000, vy: num(v[5]) / 1000, vz: num(v[6]) / 1000, mv: v[7] || null }); return o; }
 
 // ---------- entradas ----------
-const NADA = Object.freeze({ x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0 }), CONTA = ['p', 'd', 's', 'j'];
-export const afina = e => { const m = Math.max(1, Math.hypot(num(e?.x), num(e?.z))); return { x: Math.round(num(e?.x) / m * 64) / 64, z: Math.round(num(e?.z) / m * 64) / 64, u: e?.u ? 1 : 0, p: num(e?.p, 0) | 0, d: num(e?.d, 0) | 0, s: num(e?.s, 0) | 0, j: num(e?.j, 0) | 0 }; };
-const linha = e => [Math.round(e.x * 64), Math.round(e.z * 64), e.u, e.p, e.d, e.s, e.j], abre = v => ({ x: num(v[1], -64, 64) / 64, z: num(v[2], -64, 64) / 64, u: v[3] ? 1 : 0, p: num(v[4], 0) | 0, d: num(v[5], 0) | 0, s: num(v[6], 0) | 0, j: num(v[7], 0) | 0 });
-/* os últimos passos de uma pessoa, em trechos iguais: [quantos, x,z,u,p,d,s,j] */
-export function junta(l) { const o = []; for (const e of l) { const v = linha(e), u = o[o.length - 1]; if (u && v.every((x, i) => x === u[i + 1])) u[0]++; else o.push([1, ...v]); } return o; }
+const NADA = Object.freeze({ x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0, a: null }), CONTA = ['p', 'd', 's', 'j'];
+export const afina = e => { const m = Math.max(1, Math.hypot(num(e?.x), num(e?.z))); return { x: Math.round(num(e?.x) / m * 64) / 64, z: Math.round(num(e?.z) / m * 64) / 64, u: e?.u ? 1 : 0, p: num(e?.p, 0) | 0, d: num(e?.d, 0) | 0, s: num(e?.s, 0) | 0, j: num(e?.j, 0) | 0, a: Array.isArray(e?.a) ? [Math.round(num(e.a[0], -99, 199) * 16) / 16, Math.round(num(e.a[1], -99, 199) * 16) / 16] : null }; };
+const linha = e => [Math.round(e.x * 64), Math.round(e.z * 64), e.u, e.p, e.d, e.s, e.j, ...(e.a ? [Math.round(e.a[0] * 16), Math.round(e.a[1] * 16)] : [])], abre = v => ({ x: num(v[1], -64, 64) / 64, z: num(v[2], -64, 64) / 64, u: v[3] ? 1 : 0, p: num(v[4], 0) | 0, d: num(v[5], 0) | 0, s: num(v[6], 0) | 0, j: num(v[7], 0) | 0, a: v.length > 9 ? [num(v[8], -1600, 3200) / 16, num(v[9], -1600, 3200) / 16] : null });
+/* os últimos passos de uma pessoa, em trechos iguais: [quantos, x,z,u,p,d,s,j] e, se a pessoa mira com o mouse, o ponto da cozinha: [..., ax,az] */
+export function junta(l) { const o = []; for (const e of l) { const v = linha(e), u = o[o.length - 1]; if (u && u.length === v.length + 1 && v.every((x, i) => x === u[i + 1])) u[0]++; else o.push([1, ...v]); } return o; }
 
 /* as entradas de um boneco meu nesses passos. Num passo em que eu não o guiava (troca de ids, de comando) os contadores ficam onde estavam: zero ali viraria um toque que ninguém deu */
 function trecho(u, id) { let v = u.find(x => x.e[id])?.e[id]; return v ? u.map(x => (x.e[id] ? v = x.e[id] : { ...v, x: 0, z: 0, u: 0 })) : u.map(() => NADA); }
@@ -343,7 +343,7 @@ export class Sala {
   conta(id, quem, e, zero) {
     const s = this.soma[id] ||= [0, 0, 0, 0]; if (this.quem[id] !== quem) { this.quem[id] = quem; this.vistos[id] = zero ? [0, 0, 0, 0] : null; }
     const v = this.vistos[id]; if (v) CONTA.forEach((k, i) => { const d = e[k] - v[i]; if (d > 0) s[i] += Math.min(d, 3); }); this.vistos[id] = CONTA.map(k => e[k]);
-    return { x: e.x, z: e.z, u: e.u, p: s[0], d: s[1], s: s[2], j: s[3] };
+    return { x: e.x, z: e.z, u: e.u, p: s[0], d: s[1], s: s[2], j: s[3], a: e.a };
   }
   passoMestre(ler) {
     if (this.graca && this.agora > this.graca) { this.graca = 0; this.confereBots(); }
@@ -491,7 +491,7 @@ export class Sala {
     const s = this.retratoAte(Math.max(this.tr ?? 0, this.bq), this.bn) || this.F[0], velho = this.P; if (!s || !this.B) return; this.s0 = s; this.med.refaz++;
     const P = clona(this.B), meus = this.ativos(P), ack = s.a.get(meus[0])?.[0], base = this.F.find(f => f.q === this.bq), em = new Map(this.hist.map(h => [h.n, h])); this.corpos(P, base || s);
     // o que corre sozinho (fogo, panela, corte) anda da hora do estado certo até a hora do retrato
-    if (base) for (let k = Math.min(60, s.q - this.bq); k > 0; k--) { const e = ack != null && em.get(ack - k + 1)?.e, o = this.entradas(P, {}, s, []); for (const id of meus) if (e?.[id]) { o[id].x = e[id].x; o[id].z = e[id].z; o[id].u = e[id].u; } if (sem) this.motor.passo(P, this.fase, o); else this.preve(P, o, meus); this.med.refeitos++; }
+    if (base) for (let k = Math.min(60, s.q - this.bq); k > 0; k--) { const e = ack != null && em.get(ack - k + 1)?.e, o = this.entradas(P, {}, s, []); for (const id of meus) if (e?.[id]) { o[id].x = e[id].x; o[id].z = e[id].z; o[id].u = e[id].u; o[id].a = e[id].a; } if (sem) this.motor.passo(P, this.fase, o); else this.preve(P, o, meus); this.med.refeitos++; }
     this.corpos(P, s); this.fora = []; const idm = new Set(meus), fio = !this.semAceite && !sem && !host; if (fio) this.veste1(P, (ack != null ? em.get(ack) : this.hist[this.hist.length - 1])?.pos);
     P.chao = P.chao.filter(i => { if (!voando(i) || idm.has(i.de)) return true; this.fora.push(i); return false; }); // o que os outros jogaram voa no tempo dos outros
     this.P = P; this.fila = 0; this.lembra(P);
@@ -511,7 +511,7 @@ export class Sala {
     for (const c of P.coz) {
       const e = this.ent[c.id] || [0, 0, 0, 0]; if (!meus.includes(c.id)) { o[c.id] = { x: 0, z: 0, u: s?.c.get(c.id)?.u || 0, p: e[0], d: e[1], s: e[2], j: e[3] }; continue; }
       const m = minhas[c.id] || NADA, a = this.partida0(s, c.id, m, e), v = CONTA.map((q, i) => e[i] + Math.min(3, Math.max(0, m[q] - a[i])));
-      usado[c.id] = v; (this.ultUso ||= {})[c.id] = { m: CONTA.map(q => m[q]), v, p: this.partidaB }; o[c.id] = { x: m.x, z: m.z, u: m.u, p: v[0], d: v[1], s: v[2], j: v[3] };
+      usado[c.id] = v; (this.ultUso ||= {})[c.id] = { m: CONTA.map(q => m[q]), v, p: this.partidaB }; o[c.id] = { x: m.x, z: m.z, u: m.u, p: v[0], d: v[1], s: v[2], j: v[3], a: m.a };
     }
     if (meus.length) this.usado = usado; return o;
   }

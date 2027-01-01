@@ -4,7 +4,7 @@ import { padrao, confere, escolhe, FAZEM } from './teclas.js';
 const BOTOES = { 0: 'p', 2: 'u', 7: 'u', 1: 'd', 3: 's', 5: 'j' }; // A, X ou gatilho direito, B, Y, RB
 const CONTA = ['p', 'd', 's', 'j'];
 const digita = e => !!e.target?.matches?.('input,select,textarea,[contenteditable]');
-const ESPERA = 170, EMENDA = 260; // ms: até aqui foi um toque rápido; depois disto, quem largou algo e continua segurando já usa a estação
+const ESPERA = 170, EMENDA = 260, CALMA = 260, RECENTE = 1500; // ms: até aqui foi um toque rápido; depois disto, quem largou algo e continua segurando já usa a estação
 
 /* folga redonda no meio e na borda do analógico, com resposta mais fina perto do centro */
 export function analogico(x, z, morto = .2, cheio = .92) {
@@ -12,9 +12,10 @@ export function analogico(x, z, morto = .2, cheio = .92) {
   const f = Math.min(1, (m - morto) / (cheio - morto)); return [x / m * f, z / m * f];
 }
 
-/* agora(k): o que a pessoa k tem na mão e na frente, para o botão que faz várias coisas. alvo: janela que recebe os eventos; aoMenu(): Esc ou Start; ativo(): false quando um menu está aberto (o jogo não anda) */
-export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () => {}, ativo = () => true, agora = () => null, relogio = () => performance.now(), controles = () => navigator.getGamepads?.() || [] } = {}) {
-  const novo = () => ({ x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0 });
+/* mira(x, y): o ponto da cozinha debaixo do ponteiro. agora(k): o que a pessoa k tem na mão e na frente, para o botão que faz várias coisas. alvo: janela que recebe os eventos; aoMenu(): Esc ou Start; ativo(): false quando um menu está aberto (o jogo não anda) */
+export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () => {}, ativo = () => true, agora = () => null, mira = () => null, relogio = () => performance.now(), controles = () => navigator.getGamepads?.() || [] } = {}) {
+  const novo = () => ({ x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0, a: null });
+  const rato = { x: 0, y: 0, em: -1e9 }, miras = [{}, {}, {}, {}];
   const pessoas = [novo(), novo(), novo(), novo()], teclas = new Map(), pads = new Map(), toque = { x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0, visto: null };
   let mapas = padrao(), por = [], ponteiro = 'mouse', cliqueVale = true, locais = 1, nTeclados = 1, ultimo = 'teclado'; // ultimo aparelho usado pela primeira pessoa: a tela troca os desenhos dos botões
   const usa = q => { if (q !== ultimo) { ultimo = q; aoTrocar(q); } };
@@ -31,9 +32,9 @@ export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () =>
   /* teclas: código -> [{k, anda: [rumos], faz: [ações], t, fase, solta}]. fase: 'u' usando, 'espera' ainda não se sabe se é toque ou segurada, '' já fez */
   function aperta(c) {
     teclas.set(c, acoesDe(c).map(([k, l]) => {
-      const faz = l.filter(a => FAZEM.includes(a)), b = { k, anda: l.filter(a => !FAZEM.includes(a)), faz, t: relogio(), fase: '', solta: null }; if (!faz.length) return b;
-      const r = faz.length > 1 ? escolhe(faz, { ...agora(k), anda: Math.hypot(pessoas[k].x, pessoas[k].z) > .3 }) : { ja: faz[0] };
-      if (r.segura) { b.fase = 'espera'; b.solta = r.solta; } else if (r.ja === 'u') b.fase = 'u'; else pessoas[k][r.ja]++;
+      const faz = l.filter(a => FAZEM.includes(a)), b = { k, anda: l.filter(a => !FAZEM.includes(a)), faz, t: relogio(), fase: '', solta: null, rato: c.startsWith('Mouse'), espera: ESPERA }; if (!faz.length) return b;
+      const r = faz.length > 1 ? escolhe(faz, { ...agora(k), anda: Math.hypot(pessoas[k].x, pessoas[k].z) > .3, ...(c.startsWith('Mouse') ? {} : { longe: false }) }) : { ja: faz[0] };
+      if (r.segura) { b.fase = 'espera'; b.solta = r.solta; if (r.calma) b.espera = CALMA; } else if (r.ja === 'u') b.fase = 'u'; else pessoas[k][r.ja]++;
       return b;
     }));
   }
@@ -49,10 +50,11 @@ export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () =>
   const naTela = e => !!e.target?.closest?.('button,a,input,.tela-toque.on,#semplaca');
   function clica(e) {
     const c = 'Mouse' + e.button; if (ponteiro === 'touch' || !cliqueVale || !ativo() || !acoesDe(c).length || naTela(e)) return;
+    rato.x = e.clientX; rato.y = e.clientY;
     e.preventDefault(); if (!document.hasFocus()) window.focus(); if (teclas.has(c)) return; usa('teclado'); aperta(c);
   }
   const desclica = e => { const c = 'Mouse' + e.button; if (teclas.has(c)) { e.preventDefault(); larga1(c); } };
-  const passeia = e => { if (!e.buttons) for (const c of [...teclas.keys()]) if (c.startsWith('Mouse')) larga1(c); }; // soltou fora da janela
+  const passeia = e => { if (ponteiro !== 'touch' && (e.clientX !== rato.x || e.clientY !== rato.y)) { rato.x = e.clientX; rato.y = e.clientY; rato.em = relogio(); } if (!e.buttons) for (const c of [...teclas.keys()]) if (c.startsWith('Mouse')) larga1(c); }; // soltou fora da janela
   function solta() { teclas.clear(); Object.assign(toque, { x: 0, z: 0, u: 0 }); for (const g of pads.values()) g.preso = true; }
   const some = () => { if (document.hidden) solta(); };
 
@@ -76,19 +78,21 @@ export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () =>
   function atualiza() {
     lePads(); const on = ativo(); if (!on) teclas.clear();
     pessoas.forEach((p, k) => {
-      let x = 0, z = 0, u = 0;
+      let x = 0, z = 0, u = 0, doRato = false, tecla = false;
       if (on) {
         for (const l of teclas.values()) for (const b of l) if (b.k === k) {
           for (const a of b.anda) if (a === 'dir') x++; else if (a === 'esq') x--; else if (a === 'baixo') z++; else z--;
-          const ha = relogio() - b.t; if (b.fase === 'espera' && ha > ESPERA) b.fase = 'u';
+          const ha = relogio() - b.t; if (b.fase === 'espera' && ha > b.espera) b.fase = 'u';
           else if (!b.fase && ha > EMENDA && b.faz.length > 1 && b.faz.includes('u')) { const q = agora(k); if (q && !q.mao && q.usa) b.fase = 'u'; } // pôs na tábua e continuou segurando: corta
-          if (b.fase === 'u') u = 1;
+          if (b.fase === 'u') { u = 1; tecla = true; doRato ||= b.rato; }
         }
         x = Math.sign(x); z = Math.sign(z); const m = Math.hypot(x, z); if (m > 1) { x /= m; z /= m; }
         for (const s of pads.values()) if (s.de === k) { if (Math.hypot(s.x, s.z) > Math.hypot(x, z)) { x = s.x; z = s.z; } u ||= s.u; }
         if (!k) { if (Math.hypot(toque.x, toque.z) > Math.hypot(x, z)) { x = toque.x; z = toque.z; } u ||= toque.u; }
       }
       p.x = x; p.z = z; p.u = u ? 1 : 0;
+      /* mira com o mouse: se o botão é do mouse, ou se a pessoa mexeu nele agora há pouco. Quem joga só no teclado, com o mouse parado, mira como sempre */
+      const m = miras[k], t = relogio(); if (tecla) { if (!m.on) { m.on = true; m.usa = false; } if (doRato || !k && t - rato.em < RECENTE) m.usa = true; m.fim = t; p.a = m.usa ? mira(rato.x, rato.y, k) : null; } else { m.on = false; if (!(t - m.fim < 250)) p.a = null; }
     });
   }
   /* o que a alavanca e os botões da tela mandam. Aceita contadores (só crescem) */
@@ -108,7 +112,7 @@ export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () =>
   for (const [n, f] of liga) alvo.addEventListener(n, f); alvo.addEventListener('pointerdown', aponta, true); document.addEventListener('visibilitychange', some);
   return {
     mapas(m) { m = confere(m); if (m) { solta(); mapas = m; indexa(); } return mapas; }, usada: c => por.some(q => q.has(c)),
-    atualiza, solta, vibra, toque: doToque, le: k => ({ ...pessoas[k] }),
+    atualiza, solta, vibra, toque: doToque, le: k => ({ ...pessoas[k] }), get rato() { return rato; },
     locais(n) { locais = Math.max(1, Math.min(4, n | 0)); reparte(); },
     get aparelho() { return ultimo; }, get controles() { return pads.size; },
     larga() { for (const [n, f] of liga) alvo.removeEventListener(n, f); alvo.removeEventListener('pointerdown', aponta, true); document.removeEventListener('visibilitychange', some); },

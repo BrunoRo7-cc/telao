@@ -93,6 +93,16 @@ roda('cozinha', {
     await joga(g[2], { k: 'guarda', v: { estrelas: { feira1: 3 } } }); assert.deepEqual((await sai()).teclas[0], q, 'guardar estrela não apaga os controles');
     await joga(g[2], { k: 'guarda', v: { teclas: null } }); assert.deepEqual(await sai(), { estrelas: { feira1: 3 } }, 'voltar ao padrão');
   },
+  'Corre que Queima: o arremesso com o mouse cai onde o ponteiro está, e o ponto viaja pela rede': async () => {
+    const R = '../docs/cozinha/', M = await import(R + 'regras/motor.js'), { fase } = await import(R + 'fases/fases.js'), { afina, junta, Fila } = await import(R + 'app/rede.js'), F = fase('feira1');
+    const joga = (a, largura = 0) => {
+      const E = M.criaPartida({ semente: 7, fase: F, modo: 'campanha', dificuldade: 'normal', cozinheiros: [{ id: 'c0', nome: 'Ana', boneco: 'capi' }] }), c = E.coz[0], n = { x: 0, z: 0, p: 0, d: 0, s: 0, j: 0 }; for (let i = 0; i < 600 && E.etapa !== 'jogando'; i++) M.passo(E, F, { c0: { ...n, u: 0 } }); assert.equal(E.etapa, 'jogando');
+      Object.assign(c, { x: 9.5, z: 5.5, ang: Math.PI, mao: { id: 'x1', t: 'ing', i: 'tomate', p: 'cru' } }); for (let i = 0; i < 12 + largura; i++) M.passo(E, F, { c0: { ...n, u: 1, a } }); M.passo(E, F, { c0: { ...n, u: 0, a } }); assert.equal(c.st.arremessos, 1); for (let i = 0; i < 90; i++) M.passo(E, F, { c0: { ...n, u: 0 } }); return E;
+    };
+    for (const [x, z] of [[12, 4], [9.5, 3.5], [3, 3]]) for (const segura of [0, 60]) { const j = joga([x, z], segura).chao[0]; assert(j && Math.hypot(j.x - x, j.z - z) < .2, 'caiu em ' + JSON.stringify(j) + ', e não em ' + [x, z]); }
+    const B = joga([7.7, 7.4]); assert(B.est.some(s => s.x === 7.5 && s.z === 7.5 && s.item?.i === 'tomate'), 'pousa no balcão'); const L = joga([-40, 5.5]).chao[0] ; assert(!L || L.x > .5, 'além do alcance não sai da cozinha');
+    const e = (a, u = 1) => afina({ x: .5, z: 0, u, p: 2, d: 0, s: 0, j: 0, a }), l = [e(null), e([3.25, 4.5]), e([3.25, 4.5]), e([6, 4.5]), e(null)], f = new Fila(), t = junta(l); assert.equal(t.length, 4); f.recebe(1, [junta([e(null)])]); while (f.ack < 1) f.tira(); f.recebe(6, [t]); assert.deepEqual(l.map(() => f.tira()[0].a), [null, [3.25, 4.5], [3.25, 4.5], [6, 4.5], null]);
+  },
   'Corre que Queima: a mesa não espera por quem está com um Telão sem o jogo': async b => {
     const g = await b.sala(['Ana', 'Beto', 'Caio'], { versoes: { Caio: '1.36.0' } }); for (const p of g) await p.context().route('**/cozinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
     await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=cozinhaView]').onclick()); await g[1].click('#cozinhaView .mesa [data-a=abre]'); await convite(g[0]); for (const p of g.slice(0, 2)) await noJogo(p, 2);

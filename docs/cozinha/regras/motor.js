@@ -179,11 +179,11 @@ export function sai(E, id, fase) {
 }
 
 // ---------- andar ----------
-const NADA = { x: 0, z: 0, u: 0, p: null, d: null, s: null, j: null };
+const NADA = { x: 0, z: 0, u: 0, p: null, d: null, s: null, j: null, a: null };
 function limpa(e) {
   if (!e || typeof e !== 'object') return NADA;
   let x = prende(num(e.x), -1, 1), z = prende(num(e.z), -1, 1); const h = Math.hypot(x, z); if (h < .14) x = z = 0; else if (h > 1) { x /= h; z /= h; }
-  const c = v => typeof v === 'number' && v - v === 0 ? v : null; return { x, z, u: e.u ? 1 : 0, p: c(e.p), d: c(e.d), s: c(e.s), j: c(e.j) };
+  const c = v => typeof v === 'number' && v - v === 0 ? v : null; return { x, z, u: e.u ? 1 : 0, p: c(e.p), d: c(e.d), s: c(e.s), j: c(e.j), a: Array.isArray(e.a) && e.a.every(v => c(v) != null && Math.abs(v) < 200) && e.a.length === 2 ? e.a : null };
 }
 // contador que só cresce: verdadeiro quando houve toque novo. O primeiro valor visto só marca o começo; um pacote velho não repete o toque.
 function tocou(c, k, v) { if (v === null) return false; const a = c[k]; if (a == null) { c[k] = v; return false; } if (v > a) { c[k] = v; return true; } if (v < a - 8) c[k] = v; return false; }
@@ -203,7 +203,7 @@ function anda(E, P, amb, c, en, dt, R) {
   const preso = c.tonto > 0 || E.etapa !== 'jogando', ix = preso ? 0 : en.x, iz = preso ? 0 : en.z, mag = Math.hypot(ix, iz);
   if (c.rec > 0) c.rec = Math.max(0, c.rec - dt); if (c.bd > 0) c.bd -= dt;
   if (tocou(c, 'cd', en.d) && !preso) c.bd = NUM.memoria;
-  if (mag > .1) ang += giro(Math.atan2(ix, iz) - ang) * (1 - Math.exp(-dt * NUM.gira));
+  if (mag > .1 && !(en.a && c.acao === 'mira')) ang += giro(Math.atan2(ix, iz) - ang) * (1 - Math.exp(-dt * NUM.gira));
   const alaga = amb.mare > .5 && c.mv == null && !!P.cel[Math.floor(z)]?.[Math.floor(x)]?.baixo;
   const liso = amb.geada > 0 && c.mv == null && P.cel[Math.floor(z)]?.[Math.floor(x)]?.gelo ? amb.geada : 0;
   let vel = NUM.vel; if (comJeito(E, c, 'folego')) vel *= NUM.folego; if (liso) vel *= 1 + (NUM.gelo.vel - 1) * liso; if (c.acao === 'mira') vel *= NUM.miraVel; else if (c.acao === 'apaga') vel *= .55; if (alaga) vel *= NUM.alagado;
@@ -453,7 +453,9 @@ function pega(E, P, amb, c, en, dt, R) {
 function erra(c, m, R) { c.st.errou++; R.coz('errou', c, { motivo: m }); }
 function usa(E, P, amb, c, en, dt, R) {
   const u = en.u, novo = u && !c.ua; c.ua = u; const antes = c.acao; c.acao = '';
-  if (antes === 'mira') { if (!c.mao || !leve(c.mao)) { c.mira = 0; return; } if (u) { c.acao = 'mira'; c.mira = Math.min(1, c.mira + dt / NUM.miraCheia); } else arremessa(E, P, amb, c, R); return; }
+  if (antes === 'mira') { if (!c.mao || !leve(c.mao)) { c.mira = 0; return; } const A = en.a && aponta(E, P, amb, c, en.a); c.pm = A || null;
+    if (A) { const w = paraMundo(P, amb, c.mv, c.x, c.z, W1); c.ang = giro(c.ang + giro(A.a - w.a - c.ang) * (u ? 1 - Math.exp(-dt * 20) : 1)); c.mira = prende((A.v - NUM.arremesso[0]) / (NUM.arremesso[1] - NUM.arremesso[0]), .03, 1); } // quem só vê de longe, ou não recebeu o ponto, ainda vê quase o mesmo arco
+    if (u) { c.acao = 'mira'; if (!A) c.mira = Math.min(1, c.mira + dt / NUM.miraCheia); } else arremessa(E, P, amb, c, R, A); return; }
   if (!u) return;
   if (c.mao) {
     if (c.mao.t === 'extintor') { c.acao = 'apaga'; apaga(E, P, amb, c, dt, R); return; }
@@ -476,15 +478,30 @@ function apaga(E, P, amb, c, dt, R) {
   for (const s of E.est) if (s.fogo > 0) { const p = paraMundo(P, amb, s.mv, s.x, s.z, W2), dx = p.x - wx, dz = p.z - wz, h = Math.hypot(dx, dz); if (h > NUM.alcanceFogo || h > 1 && (dx * sx + dz * sz) / h < .65 || (dx * sx + dz * sz) < 0) continue; s.fogo -= dt / NUM.apaga; if (s.fogo <= 0) { apagou(s); c.st.apagou++; R.est('apagou', s, { c: c.id }); } }
 }
 const apagou = s => { s.fogo = 0; delete s.qf; };
-function arremessa(E, P, amb, c, R) {
+// cabe neste lugar o que está voando?
+const recebe = (P, s, it) => !(s.fogo > 0) && (querLenha(s, it) ? 3 : s.item ? combina(P, it, s.item, false) : aceita(P, s, it)) >= 2;
+/* arremesso com o mouse: cai onde o ponteiro está. Um lugar que aceita a comida, um colega de mãos vazias ou a cama elástica bem perto do ponteiro puxam o ponto para o centro.
+   Além do alcance, vai até onde o braço chega, na direção do ponteiro. v: velocidade; t: tempo até chegar; x, z: onde cai; alto: cai num tampo */
+function aponta(E, P, amb, c, [mx, mz]) {
+  const it = c.mao, w = paraMundo(P, amb, c.mv, c.x, c.z, {}), TAMPO = .487, CHAO = .67; let m = .75, x = mx, z = mz, t = 0, max = 14;
+  const puxa = (px, pz, tempo) => { const h = Math.hypot(px - mx, pz - mz); if (h < m && Math.hypot(px - w.x, pz - w.z) <= max * tempo) { m = h; x = px; z = pz; t = tempo; } };
+  for (const o of E.coz) if (o !== c && !o.mao && !o.caiu && !o.tonto && !o.voo) { const p = paraMundo(P, amb, o.mv, o.x, o.z, W2); puxa(p.x, p.z, TAMPO); }
+  let tampo = false; for (const s of E.est) { const p = paraMundo(P, amb, s.mv, s.x, s.z, W2); if (Math.abs(p.x - mx) <= .5 && Math.abs(p.z - mz) <= .5) tampo = true; if (recebe(P, s, it)) puxa(p.x, p.z, TAMPO); }
+  for (const q of P.pulas) puxa(q[0], q[1], CHAO);
+  if (!t) { t = tampo ? TAMPO : CHAO; max = NUM.arremesso[1]; }
+  const dx = x - w.x, dz = z - w.z, h = Math.hypot(dx, dz), a = h > .05 ? Math.atan2(dx, dz) : c.ang + w.a, v = Math.min(max, h / t); return { a, v, t, x: w.x + Math.sin(a) * v * t, z: w.z + Math.cos(a) * v * t, alto: t === TAMPO };
+}
+function arremessa(E, P, amb, c, R, A) {
   const it = c.mao, w = paraMundo(P, amb, c.mv, c.x, c.z, {}), [v0, v1] = NUM.arremesso; let a = c.ang + w.a, v = v0 + (v1 - v0) * c.mira; const tv = .487, longe = v * tv * 1.35; let m = .24, alvo = null;
   const tenta = (x, z, folga, ate = tv) => { const dx = x - w.x, dz = z - w.z, h = Math.hypot(dx, dz) * (tv / ate); if (h < 1.3 || h > longe) return; const d = Math.abs(giro(Math.atan2(dx, dz) - a)) - folga; if (d < m) { m = d; alvo = [dx, dz, h]; } };
+  if (A) { a = A.a; v = A.v; } else {
   for (const o of E.coz) if (o !== c && !o.mao && !o.caiu && !o.tonto && !o.voo) { const p = paraMundo(P, amb, o.mv, o.x, o.z, W2); tenta(p.x, p.z, .06); }
-  for (const s of E.est) if (!(s.fogo > 0) && (querLenha(s, it) ? 3 : s.item ? combina(P, it, s.item, false) : aceita(P, s, it)) >= 2) { const p = paraMundo(P, amb, s.mv, s.x, s.z, W2); tenta(p.x, p.z, 0); }
+  for (const s of E.est) if (recebe(P, s, it)) { const p = paraMundo(P, amb, s.mv, s.x, s.z, W2); tenta(p.x, p.z, 0); }
   for (const q of P.pulas) tenta(q[0], q[1], -.04, .67);   // cair na cama elástica demora mais: ela está no chão
   if (alvo) { a = Math.atan2(alvo[0], alvo[1]); v = Math.min(14, alvo[2] / tv); }
+  }
   const sx = Math.sin(a), sz = Math.cos(a); E.chao.push({ id: it.id, item: it, x: w.x, y: 1, z: w.z, vx: sx * v, vy: NUM.sobe, vz: sz * v, mv: null, de: c.id, em: E.t });
-  c.mao = null; c.mira = 0; c.st.arremessos++; R.ev('arremessa', w.x, w.z, { c: c.id });
+  c.mao = null; c.mira = 0; c.pm = null; c.st.arremessos++; R.ev('arremessa', w.x, w.z, { c: c.id });
 }
 
 // ---------- soltos: no ar, no chão, boiando ----------

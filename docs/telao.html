@@ -1640,7 +1640,7 @@ try{const c=JSON.parse(localStorage.getItem('telao-cor')||'null'); if(c){ const 
     <li>configurações de voz, tela e sons, e o volume que você escolheu para cada pessoa;</li>
     <li>os sons que você adicionou à soundboard;</li>
     <li>a sua loja do Figurinha Rara: dia, dinheiro, estoque, preços, cartas e álbuns, e a coleção do modo só de pacotes;</li>
-    <li>recordes da Tijolada, as estrelas do Corre que Queima e as palavras do Rabisco e as perguntas do Tá Sabendo? que já saíram;</li>
+    <li>recordes da Tijolada, as estrelas e os controles do Corre que Queima, as palavras do Rabisco e as perguntas do Tá Sabendo? que já saíram;</li>
     <li>o placar da turma: nome, pontos e data das partidas em que você estava na sala;</li>
     <li>o nome e o código das salas fixas, uma chave feita a partir da senha delas, se houver, e os códigos aleatórios de quem já esteve nelas;</li>
     <li>o código da última sala, o último jogo que você abriu, o tema e os atalhos de teclado;</li>
@@ -13172,7 +13172,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.45.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.46.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
