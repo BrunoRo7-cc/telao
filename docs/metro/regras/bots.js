@@ -1,6 +1,6 @@
 // Jogadores do computador. decide(estado, id) devolve uma ação válida.
 // Só usa o que está à vista na mesa: nunca lê `rng` nem `jornal`. As variações do fácil saem de acaso(), que mistura dados públicos.
-import { BAIRROS, CASAS, REGRAS } from './dados.js';
+import { BAIRROS, CASAS, REGRAS, obrasAte } from './dados.js';
 import {
   TAMANHO, CASAS_DO_BAIRRO, confere, opcoes, aluguel, aluguelPara, custoObra, custoResgate, custoSaida, custoVoo,
   valorPenhor, valorVenda, valorRepasse, menorLance, chaveTroca, liquidez,
@@ -25,7 +25,6 @@ function acaso(s, j, sal) { // 0 a 1, fixo para a mesma situação pública
   h ^= h >>> 15; h = Math.imul(h, 2246822519); h ^= h >>> 13;
   return (h >>> 0) / 4294967296;
 }
-const obraDoBairro = b => BAIRROS.find(x => x.id === b).obra;
 const comObra = (s, b) => CASAS_DO_BAIRRO[b].some(i => s.casas[i].nivel > 0);
 
 // ---------- valor das posses ----------
@@ -42,7 +41,7 @@ function posses(s, id, dono, dinheiro, n) {
     total += soma * (k === 2 ? 1.15 : 1);
     if (k === 3 && n.bonus) {
       // nível que o caixa sustenta logo (até a torre) e a renda que isso traz no horizonte
-      const nivel = Math.max(1, Math.min(4, Math.floor((dinheiro * 0.7 + 200) / (3 * b.obra))));
+      const nivel = [4, 3, 2].find(k => 3 * obrasAte(b.id, k) <= dinheiro * 0.7 + 200) || 1;
       const renda = casas.reduce((t, i) => t + CASAS[i].alugueis[nivel], 0) * VISITA * outros;
       total += n.bonus * renda * horizonte + 60;
     }
@@ -94,7 +93,8 @@ function melhorObra(s, j, lista, nivel) {
     // olha dois níveis à frente, para não desprezar o primeiro degrau
     const ate = Math.min(4, k + 2), base = k ? c.alugueis[k] : c.alugueis[0] * 2;
     const n = k === 4 ? (c.alugueis[5] - base) : (c.alugueis[ate] - base) / (ate - k);
-    const v = n / custoObra(i, s) * (s.festa === c.bairro ? 1.5 : 1);
+    const gasto = k === 4 ? custoObra(i, s) : (custoObra(i, s) + custoObra(i, s, ate)) / 2; // média dos dois
+    const v = n / gasto * (s.festa === c.bairro ? 1.5 : 1);
     if (v > nota) { nota = v; melhor = i; }
   }
   return melhor;
@@ -230,7 +230,7 @@ function divida(s, j, nivel, op) {
     return A('penhorar', (resolve || fila[0]).i);
   }
   // vende a obra que menos rende por conto devolvido
-  const perda = i => { const c = CASAS[i], k = s.casas[i].nivel; return (c.alugueis[k] - c.alugueis[k - 1]) / valorVenda(i); };
+  const perda = i => { const c = CASAS[i], k = s.casas[i].nivel; return (c.alugueis[k] - c.alugueis[k - 1]) / valorVenda(i, k); };
   return A('vender', nivel === 2 ? op.vender.slice().sort((a, b) => perda(a) - perda(b))[0] : op.vender[0]);
 }
 function festa(s, j, nivel, op) {

@@ -15,14 +15,20 @@ export const BAIRROS = [
   { id: 'orla',    cidade: 'rio', nome: 'Rio Cartão-Postal',        cor: '#2E6FC4', obra: 200, marco: 'Noite do Redentor' },
 ];
 
+// Cada obra custa mais que a anterior: `obra` do bairro vezes o DEGRAU (barraca, loja, pousada, hotel, marco).
+export const DEGRAU = [1, 1.5, 2, 2.75, 3.5];
+export const precoObra = (bairro, n) => Math.round(BAIRROS.find(b => b.id === bairro).obra * DEGRAU[n - 1] / 5) * 5;
+// tudo o que foi gasto em obras para chegar ao nível n
+export const obrasAte = (bairro, n) => DEGRAU.slice(0, n).reduce((t, _, k) => t + precoObra(bairro, k + 1), 0);
+
 // Tabela de aluguéis. Cada nível cobra uma fração do que já foi investido no terreno (preço + obras até ali):
-//   aluguel(n) = (preço + n x obra) x CURVA[n] x TEMPERO[bairro]
-// A CURVA sobe sem um degrau único que decida o jogo, e o marco, por ser um só no bairro, dá o salto final.
+//   aluguel(n) = (preço + obras até n) x CURVA[n] x TEMPERO[bairro]
+// Cada obra custa mais que a anterior e também aumenta mais o aluguel, inclusive por conto gasto: vale a pena subir.
 // O TEMPERO compensa bairro barato (rende mais por conto investido) contra bairro caro (rende mais no total).
-export const CURVA = [0.09, 0.28, 0.56, 0.92, 1.18, 1.75];
+export const CURVA = [0.09, 0.28, 0.56, 0.92, 1.18, 1.5];
 export const TEMPERO = { vila: 1.25, morro: 1.15, centro: 1.08, galpoes: 1.02, boemio: 1, jardins: 0.97, orla: 1 };
 const redondo = v => (v < 40 ? Math.round(v) : Math.round(v / 5) * 5);
-export const tabela = (bairro, preco) => CURVA.map((f, n) => redondo((preco + n * BAIRROS.find(b => b.id === bairro).obra) * f * TEMPERO[bairro]));
+export const tabela = (bairro, preco) => CURVA.map((f, n) => redondo((preco + obrasAte(bairro, n)) * f * TEMPERO[bairro]));
 
 const L = (nome, bairro, preco, ponto) => ({ tipo: 'terreno', nome, ponto, bairro, preco, alugueis: tabela(bairro, preco) }); // alugueis: nível 0 a 5
 const E = (nome, ponto) => ({ tipo: 'estacao', nome, ponto, preco: 190, alugueis: [28, 60, 110, 190] });                        // por número de estações

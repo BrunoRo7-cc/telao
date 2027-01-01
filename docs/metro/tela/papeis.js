@@ -37,7 +37,7 @@ export function ajudantes(dados, regras) {
     let rua;
     if (c.tipo === 'terreno') {
       rua = c.alugueis.map((v, n) => ({ rot: NIVEIS[n], v: num(v), des: fachada(n), on: dono && !s.penhor && n === s.nivel }));
-      linhas.push(['Cada obra custa', contos(custo(i, E))]);
+      linhas.push(['Preço das obras', [1, 2, 3, 4, 5].map(n => num(custo(i, E, n))).join(' · ')]);
     } else if (c.tipo === 'estacao') {
       const n = dono ? casasDo(E, s.dono).filter(k => CASAS[k].tipo === 'estacao').length : 0;
       rua = c.alugueis.map((v, k) => ({ rot: k ? `${k + 1} estações` : '1 estação', v: num(v), des: icone('estacao', 'fachada bonde'), on: dono && !s.penhor && k === n - 1 }));
@@ -58,7 +58,7 @@ export function ajudantes(dados, regras) {
       h('dl.esc-linhas', null, linhas.map(([a, b]) => h('div', null, h('dt', null, a), h('dd', null, b)))),
       carimbo && h('span.carimbo', null, carimbo));
   }
-  const custo = (i, E) => { try { return regras.custoObra(i, E); } catch { return bairro(CASAS[i].bairro).obra; } };
+  const custo = (i, E, n) => { try { return regras.custoObra(i, E, n); } catch { return dados.precoObra(CASAS[i].bairro, n); } };
 
   function textoLugar(c) {
     const R = REGRAS;
@@ -136,6 +136,7 @@ export function ajudantes(dados, regras) {
       sec('comprar', 'Comprar e leiloar', p('Parou em um terreno, estação ou companhia sem dono? Compre pelo preço da escritura ou mande a leilão. No leilão, todos dão lances em rodízio e quem passa não volta.')),
       sec('obras', 'Bairros e obras', p('Ter os três terrenos de um bairro dobra o aluguel e libera as obras. Elas sobem por igual: nenhum terreno fica dois níveis à frente dos vizinhos.'),
         h('div.niveis', { estilo: { '--c': '#2347C5' } }, NIVEIS.map((n, i) => h('div', null, fachada(i), h('small', null, n)))),
+        p('Cada obra custa mais que a anterior e também aumenta mais o aluguel. Quem vende uma obra recebe metade do que ela custou.'),
         p('O marco é a obra máxima: o ponto turístico entra em festa. Só um terreno por bairro chega lá.'),
         h('dl.lugares', null, BAIRROS.map(b => h('div', null, h('dt', null, h('span.selo', { estilo: { '--c': b.cor } }, icone(b.id)), b.nome, adesivo(b.cidade)), h('dd', null, `Marco: ${b.marco}`))))),
       sec('estacoes', 'Estações e companhias', p('O aluguel da estação cresce com o número de estações do dono. O da companhia depende da soma dos dados.')),
