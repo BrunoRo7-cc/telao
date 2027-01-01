@@ -72,7 +72,7 @@ export const CASAS = [
 export const REGRAS = {
   inicio: 1600,          // dinheiro de saída do primeiro a jogar
   compensa: 50,          // a mais para cada posição seguinte na ordem de saída
-  repasse: 180, repasseEmCima: 280,
+  repasse: 500, repasseEmCima: 600,
   saida: 60,             // preço para sair do Engarrafamento
   voo: 120,
   jurosPenhor: 0.1,
