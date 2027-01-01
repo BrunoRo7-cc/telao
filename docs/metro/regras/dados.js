@@ -78,10 +78,13 @@ export const CASAS = [
 export const REGRAS = {
   inicio: 1600,          // dinheiro de saída do primeiro a jogar
   compensa: 50,          // a mais para cada posição seguinte na ordem de saída
-  repasse: 500, repasseEmCima: 600,
+  // Prefeitura: `base` na primeira volta e `volta` a mais por volta já completada, até `teto`; parar em cima soma `emCima`
+  repasse: { base: 500, volta: 100, teto: 1000, emCima: 100 },
   saida: 60,             // preço para sair do Engarrafamento
   voo: 120,
-  jurosPenhor: 0.1,
+  // Hipoteca: o banco empresta metade do terreno e das obras. Para resgatar, paga-se isso mais os juros, em %:
+  // `inicio` na rodada em que pegou, e `rodada` a mais por rodada que passar, até `teto`.
+  juros: { inicio: 10, rodada: 5, teto: 50 },
   lanceMinimo: 10,       // primeiro lance e aumento mínimo no leilão
   propostasPorTurno: 3,
   // Cidade cara: só em partida sem limite. A partir da rodada `inicio`, a cada `cada` rodadas os aluguéis sobem

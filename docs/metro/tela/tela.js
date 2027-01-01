@@ -299,7 +299,7 @@ export function criaTela({ raiz, dados, regras, som }) {
     }
     if (E.fase === 'divida' && E.divida) {
       const q = pode('quitar'), f = pode('falir'), falta = E.divida.valor - p.dinheiro;
-      return [f && { rot: 'Declarar falência', classe: 'grave', f: () => confirma('Declarar falência', 'Você sai da partida e entrega tudo o que tem. Não dá para voltar atrás.', 'Declarar falência', () => agir(f)) }, q ? acao(q, 'Pagar a dívida', { sub: contos(E.divida.valor), principal: 1 }) : { rot: 'Pagar a dívida', sub: `faltam ${contos(Math.max(0, falta))}`, desab: 1 }];
+      return [f && { rot: 'Declarar falência', classe: 'grave', f: () => confirma('Declarar falência', `${regras.liquidez(E, eu) >= E.divida.valor ? 'Você ainda consegue pagar. Se falir, vende' : 'Você vende'} tudo ao banco, a dívida é paga com esse dinheiro e você sai da partida. Não dá para voltar atrás.`, 'Declarar falência', () => agir(f)) }, q ? acao(q, 'Pagar a dívida', { sub: contos(E.divida.valor), principal: 1 }) : { rot: 'Pagar a dívida', sub: `faltam ${contos(Math.max(0, falta))}`, desab: 1 }];
     }
     if (E.fase === 'troca' && E.troca) return [{ rot: 'Ver a proposta', ico: 'troca', f: abreResposta }, acao(pode('negar'), 'Recusar'), acao(pode('aceitar'), 'Aceitar a troca', { principal: 1 })];
     if (E.fase === 'ordem') return [acao(pode('sortear'), 'Rolar os dados', { ico: 'dado', principal: 1, sub: 'para ver quem começa' })];
@@ -319,7 +319,7 @@ export function criaTela({ raiz, dados, regras, som }) {
       assina = nova;
       botoesEl.replaceChildren(...bs.map(b => bt(b.rot, b.f, { ico: b.ico, sub: b.sub, principal: b.principal, desab: b.desab, classe: b.classe })));
       if (!bs.length && E.fase !== 'fim') { const q = jog(E.leilao?.agora || E.vez); botoesEl.append(h('span.espera', null, q && medalha(q), q && (q.id === eu ? 'Só um instante' : [q.nome, ' está jogando', sala && !p && h('small', null, 'Você está assistindo')]))); }
-      bensEl.replaceChildren(...(p ? [bt('Meus bens', () => abreBens(eu), { ico: 'bens', title: 'Construir, vender, penhorar e resgatar (B)' }), bt('Trocar', () => abreTroca(), { ico: 'troca', title: 'Propor uma troca (T)', desab: !op?.podeTrocar })] : []));
+      bensEl.replaceChildren(...(p ? [bt('Meus bens', () => abreBens(eu), { ico: 'bens', title: 'Construir, vender, hipotecar e resgatar (B)' }), E.fase !== 'divida' && bt('Trocar', () => abreTroca(), { ico: 'troca', title: 'Propor uma troca (T)', desab: !op?.podeTrocar })] : []));
     });
   }
   function perguntaDaVez() {
@@ -392,13 +392,13 @@ export function criaTela({ raiz, dados, regras, som }) {
   function papelFesta() {
     return h('div.bilhete', null, h('p.texto', null, 'O aluguel do bairro escolhido dobra até a próxima festa.'), bairrosFesta().map(b => {
       const x = A.bairro(b), cs = A.casasBairro(b).filter(i => E.casas[i].dono === eu);
-      return opcao('f' + b, escolha.festa === b, () => { escolha.festa = b; pedirFn({ t: 'destaca', casas: cs }); pintaBalcao(); pintaBarra(); }, h('span.selo', { estilo: { '--c': x.cor } }, icone(b)), h('span', null, h('b', null, x.nome), h('small', null, cs.filter(i => !E.casas[i].penhor).map(i => `${CASAS[i].nome}: ${num(A.aluguel({ ...E, festa: null }, i))} vira ${num(A.aluguel({ ...E, festa: b }, i))}`).join(', ') || 'tudo penhorado')), A.adesivo(x.cidade));
+      return opcao('f' + b, escolha.festa === b, () => { escolha.festa = b; pedirFn({ t: 'destaca', casas: cs }); pintaBalcao(); pintaBarra(); }, h('span.selo', { estilo: { '--c': x.cor } }, icone(b)), h('span', null, h('b', null, x.nome), h('small', null, cs.filter(i => !E.casas[i].penhor).map(i => `${CASAS[i].nome}: ${num(A.aluguel({ ...E, festa: null }, i))} vira ${num(A.aluguel({ ...E, festa: b }, i))}`).join(', ') || 'tudo hipotecado')), A.adesivo(x.cidade));
     }));
   }
   function papelVoo() {
     return h('div.bilhete', null, h('p.texto', null, `O voo ${custoVoo() ? 'custa ' + contos(custoVoo()) : 'é de graça para você'}. Clique em uma casa do tabuleiro ou escolha aqui.`), podem('voar').map(a => a.casa).filter(i => i != null).map(i => {
       const c = CASAS[i], s = E.casas[i], d = s?.dono && jog(s.dono);
-      const q = !ehBem(c) ? '' : !d ? `livre, ${num(c.preco)}` : d.id === eu ? 'sua' : s.penhor ? 'penhorada' : [`${d.nome}, aluguel ${c.tipo === 'companhia' ? 'pelos dados' : num(A.aluguel(E, i))}`];
+      const q = !ehBem(c) ? '' : !d ? `livre, ${num(c.preco)}` : d.id === eu ? 'sua' : s.penhor ? 'hipotecada' : [`${d.nome}, aluguel ${c.tipo === 'companhia' ? 'pelos dados' : num(A.aluguel(E, i))}`];
       return opcao('v' + i, escolha.voo === i, () => escolheVoo(i), A.selo(i), h('span', null, h('b', null, c.nome), h('small', null, q)), A.adesivo(A.cidadeDe(i)));
     }));
   }
@@ -416,7 +416,7 @@ export function criaTela({ raiz, dados, regras, som }) {
     const itens = [...(op?.vender || []).map(i => ['vender', i]), ...(op?.penhorar || []).map(i => ['penhorar', i])].map(([t, i]) => ({ t, i, r: simula({ t, j: eu, casa: i }) })).filter(x => !x.r.erro);
     return h('div.bilhete.conta', null, h('p.texto', null, 'Você deve ', h('b', null, contos(D.valor)), D.para ? [' a ', nome(D.para)] : ' ao banco', '.'),
       h('div.falta', { classe: falta ? '' : 'ok' }, h('span', null, falta ? 'Ainda faltam' : 'Já dá para pagar'), h('strong', null, num(falta || p.dinheiro)), h('div.regua', { estilo: { '--p': Math.min(1, p.dinheiro / D.valor) } })),
-      itens.length ? itens.map(x => opcao(x.t + x.i, false, () => agir({ t: x.t, j: eu, casa: x.i }), A.selo(x.i), h('span', null, h('b', null, x.t === 'vender' ? 'Vender obra' : 'Penhorar'), h('small', null, CASAS[x.i].nome)), h('em', null, sinal(x.r.p.dinheiro - p.dinheiro)))) : h('p.nota', null, falta ? 'Você não tem mais o que vender nem penhorar.' : 'Pague para seguir a partida.'));
+      itens.length ? itens.map(x => opcao(x.t + x.i, false, () => agir({ t: x.t, j: eu, casa: x.i }), A.selo(x.i), h('span', null, h('b', null, x.t === 'vender' ? 'Vender obra' : 'Hipotecar'), h('small', null, CASAS[x.i].nome, x.t === 'penhorar' && E.casas[x.i].nivel ? `, com ${NIVEIS[E.casas[x.i].nivel].toLowerCase()}` : '')), h('em', null, sinal(x.r.p.dinheiro - p.dinheiro)))) : h('p.nota', null, falta ? 'Você não tem mais o que vender nem hipotecar.' : 'Pague para seguir a partida.'));
   }
 
   // ---------- bens ----------
@@ -433,7 +433,7 @@ export function criaTela({ raiz, dados, regras, som }) {
         const grupos = [...BAIRROS.map(b => [b.nome, l.filter(i => CASAS[i].bairro === b.id), b]), ['Estações', l.filter(i => CASAS[i].tipo === 'estacao')], ['Companhias', l.filter(i => CASAS[i].tipo === 'companhia')]].filter(g => g[1].length);
         return h('div.dois', null, h('div.lista', null, grupos.map(([n, is, b]) => h('section', null, h('h3', null, b && A.adesivo(b.cidade), h('span', null, n), b && h('small', null, A.completo(E, b.id, id) ? 'completo' : `${is.length} de 3`)), is.map(i => {
           const s = E.casas[i];
-          return opcao('b' + i, sel.bens === i, () => { sel.bens = i; janela('bens')?.pinta(); }, A.selo(i), h('span', null, h('b', null, CASAS[i].nome), h('small', null, s.penhor ? 'penhorada' : CASAS[i].tipo === 'companhia' ? 'aluguel pelos dados' : `aluguel ${num(A.aluguel(E, i))}`)), CASAS[i].tipo === 'terreno' && !s.penhor && h('span.mini', { estilo: { '--c': A.corCasa(i) } }, fachada(s.nivel)), s.penhor && icone('penhor'));
+          return opcao('b' + i, sel.bens === i, () => { sel.bens = i; janela('bens')?.pinta(); }, A.selo(i), h('span', null, h('b', null, CASAS[i].nome), h('small', null, s.penhor ? 'hipotecada' : CASAS[i].tipo === 'companhia' ? 'aluguel pelos dados' : `aluguel ${num(A.aluguel(E, i))}`)), CASAS[i].tipo === 'terreno' && !s.penhor && h('span.mini', { estilo: { '--c': A.corCasa(i) } }, fachada(s.nivel)), s.penhor && icone('penhor'));
         })))), h('div.detalhe', null, A.escritura(sel.bens, E, { eu }), id === eu ? h('div.obras', null, ['construir', 'vender', 'penhorar', 'resgatar'].map(t => obraOp(t, sel.bens))) : null));
       },
       pe: () => [h('span.caixa', null, 'Em caixa: ', h('b', null, contos(p().dinheiro)), h('small', null, `patrimônio ${num(A.patrimonio(E, id))}`)), id !== eu && op?.podeTrocar && !p().falido && bt('Propor troca', () => { fecha('bens'); abreTroca(id); }, { ico: 'troca' }), bt('Fechar', () => fecha('bens'))],
@@ -446,7 +446,7 @@ export function criaTela({ raiz, dados, regras, som }) {
     if (t === 'vender' && !s.nivel) return null;
     if (t === 'construir' && s.nivel >= 5) return h('p.nota', null, `${A.nomeNivel(i, 5)} já está de pé. Não há mais o que construir aqui.`);
     const pd = (op?.[t] || []).includes(i), r = simula({ t, j: eu, casa: i });
-    const rot = { construir: `Construir ${s.nivel === 4 ? 'o marco' : NIVEIS[s.nivel + 1]?.toLowerCase()}`, vender: `Vender ${s.nivel === 5 ? 'o marco' : NIVEIS[s.nivel].toLowerCase()}`, penhorar: 'Penhorar', resgatar: 'Resgatar' }[t];
+    const rot = { construir: `Construir ${s.nivel === 4 ? 'o marco' : NIVEIS[s.nivel + 1]?.toLowerCase()}`, vender: `Vender ${s.nivel === 5 ? 'o marco' : NIVEIS[s.nivel].toLowerCase()}`, penhorar: 'Hipotecar', resgatar: 'Pagar a hipoteca' }[t];
     let efeito;
     if (r.erro) efeito = r.erro;
     else { const d = r.p.dinheiro - meu().dinheiro, a0 = A.aluguel(E, i), a1 = A.aluguel(r.estado, i); efeito = [h('b', { classe: d < 0 ? 'menos' : 'mais' }, sinal(d)), ` e a caixa fica em ${num(r.p.dinheiro)}. `, c.tipo === 'companhia' ? t === 'penhorar' ? 'Para de cobrar aluguel.' : 'Volta a cobrar aluguel.' : `Aluguel de ${num(a0)} para ${num(a1)}.`]; }
@@ -484,7 +484,7 @@ export function criaTela({ raiz, dados, regras, som }) {
         h('div.dinheiro', null, bt('−100', () => poeDin(q.dinheiro - 100), { k: id + 'm100', desab: !q.dinheiro }), bt('−10', () => poeDin(q.dinheiro - 10), { k: id + 'm10', desab: !q.dinheiro }),
           h('label', null, h('input', { inputmode: 'numeric', value: q.dinheiro, 'aria-label': `Contos de ${p.nome}`, 'data-k': id + 'din', onfocus: e => e.target.select(), onchange: e => poeDin(+e.target.value.replace(/\D/g, '')) }), h('small', null, `de ${num(p.dinheiro)}`)),
           bt('+10', () => poeDin(q.dinheiro + 10), { k: id + 'p10' }), bt('+100', () => poeDin(q.dinheiro + 100), { k: id + 'p100' })),
-        h('div.fichas', null, cs.length || p.passes ? null : h('p.nota', null, 'Sem propriedades para trocar.'), cs.map(i => { const on = q.casas.includes(i), obras = CASAS[i].bairro && A.casasBairro(CASAS[i].bairro).some(k => E.casas[k].nivel); return opcao('t' + i, on, obras && !on ? null : () => { q.casas = on ? q.casas.filter(x => x !== i) : [...q.casas, i]; pinta(); }, A.selo(i), h('span', null, h('b', null, CASAS[i].nome), h('small', null, obras ? 'tem obra no bairro, venda antes' : E.casas[i].penhor ? 'penhorada' : `vale ${num(CASAS[i].preco)}`)), A.adesivo(A.cidadeDe(i))); }),
+        h('div.fichas', null, cs.length || p.passes ? null : h('p.nota', null, 'Sem propriedades para trocar.'), cs.map(i => { const on = q.casas.includes(i), obras = CASAS[i].bairro && A.casasBairro(CASAS[i].bairro).some(k => E.casas[k].nivel && E.casas[k].dono === id); return opcao('t' + i, on, obras && !on ? null : () => { q.casas = on ? q.casas.filter(x => x !== i) : [...q.casas, i]; pinta(); }, A.selo(i), h('span', null, h('b', null, CASAS[i].nome), h('small', null, obras ? 'tem obra no bairro, venda antes' : E.casas[i].penhor ? 'hipotecada' : `vale ${num(CASAS[i].preco)}`)), A.adesivo(A.cidadeDe(i))); }),
           Array.from({ length: p.passes || 0 }, (_, k) => opcao(id + 'passe' + k, q.passes > k, () => { q.passes = q.passes > k ? k : k + 1; pinta(); }, h('span.selo', { estilo: { '--c': '#2347C5' } }, icone('passe')), h('span', null, h('b', null, 'Passe livre'), h('small', null, 'sai do Engarrafamento'))))));
     };
     const acao = () => ({ t: 'propor', j: eu, para: mesa.para, dou: structuredClone(mesa.dou), quero: structuredClone(mesa.quero) });
@@ -560,7 +560,7 @@ export function criaTela({ raiz, dados, regras, som }) {
   function dica() {
     tiraDica(); const p = meu(); if (!p || !op) return;
     const bairroMeu = BAIRROS.find(b => A.completo(E, b.id, eu));
-    const cand = [[E.fase === 'rolar' && !p.preso, 'rolar', 'Clique em Rolar os dados ou aperte Espaço.'], [E.fase === 'compra', 'compra', 'Os desenhos mostram quanto o aluguel cresce a cada obra. Três terrenos da mesma cor fecham um bairro.'], [E.fase === 'leilao', 'leilao', 'Todos dão lances em rodízio. Quem sai não volta.'], [E.fase === 'livre' && bairroMeu, 'obra', 'Você fechou um bairro. Abra Meus bens para construir.'], [E.fase === 'voo', 'voo', 'Clique em uma casa do tabuleiro para escolher o destino.'], [E.fase === 'livre', 'livre', 'Clique em qualquer casa do tabuleiro para ler a escritura. Depois, encerre a vez.'], [E.fase === 'divida', 'divida', 'Penhore ou venda obras até juntar o valor. Dá para resgatar depois.'], [E.fase === 'rolar' && E.rodada > 2, 'troca', 'Falta um terreno para fechar o bairro? Proponha uma troca ao dono.']].find(c => c[0] && !vistos.has(c[1]));
+    const cand = [[E.fase === 'rolar' && !p.preso, 'rolar', 'Clique em Rolar os dados ou aperte Espaço.'], [E.fase === 'compra', 'compra', 'Os desenhos mostram quanto o aluguel cresce a cada obra. Três terrenos da mesma cor fecham um bairro.'], [E.fase === 'leilao', 'leilao', 'Todos dão lances em rodízio. Quem sai não volta.'], [E.fase === 'livre' && bairroMeu, 'obra', 'Você fechou um bairro. Abra Meus bens para construir.'], [E.fase === 'voo', 'voo', 'Clique em uma casa do tabuleiro para escolher o destino.'], [E.fase === 'livre', 'livre', 'Clique em qualquer casa do tabuleiro para ler a escritura. Depois, encerre a vez.'], [E.fase === 'divida', 'divida', 'Hipoteque ou venda obras até juntar o valor. Dá para resgatar depois.'], [E.fase === 'rolar' && E.rodada > 2, 'troca', 'Falta um terreno para fechar o bairro? Proponha uma troca ao dono.']].find(c => c[0] && !vistos.has(c[1]));
     if (!cand) return;
     vistos.add(cand[1]); guarda.poe('dicas', [...vistos]);
     avisos.append(h('p.dica', null, h('span', null, cand[2]), h('button', { 'aria-label': 'Dispensar a dica', onclick: tiraDica }, icone('fechar'))));

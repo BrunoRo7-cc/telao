@@ -103,7 +103,7 @@ function melhorObra(s, j, lista, nivel) {
 function penhoraveis(s, j, lista) {
   return lista.map(i => {
     const c = CASAS[i], meus = c.bairro ? CASAS_DO_BAIRRO[c.bairro].filter(x => s.casas[x].dono === j.id).length : 1;
-    return { i, meus, nota: aluguel(s, i, 7) / valorPenhor(i) + (meus === 3 ? 10 : meus === 2 ? 0.1 : 0) };
+    return { i, meus, nota: aluguel(s, i, 7) / valorPenhor(i, s) + (meus === 3 ? 10 : meus === 2 ? 0.1 : 0) };
   }).sort((a, b) => a.nota - b.nota);
 }
 
@@ -176,7 +176,7 @@ function administra(s, j, nivel, op) {
     const alvo = s.casas.findIndex((e, i) => e.dono === j.id && CASAS[i].bairro && e.nivel < 3 && CASAS_DO_BAIRRO[CASAS[i].bairro].every(x => s.casas[x].dono === j.id && !s.casas[x].penhor));
     const chove = alvo >= 0 && confere({ ...s, jogadores: s.jogadores.map(x => (x === j ? { ...j, dinheiro: 1e6 } : x)) }, A('construir', op.construir[0] ?? alvo));
     if (alvo >= 0 && !chove) {
-      const soltas = penhoraveis(s, j, op.penhorar).filter(p => p.meus < 2 || (p.meus === 2 && CASAS[p.i].preco < 200));
+      const soltas = penhoraveis(s, j, op.penhorar).filter(p => !s.casas[p.i].nivel && (p.meus < 2 || (p.meus === 2 && CASAS[p.i].preco < 200)));
       const soma = soltas.reduce((t, p) => t + valorPenhor(p.i), 0);
       if (soltas.length && j.dinheiro + soma >= custoObra(alvo, s) + guarda) return A('penhorar', soltas[0].i);
     }
@@ -185,7 +185,7 @@ function administra(s, j, nivel, op) {
   if (trocaBoa) return trocaBoa;
   if (op.resgatar.length) {
     const doGrupo = i => (CASAS[i].bairro && CASAS_DO_BAIRRO[CASAS[i].bairro].every(x => s.casas[x].dono === j.id) ? 1 : 0);
-    const i = nivel === 0 ? op.resgatar[0] : op.resgatar.slice().sort((a, b) => doGrupo(b) - doGrupo(a) || CASAS[b].preco - CASAS[a].preco)[0];
+    const i = nivel === 0 ? op.resgatar[0] : op.resgatar.slice().sort((a, b) => s.casas[b].nivel - s.casas[a].nivel || doGrupo(b) - doGrupo(a) || CASAS[b].preco - CASAS[a].preco)[0];
     const folga = nivel === 2 ? guarda + (doGrupo(i) ? 40 : n.resgate) : n.resgate - (nivel && doGrupo(i) ? 300 : 0);
     if (j.dinheiro - custoResgate(i, s, j.id) >= folga) return A('resgatar', i);
   }
@@ -204,7 +204,7 @@ function compra(s, j, nivel, op) {
   if (disputa < preco * 0.85 && j.dinheiro > disputa + 20 && extra > -preco * 0.1) return 'recusar';
   if (pode) return 'comprar';
   if (extra > 150 || bloqueio) { // vale penhorar algo solto para não perder esta casa
-    const soltas = penhoraveis(s, j, op.penhorar).filter(p => p.meus < 2);
+    const soltas = penhoraveis(s, j, op.penhorar).filter(p => p.meus < 2 && !s.casas[p.i].nivel);
     if (j.dinheiro + soltas.reduce((t, p) => t + valorPenhor(p.i), 0) >= preco) return { t: 'penhorar', j: j.id, casa: soltas[0].i };
   }
   return 'recusar';
@@ -224,9 +224,9 @@ function divida(s, j, nivel, op) {
   if (nivel === 0 && op.vender.length) return A('vender', op.vender[0]);
   if (op.penhorar.length) {
     const fila = penhoraveis(s, j, op.penhorar), falta = s.divida.valor - j.dinheiro;
-    if (nivel < 2) return A('penhorar', op.penhorar[0]);
+    if (nivel < 2) return A('penhorar', op.penhorar.find(i => !s.casas[i].nivel) ?? op.penhorar[0]);
     // a menor que resolve sozinha entre as soltas; senão, a de menor renda
-    const resolve = fila.filter(p => p.meus < 3 && valorPenhor(p.i) >= falta).sort((a, b) => valorPenhor(a.i) - valorPenhor(b.i))[0];
+    const resolve = fila.filter(p => p.meus < 3 && valorPenhor(p.i, s) >= falta).sort((a, b) => valorPenhor(a.i, s) - valorPenhor(b.i, s))[0];
     return A('penhorar', (resolve || fila[0]).i);
   }
   // vende a obra que menos rende por conto devolvido
@@ -288,6 +288,6 @@ export function decide(s, id) {
   if (!op.acoes.length) return null; // não é a vez de `id`
   const a = pensa(s, j, j.bot == null ? 1 : j.bot, op);
   if (a && !confere(s, a)) return a;
-  const seguras = ['encerrar', 'passar', 'negar', 'recusar', 'ficar', 'quitar', 'rolar', 'falir', 'festa'];
-  return op.acoes.find(x => seguras.includes(x.t)) || op.acoes[0];
+  const seguras = ['encerrar', 'passar', 'negar', 'recusar', 'ficar', 'quitar', 'rolar', 'festa'];
+  return op.acoes.find(x => seguras.includes(x.t)) || op.acoes.find(x => x.t !== 'falir') || op.acoes[0];
 }

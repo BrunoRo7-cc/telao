@@ -93,7 +93,36 @@ roda('metro', {
     assert.equal(ana().dinheiro, 20000 - gasto); assert.equal(M.patrimonio(s, 'a'), rico); assert.equal(M.liquidez(s, 'a'), cheio - gasto / 2);
     for (let n = 5; n >= 1; n--) for (const i of n === 5 ? [casas[2]] : casas) { const antes = ana().dinheiro; faz({ t: 'vender', j: 'a', casa: i }); assert.equal(ana().dinheiro - antes, Math.floor(D.precoObra('orla', n) / 2)); }
     assert.equal(ana().dinheiro, 20000 - gasto / 2);
-    // partidas inteiras só de robôs chegam ao fim
-    for (const rodadas of [20, 0]) for (let k = 1; k <= 3; k++) { let e = M.criaPartida({ semente: k, rodadas, jogadores: [0, 1, 2].map(i => ({ id: 'r' + i, nome: 'R' + i, bot: i })) }), n = 0; for (; e.fase !== 'fim' && n < 9000; n++) { const r = M.aplica(e, decide(e, M.quemAge(e)[0])); assert.ok(r.ok, r.erro); e = r.estado; } assert.equal(e.fase, 'fim'); }
+  },
+  'Metro Quadrado: a hipoteca conta as obras e os juros, e os bens de quem faliu voltam a ficar livres': async () => {
+    const R = '../docs/metro/regras/', M = await import(R + 'motor.js'), D = await import(R + 'dados.js'), { decide } = await import(R + 'bots.js');
+    const [c0, c1, c2] = M.CASAS_DO_BAIRRO.vila, orla = M.CASAS_DO_BAIRRO.orla[2]; let s; const j = id => s.jogadores.find(x => x.id === id), faz = a => { const r = M.aplica(s, a); assert.ok(r.ok, r.erro); s = r.estado; return r.eventos; }, nao = a => assert.ok(!M.aplica(s, a).ok, JSON.stringify(a));
+    const nova = (n = 3) => { s = M.criaPartida({ semente: 5, rodadas: 0, poderes: false, jogadores: ['a', 'b', 'c'].slice(0, n).map(id => ({ id, nome: id })) }); s.fase = 'livre'; s.vez = 'a'; s.sorteio = null; };
+    // hotel no terreno: vale metade de tudo, as obras ficam, e os juros sobem por rodada até o teto
+    nova(); [c0, c1, c2].forEach(i => { s.casas[i].dono = 'a'; s.casas[i].nivel = 4; }); const vale = Math.floor(D.CASAS[c0].preco / 2) + [1, 2, 3, 4].reduce((t, n) => t + Math.floor(D.precoObra('vila', n) / 2), 0);
+    const tinha = j('a').dinheiro, rico = M.patrimonio(s, 'a'); assert.equal(M.valorPenhor(c0, s), vale); faz({ t: 'penhorar', j: 'a', casa: c0 }); assert.equal(j('a').dinheiro, tinha + vale); assert.equal(s.casas[c0].nivel, 4); assert.equal(M.aluguel(s, c0), 0); assert.ok(M.aluguel(s, c1) > 0);
+    nao({ t: 'vender', j: 'a', casa: c0 }); nao({ t: 'construir', j: 'a', casa: c1 }); assert.equal(M.custoResgate(c0, s, 'a'), vale + Math.ceil(vale * .1)); assert.equal(M.patrimonio(s, 'a'), rico - Math.ceil(vale * .1));
+    s.rodada += 3; assert.equal(M.jurosPenhor(c0, s), 25); s.rodada += 50; assert.equal(M.jurosPenhor(c0, s), 50); s.rodada -= 53; faz({ t: 'resgatar', j: 'a', casa: c0 }); assert.equal(j('a').dinheiro, tinha - Math.ceil(vale * .1)); assert.ok(M.aluguel(s, c0) > 0);
+    // falência: o credor recebe só o dinheiro, e os imóveis ficam livres, sem obras, para quem parar neles
+    for (const para of ['b', null]) {
+      nova(); [c0, c1, c2].forEach((i, n) => { s.casas[i].dono = 'a'; s.casas[i].nivel = n ? 1 : 2; }); s.casas[orla].dono = 'a'; s.casas[orla].penhor = true; s.casas[orla].desde = 1; j('a').dinheiro = 50; j('b').dinheiro = 2000;
+      s.fase = 'divida'; s.divida = { de: 'a', para, valor: 9000, motivo: 'aluguel', casa: null }; const l = M.liquidez(s, 'a'); faz({ t: 'falir', j: 'a' });
+      assert.equal(j('b').dinheiro, 2000 + (para ? l : 0)); assert.equal(s.leilao, null); assert.ok([c0, c1, c2, orla].every(i => s.casas[i].dono === null && s.casas[i].nivel === 0 && !s.casas[i].penhor)); assert.deepEqual([s.fase, s.vez], ['rolar', 'b']);
+      j('b').pos = c0; s.fase = 'compra'; const tem = j('b').dinheiro; faz({ t: 'comprar', j: 'b' }); assert.equal(s.casas[c0].dono, 'b'); assert.equal(j('b').dinheiro, tem - D.CASAS[c0].preco);
+    }
+    // dá para falir mesmo conseguindo pagar, e o credor recebe só o valor da dívida
+    nova(); s.casas[orla].dono = 'a'; j('a').dinheiro = 50; j('b').dinheiro = 1000; nao({ t: 'falir', j: 'a' }); s.fase = 'divida'; s.divida = { de: 'a', para: 'b', valor: 100, motivo: 'aluguel', casa: null };
+    assert.ok(M.liquidez(s, 'a') > 100); assert.notEqual(decide(s, 'a').t, 'falir'); nao({ t: 'falir', j: 'b' }); faz({ t: 'falir', j: 'a' }); assert.equal(j('b').dinheiro, 1100); assert.equal(j('a').dinheiro, 0); assert.equal(s.casas[orla].dono, null);
+    // partidas inteiras só de robôs chegam ao fim, e ninguém fica devendo escondido
+    let livres = 0; for (const rodadas of [20, 0]) for (let k = 1; k <= 6; k++) { let e = M.criaPartida({ semente: k, rodadas, jogadores: [0, 1, 2, 3].map(i => ({ id: 'r' + i, nome: 'R' + i, bot: i % 3 })) }), n = 0; for (; e.fase !== 'fim' && n < 9000; n++) { const r = M.aplica(e, decide(e, M.quemAge(e)[0])); assert.ok(r.ok, r.erro); livres += r.eventos.some(v => v.t === 'falencia') && !r.eventos.some(v => v.t === 'leilao'); e = r.estado; assert.ok(e.jogadores.every(x => x.dinheiro >= 0)); } assert.equal(e.fase, 'fim'); }
+    assert.ok(livres > 0);
+  },
+  'Metro Quadrado: o dinheiro da Prefeitura sobe a cada volta completa, até o teto': async () => {
+    const R = '../docs/metro/regras/', M = await import(R + 'motor.js'), { REGRAS: { repasse: P }, CASAS } = await import(R + 'dados.js');
+    let s = M.criaPartida({ semente: 5, rodadas: 20, poderes: false, jogadores: [{ id: 'a', nome: 'Ana' }, { id: 'b', nome: 'Beto' }] }); s.sorteio = null; s.vez = 'a'; const ana = () => s.jogadores.find(j => j.id === 'a'), recebidos = [];
+    for (let n = 0; n < 8; n++) { // voa de trás da Prefeitura para a Notícia ou, na última, para a própria Prefeitura
+      s.fase = 'voo'; ana().pos = 27; ana().dinheiro = 5000; const r = M.aplica(s, { t: 'voar', j: 'a', casa: n === 7 ? 0 : 9 }); assert.ok(r.ok, r.erro); s = r.estado; const v = r.eventos.find(x => x.t === 'repasse'); assert.equal(v.volta, n + 1); recebidos.push(v.valor); s.fila = []; s.escolha = null;
+    }
+    assert.deepEqual(recebidos, [500, 600, 700, 800, 900, 1000, 1000, 1100]); assert.equal(ana().voltas, 8); assert.equal(s.jogadores.find(j => j.id === 'b').voltas, 0); assert.equal(M.valorRepasse(s, 'b', false), P.base);
   },
 });
