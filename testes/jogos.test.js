@@ -55,6 +55,31 @@ roda('jogos', {
     await ate(async () => { for (const p of g) await joga(p); await espera(150); return g[0].evaluate(() => window.__cards._C.phase === 'over'); }, 70000, 'alguém bater');
     const x = await guardou(g, 'cartada', 3); assert.equal(x.p.filter(a => a[3] === 1).length, 1);
   },
+  'Cartada turbo: sorteio por porcentagem, dupla pela tela, efeito em dobro e partida inteira': async b => {
+    const g = await trio(b, b.rede(PERFIS.boa)), [a] = g; await a.evaluate(() => document.querySelector('[data-game=cardView]').click()); await a.locator('.su-sw', { hasText: 'Modo turbo' }).click(); await ate(() => a.evaluate(() => window.__cards._C.settings.turbo), 5000, 'ligar o turbo'); await foto(a, 'turbo-opcoes');
+    await manda(a, { t: 'k-start' }); await ate(() => a.evaluate(() => window.__cards._C.phase === 'play'), 5000, 'começar');
+    // muitas compras: as especiais ficam perto de 60%, e nenhum id se repete
+    const s = await a.evaluate(() => { const C = window.__cards._C, h = C.hands, n = {}, ids = new Set(); let t = 0; for (let k = 0; k < 400; k++) { const id = C.order[C.cur]; C.pending = 10; window.__cards.onHost({ t: 'k-draw' }, id); for (const c of h[id].splice(0)) { n[c.v] = (n[c.v] || 0) + 1; ids.add(c.id); t++; } } return { n, t, ids: ids.size }; });
+    assert.equal(s.ids, s.t); for (const [v, p] of Object.entries({ skip: 15, rev: 15, d2: 15, wild: 8, w4: 7 })) assert(Math.abs(s.n[v] / s.t * 100 - p) < 3, v + ' saiu ' + s.n[v] + ' em ' + s.t);
+    // arruma a mesa: a vez é de quem, o que tem na mão e o que está na mesa
+    const poe = (quem, mao, mesa) => a.evaluate(([quem, mao, mesa]) => { const C = window.__cards._C, f = t => ({ id: C.nid = C.nid + 1, c: t[0], v: t.slice(1) }); C.order.sort((x, y) => C.names[x] < C.names[y] ? -1 : 1); for (const id of C.order) C.hands[id] = ['r1', 'g2', 'b3', 'y4', 'r6'].map(f); C.cur = C.order.findIndex(i => C.names[i] === quem); C.dir = 1; C.pending = 0; C.drew = null; C.called.clear(); C.vuln = null; C.hands[C.order[C.cur]] = mao.map(f); C.discard = [f(mesa)]; C.color = mesa[0]; C.endsAt = Date.now() + 60000; window.__cards._send(); }, [quem, mao, mesa]);
+    const ve = () => a.evaluate(() => { const C = window.__cards._C; return { vez: C.names[C.order[C.cur]], dir: C.dir, soma: C.pending, maos: Object.fromEntries(C.order.map(i => [C.names[i], C.hands[i].length])), fase: C.phase, pego: C.vuln ? C.names[C.vuln] : '' }; });
+    const dupla = async (p, quem, mao, mesa, bot) => { await poe(quem, mao, mesa); await p.waitForSelector('.khand .kc.ok.duo'); await ate(() => p.evaluate(n => document.querySelectorAll('.khand .kc').length === n, mao.length), 5000, 'mão'); await foto(p, 'turbo-' + mao[0] + '-mao'); await p.locator('.khand .kc.ok.duo').first().click(); await foto(p, 'turbo-' + mao[0] + '-escolha'); await p.locator('.kduo .kcbtn', { hasText: bot }).click(); await ate(async () => (await ve()).maos[quem] !== mao.length || (await ve()).fase !== 'play', 5000, 'jogar'); return ve(); };
+    let r = await dupla(g[1], 'Beto', ['r5', 'r5', 'g1', 'b2'], 'r9', 'Jogar as duas'); assert.equal(r.maos.Beto, 2); assert.equal(r.vez, 'Caio'); await espera(900); await foto(g[2], 'turbo-dupla');
+    r = await dupla(g[1], 'Beto', ['r5', 'r5', 'g1', 'b2'], 'r9', 'Só uma'); assert.equal(r.maos.Beto, 3);
+    r = await dupla(a, 'Ana', ['rskip', 'rskip', 'g1', 'b2'], 'r9', 'Jogar as duas'); assert.equal(r.vez, 'Ana', 'dois bloqueios pulam os outros dois');
+    r = await dupla(a, 'Ana', ['rrev', 'rrev', 'g1', 'b2'], 'r9', 'Jogar as duas'); assert.deepEqual([r.vez, r.dir], ['Beto', 1]);
+    r = await dupla(a, 'Ana', ['rd2', 'rd2', 'g1', 'b2'], 'r9', 'Jogar as duas'); assert.deepEqual([r.vez, r.soma], ['Beto', 4]);
+    // de três cartas para uma: sem avisar pode ser pego; avisando antes, não
+    r = await dupla(a, 'Ana', ['r5', 'r5', 'g1'], 'r9', 'Jogar as duas'); assert.equal(r.pego, 'Ana');
+    await poe('Ana', ['r5', 'r5', 'g1'], 'r9'); await a.waitForSelector('.kcall:not(:disabled)'); await a.evaluate(() => document.querySelector('.kcall').click()); /* o botão pulsa sem parar, e o click do Playwright espera ele ficar quieto */ await ate(() => a.evaluate(() => window.__cards._C.called.size === 1), 5000, 'avisar'); await a.locator('.khand .kc.ok.duo').first().click(); await a.click('.kduo .kcbtn >> nth=0'); await ate(async () => (await ve()).maos.Ana === 1, 5000, 'dupla'); assert.equal((await ve()).pego, '');
+    // pedido torto: curinga e cartas diferentes não fazem dupla
+    await poe('Ana', ['w4', 'w4', 'r5', 'r6'].map(x => x === 'w4' ? 'wwild' : x), 'r9'); await a.evaluate(() => { const C = window.__cards._C, i = C.order[C.cur]; window.__cards.onHost({ t: 'k-play', id: C.hands[i][0].id, color: 'r', par: true }, i); }); assert.equal((await ve()).maos.Ana, 3);
+    await poe('Ana', ['r5', 'r6', 'g1'], 'r9'); await a.evaluate(() => { const C = window.__cards._C, i = C.order[C.cur]; window.__cards.onHost({ t: 'k-play', id: C.hands[i][0].id, par: true }, i); }); assert.equal((await ve()).maos.Ana, 2);
+    // bater com a dupla de +2 no fim: o próximo compra 4 e a mão acaba
+    r = await dupla(a, 'Ana', ['rd2', 'rd2'], 'r9', 'Jogar as duas'); assert.deepEqual([r.fase, r.maos.Ana, r.maos.Beto], ['over', 0, 9]);
+    const x = await guardou(g, 'cartada', 3); assert.equal(x.p.filter(l => l[3] === 1).length, 1);
+  },
   'Poker: fichas batem, encerrar devolve a aposta e o resultado é guardado': async b => {
     const r = b.rede(PERFIS.ruim), g = await trio(b, r); await manda(g[0], { t: 'pk-start' }); await ate(() => g[0].evaluate(() => window.__poker._P.phase === 'hand'), 5000, 'começar');
     const age = p => p.evaluate(() => { const x = [...document.querySelectorAll('.pkacts button')].find(b => /^(Passar|Pagar)/.test(b.textContent)); if (x) x.click(); });
