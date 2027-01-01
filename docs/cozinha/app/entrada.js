@@ -1,12 +1,10 @@
-// Teclado (dois conjuntos), até 4 controles e toque viram a entrada do contrato: {x,z,u,p,d,s,j}.
+// Teclado e mouse (dois conjuntos, em teclas.js), até 4 controles e toque viram a entrada do contrato: {x,z,u,p,d,s,j}.
+import { padrao, confere, escolhe, FAZEM } from './teclas.js';
 // x,z de -1 a 1; u = segurando USAR; p d s j = contadores que só crescem. Nada aqui conhece rede, motor ou desenho.
-const T1 = { KeyW: 'cima', KeyS: 'baixo', KeyA: 'esq', KeyD: 'dir', Space: 'p', KeyE: 'u', KeyJ: 'u', ShiftLeft: 'd', KeyQ: 's', KeyR: 'j' };
-const T2 = { ArrowUp: 'cima', ArrowDown: 'baixo', ArrowLeft: 'esq', ArrowRight: 'dir', Enter: 'p', NumpadEnter: 'p', Numpad0: 'p', Numpad1: 'u', Period: 'u', ShiftRight: 'd', Minus: 's' };
-const T2_JEITO = { Slash: 'j', IntlRo: 'j', Numpad2: 'j', NumpadSubtract: 's' }; // o contrato não deu tecla de jeitinho ao segundo teclado
 const BOTOES = { 0: 'p', 2: 'u', 7: 'u', 1: 'd', 3: 's', 5: 'j' }; // A, X ou gatilho direito, B, Y, RB
 const CONTA = ['p', 'd', 's', 'j'];
 const digita = e => !!e.target?.matches?.('input,select,textarea,[contenteditable]');
-export const TECLAS = new Set([...Object.keys(T1), ...Object.keys(T2), ...Object.keys(T2_JEITO), 'Escape', 'Tab']);
+const ESPERA = 170, EMENDA = 260; // ms: até aqui foi um toque rápido; depois disto, quem largou algo e continua segurando já usa a estação
 
 /* folga redonda no meio e na borda do analógico, com resposta mais fina perto do centro */
 export function analogico(x, z, morto = .2, cheio = .92) {
@@ -14,28 +12,47 @@ export function analogico(x, z, morto = .2, cheio = .92) {
   const f = Math.min(1, (m - morto) / (cheio - morto)); return [x / m * f, z / m * f];
 }
 
-/* alvo: janela que recebe os eventos; aoMenu(): Esc ou Start; ativo(): false quando um menu está aberto (o jogo não anda) */
-export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () => {}, ativo = () => true, controles = () => navigator.getGamepads?.() || [] } = {}) {
+/* agora(k): o que a pessoa k tem na mão e na frente, para o botão que faz várias coisas. alvo: janela que recebe os eventos; aoMenu(): Esc ou Start; ativo(): false quando um menu está aberto (o jogo não anda) */
+export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () => {}, ativo = () => true, agora = () => null, relogio = () => performance.now(), controles = () => navigator.getGamepads?.() || [] } = {}) {
   const novo = () => ({ x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0 });
-  const pessoas = [novo(), novo(), novo(), novo()], teclas = new Set(), pads = new Map(), toque = { x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0, visto: null };
-  let locais = 1, nTeclados = 1, ultimo = 'teclado'; // ultimo aparelho usado pela primeira pessoa: a tela troca os desenhos dos botões
+  const pessoas = [novo(), novo(), novo(), novo()], teclas = new Map(), pads = new Map(), toque = { x: 0, z: 0, u: 0, p: 0, d: 0, s: 0, j: 0, visto: null };
+  let mapas = padrao(), por = [], ponteiro = 'mouse', cliqueVale = true, locais = 1, nTeclados = 1, ultimo = 'teclado'; // ultimo aparelho usado pela primeira pessoa: a tela troca os desenhos dos botões
   const usa = q => { if (q !== ultimo) { ultimo = q; aoTrocar(q); } };
 
   /* Quem é quem. Uma pessoa: tudo vale para ela. Mais de uma: teclado 1, depois teclado 2 enquanto faltar controle, e os controles preenchem do fim para o começo. */
-  const doTeclado = c => (c in T1 ? 0 : nTeclados > 1 ? 1 : 0);
+  const indexa = () => { por = mapas.map(q => { const o = new Map(); for (const a in q) for (const c of q[a]) o.set(c, [...(o.get(c) || []), a]); return o; }); };
+  indexa();
+  const acoesDe = c => { const a = por[0].get(c) || [], b = por[1].get(c) || []; return (nTeclados > 1 ? [[0, a], [1, b]] : [[0, [...new Set([...a, ...b])]]]).filter(x => x[1].length); };
   function reparte() {
     const n = [...pads.keys()].sort((a, b) => a - b); nTeclados = locais > 1 ? Math.max(1, Math.min(2, locais - n.length)) : 1;
     n.forEach((i, k) => { pads.get(i).de = locais === 1 ? 0 : Math.min(locais - 1, nTeclados + k); });
     if (locais > 1 && n.length >= locais) n.forEach((i, k) => { pads.get(i).de = Math.min(k, locais - 1); }); // controles para todos: o teclado também vale para a primeira
   }
-  const acao = c => T1[c] || T2[c] || T2_JEITO[c];
+  /* teclas: código -> [{k, anda: [rumos], faz: [ações], t, fase, solta}]. fase: 'u' usando, 'espera' ainda não se sabe se é toque ou segurada, '' já fez */
+  function aperta(c) {
+    teclas.set(c, acoesDe(c).map(([k, l]) => {
+      const faz = l.filter(a => FAZEM.includes(a)), b = { k, anda: l.filter(a => !FAZEM.includes(a)), faz, t: relogio(), fase: '', solta: null }; if (!faz.length) return b;
+      const r = faz.length > 1 ? escolhe(faz, { ...agora(k), anda: Math.hypot(pessoas[k].x, pessoas[k].z) > .3 }) : { ja: faz[0] };
+      if (r.segura) { b.fase = 'espera'; b.solta = r.solta; } else if (r.ja === 'u') b.fase = 'u'; else pessoas[k][r.ja]++;
+      return b;
+    }));
+  }
+  function larga1(c) { for (const b of teclas.get(c) || []) if (b.fase === 'espera' && CONTA.includes(b.solta) && ativo()) pessoas[b.k][b.solta]++; teclas.delete(c); }
   function desce(e) {
     if (e.code === 'Escape') { if (!e.repeat) aoMenu(); return; }
-    const a = acao(e.code); if (!a || digita(e) || e.ctrlKey || e.altKey || e.metaKey || !ativo()) return;
-    e.preventDefault(); if (e.repeat || teclas.has(e.code)) return;
-    teclas.add(e.code); usa('teclado'); if (CONTA.includes(a)) pessoas[doTeclado(e.code)][a]++;
+    if (!acoesDe(e.code).length || digita(e) || e.ctrlKey || e.altKey || e.metaKey || !ativo()) return;
+    e.preventDefault(); if (e.repeat || teclas.has(e.code)) return; usa('teclado'); aperta(e.code);
   }
-  const sobe = e => { teclas.delete(e.code); if (e.key === 'Shift') { teclas.delete('ShiftLeft'); teclas.delete('ShiftRight'); } }; // com os dois Shift, o navegador só avisa um
+  const sobe = e => { larga1(e.code); if (e.key === 'Shift') { larga1('ShiftLeft'); larga1('ShiftRight'); } }; // com os dois Shift, o navegador só avisa um
+  /* o clique que fecha uma janela não pode virar ação no jogo: vale como estava quando o dedo desceu. O toque também gera clique de mentira */
+  const aponta = e => { ponteiro = e.pointerType; cliqueVale = ativo(); };
+  const naTela = e => !!e.target?.closest?.('button,a,input,.tela-toque.on,#semplaca');
+  function clica(e) {
+    const c = 'Mouse' + e.button; if (ponteiro === 'touch' || !cliqueVale || !ativo() || !acoesDe(c).length || naTela(e)) return;
+    e.preventDefault(); if (!document.hasFocus()) window.focus(); if (teclas.has(c)) return; usa('teclado'); aperta(c);
+  }
+  const desclica = e => { const c = 'Mouse' + e.button; if (teclas.has(c)) { e.preventDefault(); larga1(c); } };
+  const passeia = e => { if (!e.buttons) for (const c of [...teclas.keys()]) if (c.startsWith('Mouse')) larga1(c); }; // soltou fora da janela
   function solta() { teclas.clear(); Object.assign(toque, { x: 0, z: 0, u: 0 }); for (const g of pads.values()) g.preso = true; }
   const some = () => { if (document.hidden) solta(); };
 
@@ -61,7 +78,12 @@ export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () =>
     pessoas.forEach((p, k) => {
       let x = 0, z = 0, u = 0;
       if (on) {
-        for (const c of teclas) if (doTeclado(c) === k) { const a = acao(c); if (a === 'dir') x++; else if (a === 'esq') x--; else if (a === 'baixo') z++; else if (a === 'cima') z--; else if (a === 'u') u = 1; }
+        for (const l of teclas.values()) for (const b of l) if (b.k === k) {
+          for (const a of b.anda) if (a === 'dir') x++; else if (a === 'esq') x--; else if (a === 'baixo') z++; else z--;
+          const ha = relogio() - b.t; if (b.fase === 'espera' && ha > ESPERA) b.fase = 'u';
+          else if (!b.fase && ha > EMENDA && b.faz.length > 1 && b.faz.includes('u')) { const q = agora(k); if (q && !q.mao && q.usa) b.fase = 'u'; } // pôs na tábua e continuou segurando: corta
+          if (b.fase === 'u') u = 1;
+        }
         x = Math.sign(x); z = Math.sign(z); const m = Math.hypot(x, z); if (m > 1) { x /= m; z /= m; }
         for (const s of pads.values()) if (s.de === k) { if (Math.hypot(s.x, s.z) > Math.hypot(x, z)) { x = s.x; z = s.z; } u ||= s.u; }
         if (!k) { if (Math.hypot(toque.x, toque.z) > Math.hypot(x, z)) { x = toque.x; z = toque.z; } u ||= toque.u; }
@@ -82,12 +104,13 @@ export function criaEntrada({ alvo = window, aoMenu = () => {}, aoTrocar = () =>
     for (const s of pads.values()) if (s.de === local) { try { s.g?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: forte, weakMagnitude: fraco })?.catch?.(() => {}); foi = true; } catch { /* controle sem motor */ } }
     if (!foi && !local && ultimo === 'toque') try { navigator.vibrate?.(Math.min(40, ms / 3)); } catch { /* sem vibração */ }
   }
-  const liga = [['keydown', desce], ['keyup', sobe], ['blur', solta], ['gamepadconnected', lePads], ['gamepaddisconnected', lePads]];
-  for (const [n, f] of liga) alvo.addEventListener(n, f); document.addEventListener('visibilitychange', some);
+  const liga = [['keydown', desce], ['keyup', sobe], ['blur', solta], ['mousedown', clica], ['mouseup', desclica], ['mousemove', passeia], ['gamepadconnected', lePads], ['gamepaddisconnected', lePads]];
+  for (const [n, f] of liga) alvo.addEventListener(n, f); alvo.addEventListener('pointerdown', aponta, true); document.addEventListener('visibilitychange', some);
   return {
+    mapas(m) { m = confere(m); if (m) { solta(); mapas = m; indexa(); } return mapas; }, usada: c => por.some(q => q.has(c)),
     atualiza, solta, vibra, toque: doToque, le: k => ({ ...pessoas[k] }),
     locais(n) { locais = Math.max(1, Math.min(4, n | 0)); reparte(); },
     get aparelho() { return ultimo; }, get controles() { return pads.size; },
-    larga() { for (const [n, f] of liga) alvo.removeEventListener(n, f); document.removeEventListener('visibilitychange', some); },
+    larga() { for (const [n, f] of liga) alvo.removeEventListener(n, f); alvo.removeEventListener('pointerdown', aponta, true); document.removeEventListener('visibilitychange', some); },
   };
 }

@@ -6,20 +6,29 @@ import { ambiente } from '../regras/ambiente.js';
 import * as fases from '../fases/fases.js';
 import { Sala } from './rede.js';
 import { criaEntrada } from './entrada.js';
+import * as teclas from './teclas.js';
 
 const P = new URLSearchParams(location.search), pai = P.has('sala') && window.parent !== window ? window.parent : null, $ = id => document.getElementById(id);
 const manda = m => pai?.postMessage({ cozinha: 1, ...m }, '*');
 const falhas = {}, tenta = (nome, f, senao) => { try { return f(); } catch (e) { falhas[nome] = (falhas[nome] || 0) + 1; if (falhas[nome] === 1) console.error('jogo: ' + nome, e?.stack || e); return senao; } };
 const pega = async (url, nome) => { try { const m = await import(url); if (nome && !m[nome]) throw new Error('falta ' + nome); return m; } catch (e) { console.warn('jogo: ' + url + ' não abriu', e.message); return null; } };
 const guarda = { le: () => { try { return JSON.parse(localStorage.getItem('cqq-estrelas')) || {}; } catch { return {}; } }, poe: v => { try { localStorage.setItem('cqq-estrelas', JSON.stringify(v)); } catch { /* quadro isolado: quem guarda é o Telão */ } if (pai) manda({ k: 'guarda', v: { estrelas: v } }); } };
+// os controles de cada um: aqui no navegador, e no Telão quando o jogo roda dentro dele
+const controles = { ...teclas, mapas: teclas.padrao(), poe(m, guardar = true) { m = teclas.confere(m); if (!m) return; controles.mapas = m; entrada.mapas(m); if (!guardar) return; const v = teclas.ehPadrao(m) ? null : m; try { localStorage.setItem('cqq-teclas', JSON.stringify(v)); } catch { /* quadro isolado: quem guarda é o Telão */ } if (pai) manda({ k: 'guarda', v: { teclas: v } }); } };
 document.title = dados.NOME;
 
 const [mTela, mSom, mRet, mIco, mBots, mMundo] = await Promise.all([pega('../tela/tela.js', 'criaTela'), pega('../som/som.js', 'criaSom'), pega('../bonecos/retratos.js', 'RETRATOS'), pega('../objetos/icones.js', 'ICONES'), pega('../fases/bots.js', 'pensa'), pega('../mundo/mundo.js', 'criaMundo')]);
 const som = mSom && tenta('som', () => mSom.criaSom()), canvas = $('mundo');
-const tela = mTela && tenta('tela', () => mTela.criaTela({ raiz: $('tela'), dados, fases: fases.FASES, retratos: mRet?.RETRATOS || null, icones: mIco?.ICONES || null, som, proximo: motor.proximo, mundoDe: motor.mundoDe, ambiente }));
+const tela = mTela && tenta('tela', () => mTela.criaTela({ raiz: $('tela'), dados, fases: fases.FASES, retratos: mRet?.RETRATOS || null, icones: mIco?.ICONES || null, som, controles, proximo: motor.proximo, mundoDe: motor.mundoDe, ambiente }));
 if (!tela) { $('erro').hidden = false; $('erro').textContent = 'A cozinha não abriu neste navegador. Atualize a página para tentar de novo.'; }
 
-const entrada = criaEntrada({ ativo: () => !tela?.ocupada?.() });
+const entrada = criaEntrada({ ativo: () => !tela?.ocupada?.(), agora: naMao });
+try { controles.poe(JSON.parse(localStorage.getItem('cqq-teclas')), false); } catch { /* idem */ } let pegouTeclas = false;
+/* para o botão que faz várias coisas: o que a pessoa daqui tem na mão e na frente. Quem não conduz pergunta à própria previsão */
+function naMao(k) {
+  const E = sala.conduz ? sala.E : sala.P, id = E && sala.meus().find(i => (sala.lugares[+i.slice(1)]?.local || 0) === k), c = id && E.coz.find(c => c.id === id); if (!c) return null;
+  const s = c.alvo && E.est.find(e => e.id === c.alvo), t = c.mao?.t; return { mao: !t ? '' : t === 'ing' || t === 'lenha' ? 'leve' : t === 'extintor' ? t : 'outra', alvo: !!c.alvo, usa: !!s && motor.usavel(s), fogo: E.est.some(e => e.fogo > 0), cheio: c.jeito >= 1 };
+}
 let mundo = null, carregando = '', pronta = '', fundo = null, muda = false, gente = null, ultimoModo = null, avisouMudo = false, visivel = true, estrelas = '';
 const sala = new Sala({
   dados, fases, motor, pensa: mBots?.pensa || (() => null), manda, sorte: () => crypto.getRandomValues(new Uint32Array(1))[0],
@@ -99,12 +108,12 @@ $('carga')?.classList.add('some'); setTimeout(() => $('carga')?.remove(), 500);
 if (pai) {
   addEventListener('message', e => {
     const d = e.data; if (e.source !== pai || !objeto(d) || d.cozinha !== 1) return;
-    tenta('recado', () => { sala.agora = performance.now(); if (d.k === 'papel') { sala.somaEstrelas(d.guarda?.estrelas); sala.papel(d); } else if (d.k === 'de') sala.recado(d.id, d.m); else if (d.k === 'rt') sala.rapido(d.id, d.m); else if (d.k === 'vista') { visivel = !!d.on; if (!d.on) entrada.solta(); calado(); } });
+    tenta('recado', () => { sala.agora = performance.now(); if (d.k === 'papel') { sala.somaEstrelas(d.guarda?.estrelas); if (!pegouTeclas) { pegouTeclas = true; controles.poe(d.guarda?.teclas, false); } sala.papel(d); } else if (d.k === 'de') sala.recado(d.id, d.m); else if (d.k === 'rt') sala.rapido(d.id, d.m); else if (d.k === 'vista') { visivel = !!d.on; if (!d.on) entrada.solta(); calado(); } });
     bate();
   });
   // teclas que o jogo não usa seguem para o Telão, para os atalhos dele continuarem valendo
-  const minhas = /^(Space|Enter|Numpad\w+|Escape|Tab|Arrow\w+|Key[WASDEJQR]|Shift\w*|Period|Minus|Slash|IntlRo)$/;
-  for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (!e.repeat && !e.target?.matches?.('input,select,textarea') && (e.ctrlKey || e.altKey || !minhas.test(e.code))) manda({ k: 'tecla', n, code: e.code, key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey }); });
+  const minhas = c => /^(Escape|Tab)$/.test(c) || entrada.usada(c) || tela?.ocupada?.() && /^(Space|Enter|Arrow\w+|Key[WASD])$/.test(c); // nos menus, estas movem o foco
+  for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (!e.repeat && !e.target?.matches?.('input,select,textarea') && (e.ctrlKey || e.altKey || !minhas(e.code))) manda({ k: 'tecla', n, code: e.code, key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey }); });
   addEventListener('blur', () => manda({ k: 'solta' })); manda({ k: 'pronto' });
 } else sala.sozinho();
 function objeto(v) { return !!v && typeof v === 'object'; }

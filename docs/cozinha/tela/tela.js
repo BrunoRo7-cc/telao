@@ -11,7 +11,7 @@ const NIVEIS = ['Aprendiz', 'Bom de prato', 'Mão cheia'], DIFIC = { calma: ['Ca
 const QUAL = { auto: 'Automática', alta: 'Alta', media: 'Média', baixa: 'Baixa' };
 const guarda = { le: () => tenta(() => JSON.parse(localStorage.getItem('cqq-tela')), null) || {}, poe: v => tenta(() => localStorage.setItem('cqq-tela', JSON.stringify(v))) };
 
-export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, icones = null, som = null, proximo = null, mundoDe = null, ambiente = null }) {
+export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, icones = null, som = null, proximo = null, mundoDe = null, ambiente = null, controles = null }) {
   const { NOME, BONECOS, JEITOS, PRATOS, TEMAS, CORES } = dados, lista = Array.isArray(fases) ? fases : Object.values(fases), faseDe = id => lista.find(f => f.id === id), ic = criaIcones(icones, retratos), html = document.documentElement;
   if (!document.querySelector('link[data-cqq]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = LETRAS; l.dataset.cqq = 1; document.head.append(l); }
   if (!document.querySelector('link[href*="tela.css"]')) { const l = el('link'); l.rel = 'stylesheet'; l.href = new URL('./tela.css', import.meta.url).href; document.head.append(l); }
@@ -36,7 +36,7 @@ export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, ico
     tenta(() => som?.volume({ musica: cfg.musica, efeitos: cfg.efeitos })); html.classList.toggle('cqq-contraste', cfg.contraste); html.classList.toggle('cqq-calmo', cfg.calmo); if (!primeira) guarda.poe(cfg);
   }
   aplica(true);
-  const toque = criaToque({ raiz: tToque, ic }), jogo = criaJogo({ raiz: tJogo, ic, mods, toque, som });
+  const toque = criaToque({ raiz: tToque, ic }), jogo = criaJogo({ raiz: tJogo, ic, mods, toque, som, controles });
   const proxima = id => { const i = lista.findIndex(f => f.id === id), n = lista[i + 1]; return i < 0 || !n || n.semfim || n.id === 'semfim' ? null : n; };
   const fim = criaFim({ raiz: tFim, ic, som, faseDe, proxima, melhor: () => jogo.melhor() });
 
@@ -74,7 +74,7 @@ export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, ico
   }
 
   // ================= janelas =================
-  const pilha = [];
+  const pilha = []; let ouvindo = null; // {q, a, c}: a etiqueta que espera uma tecla
   function abre(id, o) {
     if (pilha.some(j => j.id === id)) return; if (!pilha.length) ultimoFoco = document.activeElement?.dataset?.f;
     const n = el('div', 'veu ' + (o.classe || '')); n.innerHTML = `<section class="janela" role="dialog" aria-modal="true" aria-label="${esc(o.titulo)}"><header><h2>${esc(o.titulo)}</h2><button class="redondo fecha" data-a="fecha" data-f="fecha" aria-label="Fechar">${D.sinal('fechar')}</button></header><div class="corpo" data-rola="corpo" tabindex="0"></div><footer></footer></section>`;
@@ -111,21 +111,36 @@ export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, ico
     pausa() {
       pede({ t: 'pausa', v: true });
       abre('pausa', { titulo: eu.sozinho === false || !eu.lider || eu.sala ? 'Um respiro' : 'Pausa', classe: 'estreita', aoFechar: () => pede({ t: 'pausa', v: false }),
-        corpo: () => `${eu.sala ? '<p class="nota-j">A cozinha dos outros continua andando.</p>' : ''}<div class="menu-j"><button class="bt principal" data-a="fecha" data-f="continua">Continuar</button><button class="bt" data-a="ajuda" data-f="ajuda">Como se joga</button><button class="bt" data-a="receitas" data-f="receitas">Receitas da fase</button><button class="bt" data-a="ajustes" data-f="ajustes">Ajustes</button>${eu.lider ? '<button class="bt" data-a="confirma" data-q="denovo" data-f="denovo">Recomeçar a fase</button><button class="bt" data-a="confirma" data-q="mesa" data-f="mesa">Voltar à mesa</button>' : ''}<button class="bt" data-a="sair" data-f="sair">Sair do jogo</button></div>` });
+        corpo: () => `${eu.sala ? '<p class="nota-j">A cozinha dos outros continua andando.</p>' : ''}<div class="menu-j"><button class="bt principal" data-a="fecha" data-f="continua">Continuar</button><button class="bt" data-a="ajuda" data-f="ajuda">Como se joga</button><button class="bt" data-a="receitas" data-f="receitas">Receitas da fase</button><button class="bt" data-a="ajustes" data-f="ajustes">Ajustes</button>${controles ? '<button class="bt" data-a="controles" data-f="controles">Controles</button>' : ''}${eu.lider ? '<button class="bt" data-a="confirma" data-q="denovo" data-f="denovo">Recomeçar a fase</button><button class="bt" data-a="confirma" data-q="mesa" data-f="mesa">Voltar à mesa</button>' : ''}<button class="bt" data-a="sair" data-f="sair">Sair do jogo</button></div>` });
     },
     receitas() { const f = faseDe(faseAtual) || faseObj; abre('receitas', { titulo: 'Receitas da fase', corpo: () => `<ul class="receitas">${(f?.pratos || []).map(p => `<li><span class="foto">${ic.prato(p)}</span><div><b>${esc(PRATOS[p].nome)}</b><p>${esc(receitaTexto(p))}</p></div><div class="receita">${receitaHtml(p, ic)}</div><span class="preco">${PRATOS[p].preco}</span></li>`).join('')}</ul>` }); },
     ajuda() {
-      const linhas = [['mao', 'Pegar e largar', tecla('Espaço'), tecla('Enter'), 'A'], ['faca', 'Usar a estação', tecla('E') + 'ou' + tecla('J'), tecla('.'), 'X'], ['arremessa', 'Arremessar', 'segure ' + tecla('E') + ', solte', 'segure ' + tecla('.') + ', solte', 'X'], ['corre', 'Correr', tecla('Shift'), tecla('Shift') + 'direito', 'B'], ['sinal', 'Pedir algo ao time', tecla('Q'), tecla('−'), 'Y'], ['jeito', 'Jeitinho', tecla('R'), tecla('/'), 'RB']];
+      const tc = (q, a) => { const t = controles?.mapas[q][a] || [], m = t.length && controles.principal(t), l = m === t[0] ? t : [m, ...t.filter(c => c !== m)]; return t.length ? l.slice(0, 2).map(c => tecla(esc(controles.nomeDe(c)))).join('ou') : '<i class="sem">nenhuma</i>'; }, segura = q => `segure ${tc(q, 'u')}, solte`, anda = q => ['cima', 'esq', 'baixo', 'dir'].map(a => tc(q, a)).join('');
+      const linhas = [['mao', 'Pegar e largar', tc(0, 'p'), tc(1, 'p'), 'A'], ['faca', 'Usar a estação', tc(0, 'u'), tc(1, 'u'), 'X'], ['arremessa', 'Arremessar', segura(0), segura(1), 'X'], ['corre', 'Correr', tc(0, 'd'), tc(1, 'd'), 'B'], ['sinal', 'Pedir algo ao time', tc(0, 's'), tc(1, 's'), 'Y'], ['jeito', 'Jeitinho', tc(0, 'j'), tc(1, 'j'), 'RB']];
       abre('ajuda', { titulo: 'Como se joga', classe: 'larga', corpo: () => `
         <ol class="passos-a"><li>${D.sinal('relogio')}<p>Leia o pedido no varal. Cada bloco vai junto para a mesma panela.</p></li><li>${D.sinal('faca')}<p>Prepare, cozinhe e monte no prato limpo.</p></li><li>${D.sinal('entrega')}<p>Entregue rápido. Seguidas valem mais, e enchem o jeitinho.</p></li><li>${D.sinal('chama')}<p>Passou do ponto, pega fogo. O extintor resolve.</p></li></ol>
-        <table class="teclas"><thead><tr><th></th><th>Teclado</th><th>Segundo no teclado</th><th>Controle</th></tr></thead><tbody><tr><th>${D.sinal('movel')}Andar</th><td>${tecla('W', 'A', 'S', 'D')}</td><td>${tecla('↑', '←', '↓', '→')}</td><td>analógico</td></tr>${linhas.map(l => `<tr><th>${D.sinal(l[0])}${l[1]}</th><td>${l[2]}</td><td>${l[3]}</td><td><kbd class="bola b${l[4]}">${l[4]}</kbd></td></tr>`).join('')}</tbody></table>
+        <table class="teclas"><thead><tr><th></th><th>Teclado e mouse</th><th>Segundo no teclado</th><th>Controle</th></tr></thead><tbody><tr><th>${D.sinal('movel')}Andar</th><td>${anda(0)}</td><td>${anda(1)}</td><td>analógico</td></tr>${linhas.map(l => `<tr><th>${D.sinal(l[0])}${l[1]}</th><td>${l[2]}</td><td>${l[3]}</td><td><kbd class="bola b${l[4]}">${l[4]}</kbd></td></tr>`).join('')}</tbody></table>
         <h3 class="sub-a">Truques da estrada</h3>
         <ul class="passos-a"><li>${D.sinal('cama')}<p><b>Cama elástica.</b> Pise e voe para onde a seta aponta, com tudo na mão. Comida jogada nela também voa.</p></li><li>${D.sinal('redemoinho')}<p><b>Redemoinho.</b> O caminho aparece no chão antes. Ele carrega gente e leva comida solta; prato e panela ficam.</p></li><li>${D.sinal('lenha')}<p><b>Fogão a lenha.</b> Sem lenha, a panela só espera. Pegue na pilha e ponha no fogão, ou arremesse.</p></li><li>${D.sinal('geada')}<p><b>Geada.</b> O chão claro vira sabão. Solte o passo antes da curva.</p></li></ul>
-        <p class="nota-j">No toque, encoste o dedo à esquerda para andar. À direita, cada botão mostra o que vai fazer. Comida e lenha se arremessam; prato e panela, não. Esc abre a pausa.</p>` });
+        <p class="nota-j">No toque, encoste o dedo à esquerda para andar. À direita, cada botão mostra o que vai fazer. Comida e lenha se arremessam; prato e panela, não. Esc abre a pausa.</p>`, pe: () => controles ? '<button class="bt" data-a="controles" data-f="controles">Trocar os controles</button><button class="bt principal" data-a="fecha" data-f="ok">Entendi</button>' : '' });
     },
     ajustes() {
       const chave = (k, t, d) => `<button class="chave ${cfg[k] ? 'on' : ''}" role="switch" aria-checked="${!!cfg[k]}" data-a="chave" data-k="${k}" data-f="chave-${k}"><span><b>${t}</b><small>${d}</small></span><i></i></button>`, vol = (k, t, s) => `<label class="volume">${D.sinal(s)}<b>${t}</b><input type="range" min="0" max="100" step="1" value="${Math.round(cfg[k] * 100)}" data-vol="${k}" data-f="vol-${k}" style="--v:${Math.round(cfg[k] * 100)}%"><output>${Math.round(cfg[k] * 100)}</output></label>`;
-      abre('ajustes', { titulo: 'Ajustes', corpo: () => `${vol('musica', 'Música', 'musica')}${vol('efeitos', 'Efeitos', 'som')}<div class="linha-m qual"><span class="rot">Imagem</span><div class="escolhas">${Object.entries(QUAL).map(([k, v]) => `<button data-a="qualidade" data-v="${k}" data-f="q-${k}" class="${cfg.qualidade === k ? 'on' : ''}" aria-pressed="${cfg.qualidade === k}">${v}</button>`).join('')}</div></div>${chave('tremor', 'Tremor da câmera', 'Nas batidas e no fogo.')}${chave('contraste', 'Contraste reforçado', 'Fundos lisos e contornos mais fortes.')}${chave('calmo', 'Menos movimento', 'Tira os pulos e tremores da tela.')}` });
+      abre('ajustes', { titulo: 'Ajustes', corpo: () => `${vol('musica', 'Música', 'musica')}${vol('efeitos', 'Efeitos', 'som')}<div class="linha-m qual"><span class="rot">Imagem</span><div class="escolhas">${Object.entries(QUAL).map(([k, v]) => `<button data-a="qualidade" data-v="${k}" data-f="q-${k}" class="${cfg.qualidade === k ? 'on' : ''}" aria-pressed="${cfg.qualidade === k}">${v}</button>`).join('')}</div></div>${chave('tremor', 'Tremor da câmera', 'Nas batidas e no fogo.')}${chave('contraste', 'Contraste reforçado', 'Fundos lisos e contornos mais fortes.')}${chave('calmo', 'Menos movimento', 'Tira os pulos e tremores da tela.')}${controles ? '<button class="bt vai-controles" data-a="controles" data-f="controles">Trocar os controles</button>' : ''}` });
+    },
+    /* cada etiqueta é uma tecla ou botão do mouse. Clicou nela, a próxima tecla ou clique entra no lugar. Repetir em várias ações é permitido de propósito */
+    controles() {
+      const NOMES = [['cima', 'movel', 'Andar para cima'], ['baixo', 'movel', 'Andar para baixo'], ['esq', 'movel', 'Andar para a esquerda'], ['dir', 'movel', 'Andar para a direita'], ['p', 'mao', 'Pegar e largar'], ['u', 'faca', 'Usar e arremessar'], ['d', 'corre', 'Correr'], ['s', 'sinal', 'Pedir algo ao time'], ['j', 'jeito', 'Jeitinho']];
+      const { nomeDe, FAZEM, CABEM } = controles, M = () => controles.mapas, ouve = (q, a, c) => ouvindo && ouvindo.q === q && ouvindo.a === a && ouvindo.c === c;
+      const etq = (q, a, c, n) => `<button class="tc ${ouve(q, a, c) ? 'ouve' : ''} ${c ? '' : 'mais'}" data-a="ouve" data-q="${q}" data-k="${a}" data-c="${c}" data-f="tc-${q}-${a}-${c}" aria-label="${esc(n)}: ${c ? esc(nomeDe(c)) + '. Trocar' : 'pôr mais uma tecla'}">${ouve(q, a, c) ? 'aperte…' : c ? esc(nomeDe(c)) : '+'}</button>`;
+      const cel = (q, a, n) => `<td><div class="tcs">${M()[q][a].map(c => etq(q, a, c, n)).join('')}${M()[q][a].length < CABEM ? etq(q, a, '', n) : ''}</div></td>`;
+      const varias = () => { const n = {}; for (const a of FAZEM) for (const c of M()[0][a]) n[c] = (n[c] || 0) + 1; return Object.keys(n).filter(c => n[c] > 1).map(nomeDe); };
+      abre('controles', { titulo: 'Controles', classe: 'larga', aoFechar: () => { ouvindo = null; },
+        corpo: () => { const v = varias(); return `<p class="nota-j">Clique numa etiqueta e aperte a tecla ou o botão do mouse que você quer. O mesmo botão pode ficar em várias ações: o jogo escolhe pelo que está na sua mão e na sua frente.</p>
+          <table class="teclas troca-t"><thead><tr><th></th><th>Teclado e mouse</th><th>Segundo no teclado</th></tr></thead><tbody>${NOMES.map(([a, s, n]) => `<tr><th>${D.sinal(s)}${n}</th>${cel(0, a, n)}${cel(1, a, n)}</tr>`).join('')}</tbody></table>
+          ${v.length ? `<p class="nota-j"><b>${esc(v.join(', '))}</b> faz mais de uma coisa. Toque rápido pega, põe e larga. Segure para cortar, socar, lavar ou apagar o fogo. Com comida na mão e nada na frente, segure e solte para arremessar.</p>` : ''}`; },
+        pe: () => ouvindo ? `<p class="ouvindo" role="status">${esc(ouvindo.erro || 'Aperte a tecla ou o botão do mouse. Esc cancela.')}</p>${ouvindo.c ? '<button class="bt" data-a="tira" data-f="tira">Tirar esta</button>' : ''}<button class="bt" data-a="desiste" data-f="desiste">Cancelar</button>`
+          : `<button class="bt" data-a="tcPadrao" data-f="tcPadrao" ${controles.ehPadrao(M()) ? 'disabled' : ''}>Voltar ao padrão</button><button class="bt" data-a="tcMouse" data-f="tcMouse">Jogar com o mouse</button><button class="bt principal" data-a="fecha" data-f="pronto">Pronto</button>` });
     },
     confirma(k) {
       const C = { denovo: ['Recomeçar a fase?', 'Os pontos deste turno se perdem.', 'Recomeçar'], mesa: ['Voltar à mesa?', eu.sala ? 'O turno acaba para todo mundo.' : 'Os pontos deste turno se perdem.', 'Voltar à mesa'], sair: ['Sair do jogo?', modo === 'jogo' && eu.sala ? 'O time segue com um ajudante no seu lugar.' : 'A cozinha fica esperando você voltar.', 'Sair'] }[k];
@@ -134,14 +149,17 @@ export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, ico
   };
 
   // ================= ações =================
+  const refazC = () => { const j = pilha.find(x => x.id === 'controles'); if (j) redesenha(j); }, poeC = m => { ouvindo = null; controles.poe(m); refazC(); };
   const A = {
+    ouve: d => { ouvindo = { q: +d.q, a: d.k, c: d.c }; refazC(); }, desiste: () => { ouvindo = null; refazC(); }, tira: () => poeC(controles.troca(controles.mapas, ouvindo.q, ouvindo.a, ouvindo.c, null)),
+    tcPadrao: () => poeC(controles.padrao()), tcMouse: () => poeC(controles.comMouse(controles.mapas)),
     mapa: () => J.mapa(), acorda: () => {}, passa: d => { const l = paradas(); vista = l[lim(l.indexOf(vista || paradaDe(faseDe(cena.mesa.fase))) + +d.n, 0, l.length - 1)]; mesa(); },
     // por tecla ou controle, escolher a parada já leva o foco às fases dela
     parada: d => { vista = d.t; mesa(); const j = pilha.find(x => x.id === 'mapa'); if (j) { redesenha(j); if (html.classList.contains('cqq-tecla')) foca(j.n.querySelector('.guia .fase.on:not([disabled]),.guia .fase:not([disabled])')); } },
     fase: d => { pede({ t: 'fase', id: d.id }); fecha('mapa'); }, dificuldade: d => pede({ t: 'dificuldade', v: d.v }),
     aj: d => pede({ t: 'ajudantes', n: lim(ajudantes().length + +d.n, 0, 6), nivel: cena.mesa.nivel ?? ajudantes()[0]?.bot ?? 1 }), nivel: () => pede({ t: 'ajudantes', n: ajudantes().length, nivel: ((cena.mesa.nivel ?? ajudantes()[0]?.bot ?? 1) + 1) % 3 }),
     local: d => pede({ t: 'local', n: +d.n, v: +d.n }), comecar: () => pede({ t: 'comecar' }), bonecos: d => J.bonecos(+d.i), escolhe: d => { const j = pilha.find(x => x.id === 'bonecos'); pede({ t: 'boneco', lugar: j.o.lugar, boneco: d.b }); j.o.olha(d.b); },
-    fecha: () => fecha(), ajuda: () => J.ajuda(), ajustes: () => J.ajustes(), receitas: () => J.receitas(), sair: () => J.confirma('sair'), confirma: d => J.confirma(d.q),
+    fecha: () => fecha(), ajuda: () => J.ajuda(), ajustes: () => J.ajustes(), controles: () => J.controles(), receitas: () => J.receitas(), sair: () => J.confirma('sair'), confirma: d => J.confirma(d.q),
     faz: d => { fechaTudo(); pede({ t: d.q }); }, mesa: () => pede({ t: 'mesa' }), denovo: () => pede({ t: 'denovo' }), proxima: () => pede({ t: 'proxima' }),
     qualidade: d => { cfg.qualidade = d.v; aplica(); pede({ t: 'qualidade', v: d.v }); redesenha(pilha.at(-1)); },
     chave: d => { cfg[d.k] = !cfg[d.k]; aplica(); if (d.k === 'tremor') pede({ t: 'tremor', v: cfg.tremor }); redesenha(pilha.at(-1)); },
@@ -156,6 +174,18 @@ export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, ico
   function rumo(dx, dz) { const a = document.activeElement; if (dz && a?.classList.contains('corpo')) { const y = a.scrollTop; a.scrollTop += dz * 60; if (a.scrollTop !== y) return; } anda(raizFoco(), dx, dz); }
   function volta() { if (carregou === 'on') return; if (pilha.length) fecha(); else if (modo === 'jogo') J.pausa(); else if (modo === 'fim') eu.lider ? pede({ t: 'mesa' }) : J.confirma('sair'); else if (modo === 'mesa' && vista) { vista = null; mesa(); } }
   const RUMO = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
+  /* esperando uma tecla: nada mais ouve. Só os botões Tirar e Cancelar continuam clicáveis */
+  let engole = '', ponteiro = 'mouse'; const para = e => { e.preventDefault(); e.stopImmediatePropagation(); }, livre = e => !!e.target?.closest?.('[data-a="tira"],[data-a="desiste"]');
+  function ouviu(c) {
+    const o = ouvindo; if (!controles.serve(c)) { o.erro = 'Essa o navegador ou o Telão já usam. Escolha outra, ou Esc para cancelar.'; return refazC(); }
+    poeC(controles.troca(controles.mapas, o.q, o.a, o.c, c)); foca(pilha.at(-1)?.n.querySelector(`[data-f="tc-${o.q}-${o.a}-${c}"]`));
+  }
+  addEventListener('keydown', e => { if (!ouvindo) return; para(e); if (e.repeat) return; engole = e.code; if (e.code === 'Escape') A.desiste(); else ouviu(e.code); }, true);
+  addEventListener('keyup', e => { if (engole && engole === e.code) { engole = ''; para(e); } }, true);
+  addEventListener('pointerdown', e => { ponteiro = e.pointerType; engole = ''; if (ouvindo && !livre(e)) { e.stopImmediatePropagation(); if (ponteiro === 'touch') { A.desiste(); engole = 'clique'; } } }, true);
+  addEventListener('mousedown', e => { if (!ouvindo || ponteiro === 'touch' || livre(e)) return; para(e); engole = 'clique'; ouviu('Mouse' + e.button); }, true);
+  addEventListener('mouseup', e => { if (engole === 'clique' && e.button) { engole = ''; para(e); } }, true);
+  addEventListener('click', e => { if (engole === 'clique') { engole = ''; para(e); } }, true);
   addEventListener('keydown', e => {
     jogo.aparelho('teclado');
     if (e.code === 'Escape') { e.preventDefault(); if (!e.repeat) { aparelho('teclado'); volta(); } return; }
@@ -163,7 +193,7 @@ export function criaTela({ raiz, dados = DADOS, fases = [], retratos = null, ico
     if (r) { e.preventDefault(); aparelho('teclado'); rumo(...r); } else if (e.code === 'Tab') aparelho('teclado');
     else if ((e.code === 'Enter' || e.code === 'Space') && !raizFoco().contains(document.activeElement)) { e.preventDefault(); aparelho('teclado'); foca(raizFoco().querySelector('.comecar,.principal') || focaveis(raizFoco())[0]); }
   }, true);
-  addEventListener('pointerdown', () => aparelho('mouse'), true);
+  addEventListener('pointerdown', e => { aparelho('mouse'); if (e.pointerType === 'mouse') jogo.aparelho('teclado'); }, true);
   addEventListener('keyup', e => { if (pilha.length && e.code === 'Tab') { const t = pilha.at(-1).n; if (!t.contains(document.activeElement)) foca(focaveis(t)[0]); } });
   const pads = {};
   function lePads(agora) {

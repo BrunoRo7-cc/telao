@@ -12050,12 +12050,15 @@ const Cozinha=(()=>{
   }
   /* estrelas de cada fase: o quadro isolado não tem onde guardar */
   const boas=e=>{ const o={}; if(e&&typeof e==='object') for(const k of Object.keys(e).slice(0,80)) if(/^[a-z][a-z0-9]{1,15}$/.test(k)&&e[k]>=1&&e[k]<=3) o[k]=e[k]|0; return o };
-  const estrelas=()=>{ try{ return boas(JSON.parse(store.get('telao-cozinha')||'{}').estrelas) }catch{ return {} } };
-  function guarda(v){ const antes=estrelas(), e={...antes}, novas=boas(v&&v.estrelas); for(const k in novas) e[k]=Math.max(e[k]||0,novas[k]); if(JSON.stringify(e)!==JSON.stringify(antes)) store.set('telao-cozinha',JSON.stringify({estrelas:e})) }
+  /* teclas e botões do mouse de cada ação, um mapa por pessoa no teclado; null = os de fábrica */
+  const teclas=v=>Array.isArray(v)&&v.length===2&&v.every(q=>q&&typeof q==='object')?v.map(q=>Object.fromEntries(['cima','baixo','esq','dir','p','u','d','s','j'].map(a=>[a,(Array.isArray(q[a])?q[a]:[]).filter(c=>typeof c==='string'&&/^[A-Za-z][A-Za-z0-9]{0,24}$/.test(c)).slice(0,4)]))):null;
+  const guardado=()=>{ let g={}; try{ g=JSON.parse(store.get('telao-cozinha')||'{}')||{} }catch{} const t=teclas(g.teclas); return {estrelas:boas(g.estrelas),...(t&&{teclas:t})} };
+  function guarda(v){ if(!v||typeof v!=='object') return; const g=guardado(), antes=JSON.stringify(g), novas=boas(v.estrelas); for(const k in novas) g.estrelas[k]=Math.max(g.estrelas[k]||0,novas[k]);
+    if('teclas' in v){ const t=teclas(v.teclas); if(t) g.teclas=t; else delete g.teclas } if(JSON.stringify(g)!==antes) store.set('telao-cozinha',JSON.stringify(g)) }
   const meu=()=>V&&V.g.find(p=>p.id===me.id);
   function papel(){
     const eu=meu(); if(!eu||!pronto||V.t!==T) return; if(!eu.on){ toHost({t:'cz-on'}); return }
-    if(V.l) poe({k:'papel',eu:me.id,v:eu.n,guarda:{estrelas:estrelas()},lider:V.l,gente:V.g.filter(p=>p.on).map(p=>({id:p.id,name:p.nome,k:p.k}))});
+    if(V.l) poe({k:'papel',eu:me.id,v:eu.n,guarda:guardado(),lider:V.l,gente:V.g.filter(p=>p.on).map(p=>({id:p.id,name:p.nome,k:p.k}))});
   }
   addEventListener('message',e=>{
     const d=e.data; if(!F||e.source!==F.contentWindow||!d||d.cozinha!==1) return;
@@ -12078,7 +12081,7 @@ const Cozinha=(()=>{
   }
   function lobby(){
     const b=$('czLobby'); b.textContent=''; const U=Setup.sheet('cozinha','Corre que Queima','Uma cozinha para a turma toda, da feira à serra. Corte, cozinhe, monte os pratos e entregue antes que queime.');
-    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas, todas no mesmo time. Quem passar disso assiste.','Cada fase dura poucos minutos e vale até três estrelas. As suas ficam guardadas neste aparelho.','Joga no teclado, no controle ou no toque, e duas pessoas podem dividir o mesmo computador.','Dá para entrar no meio: você assume um ajudante ou um lugar vazio.','Sozinho, um ajudante do computador cozinha com você.']));
+    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas, todas no mesmo time. Quem passar disso assiste.','Cada fase dura poucos minutos e vale até três estrelas. As suas ficam guardadas neste aparelho.','Joga no teclado, no controle ou no toque, e duas pessoas podem dividir o mesmo computador. Nos ajustes do jogo dá para trocar as teclas e usar o clique do mouse.','Dá para entrar no meio: você assume um ajudante ou um lugar vazio.','Sozinho, um ajudante do computador cozinha com você.']));
     U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. Na primeira vez são uns 4 MB.','Precisa de placa de vídeo. Se travar, escolha a qualidade baixa nos ajustes do jogo.','No celular, jogue com o aparelho deitado.']));
     if(V) U.foot.append(Setup.el('p','su-count','No jogo: '+V.g.map(p=>p.nome).join(', ')),Setup.go('Entrar no jogo',()=>toHost({t:'gjoin'})));
     else U.foot.append(...Mesa.pe('cozinhaView',Setup.el('p','su-count',T&&roster.length>1?'A sala recebe um convite quando você abrir.':'Dá para jogar sozinho, com um ajudante do computador.'),'Abrir o Corre que Queima',()=>{ const b=U.foot.querySelector('.su-go'); b.disabled=true; b.textContent='Abrindo…'; toHost({t:'cz-start'}); const p=pediu=performance.now();
@@ -13169,7 +13172,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.44.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.45.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));

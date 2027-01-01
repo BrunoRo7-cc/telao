@@ -16,7 +16,7 @@ const HUMOR = [
   '<svg viewBox="0 0 40 40"><path d="M20 0l5 7 8-3 0 9 7 5-7 5 1 9-9-2-5 8-5-8-9 2 1-9-7-5 7-5 0-9 8 3Z" fill="#e8321c" stroke="#1c1250" stroke-width="3" stroke-linejoin="round"/><path d="M20 10v11" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="20" cy="28" r="3" fill="#fff"/></svg>',
 ];
 
-export function criaJogo({ raiz, ic, mods, toque, som }) {
+export function criaJogo({ raiz, ic, mods, toque, som, controles = null }) {
   raiz.innerHTML = `
     <div class="mundinho"></div>
     <div class="topo">
@@ -27,6 +27,12 @@ export function criaJogo({ raiz, ic, mods, toque, som }) {
     <div class="jeitos"></div>
     <div class="faixa" role="status"><span class="fi"></span><span class="ft"></span><span class="fb"><i></i></span></div>
     <div class="contagem"><div class="cartaz"><p class="cf"></p><p class="cd"></p><div class="cp"></div><p class="ck"></p></div><div class="numero"></div></div>`;
+  /* as dicas mostram a tecla ou o botão que a pessoa escolheu */
+  const tecla1 = a => { const c = controles && controles.principal(controles.mapas[0][a]); return c ? controles.nomeDe(c) : null; }, dica = a => tecla1(a) || 'o botão do jeitinho';
+  const comoJoga = () => {
+    const k = t => `<kbd>${esc(t)}</kbd>`, anda = ['cima', 'esq', 'baixo', 'dir'].map(tecla1).filter(Boolean).join(' '), p = tecla1('p'), u = tecla1('u'), d = tecla1('d');
+    return [anda && k(anda) + ' anda', p && k(p) + (p === u ? ' pega, larga e usa' : ' pega e larga'), u && p !== u && k(u) + ' usa', d && k(d) + ' corre'].filter(Boolean).join(' ');
+  };
   const q = s => raiz.querySelector(s), mundinho = q('.mundinho'), tempo = q('.tempo'), digs = [...raiz.querySelectorAll('.dig')], valor = q('.valor'), combo = q('.combo'), trilho = q('.trilho'), vidas = q('.vidas'), enche = q('.trilho>i'), metas = [...raiz.querySelectorAll('.meta')],
     varal = q('.varal'), listaP = q('.pedidos'), jeitos = q('.jeitos'), faixa = q('.faixa'), contagem = q('.contagem'), numero = q('.numero');
   let rem = 16, W = 1280, H = 720, larguraVaral = 600, mostrados = 0, melhor = 0, ultimoT = 0, lento = 0, faseId = null, faixaAte = 0, ultimoMinuto = false, mao = 'teclado', metasK = '', E = null, faseA = null, eus = [], proj = null, arruma = true, areaTopo = 0;
@@ -119,7 +125,7 @@ export function criaJogo({ raiz, ic, mods, toque, som }) {
       if (g && g.boneco !== c.boneco) { g.n.remove(); jeit.delete(c.id); g = null; }
       if (!g) { const n = el('div', 'medidor', `<div class="medalha"><svg class="anel" viewBox="0 0 80 80"><circle class="fundo" cx="40" cy="40" r="33"/><circle class="nivel" cx="40" cy="40" r="33" pathLength="100"/></svg><span class="rj">${ic.rosto(c.boneco)}</span></div><div class="diz"><b>${esc(J.nome)}</b><span></span></div>`); n.style.setProperty('--cor', c.cor); jeitos.append(n); jeit.set(c.id, g = { n, nivel: n.querySelector('.nivel'), diz: n.querySelector('.diz span'), v: -1, boneco: c.boneco }); }
       const ativo = c.jeitoAte > E.t, v = Math.round(lim(c.jeito || 0) * 50) * 2; if (v !== g.v) { g.v = v; g.nivel.style.strokeDashoffset = 100 - v; }
-      cls(g.n, 'cheio', v >= 100 && !ativo); cls(g.n, 'ativo', ativo); txt(g.diz, ativo ? 'Valendo!' : v >= 100 ? (eus.indexOf(c.id) ? 'Pronto para usar' : 'Aperta ' + (mao === 'pad' ? 'RB' : 'R')) : 'Enche a cada entrega');
+      cls(g.n, 'cheio', v >= 100 && !ativo); cls(g.n, 'ativo', ativo); txt(g.diz, ativo ? 'Valendo!' : v >= 100 ? (eus.indexOf(c.id) ? 'Pronto para usar' : 'Aperta ' + (mao === 'pad' ? 'RB' : dica('j'))) : 'Enche a cada entrega');
     }
     if (jeit.size !== meus.length) for (const [id, g] of jeit) if (!meus.some(c => c.id === id)) { g.n.remove(); jeit.delete(id); }
   }
@@ -142,7 +148,7 @@ export function criaJogo({ raiz, ic, mods, toque, som }) {
   const zera = () => { for (const m of [ped, gente, ests, lenhas, jeit]) { for (const g of m.values()) g.n.remove(); m.clear(); } listaP.innerHTML = ''; idos.clear(); mostrados = 0; melhor = 0; ultimoMinuto = false; cls(faixa, 'on', false); cls(contagem, 'on', false); };
   function abreContagem(f) {
     q('.cf').textContent = f.nome; q('.cd').textContent = f.dica || ''; q('.cp').innerHTML = (f.pratos || []).map(p => `<span>${ic.prato(p)}<small>${esc(PRATOS[p]?.nome || p)}</small></span>`).join('');
-    q('.ck').innerHTML = toque.ligado() ? 'Esquerda anda. Os botões mostram o que vão fazer.' : '<kbd>W A S D</kbd> anda <kbd>Espaço</kbd> pega e larga <kbd>E</kbd> usa <kbd>Shift</kbd> corre'; numero.textContent = ''; cls(contagem, 'on', true);
+    q('.ck').innerHTML = toque.ligado() ? 'Esquerda anda. Os botões mostram o que vão fazer.' : comoJoga(); numero.textContent = ''; cls(contagem, 'on', true);
   }
   return {
     margens: () => ({ topo: q('.topo').offsetTop + areaTopo, base: rem * .8, esq: rem, dir: rem }), // px que o mundo deve deixar livres em volta da cozinha

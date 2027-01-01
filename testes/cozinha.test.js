@@ -87,6 +87,12 @@ roda('cozinha', {
     await joga(g[2], { k: 'guarda', v: { estrelas: { feira1: 2, rio1: 3, __proto__x: 3, feira2: 9, 'a b': 1 } } }); await joga(g[2], { k: 'guarda', v: { estrelas: { feira1: 1, feira3: 1 } } }); await joga(g[2], { k: 'guarda', v: null }); await espera(300);
     await g[2].click('#cozinhaView .gquit'); await ate(() => !quadro(g[2]), 8000, 'sair'); await g[2].click('#cozinhaView .gquit'); assert.deepEqual((await noJogo(g[2], 3)).guarda, { estrelas: { feira1: 2, rio1: 3, feira3: 1 } });
   },
+  'Corre que Queima: os controles trocados ficam guardados neste aparelho, junto das estrelas': async b => {
+    const g = await abre(b), q = { cima: ['KeyW'], baixo: ['KeyS'], esq: ['KeyA'], dir: ['KeyD'], p: ['Space', 'Mouse0'], u: ['KeyE', 'Mouse0'], d: ['Mouse2'], s: [], j: ['KeyR'] }, sai = async () => { await espera(300); await g[2].click('#cozinhaView .gquit'); await ate(() => !quadro(g[2]), 8000, 'sair'); await g[2].click('#cozinhaView .gquit'); return (await noJogo(g[2], 3)).guarda; };
+    await joga(g[2], { k: 'guarda', v: { estrelas: { feira1: 2 } } }); await joga(g[2], { k: 'guarda', v: { teclas: [q, { ...q, p: ['<b>', 7, 'Enter'], x: ['KeyZ'] }] } }); assert.deepEqual(await sai(), { estrelas: { feira1: 2 }, teclas: [q, { ...q, p: ['Enter'] }] });
+    await joga(g[2], { k: 'guarda', v: { estrelas: { feira1: 3 } } }); assert.deepEqual((await sai()).teclas[0], q, 'guardar estrela não apaga os controles');
+    await joga(g[2], { k: 'guarda', v: { teclas: null } }); assert.deepEqual(await sai(), { estrelas: { feira1: 3 } }, 'voltar ao padrão');
+  },
   'Corre que Queima: a mesa não espera por quem está com um Telão sem o jogo': async b => {
     const g = await b.sala(['Ana', 'Beto', 'Caio'], { versoes: { Caio: '1.36.0' } }); for (const p of g) await p.context().route('**/cozinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO }));
     await g[1].evaluate(() => document.querySelector('#gamesDlg [data-game=cozinhaView]').onclick()); await g[1].click('#cozinhaView .mesa [data-a=abre]'); await convite(g[0]); for (const p of g.slice(0, 2)) await noJogo(p, 2);
