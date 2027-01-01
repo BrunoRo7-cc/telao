@@ -79,4 +79,21 @@ roda('metro', {
     await p.evaluate(() => document.querySelector('#gamesDlg [data-game=metroView]').onclick()); await p.click('.setup-metro .su-go'); await noJogo(p, 1);
     assert.equal(quadro(p).url(), 'https://brunoro7-cc.github.io/telao/metro/index.html?sala=1');
   },
+  'Metro Quadrado: cada obra custa mais e aumenta mais o aluguel, e vender devolve metade do que ela custou': async () => {
+    const R = '../docs/metro/regras/', M = await import(R + 'motor.js'), D = await import(R + 'dados.js'), { decide } = await import(R + 'bots.js');
+    const sobe = v => v.every((x, i) => !i || x > v[i - 1]);
+    for (const c of D.CASAS.filter(c => c.bairro)) {
+      const custos = [1, 2, 3, 4, 5].map(n => D.precoObra(c.bairro, n)), ganhos = c.alugueis.slice(1).map((v, n) => v - c.alugueis[n]);
+      assert.ok(sobe(custos), c.nome + ' custos ' + custos); assert.ok(sobe(ganhos), c.nome + ' ganhos ' + ganhos); assert.ok(sobe(ganhos.map((g, n) => g / custos[n])), c.nome + ': a obra maior rende menos por conto gasto');
+    }
+    // ergue até o marco e vende tudo: o caixa e o patrimônio batem com a tabela
+    let s = M.criaPartida({ semente: 5, poderes: false, jogadores: [{ id: 'a', nome: 'Ana' }, { id: 'b', nome: 'Beto' }] }); const casas = M.CASAS_DO_BAIRRO.orla, faz = a => { const r = M.aplica(s, a); assert.ok(r.ok, r.erro); s = r.estado; }, ana = () => s.jogadores.find(j => j.id === 'a');
+    s.fase = 'livre'; s.vez = 'a'; s.sorteio = null; casas.forEach(i => { s.casas[i].dono = 'a'; }); ana().dinheiro = 20000; const rico = M.patrimonio(s, 'a'), cheio = M.liquidez(s, 'a');
+    let gasto = 0; for (let n = 1; n <= 5; n++) for (const i of n === 5 ? [casas[2]] : casas) { assert.equal(M.custoObra(i, s), D.precoObra('orla', n)); gasto += D.precoObra('orla', n); faz({ t: 'construir', j: 'a', casa: i }); }
+    assert.equal(ana().dinheiro, 20000 - gasto); assert.equal(M.patrimonio(s, 'a'), rico); assert.equal(M.liquidez(s, 'a'), cheio - gasto / 2);
+    for (let n = 5; n >= 1; n--) for (const i of n === 5 ? [casas[2]] : casas) { const antes = ana().dinheiro; faz({ t: 'vender', j: 'a', casa: i }); assert.equal(ana().dinheiro - antes, Math.floor(D.precoObra('orla', n) / 2)); }
+    assert.equal(ana().dinheiro, 20000 - gasto / 2);
+    // partidas inteiras só de robôs chegam ao fim
+    for (const rodadas of [20, 0]) for (let k = 1; k <= 3; k++) { let e = M.criaPartida({ semente: k, rodadas, jogadores: [0, 1, 2].map(i => ({ id: 'r' + i, nome: 'R' + i, bot: i })) }), n = 0; for (; e.fase !== 'fim' && n < 9000; n++) { const r = M.aplica(e, decide(e, M.quemAge(e)[0])); assert.ok(r.ok, r.erro); e = r.estado; } assert.equal(e.fase, 'fim'); }
+  },
 });

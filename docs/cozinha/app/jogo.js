@@ -22,12 +22,21 @@ const som = mSom && tenta('som', () => mSom.criaSom()), canvas = $('mundo');
 const tela = mTela && tenta('tela', () => mTela.criaTela({ raiz: $('tela'), dados, fases: fases.FASES, retratos: mRet?.RETRATOS || null, icones: mIco?.ICONES || null, som, controles, proximo: motor.proximo, mundoDe: motor.mundoDe, ambiente }));
 if (!tela) { $('erro').hidden = false; $('erro').textContent = 'A cozinha não abriu neste navegador. Atualize a página para tentar de novo.'; }
 
-const entrada = criaEntrada({ ativo: () => !tela?.ocupada?.(), agora: naMao });
+const entrada = criaEntrada({ ativo: () => !tela?.ocupada?.(), agora: naMao, mira: miraEm });
 try { controles.poe(JSON.parse(localStorage.getItem('cqq-teclas')), false); } catch { /* idem */ } let pegouTeclas = false;
 /* para o botão que faz várias coisas: o que a pessoa daqui tem na mão e na frente. Quem não conduz pergunta à própria previsão */
+function quemE(k) { const E = sala.conduz ? sala.E : sala.P, id = E && sala.meus().find(i => (sala.lugares[+i.slice(1)]?.local || 0) === k), c = id && E.coz.find(c => c.id === id); return c ? { E, c } : null; }
+/* ponto da cozinha debaixo do ponteiro. Um colega vale pelo corpo inteiro; um balcão vale pelo tampo, que é o que se vê */
+function miraEm(px, py, k) {
+  const q = quemE(k); if (!q || !mundo?.ponto) return null; const { E, c } = q, V = sala.retrato() || E; let perto = null, d0 = 1;
+  for (const o of V.coz) if (o.id !== c.id && !o.caiu && !o.voo) { const w = motor.mundoDe(E, sala.fase, o), a = mundo.projeta(w.x, .1, w.z).slice(), b = mundo.projeta(w.x, 1.4, w.z).slice(), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.max(0, Math.min(1, ((px - a[0]) * (b[0] - a[0]) + (py - a[1]) * (b[1] - a[1])) / l / l)), d = Math.hypot(a[0] + (b[0] - a[0]) * t - px, a[1] + (b[1] - a[1]) * t - py) / (l * .32); if (d < d0) { d0 = d; perto = [w.x, w.z]; } }
+  if (perto) return perto;
+  const alto = mundo.ponto(px, py, .93); if (alto && E.est.some(s => { const w = motor.mundoDe(E, sala.fase, s); return Math.abs(w.x - alto[0]) <= .5 && Math.abs(w.z - alto[1]) <= .5; })) return alto;
+  return mundo.ponto(px, py, 0);
+}
 function naMao(k) {
-  const E = sala.conduz ? sala.E : sala.P, id = E && sala.meus().find(i => (sala.lugares[+i.slice(1)]?.local || 0) === k), c = id && E.coz.find(c => c.id === id); if (!c) return null;
-  const s = c.alvo && E.est.find(e => e.id === c.alvo), t = c.mao?.t; return { mao: !t ? '' : t === 'ing' || t === 'lenha' ? 'leve' : t === 'extintor' ? t : 'outra', alvo: !!c.alvo, usa: !!s && motor.usavel(s), fogo: E.est.some(e => e.fogo > 0), cheio: c.jeito >= 1 };
+  const q = quemE(k); if (!q) return null; const { E, c } = q;
+  const s = c.alvo && E.est.find(e => e.id === c.alvo), t = c.mao?.t, r = s && (t === 'ing' || t === 'lenha') && !['tabua', 'pilao', 'liquidificador'].includes(s.e) && miraEm(entrada.rato.x, entrada.rato.y, k), w = r && motor.mundoDe(E, sala.fase, s); return { longe: !!r && Math.hypot(r[0] - w.x, r[1] - w.z) > 1.3, mao: !t ? '' : t === 'ing' || t === 'lenha' ? 'leve' : t === 'extintor' ? t : 'outra', alvo: !!c.alvo, usa: !!s && motor.usavel(s), fogo: E.est.some(e => e.fogo > 0), cheio: c.jeito >= 1 };
 }
 let mundo = null, carregando = '', pronta = '', fundo = null, muda = false, gente = null, ultimoModo = null, avisouMudo = false, visivel = true, estrelas = '';
 const sala = new Sala({

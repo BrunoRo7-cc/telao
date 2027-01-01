@@ -1,7 +1,7 @@
 // Motor do jogo: puro e determinístico. O estado é JSON simples e o sorteio sai de `estado.rng`.
 // Uma jogada passa por confere() (só leitura, devolve o texto do erro) e depois por FAZ (muda a cópia).
 // Tudo que fica pendente mora no estado: fila (cobranças), pregao (casas a leiloar), andar (passos), escolha (fase da casa).
-import { BAIRROS, CASAS, PEOES, REGRAS, NOTICIAS } from './dados.js';
+import { BAIRROS, CASAS, PEOES, REGRAS, NOTICIAS, precoObra, obrasAte } from './dados.js';
 
 export const TAMANHO = CASAS.length;
 export const CASAS_DO_BAIRRO = Object.fromEntries(BAIRROS.map(b => [b.id, CASAS.flatMap((c, i) => (c.bairro === b.id ? [i] : []))]));
@@ -55,14 +55,17 @@ function fatorCidade(s, casa) {
 }
 
 // ---------- contas públicas ----------
-export function custoObra(casa, s) {
+// custo para erguer o nível `n`; sem `n`, o da próxima obra dali
+export function custoObra(casa, s, n) {
   const c = CASAS[casa];
   if (!c || !c.bairro) return 0;
-  let v = BAIRRO[c.bairro].obra;
+  let v = precoObra(c.bairro, Math.min(5, n || (s ? s.casas[casa].nivel + 1 : 1)));
   if (s) for (const { id } of s.cidade) if (NOTICIA[id] && NOTICIA[id].obra) v *= NOTICIA[id].obra;
   return Math.round(v);
 }
-export const valorVenda = casa => (CASAS[casa] && CASAS[casa].bairro ? Math.floor(BAIRRO[CASAS[casa].bairro].obra / 2) : 0);
+// metade do que custou: a obra do nível `n`, ou todas até ele
+export const valorVenda = (casa, n) => (n && CASAS[casa] && CASAS[casa].bairro ? Math.floor(precoObra(CASAS[casa].bairro, n) / 2) : 0);
+const vendaTudo = (casa, n) => { let v = 0; for (let k = 1; k <= n; k++) v += valorVenda(casa, k); return v; };
 export const valorPenhor = casa => (CASAS[casa] && CASAS[casa].preco ? Math.floor(CASAS[casa].preco / 2) : 0);
 export function custoResgate(casa, s, id) {
   const v = valorPenhor(casa), j = s && id != null && jog(s, id);
@@ -104,7 +107,7 @@ export function patrimonio(s, id) {
   if (!j) return 0;
   let v = j.dinheiro;
   s.casas.forEach((e, i) => {
-    if (e.dono === id) v += (e.penhor ? CASAS[i].preco - valorPenhor(i) : CASAS[i].preco) + (e.nivel ? e.nivel * BAIRRO[CASAS[i].bairro].obra : 0);
+    if (e.dono === id) v += (e.penhor ? CASAS[i].preco - valorPenhor(i) : CASAS[i].preco) + (e.nivel ? obrasAte(CASAS[i].bairro, e.nivel) : 0);
   });
   return v;
 }
@@ -113,7 +116,7 @@ export function liquidez(s, id) {
   const j = jog(s, id);
   if (!j) return 0;
   let v = j.dinheiro;
-  s.casas.forEach((e, i) => { if (e.dono === id) v += e.nivel * valorVenda(i) + (e.penhor ? 0 : valorPenhor(i)); });
+  s.casas.forEach((e, i) => { if (e.dono === id) v += vendaTudo(i, e.nivel) + (e.penhor ? 0 : valorPenhor(i)); });
   return v;
 }
 
@@ -284,7 +287,7 @@ function quebra(s, ev, j, credor) {
   let obras = 0;
   s.casas.forEach((e, i) => {
     if (e.dono !== j.id || !e.nivel) return;
-    obras += e.nivel * valorVenda(i); e.nivel = 0;
+    obras += vendaTudo(i, e.nivel); e.nivel = 0;
     ev.push({ t: 'demole', j: j.id, casa: i, nivel: 0 });
   });
   paga(s, ev, null, j.id, obras, 'venda');
@@ -517,9 +520,9 @@ const FAZ = {
     paga(s, ev, null, j.id, Math.floor(custo * poder(s, j, 'obra') / 100), 'poder', a.casa);
   },
   vender(s, ev, j, a) {
-    s.casas[a.casa].nivel--;
+    const valor = valorVenda(a.casa, s.casas[a.casa].nivel--);
     ev.push({ t: 'demole', j: j.id, casa: a.casa, nivel: s.casas[a.casa].nivel });
-    paga(s, ev, null, j.id, valorVenda(a.casa), 'venda', a.casa);
+    paga(s, ev, null, j.id, valor, 'venda', a.casa);
   },
   penhorar(s, ev, j, a) {
     s.casas[a.casa].penhor = true;

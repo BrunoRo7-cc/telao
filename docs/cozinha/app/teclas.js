@@ -34,11 +34,12 @@ export const nomeDe = c => NOMES[c] || c.replace(/^Key|^Digit/, '').replace(/^Nu
 /* o botão que as dicas mostram: o do mouse, se houver */
 export const principal = l => l.find(c => /^Mouse/.test(c)) || l[0] || null;
 
-/* Um botão com várias ações: o que ele faz agora? agora = {mao: ''|'leve'|'extintor'|'outra', alvo: dá para pegar ou pôr na frente, usa: dá para cortar, socar ou lavar na frente, fogo, cheio: jeitinho pronto, anda}
+/* Um botão com várias ações: o que ele faz agora? agora = {mao: ''|'leve'|'extintor'|'outra', alvo: dá para pegar ou pôr na frente, usa: dá para cortar, socar ou lavar na frente, fogo, cheio: jeitinho pronto, anda, longe: o ponteiro aponta para bem longe do que está na frente}
    {ja: acao} faz ao apertar; {segura: 'u', solta: acao} espera para saber se foi toque rápido ou se a pessoa segurou */
 export function escolhe(acoes, agora) {
-  const tem = a => acoes.includes(a), { mao = '', alvo = false, usa = false, fogo = false, cheio = false, anda = false } = agora || {};
+  const tem = a => acoes.includes(a), { mao = '', alvo = false, usa = false, fogo = false, cheio = false, anda = false, longe = false } = agora || {};
   if (tem('u') && (mao === 'extintor' && fogo || !mao && usa)) return { ja: 'u' };
+  if (mao === 'leve' && alvo && longe && tem('u') && tem('p')) return { segura: 'u', solta: 'p', calma: true }; // de frente para o balcão, mas apontando para o outro lado
   if (tem('p') && alvo) return { ja: 'p' };
   const resto = anda && tem('d') ? 'd' : cheio && tem('j') ? 'j' : mao && tem('p') ? 'p' : ['s', 'p', 'd', 'u', 'j'].find(tem);
   return mao === 'leve' && tem('u') ? { segura: 'u', solta: resto } : { ja: resto };
