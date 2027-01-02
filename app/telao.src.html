@@ -4800,7 +4800,7 @@ const JOGOS_INFO={
   metroView:['Compre, construa, leiloe e negocie pontos turísticos do Rio, de São Paulo e de Curitiba num tabuleiro 3D. Só é baixado quando você entra.','1 a 6 pessoas','Dá, contra o computador'],
   quemView:['Todos respondem à mesma pergunta em segredo. Depois as respostas aparecem sem nome, e a turma tenta descobrir quem escreveu cada uma.','3 a 8 pessoas','Só com a turma'],
   cozinhaView:['Uma cozinha para a turma toda, em 3D: corte, cozinhe, monte os pratos e entregue antes que queime. O time inteiro ganha junto. Só é baixado quando você entra.','1 a 6 pessoas','Dá, com um ajudante'],
-  figuView:['Cada pessoa abre a própria loja de cartas, em 3D: venda, negocie, abra pacotes e monte a melhor coleção. São 600 criaturas. Só é baixado quando você entra.','1 a 6 pessoas','Dá, contra o computador']};
+  figuView:['Cada pessoa abre a própria loja de cartas, em 3D: venda, negocie, abra pacotes e monte a melhor coleção. São 720 criaturas. Só é baixado quando você entra.','1 a 6 pessoas','Dá, contra o computador']};
 let jogoVisto='lendaView'; try{ const v=localStorage.getItem('telao-jogo'); if(Object.hasOwn(JOGOS_INFO,v)) jogoVisto=v }catch{}
 function mostraJogo(v){ jogoVisto=v; const [t,g,s]=JOGOS_INFO[v]; let n='';
   for(const b of $('gmFila').children){ const on=b.dataset.game===v; b.classList.toggle('on',on); if(on) n=b.textContent }
@@ -9977,7 +9977,7 @@ const Figu=(()=>{
   }
   function lobby(){
     const b=$('fgLobby'); b.textContent=''; const U=Setup.sheet('figurinha','Figurinha Rara','Abra a sua loja de cartas, venda pacotes e fique com as melhores para a sua coleção.');
-    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas. Cada uma cuida da própria loja, ao mesmo tempo.','De manhã você arruma a loja, de dia atende e à noite abre pacotes. Não tem dia para acabar.','São 600 criaturas, com foils e versões raras. O placar mostra quem tem a melhor coleção.','A sua loja fica guardada neste aparelho: feche quando quiser e continue de onde parou, sozinho ou na sala. Dá para ter até 5 lojas.']));
+    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas. Cada uma cuida da própria loja, ao mesmo tempo.','De manhã você arruma a loja, de dia atende e à noite abre pacotes. Não tem dia para acabar.','São 720 criaturas, com foils e versões raras. O placar mostra quem tem a melhor coleção.','A sua loja fica guardada neste aparelho: feche quando quiser e continue de onde parou, sozinho ou na sala. Dá para ter até 5 lojas.']));
     U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. Começa com uns 4 MB, e as artes das cartas vêm aos poucos.','Precisa de placa de vídeo. Se travar, o jogo baixa a qualidade sozinho.','Joga com teclado e mouse ou, no celular, por toque.']));
     if(V) U.foot.append(Setup.el('p','su-count','No jogo: '+V.g.map(p=>p.nome).join(', ')),Setup.go('Entrar no jogo',()=>toHost({t:'gjoin'})));
     else U.foot.append(...Mesa.pe('figuView',Setup.el('p','su-count',T&&roster.length>1?'A sala recebe um convite quando você abrir.':'Dá para jogar sozinho, contra lojas do computador.'),'Abrir o Figurinha Rara',()=>{ const b=U.foot.querySelector('.su-go'); b.disabled=true; b.textContent='Abrindo…'; toHost({t:'fg-start'}); const p=pediu=performance.now();
@@ -10858,7 +10858,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.63.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.62.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
