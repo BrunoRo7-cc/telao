@@ -2394,7 +2394,7 @@ async function startShare(){
   telaMinha=nativeSrc&&nativeSrc.kind==='screen'?String(nativeSrc.display||''):'';
   addScreen(me.id,localStream,null,true);
   $('share').classList.add('hidden');$('stop').classList.remove('hidden');
-  T.startShare(sendStream);
+  T&&T.startShare(sendStream); // trocando de comando, a sala fica um instante sem conexão: a tela vai junto quando ela voltar
   sys('Você começou a compartilhar');
   if(MOVEL){
     sys('A sala vê a tela do seu aparelho, com as notificações que chegarem. O som dos aplicativos não vai junto.');
@@ -2426,7 +2426,7 @@ async function applyQualityLive(){
   const p=q(),v=localStream.getVideoTracks()[0];
   v.contentHint=p.hint;
   if(!MOVEL) try{await v.applyConstraints({width:{ideal:p.w},height:{ideal:p.h},frameRate:{ideal:p.fps,max:p.fps}})}catch{}
-  T.retune();
+  T&&T.retune();
 }
 
 /* ================= vídeo remoto ================= */
@@ -3964,7 +3964,7 @@ function roomTransport(code,isHost,opts){
     c.on('open',()=>{
       if(c!==hostConn) return;
       reconnecting=false; tries=0; heir=null; handing=false; lastHost=Date.now(); chegou=false; vezes.clear();
-      sendC(c,{t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,pic:me.pic,key:CLIENT_KEY,k:PUB_KEY,rt:1,fc:1,sm:!hasMic,v:APP_VERSION,nr:!!S.semRab});
+      sendC(c,{t:'hello',name:me.name,muted:me.muted,deaf:me.deaf,sharing:!!localStream,pic:me.pic,key:CLIENT_KEY,k:PUB_KEY,rt:1,fc:1,sm:!hasMic,v:APP_VERSION,nr:!!S.semRab});
       wasConnected=true;
     });
   }
@@ -4240,16 +4240,17 @@ const Files = {
     if(extra&&extra.para){ meta.para=extra.para; meta.orig=extra.orig } else { Files.meus.set(fid,file); if(Files.meus.size>12) Files.meus.delete(Files.meus.keys().next().value) }
     const box=extra&&extra.para?{setProgress(){},done(){}}:fileBubble({from:me.id,name:me.name,fname:meta.fname,mime:meta.mime,size:file.size,dur:meta.dur,ts:Date.now()}, true);
     box.setProgress('Enviando 0%');
-    await T.toHost(meta);
+    const t=T, manda=async(f,x)=>{ const ok=T===t&&await f(x)!==false; if(!ok) box.setProgress('Não foi: a conexão com a sala caiu no meio do envio. Mande de novo.'); return ok };
+    if(!await manda(t.toHost,meta)) return;
     const prefix=enc.encode(fid);
     let sent=0;
     for(let off=0; off<file.size; off+=CHUNK){
       const part=new Uint8Array(await file.slice(off,off+CHUNK).arrayBuffer());
       const buf=new Uint8Array(12+part.length); buf.set(prefix); buf.set(part,12);
-      await T.sendBin(buf.buffer);
+      if(!await manda(t.sendBin,buf.buffer)) return;
       sent+=part.length; box.setProgress('Enviando '+Math.floor(sent*100/file.size)+'%');
     }
-    await T.toHost({t:'file-end',fid});
+    if(!await manda(t.toHost,{t:'file-end',fid})) return;
     box.done(file);
   },
   start(m){
@@ -4257,7 +4258,7 @@ const Files = {
     const antigo=m.orig&&Files.pedidos.get(String(m.orig)); if(m.orig&&!antigo) return; if(antigo){ clearTimeout(antigo.h); Files.pedidos.delete(String(m.orig)) }
     const box=antigo?antigo.box:fileBubble(m,false);
     if(!antigo&&MOVEL&&+m.size>1e7){ // no celular, arquivo grande gasta o pacote de dados: só baixa quem pedir
-      T.toHost({t:'file-no',fid}); box.oferece(()=>{ const p={box,h:setTimeout(()=>{ Files.pedidos.delete(fid); box.setProgress('Não consegui baixar. Quem mandou pode ter saído da sala.') },15000)}; Files.pedidos.set(fid,p); box.setProgress('Pedindo…'); T.toHost({t:'file-quero',fid,de:m.from}) }); return }
+      T.toHost({t:'file-no',fid}); box.oferece(()=>{ const p={box,h:setTimeout(()=>{ Files.pedidos.delete(fid); box.setProgress('Não consegui baixar. Quem mandou pode ter saído da sala.') },15000)}; Files.pedidos.set(fid,p); box.setProgress('Pedindo…'); T&&T.toHost({t:'file-quero',fid,de:m.from}) }); return }
     box.setProgress('Recebendo 0%');
     Files.rx.set(fid,{m,parts:[],got:0,box});
   },
@@ -10803,11 +10804,12 @@ function sbPart(m){
 }
 async function sbPlay(id){
   if(!T){ toast('Entre numa sala para tocar sons'); return }
-  await prepareAudio();
+  await prepareAudio(); if(!T) return;
   const now=Date.now(); if(now-(sbLast.me||0)<1200) return; sbLast.me=now;
   if(SFX.some(x=>x[0]===id)){ T.toHost({t:'sb',s:id}); return }
   const snd=mySounds.find(x=>x.h===id); if(!snd) return;
   if(!sbCache.has(snd.h)) await decodeTo(snd.h,unb64(snd.data));
+  if(!T) return;
   const who=roster.map(p=>p.id).sort().join(',');
   if(sbPub[snd.h]!==who){ const CH=12000, n=Math.ceil(snd.data.length/CH); for(let i=0;i<n;i++) T.toHost({t:'sbp',h:snd.h,i,n,d:snd.data.slice(i*CH,(i+1)*CH)}); sbPub[snd.h]=who }
   T.toHost({t:'sb',c:snd.h,sn:snd.name});
@@ -10855,7 +10857,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.48.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.48.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));
