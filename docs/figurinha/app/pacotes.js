@@ -13,13 +13,13 @@ import { CARTA, CARTAS, COLECOES, PACOTES, PACOTE, CAPAS, LINHAS_CAPA, precoBase
 const $ = i => document.getElementById(i), pai = new URLSearchParams(location.search).has('telao') && window.parent !== window ? window.parent : null, casa = $('casa'), canvas = $('mundo'), passos = $('passos'), som = criaSom(), CTX = { dia: 1, fase: 'noite' };
 
 // ---- a coleção. É outra, separada da loja: aqui o pacote é de graça, e misturar estragaria o jogo de vender
-const CHAVE = 'figurinha-pacotes', sorte = () => crypto.getRandomValues(new Int32Array(1))[0], nova = () => ({ v: 1, livre: 1, rng: sorte(), semente: 1, alb: {}, tem: {}, novas: 0, aberto: 0, col: 1, mudo: 0, lote: 1, semCara: 0 }); // lote: quantos pacotes abrem por vez, 1 ou 12
+const CHAVE = 'figurinha-pacotes', sorte = () => crypto.getRandomValues(new Int32Array(1))[0], nova = () => ({ v: 1, livre: 1, rng: sorte(), semente: 1, alb: {}, tem: {}, novas: 0, aberto: 0, col: 1, mudo: 0, lote: 1 }); // lote: quantos pacotes abrem por vez, 1 ou 12
 const num = x => Number.isFinite(x) && x > 0 ? Math.floor(x) : 0;
 export function reabre(s) { // null se não der para ler; carta que o jogo não conhece mais fica de fora
   let d; try { d = JSON.parse(s || 'null'); } catch { return null; } if (!d || d.v !== 1 || !d.alb || typeof d.alb !== 'object') return null; const n = nova(), alb = {}, tem = {};
   for (const [id, a] of Object.entries(d.alb)) if (CARTA[id] && Array.isArray(a)) alb[id] = [num(a[0]), num(a[1])];
   for (const [id, t] of Object.entries(d.tem || {})) if (CARTA[id] && t && typeof t === 'object') tem[id] = Object.fromEntries(Object.entries(t).filter(([v, q]) => num(q)));
-  return { ...n, alb, tem, novas: num(d.novas), aberto: num(d.aberto), col: COLECOES.some(c => c.id === d.col) ? d.col : 1, mudo: d.mudo ? 1 : 0, lote: d.lote === M.CAIXA_ABRE ? M.CAIXA_ABRE : 1, semCara: d.semCara ? 1 : 0 };
+  return { ...n, alb, tem, novas: num(d.novas), aberto: num(d.aberto), col: COLECOES.some(c => c.id === d.col) ? d.col : 1, mudo: d.mudo ? 1 : 0, lote: d.lote === M.CAIXA_ABRE ? M.CAIXA_ABRE : 1 };
 }
 let guarda = ''; // '' = guarda normal; 'velho' = Telão de antes disso; 'outra' = aberto em outra aba; 'cheio' = o navegador recusou
 const tranca = () => !navigator.locks ? Promise.resolve(true) : new Promise(ok => navigator.locks.request(CHAVE, { signal: AbortSignal.timeout(1500) }, () => { ok(true); return new Promise(() => {}); }).catch(() => ok(false)));
@@ -60,7 +60,7 @@ function opcoes() {
   som.liga(); som.toca('clique'); tela.fecha(); const barra = (nome, k) => h('div', { c: 'linha' }, h('span', {}, nome), h('input', { type: 'range', min: 0, max: 1, step: .05, value: som.vol[k], 'aria-label': 'Volume: ' + nome, oninput: e => som.volume(k, +e.target.value) }));
   const inst = pai || instalado() ? null : [h('h3', {}, 'Pôr na Tela de Início'), maca ? h('ol', {}, h('li', {}, 'No Safari, toque em Compartilhar.'), h('li', {}, 'Escolha “Adicionar à Tela de Início”.')) : convite ? h('button', { c: 'bt v', onclick: async () => { const c = convite; convite = null; tela.fecha(); c.prompt(); } }, 'Instalar o app') : h('p', {}, 'No menu do navegador, escolha “Instalar app” ou “Adicionar à tela inicial”.'), maca && h('p', {}, 'Faça isso antes de abrir muitos pacotes: no iPhone, o app da Tela de Início guarda a coleção à parte da que fica no Safari.')];
   const f = h('div', { c: 'fundo', onpointerdown: e => { if (e.target === f) fecha(); } }, h('section', { c: 'jan p', role: 'dialog', 'aria-label': 'Opções' }, h('header', {}, h('div', { c: 'tit' }, 'Opções'), h('button', { c: 'fechar', 'aria-label': 'Fechar', onclick: () => fecha() }, '✕')), h('div', { c: 'corpo' }, h('div', { c: 'folha' },
-    h('p', {}, 'Os pacotes são de graça e não acabam. As cartas ficam guardadas neste aparelho.'), h('div', { c: 'linha' }, h('span', {}, 'Ver o preço da carta mais cara antes de abrir'), (() => { const b = h('button', { c: 'bt n', role: 'switch', 'aria-label': 'Ver o preço da carta mais cara antes de abrir', onclick: () => { tela.quando.cara(!!p.semCara); pinta(); } }), pinta = () => { b.setAttribute('aria-checked', String(!p.semCara)); b.textContent = p.semCara ? 'Não' : 'Sim'; }; pinta(); return b; })()), barra('Música', 'musica'), barra('Efeitos', 'efeitos'), inst,
+    h('p', {}, 'Os pacotes são de graça e não acabam. As cartas ficam guardadas neste aparelho.'), barra('Música', 'musica'), barra('Efeitos', 'efeitos'), inst,
     pai ? null : [h('h3', {}, 'Loja completa'), h('p', {}, 'O jogo inteiro, em 3D: você cuida da loja, vende para os clientes e abre pacotes à noite. O álbum de lá é outro.'), h('a', { c: 'bt o', href: './index.html?loja=1' }, 'Abrir a loja')])))), fecha = () => { f.remove(); removeEventListener('keydown', esc, true); }, esc = e => { if (e.code === 'Escape') { e.stopPropagation(); fecha(); } };
   addEventListener('keydown', esc, true); $('tela').append(f); f.querySelector('.fechar').focus();
 }
@@ -77,10 +77,10 @@ function botoes() { // muda junto com a etapa da abertura
 }
 function quadro(t) { if (!abrindo) { girando = false; return; } requestAnimationFrame(quadro); const dt = Math.min(.1, Math.max(0, t - ult) / 1000); ult = t; if (ab.ativo) { if (!canvas.hidden && vista !== cara) { vista = cara; tela.abertura(true, cara); } if (canvas.hidden) { vista = cara; canvas.hidden = false; casa.hidden = true; tela.abertura(true, cara); } ab.atualiza(dt); } botoes(); }
 // aqui nada se vende: o preço é o de tabela da carta, sem o sobe e desce do mercado da loja
-const vale = c => Math.max(1, Math.round(precoBase(CARTA[c.id], c.v))); tela.quando.cara = v => { if (v != null) { p.semCara = v ? 0 : 1; salva(); } return !p.semCara; };
+const vale = c => Math.max(1, Math.round(precoBase(CARTA[c.id], c.v)));
 const sorteiaUm = qual => { const cs = (qual === 'meianoite' ? M.sorteiaMeianoite(p) : M.sorteia(p, qual, p.alb)).map(c => ({ ...c, ...M.guarda(p, c.id, c.v) })); p.aberto++; return cs; };
 const prepara = () => { som.liga(); som.abafa(1); centro(); if (!girando) { girando = true; ult = performance.now(); requestAnimationFrame(quadro); } };
-const mostra3D = (qual, cs) => { cara = maisCara(cs, vale); return ab.abre({ p: qual, cartas: cs, escuro: qual === 'meianoite', aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const n = festa(c); if (!junto || n >= 3) som.toca('vira' + n); if (!junto) tela.virou(c); } }); };
+const mostra3D = (qual, cs) => { cara = maisCara(cs, vale); return ab.abre({ p: qual, cartas: cs, escuro: qual === 'meianoite', melhor: cara.c, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const n = festa(c); if (!junto || n >= 3) som.toca('vira' + n); if (!junto) tela.virou(c); } }); };
 const volta = () => { abrindo = daCaixa = false; som.abafa(0); tela.abertura(false); etapa = ''; passos.hidden = true; canvas.hidden = true; casa.hidden = false; tela.estado(p, CTX); };
 function abreCaixa(qual) { // 12 pacotes de uma vez; todos ficam guardados antes de aparecer
   if (abrindo) return; som.liga(); som.toca('repoe'); const alb = structuredClone(p.alb), pacs = Array.from({ length: M.CAIXA_ABRE }, () => sorteiaUm(qual)); if (qual !== 'meianoite') col = p.col = PACOTE[qual].col; salva(); tela.fecha();
