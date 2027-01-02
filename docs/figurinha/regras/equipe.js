@@ -113,9 +113,9 @@ function almoxarife(l, dt) {
 // ---- especialistas em cartas: compram nas mesas de troca, vendem nas vitrines e cuidam do álbum
 /* Comprar: carta que falta no álbum ou carta cara, pelo preço pedido; repetida, com pechincha, e se o cliente não baixar ele compra assim mesmo, porque o pedido nunca passa do valor do dia. Faltando dinheiro, dá uma entrada e parcela o resto.
    Vender: responde a pechincha de quem olha a vitrine e sempre fecha. Álbum: a melhor de cada carta fica guardada, e as repetidas vão para as vitrines, as mais caras primeiro */
-export const ESPECIALISTAS = [0, 3, 3, 5], especialistas = l => compraSo(l) ? ESPECIALISTAS[nivel(l, 'comprador')] : 0;
+export const ESPECIALISTAS = [0, 1, 2, 3], especialistas = l => compraSo(l) ? ESPECIALISTAS[nivel(l, 'comprador')] : 0;
 export const CARA = 60, RES_CARTAS = 50, resCartas = l => l.ord?.resCartas ?? RES_CARTAS;
-const faltaNoAlbum = (l, v) => ((v.ver >> 1) + 1) > (l.alb[v.id]?.[v.ver & 1] | 0), BARGANHA = [0, .5, .75, .75], MENOS = [1, .85, .75, .75], DEMORA = [0, 1.2, .7, .7];
+const faltaNoAlbum = (l, v) => ((v.ver >> 1) + 1) > (l.alb[v.id]?.[v.ver & 1] | 0), BARGANHA = [0, .5, .75, .75], MENOS = [1, .85, .75, .75], DEMORA = [0, .9, .7, .7];
 // um pacote que acabou de vez precisa de uma caixa: esse dinheiro é do estoque, e carta nenhuma gasta
 const QUASE = 40, doEstoque = l => PACOTES.reduce((n, p) => n + (estoque(l, p.id) < QUASE && !l.chegando.some(c => c.p === p.id) ? precoCaixa(l, p.id) : 0), 0);
 export const minimoCartas = l => resCartas(l) + doEstoque(l);
@@ -138,7 +138,7 @@ function negocia(l, dt, ctx, ev) {
   // de tempos em tempos um deles vê se há o que arrumar nas vitrines
   if (on && (l.cuida = (l.cuida ?? 1) - dt) <= 0) { l.cuida = 3; if (!gs.some(g => g.vit != null)) { const a = arrumaVitrine(l), g = a && gs.slice(0, N).filter(g => !pode.some(c => c.id === g.id)).sort((a, b) => a.r - b.r)[0]; if (g) g.vit = Math.floor(a.i / POR_VIT); } }
   for (const g of gs.slice(0, N)) {
-    g.vel = nv > 1 ? 3.4 : 2.6; caminha(g, dt); const outros = gs.filter(o => o !== g), perto = (a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z);
+    g.vel = nv > 1 ? 3.6 : 3.2; caminha(g, dt); const outros = gs.filter(o => o !== g), perto = (a, b) => Math.hypot(a.x - g.x, a.z - g.z) - Math.hypot(b.x - g.x, b.z - g.z);
     const c = pode.find(c => c.id === g.id && espera(c)) || pode.filter(c => espera(c) && !outros.some(o => o.id === c.id)).sort((a, b) => pressa(a) - pressa(b) + perto(a, b))[0]; if (c?.id !== g.id) { g.id = c?.id; g.t = 0; }
     const vai1 = (x, z, vx, vz) => { if (!vai(g, x, z, l)) { g.t = 0; return false; } vira(g, vx, vz, dt); return true; }, mesa = lug => { const m = P.trocas[lug >> 1], k = lug >> 1, o = outros.find(o => o.m === k); if (g.m !== k) { g.m = k; g.s = o ? -o.s : g.x > m[0] ? 1 : -1; } return [m[0] + g.s * LADO, m[1]]; };
     if (c?.venda) { if (!vai1(...mesa(c.lug), c.x, c.z) || (g.t += dt) < DEMORA[nv]) continue; g.t = 0; compraCarta(l, c, nv, ctx, ev); g.id = null; continue; }
