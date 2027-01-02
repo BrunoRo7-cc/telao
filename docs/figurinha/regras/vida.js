@@ -97,12 +97,12 @@ export function ageVida(l, a, ctx) {
   }
 }
 // o que corre junto com a loja
-export function vida(l, dt, ctx, ev) { amanhece(l); avancaGuia(l, ctx); if ((l.tv = (l.tv || 0) + dt) < 2) return; l.tv = 0; confere(l, ev); }
+export function vida(l, dt, ctx, ev) { amanhece(l); avancaGuia(l, ctx, ev); if ((l.tv = (l.tv || 0) + dt) < 2) return; l.tv = 0; confere(l, ev); }
 // loja guardada que ainda não conhecia nada disto: o nível sai do que ela já fez, sem prêmio atrasado, e o primeiro dia guiado não aparece
 export function reabreVida(r, s) {
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}; r.guia = s.guia | 0; r.tot = s.tot ? { ...totais([]), ...totais([s.tot]) } : totais(r.dias || []); r.conq = { ...obj(s.conq) }; r.fil = Object.fromEntries(FILIAIS.filter(f => s.fil?.[f.id] > 0).map(f => [f.id, lim(s.fil[f.id] | 0, 1, FILIAL_MAX)]));
   r.enc = (Array.isArray(s.enc) ? s.enc : []).filter(e => e && Object.hasOwn(CARTA, e.id) && e.paga > 0 && e.ate > 0); r.temDec = { ...obj(s.temDec) }; const d = obj(s.dec); r.dec = { ...d, nome: limpaNome(d.nome), quadros: Object.fromEntries(Object.entries(obj(d.quadros)).filter(([i, c]) => cartaValida(c))) };
-  if (cartaValida(s.esc)) devolveCopia(r, s.esc); r.esc = null; if (!(s.nv >= 1)) { r.nv = nivelDe(xp(r)); r.novid = 1; }
+  if (cartaValida(s.esc)) devolveCopia(r, s.esc); r.esc = null; r.d0 = s.tot ? s.d0 | 0 : r.dia; if (!(s.nv >= 1)) { r.nv = nivelDe(xp(r)); r.novid = 1; }
 }
 
 // ---- o primeiro dia guiado. l.guia = o passo, 0 = não há
@@ -116,4 +116,4 @@ const PASSOS = [null,
   { texto: 'Atenda até a loja fechar. À noite, abra um pacote na mesa verde.', feito: l => l.aberto > 0, alvo: (l, c) => c.fase === 'noite' ? { x: PLANTA.mesa[0], y: 1.2, z: PLANTA.mesa[1] } : null },
 ];
 export const GUIA = PASSOS.length - 1, passoGuia = (l, ctx) => { const p = PASSOS[l.guia | 0]; return p ? { n: l.guia, de: GUIA, texto: p.texto, alvo: p.alvo?.(l, ctx) || null } : null; };
-export function avancaGuia(l, ctx) { const p = PASSOS[l.guia | 0]; if (!p) return; if (l.dia > 1 && ctx.fase !== 'manha') { l.guia = 0; return; } if (p.feito(l, ctx)) l.guia = l.guia >= GUIA ? 0 : l.guia + 1; }
+export function avancaGuia(l, ctx, ev = []) { const p = PASSOS[l.guia | 0]; if (!p) return; if (l.dia > 1 && ctx.fase !== 'manha') { l.guia = 0; return; } if (!p.feito(l, ctx)) return; if (l.guia < GUIA) { l.guia++; return; } l.guia = 0; ganha(l, 30); ev.push({ t: 'guiaFim', v: 30 }); }
