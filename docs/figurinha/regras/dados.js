@@ -68,10 +68,18 @@ export const PRODUTOS = [
   ...PACOTES.map(p => ({ id: p.id, nome: 'Pacote ' + p.nome, tipo: 'pacote', custo: 12, ref: 17, caixa: 12 })),
   { id: 'capinha', nome: 'Capinhas', tipo: 'extra', custo: 4, ref: 8, caixa: 10 },
   { id: 'fichario', nome: 'Fichário', tipo: 'extra', custo: 12, ref: 21, caixa: 6 },
+  { id: 'protetor', nome: 'Protetor rígido', tipo: 'extra', custo: 15, ref: 25, caixa: 6 },
+  /* acessórios: ficam na prateleira. quer = a chance de um cliente procurar: [quem vem comprar pacote, quem coleciona]. joga = é coisa de jogador, e sai muito mais em dia de torneio. Novos entram no fim da lista */
+  { id: 'dados', nome: 'Dados e marcadores', tipo: 'acessorio', custo: 9, ref: 15, caixa: 8, quer: [.12, .04], joga: 1 },
+  { id: 'tapete', nome: 'Tapete de jogo', tipo: 'acessorio', custo: 29, ref: 45, caixa: 4, quer: [.05, .05], joga: 1, capas: 3 },
+  { id: 'caixinha', nome: 'Caixinha de baralho', tipo: 'acessorio', custo: 11, ref: 18, caixa: 8, quer: [.11, .05], joga: 1, capas: 3 },
+  { id: 'moldura', nome: 'Moldura de carta', tipo: 'acessorio', custo: 39, ref: 60, caixa: 4, quer: [.02, .11] },
+  { id: 'poster', nome: 'Pôster da coleção', tipo: 'acessorio', custo: 19, ref: 30, caixa: 6, quer: [.05, .11], capas: 3 },
 ];
+export const ACESSORIOS = PRODUTOS.filter(p => p.tipo === 'acessorio'), TORNEIO_VENDE = 2.5; // quanto a mais o jogador compra em dia de torneio
 export const PRODUTO = Object.fromEntries(PRODUTOS.map(p => [p.id, p]));
-// a folha com as capas dos pacotes: 4 colunas, na ordem dos produtos, e no fim a do Pacote da Meia-Noite, que não se vende na loja, e as três caixas de capinhas, uma por coleção
-export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite', 'capinha1', 'capinha2', 'capinha3'], LINHAS_CAPA = Math.ceil(CAPAS.length / 4);
+// a folha com as capas dos pacotes: 4 colunas, na ordem dos produtos, e no fim a do Pacote da Meia-Noite, que não se vende na loja, e o que tem uma capa por coleção: capinhas, tapetes, caixinhas e pôsteres
+export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite', ...['capinha', 'tapete', 'caixinha', 'poster'].flatMap(p => [1, 2, 3].map(k => p + k))], LINHAS_CAPA = Math.ceil(CAPAS.length / 4);
 export const CARTAS_PACOTE = 7;
 // mesa de trocas: quanto a loja paga e por quanto revende, em % do valor do dia. lim = até onde a pessoa pode mexer; minimo = carta que vale menos não é oferecida; minimoEsp = o mesmo, com especialistas na loja
 export const TROCA = { paga: 70, revende: 95, limPaga: [40, 90], limRevende: [70, 130], minimo: 5, minimoEsp: 2, espera: 40 };
@@ -85,7 +93,7 @@ export const MELHORIAS = [
   { id: 'prat6', nome: 'Sexta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 300, pede: 'prat5' },
   { id: 'prat7', nome: 'Sétima prateleira', texto: 'Mais 6 espaços para produtos.', preco: 340, pede: 'prat6' },
   { id: 'prat8', nome: 'Oitava prateleira', texto: 'Mais 6 espaços para produtos.', preco: 380, pede: 'prat7' },
-  { id: 'balcao2', nome: 'Segundo balcão', texto: 'Já vem com vendedor e com o móvel de capinhas e fichários dele. A fila se divide.', preco: 360 },
+  { id: 'balcao2', nome: 'Segundo balcão', texto: 'Já vem com vendedor e com o móvel de capinhas, protetores e fichários dele. A fila se divide.', preco: 360 },
   { id: 'balcao3', nome: 'Terceiro balcão', texto: 'Mais um balcão, com vendedor e móvel próprios.', preco: 560, pede: 'balcao2' },
   { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
   { id: 'estoque2', nome: 'Mais uma estante no estoque', texto: 'Cabem mais 20 caixas na sala de estoque.', preco: 260 },
@@ -111,7 +119,7 @@ export const EQUIPE = [
   { id: 'ajudante', nome: 'Repositores', quem: [['aj', 'Tico', 'Repositor', 'mico'], ['aj2', 'Teco', 'Repositor', 'mico']], niveis: [{ preco: 320, texto: 'Tico busca as caixas na sala de estoque, repõe as prateleiras e os móveis dos balcões, organiza os produtos e limpa o chão. Ele não vende.' }, { preco: 380, texto: 'Anda mais rápido e faz tudo em metade do tempo.' }, { preco: 520, texto: 'Chega o Teco: dois repositores trabalhando juntos.' }] },
   { id: 'almoxarife', nome: 'Almoxarife', quem: [['alm', 'Jurema', 'Almoxarife', 'mula']], niveis: [{ preco: 300, texto: 'Cuida da sala de estoque: pede sozinha o que está acabando, deixa caixas de sobra e junta as que estão abertas.' }, { preco: 380, texto: 'Consegue 10% de desconto em cada caixa, e a entrega chega na metade do tempo.' }] },
   { id: 'gerente', nome: 'Gerente de preços', quem: [['ger', 'Tamara', 'Gerente de preços', 'tamanduá']], niveis: [{ preco: 340, texto: 'Trabalha na sala de estoque. Pede as caixas do que está na moda e do que acabou, e toda manhã põe o preço que rende mais: cobra um pouco mais pelo que está em alta e baixa o que sai pouco, sempre com lucro. Preço trancado ele não mexe.' }, { preco: 380, texto: 'Cuida também do preço das cartas na vitrine.' }, { preco: 560, texto: 'Revê tudo durante o dia, reage às outras lojas na hora e responde a pechincha que você deixar passar.' }] },
-  { id: 'vendedor', nome: 'Vendedores', quem: [['v0', 'Filó', 'Vendedora', 'capivara'], ['v1', 'Capitu', 'Vendedora', 'capivara'], ['v2', 'Tuca', 'Vendedor', 'tucano']], niveis: [{ preco: 220, texto: 'Cada balcão tem o seu. Atendem sozinhos e oferecem capinha ou fichário a mais da metade dos clientes. Se você for ao primeiro balcão, ele passa a vez.' }, { preco: 300, texto: 'Atendem mais rápido e quase sempre oferecem algo a mais.' }, { preco: 480, texto: 'Voam no caixa, oferecem a todo mundo e convencem mais gente.' }] },
+  { id: 'vendedor', nome: 'Vendedores', quem: [['v0', 'Filó', 'Vendedora', 'capivara'], ['v1', 'Capitu', 'Vendedora', 'capivara'], ['v2', 'Tuca', 'Vendedor', 'tucano']], niveis: [{ preco: 220, texto: 'Cada balcão tem o seu. Atendem sozinhos e oferecem capinha, fichário ou protetor a mais da metade dos clientes. Se você for ao primeiro balcão, ele passa a vez.' }, { preco: 300, texto: 'Atendem mais rápido e quase sempre oferecem algo a mais.' }, { preco: 480, texto: 'Voam no caixa, oferecem a todo mundo e convencem mais gente.' }] },
   { id: 'comprador', nome: 'Especialistas em cartas', quem: [['comp0', 'Baltazar', 'Especialista', 'dragão'], ['comp1', 'Zuleica', 'Especialista', 'onça'], ['comp2', 'Iracema', 'Especialista', 'tucano']], niveis: [{ preco: 300, texto: 'Baltazar compra as cartas que oferecem nas mesas: a que falta e a cara, pelo preço pedido; a repetida, pechinchando. Fecha a pechincha de quem olha as vitrines. Cuida do álbum: guarda a melhor de cada e põe as repetidas à venda.' }, { preco: 380, texto: 'Chega a Zuleica: dois especialistas, mais rápidos e com mais desconto nas repetidas.' }, { preco: 560, texto: 'Chega a Iracema: três especialistas trabalhando juntos.' }] },
   { id: 'seguranca', nome: 'Segurança', quem: [['seg', 'Lobato', 'Segurança', 'lobo']], niveis: [{ preco: 240, texto: 'Fica na porta e pega mais da metade dos espertinhos.' }, { preco: 320, texto: 'Quase ninguém passa por ele.' }] },
   { id: 'divulgador', nome: 'Divulgador', quem: [['div', 'Juma', 'Divulgadora', 'onça']], niveis: [{ preco: 260, texto: 'Chama gente na calçada: 12% mais clientes.' }, { preco: 360, texto: 'Passa para 22% mais clientes.' }, { preco: 520, texto: 'Passa para 35% mais clientes.' }] },
@@ -128,7 +136,7 @@ export const SEMANA = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábad
 export const EVENTOS = {
   promo: { dia: 1, nome: 'Promoção da distribuidora', texto: 'Toda caixa que você pedir hoje sai 20% mais barata.' },
   rico: { dia: 3, nome: 'Visita do colecionador', texto: 'Um colecionador rico passa à tarde e leva até 3 cartas das suas vitrines, começando pelas mais caras. Ele paga até 40% acima do valor.' },
-  torneio: { dia: 5, nome: 'Dia de torneio', texto: 'Vem mais gente, e cada partida nas suas mesas de jogo rende R$ 10 de inscrição e mais fama.' },
+  torneio: { dia: 5, nome: 'Dia de torneio', texto: 'Vem mais gente, e cada partida nas suas mesas de jogo rende R$ 10 de inscrição e mais fama. Dados, tapetes e caixinhas saem muito mais.' },
 };
 export const evento = dia => Object.keys(EVENTOS).find(k => EVENTOS[k].dia === (dia - 1) % 7) || '';
 export const PROMO = .8, INSCRICAO = 10;
