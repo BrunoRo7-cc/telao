@@ -1,6 +1,6 @@
 /* Os foils. Cada tipo tem um desenho próprio, em duas versões que combinam:
    brilho() pinta o efeito parado dentro da arte (álbum, vitrine, quadros); GLSL_FOIL é o mesmo efeito vivo, que muda com o mouse (abertura de pacote).
-   Tipos: 1 Brilhante, 2 Ghost White, 3 Ghost Black, 4 Cósmica, 5 Cristal, 6 Rainbow. Os dois Ghost são feitos em fantasma(), em carta.js. */
+   Tipos: 1 Brilhante, 2 Ghost White, 3 Ghost Black, 4 Cósmica, 5 Cristal, 6 Rainbow. Os dois Ghost e a borda do Full Art são feitos em especial.js. */
 const h1 = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 const fr = x => x - Math.floor(x), lim = (v, a, b) => { v = (v - a) / (b - a); v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); };
 const iris = (x, j) => .5 + .5 * Math.cos(6.2832 * (x + j / 3)), sobre = (a, b) => a < .5 ? 2 * a * b : 1 - 2 * (1 - a) * (1 - b);
@@ -23,7 +23,7 @@ export function brilho(img, prof, tipo, cheio = false) { // cheio = Full Art Foi
   const n = ({ 1: 34, 4: 14, 5: 12, 6: 26 }[tipo] || 0) * (cheio ? 1.4 : 1); x.globalCompositeOperation = 'lighter'; for (let i = 0; i < n; i++) { const a = h1(i, 3 + tipo) * w, b = h1(tipo + 7, i) * h * .74 + h * .08, r = 6 + 24 * Math.pow(h1(i, 19), 3), g = x.createRadialGradient(a, b, 0, a, b, r * .8); g.addColorStop(0, '#ffffffcc'); g.addColorStop(.25, '#ffffff44'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(a - r, b - r, r * 2, r * 2); x.fillStyle = '#fff'; x.beginPath(); for (let k = 0; k < 8; k++) { const t = k * Math.PI / 4, q = k % 2 ? r * .11 : r; x.lineTo(a + Math.cos(t) * q, b + Math.sin(t) * q); } x.fill(); }
   x.globalCompositeOperation = 'source-over'; return cv;
 }
-/* prata holográfica da borda larga do Full Art Foil */
+/* prata holográfica da borda do Full Art Foil */
 export function prataHolo(x, w, h, escura) { const g = x.createLinearGradient(0, 0, w, h); for (let i = 0; i <= 24; i++) g.addColorStop(i / 24, escura ? (i % 2 ? `hsl(${i * 47 % 360},60%,34%)` : '#17121c') : (i % 3 === 1 ? '#ffffff' : i % 3 === 2 ? `hsl(${i * 47 % 360},85%,82%)` : `hsl(${i * 47 % 360},32%,70%)`)); return g; }
 /* moldura furta-cor, por cima do metal */
 export function arcoMoldura(x, w, h, forte) { const g = x.createLinearGradient(0, 0, w, h); for (let i = 0; i <= 12; i++) g.addColorStop(i / 12, `hsl(${i * 75 % 360},95%,68%)`); x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = forte; x.strokeStyle = g; x.lineWidth = 17; x.beginPath(); x.roundRect(11, 11, w - 22, h - 22, 26); x.stroke(); x.restore(); }

@@ -227,6 +227,8 @@ import { criaToque, botoesComDoisDedos } from './app/toque.js'; window.G=[0,0];w
     for (const k of [1, 2, 3]) assert.equal(qtd(n, k), qtd(v, k)); n.slots.forEach((s, i) => assert.deepEqual(s, { p: D.pacoteDe(v.slots[i].p) || v.slots[i].p, q: v.slots[i].q })); assert.deepEqual(n.caixas.map(x => [x.id, x.q, x.x]), v.caixas.map(x => [x.id, x.q, x.x])); assert.equal(n.chegando[0].p, 'doce'); assert.equal(n.mao.p, 'gelo');
     assert.equal(n.precos.mata, 10); assert(n.precos.gelo > 10 && n.precos.gelo < 20); assert.equal(n.precos.capinha, 9); assert.deepEqual(Object.keys(n.precos).sort(), D.PRODUTOS.map(p => p.id).sort()); assert.deepEqual(n.meu, { gelo: 1, capinha: 1 }); assert.deepEqual([n.alb, n.tem, n.din], [v.alb, v.tem, v.din]);
     n.precos.gelo = 17; const o = M.reabre(copia(M.retrato(n, 0, 9))); assert.deepEqual([o.slots, o.precos], [n.slots, n.precos], 'abrir de novo não muda nada'); o.slots[0] = { p: 'rio', q: 4 }; assert.deepEqual(M.reabre(copia(o)).slots[0], { p: 'mata', q: 4 }, 'voltou de um jogo antigo'); assert.equal(M.reabre(copia(o)).precos.gelo, 17);
+    // Meia-Noite: 3 cartas, sempre uma secreta e nenhuma fofa; as fantasias saem no pacote fofo
+    const z = M.criaLoja(21); for (let i = 0; i < 400; i++) { const cs = M.sorteiaMeianoite(z); assert.equal(cs.length, 3); assert(cs[2].v & 1); assert(cs.every(c => D.CARTA[c.id].col !== 3)); } let fan = 0; for (let i = 0; i < 2000; i++) fan += M.sorteia(z, 'doce').filter(c => c.v & 1).length; assert(fan > 450 && fan < 720, fan + ' fantasias');
     // o pacote da moda é o que tem o reino da moda
     for (let d = 1; d < 40; d++) assert.equal(M.modaPac(3, d), D.pacoteDe(M.moda(3, d)));
   },

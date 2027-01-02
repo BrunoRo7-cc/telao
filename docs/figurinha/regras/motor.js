@@ -1,5 +1,5 @@
 // Regras de uma loja. Cada pessoa roda a sua; a sala só combina o relógio e o placar. Sem tela, sem 3D, sem relógio próprio: tudo entra por `passo` e `age`.
-import { CARTAS, CARTA, LUGARES, PACOTES, PACOTE, pacoteDe, NA_MODA, PRODUTOS, PRODUTO, MELHORIAS, EQUIPE, PONTOS, PONTOS_LUGAR, VALOR, MEIANOITE, DINHEIRO, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, versao, extra, vezes, precoBase, parteFoil, TROCA } from './dados.js';
+import { CARTAS, CARTA, LUGARES, PACOTES, PACOTE, pacoteDe, NA_MODA, PRODUTOS, PRODUTO, MELHORIAS, EQUIPE, PONTOS, PONTOS_LUGAR, VALOR, MEIANOITE, LADO_CHANCE, DINHEIRO, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, versao, extra, vezes, precoBase, parteFoil, TROCA } from './dados.js';
 import { nivel, proximo, equipe, abreEspaco, maisBarata, movimento, tolera, mandaPrecos, temExtra, chanceExtra, melhorExtra, EXTRAS, OFERECE, JEITO_VEND, RITMO, TRAZ } from './equipe.js';
 export const PLANTA = { // metros; a porta fica na frente (z positivo)
   larg: 14, fundo: 10, porta: [-2.6, 5.0], rua: [-2.6, 7.2], entrega: [-6.3, 4.4],
@@ -28,6 +28,7 @@ export function valor(semente, dia, id, ver = 0) { const k = semente + ':' + dia
 
 // ---- pacotes
 const listas = new Map(), doLugar = (lugar, rar, col = 0) => { const k = lugar + ':' + rar + ':' + col; if (!listas.has(k)) listas.set(k, CARTAS.filter(c => c.rar === rar && (!lugar || c.lugar === lugar) && (!col || c.col === col))); return listas.get(k); };
+const doMeianoite = rar => MEIANOITE.cols.flatMap(k => doLugar(null, rar, k));
 const tipoFoil = (x, c) => { for (let i = 1; i < FOILS.length; i++) if ((x -= parteFoil(i, c)) < 0) return i; return 1; };
 // sorteios separados: nível, 1ª edição, foil e, se for foil, qual
 export function acabamento(l, lado, foilCerto = false, c = null) { let n = 0; for (let i = NIVEIS.length - 1; i > 0 && !n; i--) if (R(l) < NIVEIS[i].chance) n = i; const ed = !n && R(l) < EDICAO.chance ? 1 : 0, foil = R(l) < FOIL_CHANCE || foilCerto ? tipoFoil(R(l), c) : 0; return versao(lado, n, ed, foil); }
@@ -37,10 +38,10 @@ export function acabamento(l, lado, foilCerto = false, c = null) { let n = 0; fo
 const RARIDADE = [[.62, .89, .98], [.40, .76, .95]]; // até onde vai comum, incomum e rara; o resto é lendária
 export function sorteia(l, p, alb = null) {
   const s = [], col = PACOTE[p].col, novas = (v, lado) => alb ? v.filter(c => !alb[c.id]?.[lado]) : []; for (let i = 0; i < CARTAS_PACOTE; i++) {
-    const fim = i === CARTAS_PACOTE - 1, x = R(l), f = RARIDADE[+fim], rar = x < f[0] ? 0 : x < f[1] ? 1 : x < f[2] ? 2 : 3, lado = R(l) < .014 ? 1 : 0, v = doLugar(null, rar, col).filter(c => !s.some(k => k.id === c.id)), falta = fim ? novas(v, lado) : [], c = pega(l, falta.length ? falta : v);
+    const fim = i === CARTAS_PACOTE - 1, x = R(l), f = RARIDADE[+fim], rar = x < f[0] ? 0 : x < f[1] ? 1 : x < f[2] ? 2 : 3, lado = R(l) < LADO_CHANCE(col) ? 1 : 0, v = doLugar(null, rar, col).filter(c => !s.some(k => k.id === c.id)), falta = fim ? novas(v, lado) : [], c = pega(l, falta.length ? falta : v);
     s.push({ id: c.id, v: acabamento(l, lado, fim, c) }); } return s;
 }
-export function sorteiaMeianoite(l) { const s = []; for (let i = 0; i < 3; i++) { const x = R(l), rar = x < .42 ? 0 : x < .74 ? 1 : x < .94 ? 2 : 3; const c = pega(l, doLugar(null, rar)); s.push({ id: c.id, v: acabamento(l, i === 2 || R(l) < .25 ? 1 : 0, false, c) }); } return s; }
+export function sorteiaMeianoite(l) { const s = []; for (let i = 0; i < 3; i++) { const x = R(l), rar = x < .42 ? 0 : x < .74 ? 1 : x < .94 ? 2 : 3; const c = pega(l, doMeianoite(rar)); s.push({ id: c.id, v: acabamento(l, i === 2 || R(l) < .25 ? 1 : 0, false, c) }); } return s; }
 // álbum: alb[id] = [normal, mutante]; 0 = não tem, senão 1 + acabamento da melhor que já passou pela sua mão
 export const melhor = (alb, id, lado) => lado + 2 * ((alb[id]?.[lado] || 1) - 1);
 export function pontos(alb) { let p = 0; for (const c of CARTAS) for (let v = 0; v < 2; v++) if (alb[c.id]?.[v]) p += PONTOS[v][c.rar] + extra(melhor(alb, c.id, v)); for (const g in LUGARES) for (const v of [0, 1]) if (CARTAS.every(c => c.lugar !== g || alb[c.id]?.[v])) p += PONTOS_LUGAR[LUGARES[g].col] * (v ? 2 : 1); return p; }
