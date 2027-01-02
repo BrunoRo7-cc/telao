@@ -1,6 +1,8 @@
 name: Testar e publicar versão
 # Testa em qualquer ramo. No main, se os testes passarem e a versão em app/package.json mudou, monta, abre o app num
 # Windows de verdade e só então publica. "canal": "previa" em app/package.json publica só para quem ligou as versões de teste.
+# Se exatamente este código já passou em tudo num ramo, o main não repete: aproveita os testes e o app que o Windows de verdade abriu.
+# Qualquer diferença, até de uma letra, testa tudo de novo. Publicar à mão também testa tudo, sempre.
 # À mão (Actions, Run workflow): "republicar" refaz uma versão antiga com número novo, para voltar atrás; "liberar" passa uma versão de teste para todo mundo.
 on:
   push:
@@ -24,21 +26,51 @@ env:
   PEDIDA: ${{ inputs.versao }}
   REPO_URL: https://github.com/${{ github.repository }}.git
 jobs:
+  aproveitar:
+    name: Procurar este mesmo código já testado
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      rodada: ${{ steps.p.outputs.rodada }}
+      pronto: ${{ steps.p.outputs.pronto }}
+    steps:
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARVORE: ${{ github.event.head_commit.tree_id }}
+        run: |
+          # a "árvore" do git é a impressão digital de todos os arquivos: árvore igual, código igual. Na dúvida, fica vazio e testa tudo.
+          [[ "$ARVORE" =~ ^[0-9a-f]{40,64}$ ]] || { echo "Sem a árvore deste envio: testa tudo."; exit 0; }
+          RODADA="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/runs?event=push&status=success&per_page=100" \
+            | jq -r --arg a "$ARVORE" '[.workflow_runs[] | select(.conclusion == "success" and .head_branch != "main" and .head_commit.tree_id == $a) | .id][0] // empty')" || RODADA=
+          [ -n "$RODADA" ] || { echo "Este código ainda não passou inteiro em nenhum ramo: testa tudo."; exit 0; }
+          PRONTO="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RODADA/artifacts" --jq '[.artifacts[] | select(.name == "pronto" and (.expired | not))] | length > 0')" || PRONTO=false
+          { echo "rodada=$RODADA"; echo "pronto=$PRONTO"; } >> "$GITHUB_OUTPUT"
+          echo "Testes aproveitados de $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RODADA (app montado guardado: $PRONTO)" | tee -a "$GITHUB_STEP_SUMMARY"
+
   testes:
-    if: inputs.acao != 'liberar'
+    needs: aproveitar
+    if: ${{ !cancelled() && inputs.acao != 'liberar' && needs.aproveitar.outputs.rodada == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: read
     steps:
-      # o repositório usa o formato SHA-256 do git; o checkout padrão não entende, então clona direto
+      # o repositório usa o formato SHA-256 do git; o checkout padrão não entende, então baixa direto.
+      # Baixa o envio exato desta rodada, não a ponta do ramo, que pode ter andado: o que se testa é o que se publica.
       - &codigo
         name: Baixar o código
         shell: bash
         run: |
-          REF="$GITHUB_REF_NAME"
-          if [ "$ACAO" = republicar ]; then [[ "$PEDIDA" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Diga a versão, como 1.34.0"; exit 1; }; REF="v$PEDIDA"; fi
-          git clone --depth 1 --branch "$REF" "$REPO_URL" .
+          REF="$GITHUB_SHA"
+          if [ "$ACAO" = republicar ]; then [[ "$PEDIDA" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Diga a versão, como 1.34.0"; exit 1; }; REF="refs/tags/v$PEDIDA"; fi
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 "$REPO_URL" "$REF"
+          git checkout -q FETCH_HEAD
       - &node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -55,10 +87,12 @@ jobs:
         run: npm test
 
   montar:
-    needs: testes
+    needs: [aproveitar, testes]
+    if: ${{ !cancelled() && (needs.testes.result == 'success' || needs.aproveitar.outputs.rodada != '') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
+      actions: read
       contents: read
     outputs:
       nova: ${{ steps.v.outputs.nova }}
@@ -85,15 +119,30 @@ jobs:
           # num ramo de trabalho monta e abre no Windows só quando o app mudou de número; publicar, nunca
           { echo "nova=$NOVA"; echo "versao=$VERSION"; echo "canal=$CANAL"; } >> "$GITHUB_OUTPUT"
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Pegar o app já montado e testado
+        if: steps.v.outputs.nova == 'true' && needs.aproveitar.outputs.pronto == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pronto
+          path: pronto
+          run-id: ${{ needs.aproveitar.outputs.rodada }}
+          github-token: ${{ github.token }}
+      - name: Conferir se ele é deste código e desta versão
+        if: steps.v.outputs.nova == 'true' && needs.aproveitar.outputs.pronto == 'true'
+        run: |
+          cmp pronto/telao.html docs/telao.html
+          cmp pronto/main.js app/main.js
+          [ "$(node -p "require('./pronto/update.json').version")" = "$VERSION" ]
+          (cd pronto && sha256sum -c Telao-Setup.exe.sha256)
       - name: Ferramentas (compilador para Windows, wine e NSIS)
-        if: steps.v.outputs.nova == 'true'
+        if: steps.v.outputs.nova == 'true' && needs.aproveitar.outputs.pronto != 'true'
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q g++-mingw-w64-x86-64-posix wine64 nsis
           printf '#!/bin/sh\nexec /usr/lib/wine/wine64 "$@"\n' | sudo tee /usr/local/bin/wine >/dev/null
           sudo chmod +x /usr/local/bin/wine
       - name: Montar o app
-        if: steps.v.outputs.nova == 'true'
+        if: steps.v.outputs.nova == 'true' && needs.aproveitar.outputs.pronto != 'true'
         working-directory: app
         run: |
           cp ../docs/telao.html telao.html
@@ -126,8 +175,8 @@ jobs:
 
   windows:
     name: Abrir num Windows de verdade
-    needs: montar
-    if: needs.montar.outputs.nova == 'true'
+    needs: [aproveitar, montar]
+    if: ${{ !cancelled() && needs.montar.result == 'success' && needs.montar.outputs.nova == 'true' && needs.aproveitar.outputs.pronto != 'true' }}
     runs-on: windows-latest
     timeout-minutes: 15
     permissions:
@@ -135,7 +184,10 @@ jobs:
     steps:
       - name: Baixar o código
         shell: bash
-        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "$REPO_URL" .
+        run: |
+          git init -q --object-format=sha256 .
+          git fetch -q --depth 1 "$REPO_URL" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - *node
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -145,8 +197,8 @@ jobs:
         run: node testes/lib/windows.js pronto
 
   publicar:
-    needs: [montar, windows]
-    if: github.ref == 'refs/heads/main' && needs.montar.outputs.nova == 'true'
+    needs: [aproveitar, montar, windows]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.montar.result == 'success' && needs.montar.outputs.nova == 'true' && (needs.windows.result == 'success' || needs.windows.result == 'skipped' && needs.aproveitar.outputs.pronto == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
