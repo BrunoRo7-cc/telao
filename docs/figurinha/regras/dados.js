@@ -68,7 +68,9 @@ export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite'], LINHAS_CAPA = Ma
 export const CARTAS_PACOTE = 7;
 // mesa de trocas: quanto a loja paga e por quanto revende, em % do valor do dia. lim = até onde a pessoa pode mexer; minimo = carta que vale menos não é oferecida
 export const TROCA = { paga: 70, revende: 95, limPaga: [40, 90], limRevende: [70, 130], minimo: 12, espera: 40 };
-export const MEIANOITE = { preco: 45, porDia: 2 };
+export const MEIANOITE = { preco: 45, porDia: 2, cols: [1, 2] }; // as fofas não saem nele
+/* a chance de cada carta de um pacote comum ser do outro lado. Na coleção fofa é maior, porque as fantasias só saem no pacote dela: cerca de uma a cada 4 pacotes */
+export const LADO_CHANCE = col => col === 3 ? .042 : .014;
 export const MELHORIAS = [
   { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 6 espaços para produtos.', preco: 140 },
   { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 220, pede: 'prat3' },

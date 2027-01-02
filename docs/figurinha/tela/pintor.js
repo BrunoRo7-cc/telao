@@ -6,7 +6,7 @@ let fontes = null;
 const carregaFontes = css => fontes ??= (async () => {
   const t = await (await fetch(css)).text(), fs = [];
   for (const [, b] of t.matchAll(/@font-face\s*{([^}]*)}/g)) { const p = k => b.match(new RegExp('(?:^|[;\\s])' + k + '\\s*:\\s*([^;]+)'))?.[1].trim(), f = new FontFace(p('font-family').replace(/['"]/g, ''), p('src'), { style: p('font-style') || 'normal', weight: p('font-weight') || '400', unicodeRange: p('unicode-range') || 'U+0-10FFFF' }); self.fonts.add(f); fs.push(f); }
-  await Promise.all(['400 40px "Lilita One"', '700 40px "UnifrakturCook"', '500 22px "Alegreya Sans"', '800 22px "Alegreya Sans"', 'italic 500 22px "Alegreya Sans"'].map(f => self.fonts.load(f, 'Ãção')));
+  await Promise.all(['400 40px "Lilita One"', '400 40px Caprasimo', '700 40px "UnifrakturCook"', '500 22px "Alegreya Sans"', '800 22px "Alegreya Sans"', 'italic 500 22px "Alegreya Sans"'].map(f => self.fonts.load(f, 'Ãção')));
 })();
 const le = async u => { const r = await fetch(u); if (!r.ok) throw new Error('imagem ' + u); return createImageBitmap(await r.blob()); };
 let fila = Promise.resolve();

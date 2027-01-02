@@ -1,8 +1,8 @@
 /* Acabamento especial da segunda coleção. Todo foil dela traz a gravura do reino no fundo; de 3 estrelas para cima, a criatura solta ondas de energia.
-   enfeita() prepara a arte dos foils comuns, antes do brilho; fantasma2() é o Ghost dela, que só existe em criaturas de 3 e 4 estrelas. */
+   enfeita() prepara a arte dos foils comuns, antes do brilho. O Ghost dela só existe em criaturas de 3 e 4 estrelas. */
 import { GRAVURAS } from './gravuras/todas.js';
 const w = 720, h = 900, n = w * h;
-const lim = (v, a, b) => { v = (v - a) / (b - a); v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); }, iris = (x, j) => .5 + .5 * Math.cos(6.2832 * (x + j / 3));
+const lim = (v, a, b) => { v = (v - a) / (b - a); v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); };
 const folha = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; return [c, x]; };
 const le = i => { const [, x] = folha(); x.drawImage(i, 0, 0, w, h); return x.getImageData(0, 0, w, h).data; };
 const sorte = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -53,21 +53,3 @@ export function enfeita(img, prof, lugar, rar, id) {
   x.putImageData(im, 0, 0); return cv;
 }
 
-/* Ghost da segunda coleção: o traço aceso de sempre, agora com a gravura do reino e ondas de energia em volta da criatura */
-export function fantasma2(img, prof, traco, preto, lugar, rar, vivo = false, id = '') { // vivo: na abertura a luz clareia tudo, então o branco sai mais denso
-  const [cv, x] = folha(); x.drawImage(img, 0, 0, w, h); const im = x.getImageData(0, 0, w, h), p = im.data, M = mascara(prof), Z = prof && le(prof), D = longe(M), G = gravura(lugar, id), pr = !!GRAVURAS[id], T = TOM[lugar][preto ? 0 : 1], L = new Float32Array(n); for (let i = 0; i < n; i++) L[i] = (p[i * 4] * .3 + p[i * 4 + 1] * .59 + p[i * 4 + 2] * .11) / 255;
-  const passa = (a, r, f, dx) => { const o = new Float32Array(n), s = dx ? 1 : w; for (let y = 0; y < h; y++) for (let k = 0; k < w; k++) { let v = a[y * w + k]; const q = dx ? k : y, m = dx ? w : h; for (let d = -r; d <= r; d++) if (q + d >= 0 && q + d < m) v = f(v, a[y * w + k + d * s]); o[y * w + k] = v; } return o; }, ma = (a, b) => a > b ? a : b, mi = (a, b) => a < b ? a : b; let F = passa(passa(L, 5, ma, true), 5, ma, false); F = passa(passa(F, 5, mi, true), 5, mi, false);
-  const tr = traco && le(traco), li = new Float32Array(n); for (let i = 0; i < n; i++) { const hat = lim(F[i] - L[i], .10, .30) * (.05 + .95 * M[i]); li[i] = tr ? Math.max(lim(tr[i * 4] / 255, .08, .62) * (.12 + .88 * M[i]), hat * .6) : hat; }
-  for (let i = 0; i < n; i++) {
-    const X = (i % w) / w, Y = (i / w | 0) / h, a = i * 4, m = M[i], fora = 1 - m, d = D[i], R0 = p[a], G0 = p[a + 1], B0 = p[a + 2], sat = (Math.max(R0, G0, B0) - Math.min(R0, G0, B0)) / 255, vivo = lim(sat, .45, .85) * lim(L[i], .25, .7) * m, u = Y * .72 + X * .30 + .08 * Math.sin(X * 9 + Y * 5) + (Z ? (1 - Z[a] / 255) * .16 : 0) - .08, l1 = li[i];
-    const g = G[i] * (pr ? 1.5 * lim(d, 8, 34) : lim(d, 14, 70)) * fora, o = onda(d) * fora * (pr ? .55 : 1), r = rar === 3 && !pr ? raio(X, Y, d) * fora : 0, bor = Math.exp(-d / 5) * fora;
-    for (let j = 0; j < 3; j++) { const cor = degrade(T, u, j), op = degrade(T, 1 - u, j), irr = 255 * iris(X * .9 + Y * 1.3, j); let b;
-      if (preto) { b = [13, 8, 20][j] + p[a + j] * .10 * m + vivo * cor * .5 * L[i] + g * (.62 * op + .16 * irr) + o * cor * .75 + r * cor * .20 + bor * cor * .7; b += (Math.min(255, cor * 1.06 + 14) - b) * l1; }
-      else { const per = 236 + 19 * Math.cos(6.283 * (X * .8 + Y * 1.1 + j / 3)); b = per + (p[a + j] * .34 + 170 - per) * m * .40 + (cor - per) * vivo * .42; b += (op - b) * Math.min(pr ? .85 : .62, g * .55 + r * .12); b += (cor - b) * Math.min(1, o * .62 + bor * .55); b += (cor * .92 - b) * l1; }
-      p[a + j] = vivo && !preto ? 255 * Math.pow(Math.max(0, Math.min(1, b / 255)), 2.1) : b; } }
-  x.putImageData(im, 0, 0);
-  if (preto) { const [c, y] = folha(); y.filter = 'blur(8px)'; y.drawImage(cv, 0, 0); x.globalCompositeOperation = 'lighter'; x.globalAlpha = .7; x.drawImage(c, 0, 0); x.globalAlpha = 1; }
-  // faíscas de quatro pontas em volta
-  const s = sorte(lugar.length * 77 + rar); x.globalCompositeOperation = preto ? 'lighter' : 'source-over'; for (let i = 0, f = 0; i < 400 && f < (rar === 3 ? 34 : 20); i++) { const a = s() * w, b = h * (.1 + s() * .68), k = (b | 0) * w + (a | 0); if (M[k] > .2 || D[k] < 12) continue; f++; const r = 5 + 22 * Math.pow(s(), 3); x.fillStyle = '#fff'; x.beginPath(); for (let q = 0; q < 8; q++) { const t = q * Math.PI / 4, z = q % 2 ? r * .13 : r; x.lineTo(a + Math.cos(t) * z, b + Math.sin(t) * z); } x.fill(); }
-  x.globalCompositeOperation = 'source-over'; return cv;
-}
