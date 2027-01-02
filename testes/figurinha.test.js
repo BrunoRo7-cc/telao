@@ -76,6 +76,22 @@ roda('figurinha', {
     await g[2].reload(); await g[2].click('#lastGo'); await noJogo(g[2], 3); const l = await le(g[2]); assert.equal(l.s, s); assert.equal(l.dona, true); assert.equal(l.cam, '01', 'o sentido da câmera também volta');
     assert.equal(await g[2].evaluate(() => document.getElementById('fgQuadro').getAttribute('sandbox')), 'allow-scripts allow-pointer-lock', 'o quadro continua isolado');
   },
+  'Figurinha Rara: até 5 lojas guardadas, a de antes vira a Loja 1 e uma não apaga a outra': async b => {
+    const M = await import('../docs/figurinha/regras/motor.js'), { Lojas, MAX } = await import('../docs/figurinha/app/lojas.js'), nova = (sem, x = {}) => Object.assign(M.retrato(M.criaLoja(sem), 0, 60), x), abre = t => { const L = new Lojas(); L.le(t); return L; };
+    for (const ruim of [null, '', 'null', '{', '7', '{"v":1}', '{"outras":5}']) { const L = abre(ruim); assert.deepEqual([L.todas.length, L.atual, L.livre, L.texto()], [0, 0, 1, 'null'], String(ruim)); }
+    // a loja de quem tinha uma só, sem número
+    let L = abre(JSON.stringify(nova(7, { din: 1234, dia: 9 }))); assert.deepEqual(L.lista(), [{ n: 1, dia: 9, din: 1234, cartas: 0 }]); assert.equal(L.atual, 1);
+    for (let n = 2; n <= MAX; n++) { assert(!L.cheia); assert.equal(L.livre, n); L.poe(nova(n, { lug: n, din: n * 100 })); L = abre(L.texto()); assert.equal(L.atual, n, 'abre na última usada'); } assert(L.cheia); assert.deepEqual(L.lista().map(x => x.din), [1234, 200, 300, 400, 500]);
+    // guardar de novo só muda a aberta, e trocar leva a mudança junto
+    L.poe(nova(5, { lug: 5, din: 555 })); L.texto(); L.poe(nova(5, { lug: 5, din: 556 })); L = abre(L.texto()); L.poe({ ...L.acha(2), din: 222 }); L = abre(L.texto()); assert.equal(L.atual, 2); assert.deepEqual(L.lista().map(x => x.din), [1234, 222, 300, 400, 556]);
+    // um jogo de antes, que só conhece uma loja, leva as outras junto ao guardar
+    const velho = M.retrato(M.reabre(JSON.parse(L.texto())), 0, 60); assert.equal(abre(JSON.stringify(velho)).todas.length, MAX);
+    L.apaga(2); assert.equal(L.livre, 2); L = abre(L.texto()); assert.deepEqual(L.lista().map(x => x.n), [1, 3, 4, 5]); for (const n of [1, 3, 4, 5]) L.apaga(n); assert.equal(L.texto(), 'null');
+    // uma loja estragada não leva as outras; duas com o mesmo número ficam as duas
+    L = abre(JSON.stringify({ v: 1, outras: [nova(1, { lug: 3 }), { v: 2 }, null, nova(2, { lug: 3 })] })); assert.deepEqual(L.lista().map(x => x.n), [1, 3]);
+    // o Telão guarda o texto com todas, mesmo grande
+    const g = await b.sala(['Ana']), p = g[0]; await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO })); await manda(p, { t: 'fg-start' }); await noJogo(p, 1); await joga(p, { k: 'le' }); await ate(async () => (await X(p)).loja, 8000, 'loja'); const s = JSON.stringify({ v: 2, x: 'a'.repeat(9e5) }); await joga(p, { k: 'guarda', s }); await ate(() => p.evaluate(s => localStorage.getItem('telao-figurinha') === s, s), 5000, 'guardar as cinco');
+  },
   'Figurinha Rara: só abrir pacotes não ocupa a sala, guarda a coleção à parte e dá lugar ao jogo': async b => {
     const g = await b.sala(['Ana', 'Beto']), PAC = '<!DOCTYPE html><meta charset="utf-8"><script>const X={};addEventListener("message",e=>{if(e.data.figurinha)X[e.data.k]=e.data});const manda=m=>parent.postMessage({figurinha:1,...m},"*");manda({k:"pronto"})</script>';
     for (const p of g) { await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO })); await p.context().route('**/figurinha/pacotes.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: PAC })); }
@@ -157,6 +173,25 @@ import { criaToque, botoesComDoisDedos } from './app/toque.js'; window.G=[0,0];w
     const l = M.criaLoja(7); delete l.pv; l.vit[0] = { id: 'nuvarem', v: ver(0, 0, 0, 3), preco: 26 }; l.vit[1] = { id: 'nuvarem', v: 0, preco: 4 }; const n = M.reabre(copia(l)); assert.equal(n.vit[0].preco, Math.round(26 * 430 / 30)); assert.equal(n.vit[1].preco, 4); assert.deepEqual(M.reabre(copia(M.retrato(n, 0, 9))).vit, n.vit);
     // carta cara continua tendo comprador
     let vendeu = 0; for (let s = 1; s < 9; s++) { const k = M.criaLoja(s), v = ver(0, 0, 0, 3), ctx = { fase: 'aberta', dia: 1, resta: 200 }; M.guarda(k, 'nuvarem', v); M.age(k, { t: 'expoe', id: 'nuvarem', v, preco: M.valor(s, 1, 'nuvarem', v) }, ctx); for (let t = 0; t < 250 && k.vit[0]; t += .05) { M.passo(k, .05, ctx); for (const c of k.cli) if (c.oferta) M.age(k, { t: 'responde', id: c.id, r: 'sim' }, ctx); } if (!k.vit[0]) vendeu++; } assert(vendeu >= 6, 'vendeu ' + vendeu + ' de 8');
+  },
+  'Figurinha Rara: na mesa de trocas, o cliente abre o pacote que comprou e a loja compra a carta abaixo do valor': async () => {
+    const M = await import('../docs/figurinha/regras/motor.js'), D = await import('../docs/figurinha/regras/dados.js'), copia = o => JSON.parse(JSON.stringify(o)), aberta = { fase: 'aberta', dia: 3, resta: 200 };
+    const loja = (s, paga = 70) => { const l = M.criaLoja(s); l.fama = 70; l.din = 99999; l.dia = 3; M.age(l, { t: 'melhora', id: 'balcao2' }, aberta); M.age(l, { t: 'taxas', paga }, aberta); return l; };
+    // até a primeira oferta; no caminho ninguém atravessa a mesa nem senta no lugar do outro
+    const dia = (l, seg, cada = () => {}) => { const ev = []; for (let t = 0; t < seg; t += .05) { for (const s of l.slots) if (s) s.q = 9; ev.push(...M.passo(l, .05, aberta)); const v = l.cli.filter(c => c.est === 'troca'); assert(v.length <= 2 && new Set(v.map(c => c.lug)).size === v.length, 'um por lugar'); for (const c of l.cli) assert(!(Math.abs(c.x - M.PLANTA.troca[0]) < .55 && Math.abs(c.z - M.PLANTA.troca[1]) < .4), 'atravessou a mesa'); if (cada(l)) break; } return ev; }, quer = l => l.cli.find(c => c.venda);
+    let compras = 0, recusas = 0; for (let s = 1; s < 13; s++) { const l = loja(s); dia(l, 250, quer); const c = quer(l); assert(c, 'ninguém ofereceu na loja ' + s); const v = { ...c.venda }; assert.equal(v.val, M.valor(l.semente, 3, v.id, v.ver)); assert(v.val >= D.TROCA.minimo); assert(v.v >= Math.round(v.val * .7) && v.v <= Math.round(v.val * .85) + 1, `${v.v} de ${v.val}`); assert(c.pac.cartas.some(k => k.id === v.id && k.v === v.ver), 'a carta saiu do pacote dele');
+      const din = l.din, tinha = l.tem[v.id]?.[v.ver] | 0, r = M.age(l, { t: 'compra', id: c.id, r: s % 2 ? 'sim' : 'menos' }, aberta); assert(r.ok); if (r.recusou) { recusas++; assert.equal(l.din, din); } else { compras++; assert.equal(l.din, din - r.pagou); assert(r.pagou < v.val); assert.equal(l.tem[v.id][v.ver], tinha + 1); assert(l.alb[v.id][v.ver & 1]); assert.equal(l.hoje.compradas, 1); assert(M.age(l, { t: 'expoe', id: v.id, v: v.ver, preco: Math.round(v.val * l.revende / 100) }, aberta).ok); }
+      assert(!M.age(l, { t: 'compra', id: c.id, r: 'sim' }, aberta).ok, 'não vende duas vezes'); assert.equal(c.est, 'sai'); dia(l, 25, l => !l.cli.includes(c)); assert(!l.cli.includes(c), 'foi embora'); } assert(compras >= 6 && recusas >= 1, compras + ' e ' + recusas);
+    // sem dinheiro não compra; sem resposta ele vai embora; pagando mais, mais gente oferece
+    const p = loja(2); dia(p, 250, quer); const c = quer(p), n = JSON.stringify(p.tem); p.din = 0; assert(!M.age(p, { t: 'compra', id: c.id, r: 'sim' }, aberta).ok); assert(c.venda); dia(p, 60, () => !c.venda); assert(!c.venda); assert.equal(JSON.stringify(p.tem), n);
+    const ofertas = paga => { let q = 0; for (let s = 1; s < 25; s++) q += dia(loja(s, paga), 220).filter(e => e.t === 'querVender').length; return q / 24; }, [pouco, normal, muito] = [40, 70, 90].map(ofertas); assert(pouco < normal && normal < muito, [pouco, normal, muito].join()); assert(normal > 3 && normal < 14, 'ofertas por dia: ' + normal);
+    M.age(p, { t: 'taxas', paga: 999, revende: 1 }, aberta); assert.deepEqual([p.paga, p.revende], [90, 70], 'limites');
+    // fechar a loja ou guardar no meio da conversa: o pacote já foi pago, então não volta para a prateleira
+    const f = loja(4); dia(f, 250, quer); for (const c of f.cli) if (c.est !== 'troca') { c.est = 'sai'; c.itens = []; c.furto = []; } const q = D.PRODUTOS.reduce((n, p) => n + M.estoque(f, p.id), 0), g = M.reabre(copia(M.retrato(f, 1, 90))); assert.equal(D.PRODUTOS.reduce((n, p) => n + M.estoque(g, p.id), 0), q); assert.equal(g.cli.length, 0); M.fechaPortas(f); assert.equal(D.PRODUTOS.reduce((n, p) => n + M.estoque(f, p.id), 0), q);
+    // anoiteceu com gente na mesa: quem já sentou termina e sai sozinho, e ninguém mais senta
+    for (let s = 1; s < 9; s++) { const l = loja(s); dia(l, 250, quer); let t = 0; for (; t < 100 && l.cli.some(c => c.est === 'troca'); t += .05) M.passo(l, .05, { fase: 'noite', dia: 3, resta: 100 - t }); assert(t < 50, 'a mesa esvaziou em ' + t); }
+    // loja guardada antes da mesa existir
+    const o = M.criaLoja(6); delete o.paga; delete o.revende; delete o.hoje.compradas; o.caixas = [{ id: 90, p: 'rio', q: 5, x: -4, z: -1.5, y: 0 }]; const a = M.reabre(copia(o)); assert.deepEqual([a.paga, a.revende], [70, 95]); assert.equal(a.caixas.length, 1); assert(a.caixas[0].z > 3, 'a caixa saiu de baixo da mesa');
   },
   'Figurinha Rara: concorrência, gerente de preços, repositor que segue a moda e venda extra no caixa': async () => {
     const M = await import('../docs/figurinha/regras/motor.js'), Q = await import('../docs/figurinha/regras/equipe.js'), D = await import('../docs/figurinha/regras/dados.js'), copia = o => JSON.parse(JSON.stringify(o)), total = l => D.PRODUTOS.reduce((n, p) => n + M.estoque(l, p.id), 0);
