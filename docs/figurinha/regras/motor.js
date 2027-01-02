@@ -66,6 +66,8 @@ export function sorteia(l, p, alb = null) {
     const fim = i === CARTAS_PACOTE - 1, x = R(l), f = RARIDADE[+fim], rar = x < f[0] ? 0 : x < f[1] ? 1 : x < f[2] ? 2 : 3, lado = R(l) < LADO_CHANCE(col) ? 1 : 0, v = doLugar(null, rar, col).filter(c => !s.some(k => k.id === c.id)), falta = fim ? novas(v, lado) : [], c = pega(l, falta.length ? falta : v);
     s.push({ id: c.id, v: acabamento(l, lado, fim, c) }); } return s;
 }
+// quantos pacotes dele ainda dá para comprar esta noite, com o dinheiro que há
+export const secretos = l => Math.max(0, Math.min(MEIANOITE.porDia - l.mn, Math.floor(l.din / MEIANOITE.preco)));
 export function sorteiaMeianoite(l) { const s = []; for (let i = 0; i < 3; i++) { const x = R(l), rar = x < .42 ? 0 : x < .74 ? 1 : x < .94 ? 2 : 3; const c = pega(l, doMeianoite(rar)); s.push({ id: c.id, v: acabamento(l, i === 2 || R(l) < .25 ? 1 : 0, false, c) }); } return s; }
 // álbum: alb[id] = [normal, mutante]; 0 = não tem, senão 1 + acabamento da melhor que já passou pela sua mão
 export const melhor = (alb, id, lado) => lado + 2 * ((alb[id]?.[lado] || 1) - 1);
@@ -160,7 +162,7 @@ export function age(l, a, ctx) {
     case 'retira': { const v = l.vit[a.i]; if (!v) return ok(); l.vit[a.i] = null; soma(l, v.id, v.v); return ok(); }
     case 'precoCarta': { const v = l.vit[a.i]; if (v) { v.preco = lim(Math.round(a.v), 1, 9999); if (nivel(l, 'gerente') > 1) v.meu = 1; } return ok(); }
     case 'abre': { if (!PACOTE[a.p]) return erro('Pacote?'); const n = lim(a.n | 0 || 1, 1, CAIXA_ABRE), tem = paraAbrir(l, a.p); if (tem < n) return erro(tem ? `Só há ${tem} desse pacote.` : 'Acabou o estoque desse pacote.'); const pacs = []; for (let i = 0; i < n; i++) { tiraPacote(l, a.p); pacs.push(poeNoAlbum(l, sorteia(l, a.p, l.alb))); } return ok({ cartas: pacs[0], pacs }); }
-    case 'meianoite': { if (ctx.fase !== 'noite') return erro('Ele só aparece à noite.'); if (l.mn >= MEIANOITE.porDia) return erro('Ele já foi embora.'); if (l.din < MEIANOITE.preco) return erro('Falta dinheiro.'); gasta(l, MEIANOITE.preco); l.mn++; return ok({ cartas: poeNoAlbum(l, sorteiaMeianoite(l)), escuro: true }); }
+    case 'meianoite': { if (ctx.fase !== 'noite') return erro('Ele só aparece à noite.'); const n = lim(a.n | 0 || 1, 1, CAIXA_ABRE), resta = MEIANOITE.porDia - l.mn; if (resta < 1) return erro('Ele já foi embora.'); if (resta < n) return erro(`Ele só tem mais ${resta} hoje.`); if (secretos(l) < n) return erro('Falta dinheiro.'); const pacs = []; for (let i = 0; i < n; i++) { gasta(l, MEIANOITE.preco); l.mn++; pacs.push(poeNoAlbum(l, sorteiaMeianoite(l))); } return ok({ cartas: pacs[0], pacs, escuro: true }); }
   } return erro('Não sei fazer isso.');
 }
 function poeNoAlbum(l, cs) { l.aberto++; l.hoje.pacotes++; return cs.map(c => ({ ...c, ...guarda(l, c.id, c.v) })); }
