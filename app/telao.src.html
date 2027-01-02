@@ -9930,9 +9930,9 @@ const Figu=(()=>{
     if(V.l) poe({k:'papel',eu:me.id,v:eu.n,lider:V.l,gente:V.g.filter(p=>p.on).map(p=>({id:p.id,name:p.nome,k:p.k}))});
   }
   /* a loja desta pessoa. Só uma aba guarda por vez: com duas abertas, uma apagaria o que a outra fez */
-  const CHAVE='telao-figurinha'; let dona=false, larga=null;
+  const CHAVE='telao-figurinha', CHAVEC='telao-figurinha-camera'; let dona=false, larga=null;
   function loja(){
-    const f=F, diz=ok=>{ if(F!==f) return; dona=ok; f.contentWindow.postMessage({figurinha:1,k:'loja',s:store.get(CHAVE),dona:ok},'*') };
+    const f=F, diz=ok=>{ if(F!==f) return; dona=ok; f.contentWindow.postMessage({figurinha:1,k:'loja',s:store.get(CHAVE),cam:store.get(CHAVEC),dona:ok},'*') };
     if(dona||!navigator.locks) return diz(true);
     navigator.locks.request(CHAVE,{signal:AbortSignal.timeout(1500)},()=>{ if(F!==f) return; diz(true); return new Promise(r=>larga=r) }).catch(()=>diz(false));
   }
@@ -9959,6 +9959,7 @@ const Figu=(()=>{
     }
     if(d.k==='le') return loja();
     if(d.k==='guarda'){ if(dona&&typeof d.s==='string'&&d.s.length<5e5) try{ localStorage.setItem(CHAVE,d.s) }catch{ poe({k:'cheio'}) } return }
+    if(d.k==='guarda-camera'){ if(/^[01]{2}$/.test(d.s)) store.set(CHAVEC,d.s); return }
     if(d.k==='pronto'){ pronto=true; papel(); vista(); return }
     if(d.k==='solta'){ pttDown=false; return }
     if(d.k==='tecla'){ if((d.n==='keydown'||d.n==='keyup')&&typeof d.code==='string'&&typeof d.key==='string') dispatchEvent(new KeyboardEvent(d.n,{code:d.code,key:d.key,ctrlKey:!!d.ctrlKey,shiftKey:!!d.shiftKey,altKey:!!d.altKey,cancelable:true})); return }
@@ -10857,7 +10858,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.48.1', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.49.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));

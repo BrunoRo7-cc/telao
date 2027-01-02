@@ -113,7 +113,7 @@ function createWindow() {
 }
 
 app.whenReady().then(() => {
-  const allowed = new Set(['media', 'display-capture', 'clipboard-sanitized-write', 'fullscreen', 'notifications', 'speaker-selection']);
+  const allowed = new Set(['media', 'display-capture', 'clipboard-sanitized-write', 'fullscreen', 'notifications', 'speaker-selection', 'pointerLock']);
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) => cb(allowed.has(perm)));
   session.defaultSession.setPermissionCheckHandler((wc, perm) => allowed.has(perm));
   leAjustes(); createWindow();
