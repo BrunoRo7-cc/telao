@@ -1,7 +1,7 @@
 // O que dá motivo para voltar: semana com eventos, encomendas, nível da loja, conquistas, filiais, decoração, trocas entre amigos, o relatório e o primeiro dia guiado. Mesma regra do motor.js: sem tela e sem relógio próprio.
 import { CARTAS, CARTA, COLECOES, MELHORIAS, EQUIPE, FOILS, NIVEIS, partes, versao, evento, INSCRICAO, NIVEL_MAX, xpDoNivel, premioNivel, TITULOS, FILIAIS, FILIAL_MAX, QUEM_PEDE, ENCOMENDAS_MAX, DECOR, POSTERES, PRECO_POSTER, PRODUTO } from './dados.js';
 import { mb, mistura, valor, conta, melhor, guarda, gasta, fama, lim, salas, balcoes, prats, lugarSlot, PLANTA, CAPAC, ehExtra, baseCaixa } from './motor.js';
-import { nivel } from './equipe.js';
+import { nivel, pagaEquipe, batePonto } from './equipe.js';
 const dado = (...v) => { let s = mistura(...v); return () => { const [x, n] = mb(s); s = n; return x; }; }; // sorteio à parte, para não mexer na sorte da loja
 const erro = e => ({ ok: false, erro: e });
 
@@ -13,7 +13,7 @@ export const fechaConta = l => { const t = l.tot ||= totais([]); for (const k of
 // dinheiro que entra sem ser venda
 export const ganha = (l, v) => { l.din += v; l.hoje.outros = (l.hoje.outros | 0) + v; };
 /* as contas de um dia. compras: mercadoria e cartas; invest: melhorias, equipe, filiais e decoração, que não contam no lucro porque ficam na loja */
-export const contaDia = d => { const invest = d.invest | 0, entra = (d.vendas | 0) + (d.outros | 0) + (d.filiais | 0), compras = Math.max(0, (d.gasto | 0) - invest); return { entra, compras, invest, lucro: entra - compras }; };
+export const contaDia = d => { const invest = d.invest | 0, entra = (d.vendas | 0) + (d.outros | 0) + (d.filiais | 0), compras = Math.max(0, (d.gasto | 0) - invest); return { entra, compras, invest, sal: d.sal | 0, lucro: entra - compras - (d.sal | 0) }; };
 // os últimos dias, do mais antigo ao mais novo, com o número de cada um. fechado = o dia de hoje já entra na conta
 export const historico = (l, n = 14) => { const v = [...l.dias, l.hoje].slice(-n); return v.map((d, i) => ({ dia: l.dia - (v.length - 1 - i), ...contaDia(d) })); };
 
@@ -37,7 +37,7 @@ export const CONQUISTAS = [
   C('ghost', 'Viu um fantasma', 'Tenha uma carta Ghost.', 1, 100, l => tem(l, p => p.foil === 2 || p.foil === 3)), C('full', 'Arte completa', 'Tenha uma Full Art.', 1, 150, l => tem(l, p => p.nivel === 4)),
   C('enc1', 'Promessa é dívida', 'Entregue 5 encomendas.', 5, 80, l => total(l, 'encomendas')), C('enc2', 'Pode pedir que tem', 'Entregue 40 encomendas.', 40, 600, l => total(l, 'encomendas')),
   C('pega', 'Olho vivo', 'Pegue 10 espertinhos.', 10, 100, l => total(l, 'pegos')), C('joga', 'Clube de jogo', 'Receba 50 partidas nas suas mesas.', 50, 200, l => total(l, 'partidas')), C('troca', 'Amigo de álbum', 'Troque 5 cartas com amigos da sala.', 5, 150, l => total(l, 'trocas')),
-  C('fama', 'Todo mundo conhece', 'Chegue a 100 de fama.', 100, 200, l => Math.round(l.fama)), C('time', 'Time completo', 'Contrate alguém para cada função.', EQUIPE.length, 250, l => EQUIPE.filter(e => nivel(l, e.id)).length),
+  C('fama', 'Todo mundo conhece', 'Chegue a 100 de fama.', 100, 200, l => Math.round(l.fama)), C('time', 'Time completo', 'Tenha alguém em cada função.', EQUIPE.length, 250, l => EQUIPE.filter(e => nivel(l, e.id)).length),
   C('obra', 'Não falta nada', 'Compre todas as melhorias.', MELHORIAS.length, 800, l => MELHORIAS.filter(m => l.mel?.[m.id]).length), C('filial', 'Rede de lojas', 'Abra as 3 filiais.', FILIAIS.length, 2500, l => FILIAIS.filter(f => l.fil?.[f.id]).length),
 ];
 // l.conq[id]: 1 = alcançada e com prêmio para receber, 2 = recebida
@@ -97,7 +97,7 @@ export function ageVida(l, a, ctx) {
   }
 }
 // o que corre junto com a loja
-export function vida(l, dt, ctx, ev) { amanhece(l); avancaGuia(l, ctx, ev); if ((l.tv = (l.tv || 0) + dt) < 2) return; l.tv = 0; confere(l, ev); }
+export function vida(l, dt, ctx, ev) { amanhece(l); if (ctx.fase === 'noite') pagaEquipe(l, ev); avancaGuia(l, ctx, ev); if ((l.tv = (l.tv || 0) + dt) < 2) return; l.tv = 0; if (ctx.fase === 'aberta') batePonto(l); confere(l, ev); }
 // loja guardada que ainda não conhecia nada disto: o nível sai do que ela já fez, sem prêmio atrasado, e o primeiro dia guiado não aparece
 export function reabreVida(r, s) {
   const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {}; r.guia = s.guia | 0; r.tot = s.tot ? { ...totais([]), ...totais([s.tot]) } : totais(r.dias || []); r.conq = { ...obj(s.conq) }; r.fil = Object.fromEntries(FILIAIS.filter(f => s.fil?.[f.id] > 0).map(f => [f.id, lim(s.fil[f.id] | 0, 1, FILIAL_MAX)]));

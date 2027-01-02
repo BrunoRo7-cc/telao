@@ -83,24 +83,32 @@ export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite', ...['capinha', 't
 export const CARTAS_PACOTE = 7;
 // mesa de trocas: quanto a loja paga e por quanto revende, em % do valor do dia. lim = até onde a pessoa pode mexer; minimo = carta que vale menos não é oferecida; minimoEsp = o mesmo, com especialistas na loja
 export const TROCA = { paga: 70, revende: 95, limPaga: [40, 90], limRevende: [70, 130], minimo: 5, minimoEsp: 2, espera: 40 };
-export const MEIANOITE = { preco: 45, porDia: 24, cols: [1, 2] }; // as fofas não saem nele
+export const MEIANOITE = { preco: 45, porDia: 36, cols: [1, 2] }; // as fofas não saem nele
 /* a chance de cada carta de um pacote comum ser do outro lado. Na coleção fofa é maior, porque as fantasias só saem no pacote dela: cerca de uma a cada 4 pacotes */
 export const LADO_CHANCE = col => col === 3 ? .042 : .014;
 export const MELHORIAS = [
-  { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 6 espaços para produtos.', preco: 140 },
-  { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 220, pede: 'prat3' },
-  { id: 'prat5', nome: 'Quinta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 260, pede: 'prat4' },
-  { id: 'prat6', nome: 'Sexta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 300, pede: 'prat5' },
-  { id: 'prat7', nome: 'Sétima prateleira', texto: 'Mais 6 espaços para produtos.', preco: 340, pede: 'prat6' },
-  { id: 'prat8', nome: 'Oitava prateleira', texto: 'Mais 6 espaços para produtos.', preco: 380, pede: 'prat7' },
-  { id: 'balcao2', nome: 'Segundo balcão', texto: 'Já vem com vendedor e com o móvel de capinhas, protetores e fichários dele. A fila se divide.', preco: 360 },
+  // a loja começa com uma prateleira para cada pacote; cada uma destas abre lugar para mais um produto. Produto novo no jogo = mais uma linha aqui e mais um lugar em PLANTAS
+  { id: 'prat4', nome: 'Prateleira das caixinhas', texto: 'Cada produto tem a sua prateleira. Esta é das caixinhas de baralho.', preco: 220 },
+  { id: 'prat5', nome: 'Prateleira dos dados', texto: 'Um lugar para dados e marcadores.', preco: 260, pede: 'prat4' },
+  { id: 'prat6', nome: 'Prateleira dos pôsteres', texto: 'Um lugar para os pôsteres da coleção.', preco: 300, pede: 'prat5' },
+  { id: 'prat7', nome: 'Prateleira dos tapetes', texto: 'Um lugar para os tapetes de jogo.', preco: 340, pede: 'prat6' },
+  { id: 'prat8', nome: 'Prateleira das molduras', texto: 'Um lugar para as molduras de carta.', preco: 380, pede: 'prat7' },
+  { id: 'balcao2', nome: 'Segundo balcão', texto: 'Vem com vendedor e com o móvel de capinhas, protetores e fichários dele. A fila se divide.', preco: 360 },
   { id: 'balcao3', nome: 'Terceiro balcão', texto: 'Mais um balcão, com vendedor e móvel próprios.', preco: 560, pede: 'balcao2' },
   { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
   { id: 'estoque2', nome: 'Mais uma estante no estoque', texto: 'Cabem mais 20 caixas na sala de estoque.', preco: 260 },
   { id: 'estoque3', nome: 'Estantes até o teto', texto: 'Mais um andar em todas as estantes do estoque: 14 caixas a mais.', preco: 380, pede: 'estoque2' },
+  { id: 'porao', nome: 'Porão', texto: 'Uma escada na sala de estoque leva a um porão onde cabem mais 70 caixas. A equipe desce sozinha quando precisa.', preco: 520, pede: 'estoque2' },
+  { id: 'porao2', nome: 'Porão completo', texto: 'Mais duas estantes no porão: outras 70 caixas.', preco: 680, pede: 'porao' },
+  { id: 'escritorio', nome: 'Mesa da gerência', texto: 'Um lugar na sala de estoque para quem cuida dos preços.', preco: 240 },
   { id: 'vitrine2', nome: 'Segunda vitrine', texto: 'Mais 12 cartas à venda. Quem coleciona passa por mais de uma vitrine.', preco: 240, pede: 'vitrine' },
   { id: 'letreiro', nome: 'Letreiro de neon', texto: 'Entra 25% mais gente.', preco: 170 },
   { id: 'camera', nome: 'Câmera de segurança', texto: 'Marca o espertinho assim que ele entra.', preco: 90 },
+  { id: 'antifurto', nome: 'Antenas antifurto', texto: 'Ficam na porta e apitam: metade dos espertinhos larga tudo antes de sair.', preco: 210, pede: 'camera' },
+  { id: 'toldo', nome: 'Toldo na calçada', texto: 'Sombra na porta: entra 10% mais gente.', preco: 230, pede: 'letreiro' },
+  { id: 'maquininha', nome: 'Maquininha por aproximação', texto: 'Os vendedores atendem 20% mais rápido.', preco: 250, pede: 'balcao2' },
+  { id: 'ar', nome: 'Ar-condicionado', texto: 'Com a loja fresca, a clientela espera 35% mais na fila.', preco: 260 },
+  { id: 'som', nome: 'Som ambiente', texto: 'Com música, os clientes ficam mais tempo, e um em cada três olha mais um produto.', preco: 290 },
   { id: 'mesa', nome: 'Mesa de jogo', texto: 'Quem comprou senta para jogar cartas com outro cliente. A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
   // as salas abrem para a esquerda; as mesas que pedem uma sala ficam nela (os lugares estão em PLANTA)
   { id: 'sala1', nome: 'Loja maior', texto: 'Abre uma sala ao lado. A loja é rearrumada: as prateleiras se espalham e as mesas de trocas ficam juntas na sala nova. Entram 10% mais clientes.', preco: 450 },
@@ -114,15 +122,15 @@ export const MELHORIAS = [
   { id: 'jogo2', nome: 'Segunda mesa de jogo', texto: 'Mais uma dupla jogando, e mais fama a cada partida.', preco: 220, pede: 'sala1' },
   { id: 'jogo3', nome: 'Terceira mesa de jogo', texto: 'Mais uma dupla jogando, e mais fama a cada partida.', preco: 280, pede: 'sala2' },
 ];
-/* Quem trabalha na loja. quem = cada pessoa: a chave do boneco no mundo.js, o nome, a função que vai na plaquinha e que bicho é. niveis[0] contrata; os outros são melhorias da mesma pessoa. Cada balcão comprado traz o vendedor dele, então com o segundo balcão o nível 1 já está pago */
+/* Quem trabalha na loja. quem = cada pessoa: a chave do boneco no mundo.js, o nome, a função que vai na plaquinha e que bicho é. Ninguém é contratado à parte: cada melhoria de vem que a loja tem vale um nível, em qualquer ordem. diaria = o salário de um dia, por pessoa, neste nível */
 export const EQUIPE = [
-  { id: 'ajudante', nome: 'Repositores', quem: [['aj', 'Tico', 'Repositor', 'mico'], ['aj2', 'Teco', 'Repositor', 'mico']], niveis: [{ preco: 320, texto: 'Tico busca as caixas na sala de estoque, repõe as prateleiras e os móveis dos balcões, organiza os produtos e limpa o chão. Ele não vende.' }, { preco: 380, texto: 'Anda mais rápido e faz tudo em metade do tempo.' }, { preco: 520, texto: 'Chega o Teco: dois repositores trabalhando juntos.' }] },
-  { id: 'almoxarife', nome: 'Almoxarife', quem: [['alm', 'Jurema', 'Almoxarife', 'mula']], niveis: [{ preco: 300, texto: 'Cuida da sala de estoque: pede sozinha o que está acabando, deixa caixas de sobra e junta as que estão abertas.' }, { preco: 380, texto: 'Consegue 10% de desconto em cada caixa, e a entrega chega na metade do tempo.' }] },
-  { id: 'gerente', nome: 'Gerente de preços', quem: [['ger', 'Tamara', 'Gerente de preços', 'tamanduá']], niveis: [{ preco: 340, texto: 'Trabalha na sala de estoque. Pede as caixas do que está na moda e do que acabou, e toda manhã põe o preço que rende mais: cobra um pouco mais pelo que está em alta e baixa o que sai pouco, sempre com lucro. Preço trancado ele não mexe.' }, { preco: 380, texto: 'Cuida também do preço das cartas na vitrine.' }, { preco: 560, texto: 'Revê tudo durante o dia, reage às outras lojas na hora e responde a pechincha que você deixar passar.' }] },
-  { id: 'vendedor', nome: 'Vendedores', quem: [['v0', 'Filó', 'Vendedora', 'capivara'], ['v1', 'Capitu', 'Vendedora', 'capivara'], ['v2', 'Tuca', 'Vendedor', 'tucano']], niveis: [{ preco: 220, texto: 'Cada balcão tem o seu. Atendem sozinhos e oferecem capinha, fichário ou protetor a mais da metade dos clientes. Se você for ao primeiro balcão, ele passa a vez.' }, { preco: 300, texto: 'Atendem mais rápido e quase sempre oferecem algo a mais.' }, { preco: 480, texto: 'Voam no caixa, oferecem a todo mundo e convencem mais gente.' }] },
-  { id: 'comprador', nome: 'Especialistas em cartas', quem: [['comp0', 'Baltazar', 'Especialista', 'dragão'], ['comp1', 'Zuleica', 'Especialista', 'onça'], ['comp2', 'Iracema', 'Especialista', 'tucano']], niveis: [{ preco: 300, texto: 'Baltazar compra as cartas que oferecem nas mesas: a que falta e a cara, pelo preço pedido; a repetida, pechinchando. Fecha a pechincha de quem olha as vitrines. Cuida do álbum: guarda a melhor de cada e põe as repetidas à venda.' }, { preco: 380, texto: 'Chega a Zuleica: dois especialistas, mais rápidos e com mais desconto nas repetidas.' }, { preco: 560, texto: 'Chega a Iracema: três especialistas trabalhando juntos.' }] },
-  { id: 'seguranca', nome: 'Segurança', quem: [['seg', 'Lobato', 'Segurança', 'lobo']], niveis: [{ preco: 240, texto: 'Fica na porta e pega mais da metade dos espertinhos.' }, { preco: 320, texto: 'Quase ninguém passa por ele.' }] },
-  { id: 'divulgador', nome: 'Divulgador', quem: [['div', 'Juma', 'Divulgadora', 'onça']], niveis: [{ preco: 260, texto: 'Chama gente na calçada: 12% mais clientes.' }, { preco: 360, texto: 'Passa para 22% mais clientes.' }, { preco: 520, texto: 'Passa para 35% mais clientes.' }] },
+  { id: 'ajudante', nome: 'Repositores', quem: [['aj', 'Tico', 'Repositor', 'mico'], ['aj2', 'Teco', 'Repositor', 'mico']], vem: ['prat4', 'prat6', 'prat8'], niveis: [{ diaria: 18, texto: 'Tico busca as caixas na sala de estoque, repõe as prateleiras e os móveis dos balcões, organiza os produtos e limpa o chão. Ele não vende.' }, { diaria: 30, texto: 'Anda mais rápido e faz tudo em metade do tempo.' }, { diaria: 45, texto: 'Chega o Teco: dois repositores trabalhando juntos.' }] },
+  { id: 'almoxarife', nome: 'Almoxarife', quem: [['alm', 'Jurema', 'Almoxarife', 'mula']], vem: ['estoque2', 'estoque3'], niveis: [{ diaria: 20, texto: 'Cuida da sala de estoque: pede sozinha o que está acabando, deixa caixas de sobra e junta as que estão abertas.' }, { diaria: 40, texto: 'Consegue 10% de desconto em cada caixa, e a entrega chega na metade do tempo.' }] },
+  { id: 'gerente', nome: 'Gerente de preços', quem: [['ger', 'Tamara', 'Gerente de preços', 'tamanduá']], vem: ['escritorio', 'vitrine2', 'sala2'], niveis: [{ diaria: 22, texto: 'Trabalha na sala de estoque. Pede as caixas do que está na moda e do que acabou, e toda manhã põe o preço que rende mais: cobra um pouco mais pelo que está em alta e baixa o que sai pouco, sempre com lucro. Preço trancado ele não mexe.' }, { diaria: 36, texto: 'Cuida também do preço das cartas na vitrine.' }, { diaria: 55, texto: 'Revê tudo durante o dia, reage às outras lojas na hora e responde a pechincha que você deixar passar.' }] },
+  { id: 'vendedor', nome: 'Vendedores', quem: [['v0', 'Filó', 'Vendedora', 'capivara'], ['v1', 'Capitu', 'Vendedora', 'capivara'], ['v2', 'Tuca', 'Vendedor', 'tucano']], vem: ['balcao2', 'maquininha', 'balcao3'], niveis: [{ diaria: 15, texto: 'Cada balcão tem o seu. Atendem sozinhos e oferecem capinha, fichário ou protetor a mais da metade dos clientes. Se você for ao primeiro balcão, ele passa a vez.' }, { diaria: 25, texto: 'Atendem mais rápido e quase sempre oferecem algo a mais.' }, { diaria: 36, texto: 'Voam no caixa, oferecem a todo mundo e convencem mais gente.' }] },
+  { id: 'comprador', nome: 'Especialistas em cartas', quem: [['comp0', 'Baltazar', 'Especialista', 'dragão'], ['comp1', 'Zuleica', 'Especialista', 'onça'], ['comp2', 'Iracema', 'Especialista', 'tucano']], vem: ['vitrine', 'troca2', 'troca4'], niveis: [{ diaria: 22, texto: 'Baltazar compra as cartas que oferecem nas mesas: a que falta e a cara, pelo preço pedido; a repetida, pechinchando. Fecha a pechincha de quem olha as vitrines. Cuida do álbum: guarda a melhor de cada e põe as repetidas à venda.' }, { diaria: 32, texto: 'Chega a Zuleica: dois especialistas, mais rápidos e com mais desconto nas repetidas.' }, { diaria: 42, texto: 'Chega a Iracema: três especialistas trabalhando juntos.' }] },
+  { id: 'seguranca', nome: 'Segurança', quem: [['seg', 'Lobato', 'Segurança', 'lobo']], vem: ['camera', 'antifurto'], niveis: [{ diaria: 16, texto: 'Fica na porta e pega mais da metade dos espertinhos.' }, { diaria: 30, texto: 'Quase ninguém passa por ele.' }] },
+  { id: 'divulgador', nome: 'Divulgador', quem: [['div', 'Juma', 'Divulgadora', 'onça']], vem: ['letreiro', 'toldo', 'jogo2'], niveis: [{ diaria: 16, texto: 'Chama gente na calçada: 12% mais clientes.' }, { diaria: 28, texto: 'Passa para 22% mais clientes.' }, { diaria: 45, texto: 'Passa para 35% mais clientes.' }] },
 ];
 export const FASES = [{ id: 'manha', nome: 'Manhã', seg: 150 }, { id: 'aberta', nome: 'Loja aberta', seg: 270 }, { id: 'noite', nome: 'Noite', seg: 100 }];
 export const DINHEIRO = 260, VAGAS = 6;
