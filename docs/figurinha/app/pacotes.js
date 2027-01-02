@@ -8,17 +8,18 @@ import { criaTela, h } from '../tela/tela.js';
 import { criaSom } from '../tela/som.js';
 import { cartaImg } from './imagens.js';
 import * as M from '../regras/motor.js';
-import { CARTA, CARTAS, COLECOES, PACOTES, PACOTE, CAPAS, LINHAS_CAPA, FOILS, partes, terror } from '../regras/dados.js';
+import { festa, maisCara } from '../tela/caixa12.js';
+import { CARTA, CARTAS, COLECOES, PACOTES, PACOTE, CAPAS, LINHAS_CAPA, precoBase } from '../regras/dados.js';
 const $ = i => document.getElementById(i), pai = new URLSearchParams(location.search).has('telao') && window.parent !== window ? window.parent : null, casa = $('casa'), canvas = $('mundo'), passos = $('passos'), som = criaSom(), CTX = { dia: 1, fase: 'noite' };
 
 // ---- a coleção. É outra, separada da loja: aqui o pacote é de graça, e misturar estragaria o jogo de vender
-const CHAVE = 'figurinha-pacotes', sorte = () => crypto.getRandomValues(new Int32Array(1))[0], nova = () => ({ v: 1, livre: 1, rng: sorte(), semente: 1, alb: {}, tem: {}, novas: 0, aberto: 0, col: 1, mudo: 0 });
+const CHAVE = 'figurinha-pacotes', sorte = () => crypto.getRandomValues(new Int32Array(1))[0], nova = () => ({ v: 1, livre: 1, rng: sorte(), semente: 1, alb: {}, tem: {}, novas: 0, aberto: 0, col: 1, mudo: 0, lote: 1 }); // lote: quantos pacotes abrem por vez, 1 ou 12
 const num = x => Number.isFinite(x) && x > 0 ? Math.floor(x) : 0;
 export function reabre(s) { // null se não der para ler; carta que o jogo não conhece mais fica de fora
   let d; try { d = JSON.parse(s || 'null'); } catch { return null; } if (!d || d.v !== 1 || !d.alb || typeof d.alb !== 'object') return null; const n = nova(), alb = {}, tem = {};
   for (const [id, a] of Object.entries(d.alb)) if (CARTA[id] && Array.isArray(a)) alb[id] = [num(a[0]), num(a[1])];
   for (const [id, t] of Object.entries(d.tem || {})) if (CARTA[id] && t && typeof t === 'object') tem[id] = Object.fromEntries(Object.entries(t).filter(([v, q]) => num(q)));
-  return { ...n, alb, tem, novas: num(d.novas), aberto: num(d.aberto), col: COLECOES.some(c => c.id === d.col) ? d.col : 1, mudo: d.mudo ? 1 : 0 };
+  return { ...n, alb, tem, novas: num(d.novas), aberto: num(d.aberto), col: COLECOES.some(c => c.id === d.col) ? d.col : 1, mudo: d.mudo ? 1 : 0, lote: d.lote === M.CAIXA_ABRE ? M.CAIXA_ABRE : 1 };
 }
 let guarda = ''; // '' = guarda normal; 'velho' = Telão de antes disso; 'outra' = aberto em outra aba; 'cheio' = o navegador recusou
 const tranca = () => !navigator.locks ? Promise.resolve(true) : new Promise(ok => navigator.locks.request(CHAVE, { signal: AbortSignal.timeout(1500) }, () => { ok(true); return new Promise(() => {}); }).catch(() => ok(false)));
@@ -43,10 +44,11 @@ const redondo = (i, nome, f) => { const b = h('button', { c: 'redondo', 'aria-la
 const LINHAS = LINHAS_CAPA, capa = id => { const i = CAPAS.indexOf(id); return h('div', { c: 'capa', st: `background-image:url(${capaU});background-size:400% ${LINHAS * 100}%;background-position:${(i % 4) / 3 * 100}% ${(i >> 2) / (LINHAS - 1) * 100}%` }); };
 const AVISO = { velho: 'Este Telão ainda não guarda os seus pacotes. Atualize o Telão para não perder as cartas.', outra: 'Os pacotes já estão abertos em outra aba. Nesta aqui, nada será guardado.', cheio: 'O navegador não deixa guardar as suas cartas. O que você abrir agora se perde ao fechar.' };
 function monta() {
-  const total = M.conta(p.alb, 0) + M.conta(p.alb, 1), pct = (id, corpo, extra) => h('button', { c: 'pct', 'data-pacote': id, onclick: () => abre(id) }, corpo, extra);
+  const total = M.conta(p.alb, 0) + M.conta(p.alb, 1), pct = (id, corpo, extra) => h('button', { c: 'pct', 'data-pacote': id, onclick: () => p.lote > 1 ? abreCaixa(id) : abre(id) }, corpo, extra);
   casa.replaceChildren(h('div', { c: 'cabeca' }, h('h1', { c: 'tit' }, 'Figurinha', h('em', {}, 'Rara')), redondo(p.mudo ? 'mudo' : 'som', p.mudo ? 'Ligar o som' : 'Desligar o som', trocaSom), redondo('mais', 'Opções', opcoes)),
     guarda ? h('p', { c: 'aviso', role: 'status' }, AVISO[guarda]) : '',
-    h('div', { c: 'estante' }, PACOTES.map(k => { const n = M.conta(p.alb, 0, k.col), b = pct(k.id, capa(k.id), h('small', { c: n === k.quantas ? 'cheio' : '' }, n === k.quantas ? 'Completa' : `${n} de ${k.quantas}`)); b.setAttribute('aria-label', `Abrir um pacote ${k.nome}. Você tem ${n} de ${k.quantas} criaturas.`); return b; }), pct('meianoite', capa('meianoite'), h('small', {}, '1 carta secreta'))),
+    h('div', { c: 'quantos', role: 'group', 'aria-label': 'Quantos pacotes abrir por vez' }, [1, M.CAIXA_ABRE].map(n => h('button', { 'aria-pressed': String(p.lote === n), onclick: () => { som.liga(); som.toca('clique'); p.lote = n; monta(); salva(); } }, n > 1 ? `Caixa com ${n}` : '1 pacote'))),
+    h('div', { c: 'estante' }, PACOTES.map(k => { const n = M.conta(p.alb, 0, k.col), b = pct(k.id, capa(k.id), h('small', { c: n === k.quantas ? 'cheio' : '' }, n === k.quantas ? 'Completa' : `${n} de ${k.quantas}`)); b.setAttribute('aria-label', `Abrir ${p.lote > 1 ? p.lote + ' pacotes' : 'um pacote'} ${k.nome}. Você tem ${n} de ${k.quantas} criaturas.`); return b; }), pct('meianoite', capa('meianoite'), h('small', {}, '1 carta secreta'))),
     h('div', { c: 'rodape' }, h('div', { c: 'conta' }, h('b', {}, `${total} de ${CARTAS.length * 2} cartas`), `${M.pontos(p.alb)} pontos, ${p.aberto} ${p.aberto === 1 ? 'pacote aberto' : 'pacotes abertos'}`), h('button', { c: 'bt', id: 'album', onclick: () => { som.liga(); som.toca('clique'); tela.album(null, col); casa.querySelector('.rodape .novo')?.remove(); salva(); } }, 'Álbum', p.novas ? h('span', { c: 'novo' }, p.novas) : null)));
 }
 const trocaSom = () => { som.liga(); p.mudo = som.mudo(!som.mudo()) ? 1 : 0; monta(); salva(); };
@@ -64,33 +66,41 @@ function opcoes() {
 }
 
 // ---- abrir pacote
-let abrindo = false, outro = false, etapa = '', girando = false, ult = 0, W = 1, H = 1, esc = 1, toque = null;
+let abrindo = false, daCaixa = false, cara = null, vista = null, outro = false, etapa = '', girando = false, ult = 0, W = 1, H = 1, esc = 1, toque = null;
 const tamanho = () => { W = Math.max(1, innerWidth); H = Math.max(1, innerHeight); esc = Math.min(2, devicePixelRatio || 1, Math.sqrt(2.6e6 / (W * H))); rend.setSize(Math.round(W * esc), Math.round(H * esc), false); ab.tamanho(Math.round(W * esc), Math.round(H * esc)); }; addEventListener('resize', tamanho); tamanho();
 const aponta = (x, y) => ab.mouse(x * esc, y * esc), centro = () => aponta(W / 2, H / 2);
 const bt = (c, t, f) => h('button', { c, onclick: f }, t);
 function botoes() { // muda junto com a etapa da abertura
-  const e = ab.etapa || ''; if (e === etapa) return; etapa = e; passos.hidden = !e || e === 'sai' || e === 'rasga'; const v = DEDO ? 'Toque' : 'Clique';
-  passos.replaceChildren(...(e === 'pacote' ? [h('p', {}, v + ' para rasgar o pacote.')] : e === 'cartas' ? [h('p', {}, v + ' para virar e passar.'), bt('leve', 'Mostrar tudo', () => ab.pula())] : e === 'leque' ? [h('div', { c: 'par' }, bt('bt n', 'Voltar', () => ab.clica()), bt('bt', 'Abrir outro', () => { outro = true; ab.clica(); }))] : []));
+  const e = ab.etapa || ''; tela.cara(e); if (e === etapa) return; etapa = e; passos.hidden = !e || e === 'sai' || e === 'rasga'; const v = DEDO ? 'Toque' : 'Clique';
+  passos.replaceChildren(...(e === 'pacote' ? [h('p', {}, v + ' para rasgar o pacote.')] : e === 'cartas' ? [h('p', {}, v + ' para virar e passar.'), bt('leve', 'Mostrar tudo', () => ab.pula())] : e === 'leque' ? [h('div', { c: 'par' }, bt('bt n', 'Voltar', () => ab.clica()), daCaixa ? null : bt('bt', 'Abrir outro', () => { outro = true; ab.clica(); }))] : []));
   if (e === 'leque') { document.querySelector('.abre .bat')?.replaceChildren(); centro(); }
 }
-function quadro(t) { if (!abrindo) { girando = false; return; } requestAnimationFrame(quadro); const dt = Math.min(.1, Math.max(0, t - ult) / 1000); ult = t; if (ab.ativo) { if (canvas.hidden) { canvas.hidden = false; casa.hidden = true; tela.abertura(true); } ab.atualiza(dt); } botoes(); }
+function quadro(t) { if (!abrindo) { girando = false; return; } requestAnimationFrame(quadro); const dt = Math.min(.1, Math.max(0, t - ult) / 1000); ult = t; if (ab.ativo) { if (!canvas.hidden && vista !== cara) { vista = cara; tela.abertura(true, cara); } if (canvas.hidden) { vista = cara; canvas.hidden = false; casa.hidden = true; tela.abertura(true, cara); } ab.atualiza(dt); } botoes(); }
+// aqui nada se vende: o preço é o de tabela da carta, sem o sobe e desce do mercado da loja
+const vale = c => Math.max(1, Math.round(precoBase(CARTA[c.id], c.v)));
+const sorteiaUm = qual => { const cs = (qual === 'meianoite' ? M.sorteiaMeianoite(p) : M.sorteia(p, qual, p.alb)).map(c => ({ ...c, ...M.guarda(p, c.id, c.v) })); p.aberto++; return cs; };
+const prepara = () => { som.liga(); som.abafa(1); centro(); if (!girando) { girando = true; ult = performance.now(); requestAnimationFrame(quadro); } };
+const mostra3D = (qual, cs) => { cara = maisCara(cs, vale); return ab.abre({ p: qual, cartas: cs, escuro: qual === 'meianoite', melhor: cara.c, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const n = festa(c); if (!junto || n >= 3) som.toca('vira' + n); if (!junto) tela.virou(c); } }); };
+const volta = () => { abrindo = daCaixa = false; som.abafa(0); tela.abertura(false); etapa = ''; passos.hidden = true; canvas.hidden = true; casa.hidden = false; tela.estado(p, CTX); };
+function abreCaixa(qual) { // 12 pacotes de uma vez; todos ficam guardados antes de aparecer
+  if (abrindo) return; som.liga(); som.toca('repoe'); const alb = structuredClone(p.alb), pacs = Array.from({ length: M.CAIXA_ABRE }, () => sorteiaUm(qual)); if (qual !== 'meianoite') col = p.col = PACOTE[qual].col; salva(); tela.fecha();
+  tela.novaCaixa({ p: qual, pacs, alb, vale, mais: () => ({ t: `Abrir mais ${M.CAIXA_ABRE}`, f: () => abreCaixa(qual) }), aoFechar: monta, abreUm: async cs => { abrindo = daCaixa = true; prepara(); await mostra3D(qual, cs); volta(); } });
+}
 async function abre(qual) {
-  if (abrindo) return; abrindo = true; som.liga(); som.toca('clique'); som.abafa(1); centro(); if (!girando) { girando = true; ult = performance.now(); requestAnimationFrame(quadro); }
-  const escuro = qual === 'meianoite', brilho = c => { const a = partes(c.v); return terror(c.id, c.v) ? 4 : Math.max(a.lado ? 3 : 0, CARTA[c.id].rar, [0, 1, 2, 3, 3][a.nivel], FOILS[a.foil].brilho); };
+  if (abrindo) return; abrindo = true; prepara(); som.toca('clique'); const escuro = qual === 'meianoite';
   do {
-    outro = false; if (!escuro) col = p.col = PACOTE[qual].col; const cs = (escuro ? M.sorteiaMeianoite(p) : M.sorteia(p, qual, p.alb)).map(c => ({ ...c, ...M.guarda(p, c.id, c.v) })); p.aberto++; salva(); // guarda antes de mostrar: fechar no meio não perde nada
-    const b = casa.querySelector(`[data-pacote="${qual}"]`); b?.classList.add('vindo'); if (escuro) som.toca('vira4');
-    await ab.abre({ p: qual, cartas: cs, escuro, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const n = brilho(c); if (!junto || n >= 3) som.toca('vira' + n); if (!junto) tela.virou(c); } });
-    if (outro) { document.querySelector('.abre .bat')?.replaceChildren(); centro(); }
+    outro = false; if (!escuro) col = p.col = PACOTE[qual].col; const cs = sorteiaUm(qual); salva(); // guarda antes de mostrar: fechar no meio não perde nada
+    casa.querySelector(`[data-pacote="${qual}"]`)?.classList.add('vindo'); if (escuro) som.toca('vira4'); await mostra3D(qual, cs);
+    if (outro) centro();
   } while (outro);
-  abrindo = false; som.abafa(0); tela.abertura(false); etapa = ''; passos.hidden = true; canvas.hidden = true; casa.hidden = false; tela.estado(p, CTX); monta(); casa.querySelector(`[data-pacote="${qual}"]`)?.focus({ preventScroll: true });
+  volta(); monta(); casa.querySelector(`[data-pacote="${qual}"]`)?.focus({ preventScroll: true });
 }
 // arrastar inclina a carta; só o toque parado vira e passa. No fim, tocar numa carta mostra ela mais de perto
 canvas.addEventListener('pointerdown', e => { som.liga(); toque = { x: e.clientX, y: e.clientY, d: 0 }; aponta(e.clientX, e.clientY); });
 addEventListener('pointermove', e => { if (!ab.ativo || e.pointerType !== 'mouse' && !toque) return; if (toque) toque.d = Math.max(toque.d, Math.hypot(e.clientX - toque.x, e.clientY - toque.y)); aponta(e.clientX, e.clientY); });
 const larga = e => { const t = toque; toque = null; if (!t || !ab.ativo) return; if (e.pointerType !== 'mouse' && ab.etapa !== 'leque') centro(); if (e.type === 'pointerup' && t.d < 12 && ab.etapa !== 'leque') ab.clica(); }; addEventListener('pointerup', larga); addEventListener('pointercancel', larga);
 const MINHAS = /^(Space|Enter|Escape|Tab|Arrow\w+|KeyE)$/;
-addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; if (!ab.ativo) { if (e.code === 'Escape') tela.esc(); return; } if (e.target?.tagName === 'BUTTON' && !canvas.hidden && passos.contains(e.target) && /^(Space|Enter)$/.test(e.code)) return; if (/^(Space|Enter|KeyE|Escape)$/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (ab.etapa === 'leque') { if (/^(Space|Enter|KeyE)$/.test(e.code)) outro = true; else if (e.code !== 'Escape') return; ab.clica(); } else if (e.code === 'Space' || e.code === 'Escape') ab.pula(); else if (e.code === 'Enter' || e.code === 'KeyE') ab.clica(); });
+addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; if (!ab.ativo) { if (e.code === 'Escape') tela.esc(); return; } if (e.target?.tagName === 'BUTTON' && !canvas.hidden && passos.contains(e.target) && /^(Space|Enter)$/.test(e.code)) return; if (/^(Space|Enter|KeyE|Escape)$/.test(e.code)) e.preventDefault(); if (e.repeat) return; if (ab.etapa === 'leque') { if (/^(Space|Enter|KeyE)$/.test(e.code)) outro = !daCaixa; else if (e.code !== 'Escape') return; ab.clica(); } else if (e.code === 'Space' || e.code === 'Escape') ab.pula(); else if (e.code === 'Enter' || e.code === 'KeyE') ab.clica(); });
 if (pai) { // os atalhos do Telão (falar, mudo) continuam valendo com o foco aqui
   for (const n of ['keydown', 'keyup']) addEventListener(n, e => { if (!e.repeat && !e.target?.matches?.('input') && (e.ctrlKey || e.altKey || !MINHAS.test(e.code))) pai.postMessage({ figurinha: 1, k: 'tecla', n, code: e.code, key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey }, '*'); });
   addEventListener('blur', () => pai.postMessage({ figurinha: 1, k: 'solta' }, '*'));
