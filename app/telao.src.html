@@ -9936,6 +9936,12 @@ const Figu=(()=>{
     if(dona||!navigator.locks) return diz(true);
     navigator.locks.request(CHAVE,{signal:AbortSignal.timeout(1500)},()=>{ if(F!==f) return; diz(true); return new Promise(r=>larga=r) }).catch(()=>diz(false));
   }
+  /* cópia das lojas num arquivo: o quadro isolado não pode baixar nada. No iPhone e no iPad sai pela folha de compartilhar, que tem "Salvar em Arquivos" */
+  async function copiaLojas(s){
+    const d=new Date(), nome='figurinha-rara-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json', f=new File([s],nome,{type:'application/json'});
+    if((/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)&&navigator.canShare&&navigator.canShare({files:[f]})){ poe({k:'copiando'}); try{ await navigator.share({files:[f]}); return true }catch(e){ if(e.name==='AbortError') return false } }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(f); a.download=nome; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),20000); return true;
+  }
   const largaLoja=()=>{ dona=false; if(larga) larga(); larga=null };
   /* só abrir pacotes: quadro à parte, com a coleção dele */
   const CHAVEP='telao-figurinha-pacotes'; let P=null, donaP=false, largaP=null;
@@ -9959,6 +9965,7 @@ const Figu=(()=>{
     }
     if(d.k==='le') return loja();
     if(d.k==='guarda'){ if(dona&&typeof d.s==='string'&&d.s.length<2e6) try{ localStorage.setItem(CHAVE,d.s) }catch{ poe({k:'cheio'}) } return }
+    if(d.k==='copia'){ if(typeof d.s==='string'&&d.s.length<5e6) copiaLojas(d.s).then(ok=>{ if(ok) poe({k:'copiado'}) }); return }
     if(d.k==='guarda-camera'){ if(/^[01]{2}$/.test(d.s)) store.set(CHAVEC,d.s); return }
     if(d.k==='pronto'){ pronto=true; papel(); vista(); return }
     if(d.k==='solta'){ pttDown=false; return }
@@ -9977,7 +9984,7 @@ const Figu=(()=>{
   }
   function lobby(){
     const b=$('fgLobby'); b.textContent=''; const U=Setup.sheet('figurinha','Figurinha Rara','Abra a sua loja de cartas, venda pacotes e fique com as melhores para a sua coleção.');
-    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas. Cada uma cuida da própria loja, ao mesmo tempo.','De manhã você arruma a loja, de dia atende e à noite abre pacotes. Não tem dia para acabar.','São 720 criaturas, com foils e versões raras. O placar mostra quem tem a melhor coleção.','A sua loja fica guardada neste aparelho: feche quando quiser e continue de onde parou, sozinho ou na sala. Dá para ter até 5 lojas.']));
+    U.opts.append(Setup.rules('Como funciona',['De 1 a 6 pessoas. Cada uma cuida da própria loja, ao mesmo tempo.','De manhã você arruma a loja, de dia atende e à noite abre pacotes. Não tem dia para acabar.','São 720 criaturas, com foils e versões raras. O placar mostra quem tem a melhor coleção.','A sua loja fica guardada neste aparelho: feche quando quiser e continue de onde parou, sozinho ou na sala. Dá para ter até 5 lojas e salvar uma cópia delas.']));
     U.side.append(Setup.rules('Antes de abrir',['O jogo é baixado agora, só para quem entra. Começa com uns 4 MB, e as artes das cartas vêm aos poucos.','Precisa de placa de vídeo. Se travar, o jogo baixa a qualidade sozinho.','Joga com teclado e mouse ou, no celular, por toque.']));
     if(V) U.foot.append(Setup.el('p','su-count','No jogo: '+V.g.map(p=>p.nome).join(', ')),Setup.go('Entrar no jogo',()=>toHost({t:'gjoin'})));
     else U.foot.append(...Mesa.pe('figuView',Setup.el('p','su-count',T&&roster.length>1?'A sala recebe um convite quando você abrir.':'Dá para jogar sozinho, contra lojas do computador.'),'Abrir o Figurinha Rara',()=>{ const b=U.foot.querySelector('.su-go'); b.disabled=true; b.textContent='Abrindo…'; toHost({t:'fg-start'}); const p=pediu=performance.now();
@@ -10858,7 +10865,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.66.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.67.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));

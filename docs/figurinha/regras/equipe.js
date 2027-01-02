@@ -1,6 +1,6 @@
 // A concorrência e quem trabalha na loja: preços das outras lojas, gerente, almoxarife, especialistas em cartas, segurança e a venda extra no caixa. Mesma regra do motor.js: sem tela e sem relógio próprio.
-import { PRODUTOS, PRODUTO, EQUIPE, RIVAIS, PACOTES, NA_MODA } from './dados.js';
-import { PLANTA, lote, estantes, naEstante, separados, vemParaMim, ARMARIO, caixasNaLoja, CAPAC, ESPACOS, embaixo, modaPac, valor, estoque, nosLados, age, R, mb, mistura, lim, vai, vira, caminha, mesasTroca, planta, vitrines, pontaVit, POR_VIT, repetidas, balcoes, reps, destino, noEstoque, tiraCaixa, precoCaixa } from './motor.js';
+import { PRODUTOS, PRODUTO, EQUIPE, RIVAIS, PACOTES, NA_MODA, PRECO_MAX } from './dados.js';
+import { PLANTA, lote, estantes, naEstante, separados, vemParaMim, ARMARIO, caixasNaLoja, CAPAC, ESPACOS, embaixo, modaPac, valor, estoque, nosLados, age, R, mb, mistura, lim, vai, vira, caminha, mesasTroca, planta, vitrines, pontaVit, POR_VIT, repetidas, balcoes, reps, destino, noEstoque, tiraCaixa, precoCaixa, semPacote } from './motor.js';
 
 // ---- níveis: 0 = não contratado. Cada balcão comprado vem com vendedor: com dois balcões, o do primeiro também já está no nível 1
 export const nivel = (l, id) => Math.max(id === 'vendedor' && l.mais.length ? 1 : 0, l.mel?.[id] | 0);
@@ -53,7 +53,7 @@ function gerencia(l, dt, ctx, ev) {
   const dia = l.dia + ':' + n, k = dia + (n > 2 ? '|' + (ctx.conc || []).map(c => Object.values(c.pr).join()).join('/') : ''); if (ctx.fase !== 'noite' && (g.k !== k || n > 2 && g.t > 15)) {
     const novo = g.dia !== dia; g.k = k; g.dia = dia; g.t = 0; let q = 0;
     for (const p of PRODUTOS) { if (l.meu?.[p.id]) continue; let v = precoGerente(l, p.id, ctx.conc); if (n > 2 && ctx.fase === 'aberta' && l.slots.some(s => s?.p === p.id) && estoque(l, p.id) <= 3 && !l.chegando.some(c => c.p === p.id)) v++; /* está acabando: não precisa correr */ if (v !== l.precos[p.id]) { l.precos[p.id] = v; q++; } }
-    if (n > 1) for (const c of l.vit) if (c && !c.meu) { const v = lim(Math.round(valor(l.semente, l.dia, c.id, c.v) * CARTA_ACIMA), 1, 9999); if (v !== c.preco) { c.preco = v; q++; } }
+    if (n > 1) for (const c of l.vit) if (c && !c.meu) { const v = lim(Math.round(valor(l.semente, l.dia, c.id, c.v) * CARTA_ACIMA), 1, PRECO_MAX); if (v !== c.preco) { c.preco = v; q++; } }
     if (q && novo) ev.push({ t: 'precos', n: q });
   }
   // no último nível ele responde a pechincha que ficou sem resposta
@@ -74,7 +74,7 @@ export const SOBRA_MAX = 8, sobras = l => l.ord?.sobra || 1; // caixas de sobra 
 export const caixasChao = l => Math.round(lote(l) * .7), caixasFalta = l => Math.round(lote(l) * .9);
 export function queCompra(l, ctx, so = !nivel(l, 'almoxarife')) {
   if (l.ord?.semCompra) return { nao: 'desligado' }; if (ctx.fase === 'noite' || ctx.fase === 'aberta' && ctx.resta < 45) return { nao: 'hora' }; const cheio = caixasNaLoja(l); if (cheio >= caixasFalta(l)) return { nao: 'chao', n: cheio };
-  const a = plano(l), na = modaPac(l.semente, l.dia); let m = null, n = 0, caro = 0, chao = 0;
+  const a = plano(l), na = modaPac(l.semente, l.dia); let m = null, n = 0, caro = 0, chao = 0; if (semPacote(l) && (l.din < precoCaixa(l, na) || l.ord?.reserva == null && l.din >= precoCaixa(l, na))) return { p: na }; /* prateleira vazia não traz dinheiro: a primeira caixa vem antes da reserva, ou fiado */
   for (const p in a) { const c = CAPAC(p), tem = (estoque(l, p) + l.chegando.filter(x => x.p === p).length * c) / c, sobra = so || PRODUTO[p].tipo !== 'pacote' ? 0 : sobras(l) + (p === na ? 1 : 0), falta = a[p] + sobra - tem; if (falta < (a[p] > 1 ? .9 : .6) || so && p !== na && tem > .25) continue;
     const guarda = reserva(l) + (tem >= POUCO && compraSo(l) ? VERBA : 0), custo = precoCaixa(l, p); if (l.din - custo < guarda) { caro = Math.min(caro || 1e9, guarda + custo); continue; } if (cheio >= caixasChao(l) && tem) { chao = 1; continue; } const v = falta / a[p] + (p === na ? 1 : 0) + (tem ? 0 : .3); if (v > n) { n = v; m = p; } }
   return m ? { p: m } : chao ? { nao: 'chao', n: cheio } : caro ? { nao: 'dinheiro', v: caro } : { nao: 'cheia' };
@@ -114,7 +114,7 @@ function almoxarife(l, dt) {
 /* Comprar: carta que falta no álbum ou carta cara, pelo preço pedido; repetida, com pechincha, e se o cliente não baixar ele compra assim mesmo, porque o pedido nunca passa do valor do dia. Faltando dinheiro, dá uma entrada e parcela o resto.
    Vender: responde a pechincha de quem olha a vitrine e sempre fecha. Álbum: a melhor de cada carta fica guardada, e as repetidas vão para as vitrines, as mais caras primeiro */
 export const ESPECIALISTAS = [0, 1, 2, 3], especialistas = l => compraSo(l) ? ESPECIALISTAS[nivel(l, 'comprador')] : 0;
-export const CARA = 60, RES_CARTAS = 50, resCartas = l => l.ord?.resCartas ?? RES_CARTAS;
+export const CARA = 40, RES_CARTAS = 50, resCartas = l => l.ord?.resCartas ?? RES_CARTAS;
 const faltaNoAlbum = (l, v) => ((v.ver >> 1) + 1) > (l.alb[v.id]?.[v.ver & 1] | 0), BARGANHA = [0, .5, .75, .75], MENOS = [1, .85, .75, .75], DEMORA = [0, .9, .7, .7];
 // um pacote que acabou de vez precisa de uma caixa: esse dinheiro é do estoque, e carta nenhuma gasta
 const QUASE = 40, doEstoque = l => PACOTES.reduce((n, p) => n + (estoque(l, p.id) < QUASE && !l.chegando.some(c => c.p === p.id) ? precoCaixa(l, p.id) : 0), 0);

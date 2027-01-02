@@ -17,8 +17,8 @@ export class Sala {
     if (this.conduz) { if (antes !== this.lider) { this.juntando = this.gente.length > 1 && !this.cena ? 1.2 : 0; if (this.cena) this.cena.t0 = null; } if (!this.juntando) this.arruma(); } else this.para('lider', { t: 'oi', tem: antes !== this.lider ? this.cena : null }); if (this.cena) this.mostra(this.cena);
   }
   recado(de, m) {
-    de = String(de); if (!objeto(m)) return; if (!this.conduz) { if (de !== this.lider) return; if (m.t === 'cena' && this.vale(m.c)) { this.cena = m.c; this.mostra(m.c); } return; }
-    const p = this.pessoa(de), c = this.cena; if (!p) return; const k = chave(p);
+    de = String(de); if (!objeto(m)) return; if (!this.conduz) { if (de !== this.lider) return; if (m.t === 'tr') return this.aoTrocar?.(String(m.de), m.m); if (m.t === 'cena' && this.vale(m.c)) { this.cena = m.c; this.mostra(m.c); } return; }
+    const p = this.pessoa(de), c = this.cena; if (!p) return; const k = chave(p); if (m.t === 'tr') { const a = String(m.para); if (a === this.eu) this.aoTrocar?.(de, m.m); else if (a !== de && this.pessoa(a)) this.para(a, { t: 'tr', de, m: m.m }); return; } // quem conduz só repassa, e é ele quem diz de quem veio
     if (m.t === 'oi') { if (this.vale(m.tem) && (!c || c.modo === 'mesa' && m.tem.modo !== 'mesa' && this.juntando)) { this.cena = m.tem; } if (this.juntando || !this.cena) return; this.para(de, { t: 'cena', c: this.cena }); return; }
     if (!c) return; if (m.t === 'resumo' && objeto(m.r) && m.partida === c.partida) this.resumo(k, m.r); else if (m.t === 'pronto' && c.modo === 'jogo' && m.dia === c.dia && m.f === c.f) { c.prontos[k] = 1; this.confere(); }
   }
@@ -36,6 +36,7 @@ export class Sala {
     const c = this.cena; if (c?.modo !== 'jogo') return; c.resta = Math.max(this.conduz ? -1 : 0, c.resta - dt); if (!this.conduz) return; this.t += dt; if (c.resta <= 0) { c.prontos = {}; if (c.f < 2) c.f++; else { c.f = 0; c.dia++; } c.resta = FASES[c.f].seg; this.t = 0; this.espalha(); } else if (this.t > 1) { this.t = 0; this.espalha(); }
   }
   // ---- desta pessoa
+  troca(a, m) { if (this.conduz) this.para(a, { t: 'tr', de: this.eu, m }); else this.para('lider', { t: 'tr', para: a, m }); }
   manda1(m) { m.partida = this.cena?.partida; if (this.conduz) { const k = this.minha; if (m.t === 'resumo') this.resumo(k, m.r); else if (m.t === 'pronto' && m.dia === this.cena.dia && m.f === this.cena.f) { this.cena.prontos[k] = 1; this.confere(); this.espalha(); } } else this.para('lider', m); }
   // as outras lojas da sala com os preços delas: as de gente, pelo último resumo, e as do computador, pela semente desta loja
   conc(semente, dia) { const c = this.cena; return [...this.gente.filter(p => p.id !== this.eu && c.placar[chave(p)]?.pr).map(p => ({ nome: p.nome, pr: lePrecos(c.placar[chave(p)].pr) })), ...Array.from({ length: c.rivais }, (_, i) => ({ nome: nomeRival(i), pr: precosRival(semente, i, dia) }))]; }

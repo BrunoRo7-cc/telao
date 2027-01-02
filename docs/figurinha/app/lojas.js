@@ -17,5 +17,11 @@ export class Lojas {
   apaga(n) { this.todas = this.todas.filter(s => s.lug !== n); this.resto = null; if (this.atual === n) this.atual = this.todas[0]?.lug || 0; }
   /* as outras não mudam enquanto uma está aberta: o texto delas é feito uma vez só */
   texto() { const s = this.acha(this.atual); if (!s) return 'null'; this.resto ??= JSON.stringify(this.todas.filter(x => x !== s)); const t = JSON.stringify(s); return this.resto === '[]' ? t : t.slice(0, -1) + ',"outras":' + this.resto + '}'; }
+  // ---- cópia de segurança: um arquivo com todas as lojas, que abre em outro aparelho
+  copia(hoje = new Date()) { return JSON.stringify({ figurinha: 'copia', v: 1, feita: hoje.toISOString(), lojas: this.todas }); }
+  /* lê um arquivo de cópia: {feita, lojas: [{s, dia, din, cartas}]}, ou null se não for uma. Aceita também o texto guardado pelo jogo */
+  static leCopia(texto) { let d = null; try { d = JSON.parse(texto); } catch { return null; } if (!d || typeof d !== 'object') return null; const { outras, ...topo } = d, v = d.figurinha === 'copia' ? d.lojas : [topo, ...(Array.isArray(outras) ? outras : [])]; const r = (Array.isArray(v) ? v : []).slice(0, 20).map(s => { const l = s && typeof s === 'object' && abre(s); return l && Number.isInteger(l.dia) && l.dia > 0 && Number.isFinite(l.din) ? { s, dia: l.dia, din: l.din, cartas: conta(l.alb, 0) + conta(l.alb, 1) } : null; }).filter(Boolean); return r.length ? { feita: typeof d.feita === 'string' ? d.feita : '', lojas: r } : null; }
+  /* põe uma loja da cópia num lugar livre. Nunca troca uma que já existe */
+  traz(s) { if (this.cheia) return 0; const n = this.livre; this.todas.push({ ...structuredClone(s), lug: n }); this.atual ||= n; this.resto = null; return n; }
   lista() { return this.todas.map(s => { const l = abre(s); return { n: s.lug, dia: l.dia, din: l.din, cartas: conta(l.alb, 0) + conta(l.alb, 1) }; }).sort((a, b) => a.n - b.n); }
 }
