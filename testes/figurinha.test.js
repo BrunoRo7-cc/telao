@@ -123,4 +123,24 @@ import { criaToque, botoesComDoisDedos } from './app/toque.js'; window.G=[0,0];w
     // o andar de baixo vazio não espanta ninguém: quem não quiser usar não perde fama por isso
     const c = M.criaLoja(3); c.slots = c.slots.map((s, i) => i % 6 < 4 ? { p: 'mata', q: 12 } : null); c.fama = 60; let vazio = 0; for (let t = 0; t < 1500; t++) { for (const s of c.slots) if (s) s.q = 12; vazio += M.passo(c, .1, { fase: 'aberta', dia: 1, resta: 100 }).filter(e => e.t === 'vazio').length; } assert(c.seq > 8, 'entrou gente'); assert.equal(vazio, 0);
   },
+  'Figurinha Rara: loja maior, balcões com vendedor e ajudante que pega as caixas e repõe': async () => {
+    const M = await import('../docs/figurinha/regras/motor.js'), D = await import('../docs/figurinha/regras/dados.js'), manha = { fase: 'manha', dia: 1, resta: 150 }, aberta = { fase: 'aberta', dia: 1, resta: 200 }, copia = o => JSON.parse(JSON.stringify(o));
+    const compra = (l, ...ids) => { l.din = 99999; for (const id of ids) assert(M.age(l, { t: 'melhora', id }, manha).ok, id); }, total = l => D.PRODUTOS.reduce((n, p) => n + M.estoque(l, p.id), 0), anda = (l, s, ctx, cada = () => {}) => { const ev = []; for (let t = 0; t < s; t += .05) { ev.push(...M.passo(l, .05, ctx)); cada(); } return ev; };
+    // cada melhoria se compra na ordem, e todas cabem
+    const cheia = M.criaLoja(1); cheia.din = 99999; assert(!M.age(cheia, { t: 'melhora', id: 'prat5' }, manha).ok); compra(cheia, ...D.MELHORIAS.map(m => m.id)); assert.equal(cheia.slots.length, M.PLANTA.prat.length * 6); assert.equal(M.balcoes(cheia).length, M.PLANTA.balcoes.length);
+    for (let i = 0; i < cheia.slots.length; i++) { const s = M.lugarSlot(i); assert(Math.abs(s.fx) < M.PLANTA.larg / 2 && Math.abs(s.fz) < M.PLANTA.fundo / 2, 'espaço ' + i + ' dentro da loja'); }
+    // o ajudante leva as caixas do chão para as prateleiras sem perder nem criar mercadoria, e a caixa na mão dele não se perde ao guardar
+    const a = M.criaLoja(2); compra(a, 'ajudante'); for (const p of ['gelo', 'duna', 'fichario']) M.age(a, { t: 'pede', p }, manha); anda(a, 8, manha); const q = total(a); let levou = 0; const ev = anda(a, 90, manha, () => { assert.equal(total(a), q); if (a.rep.cx && !levou) { levou = 1; const g = M.reabre(copia(M.retrato(a, 0, 50))); assert.equal(total(g), q, 'guardar com a caixa na mão'); assert.equal(g.rep, null); } });
+    assert(levou); assert(ev.filter(e => e.t === 'ajudou').length >= 5); assert.equal(a.caixas.length, 0, 'não sobrou caixa no chão'); for (const p of ['noite', 'mar', 'gelo', 'duna', 'fichario']) assert(a.slots.some(s => s?.p === p), p + ' na prateleira');
+    // o que a pessoa tirou da prateleira não volta para um espaço vazio
+    const r = M.criaLoja(3); compra(r, 'ajudante'); r.caixas = []; M.age(r, { t: 'recolhe', i: 2 }, manha); M.age(r, { t: 'solta', x: 0, z: 2 }, manha); anda(r, 30, manha); assert.equal(r.slots[2], null); assert.equal(r.caixas.length, 1);
+    // com você no caixa, o ajudante só repõe; sem você, ele atende quando a fila aperta
+    for (const noCaixa of [true, false]) { const l = M.criaLoja(4); compra(l, 'ajudante'); l.fama = 80; l.caixas = []; const v = anda(l, 120, { ...aberta, noCaixa }, () => { for (const s of l.slots) if (s) s.q = 9; }).filter(e => e.t === 'venda').length; assert(noCaixa ? v === 0 : v > 5, 'vendas: ' + v); }
+    // balcão comprado atende sozinho, ninguém fica preso na fila do balcão vazio e ninguém atravessa móvel
+    const b = M.criaLoja(5); compra(b, 'balcao2', 'balcao3'); b.fama = 90; b.slots = b.slots.map(() => ({ p: 'mata', q: 12 })); const w = anda(b, 200, aberta, () => { for (const s of b.slots) s.q = 12; for (const c of b.cli) for (const [x, z, k] of M.PLANTA.balcoes) assert(!(Math.abs(c.x - x) < .35 && Math.abs(c.z - z) < k / 2), 'atravessou o balcão'); }); assert(w.filter(e => e.t === 'venda').length > 15); assert.equal(w.filter(e => e.t === 'cansou').length, 0);
+    M.fechaPortas(b); for (const x of M.balcoes(b)) assert.deepEqual([x.fila, x.cx], [[], null]);
+    // loja guardada antes da loja crescer: abre com tudo, e as caixas vão para a entrega nova
+    const o = M.criaLoja(6); compra(o, 'ajudante'); delete o.pl; delete o.mais; delete o.rep; o.caixas = [0, 1, 2].map(i => ({ id: 50 + i, p: 'rio', q: 5, x: -4.25 + i * .62, z: 3, y: 0 })); const n = M.reabre(copia(o)); assert.equal(total(n), total({ ...o, rep: null })); assert.deepEqual(n.caixas.map(c => c.id), [50, 51, 52]); assert(n.caixas.every(c => c.x < -4 && c.z > 3.3)); anda(n, 20, manha);
+    assert.equal(M.reabre(copia(M.retrato(b, 0, 9))).mais.length, 2, 'os balcões comprados voltam');
+  },
 });

@@ -62,13 +62,19 @@ export const MEIANOITE = { preco: 45, porDia: 2 };
 export const MELHORIAS = [
   { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 6 espaços para produtos.', preco: 140 },
   { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 220, pede: 'prat3' },
+  { id: 'prat5', nome: 'Quinta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 260, pede: 'prat4' },
+  { id: 'prat6', nome: 'Sexta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 300, pede: 'prat5' },
+  { id: 'prat7', nome: 'Sétima prateleira', texto: 'Mais 6 espaços para produtos, na parede do lado.', preco: 340, pede: 'prat6' },
+  { id: 'prat8', nome: 'Oitava prateleira', texto: 'Mais 6 espaços para produtos, na parede do lado.', preco: 380, pede: 'prat7' },
+  { id: 'balcao2', nome: 'Segundo balcão', texto: 'Já vem com um vendedor, que atende sozinho. A fila se divide.', preco: 360 },
+  { id: 'balcao3', nome: 'Terceiro balcão', texto: 'Mais um balcão com vendedor.', preco: 560, pede: 'balcao2' },
   { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
   { id: 'letreiro', nome: 'Letreiro de neon', texto: 'Entra 25% mais gente.', preco: 170 },
   { id: 'camera', nome: 'Câmera de segurança', texto: 'Marca o espertinho assim que ele entra.', preco: 90 },
   { id: 'mesa', nome: 'Mesa de jogo', texto: 'A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
-  { id: 'ajudante', nome: 'Ajudante no caixa', texto: 'Atende a fila sozinho, no ritmo dele.', preco: 320 },
+  { id: 'ajudante', nome: 'Ajudante', texto: 'Pega as caixas que chegam e repõe as prateleiras. Se juntar fila no caixa sem você lá, ele atende.', preco: 320 },
 ];
-export const FASES = [{ id: 'manha', nome: 'Manhã', seg: 70 }, { id: 'aberta', nome: 'Loja aberta', seg: 150 }, { id: 'noite', nome: 'Noite', seg: 100 }];
+export const FASES = [{ id: 'manha', nome: 'Manhã', seg: 150 }, { id: 'aberta', nome: 'Loja aberta', seg: 270 }, { id: 'noite', nome: 'Noite', seg: 100 }];
 export const DINHEIRO = 180, VAGAS = 6;
 export const CORES = ['#ff5a3c', '#2f9bff', '#ffc22e', '#3ecf7a', '#b56cff', '#ff6fb5'];
 export const RIVAIS = ['Banca do Tonho', 'Cartas da Dona Cida', 'Toca do Colecionador', 'Baú da Neide', 'Esquina do Zeca'];
