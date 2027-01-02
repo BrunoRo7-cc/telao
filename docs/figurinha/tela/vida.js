@@ -3,7 +3,7 @@ import { CARTAS, CARTA, EVENTOS, FILIAIS, FILIAL_MAX, NIVEL_MAX, xpDoNivel, prem
 import { valor } from '../regras/motor.js';
 import { CONQUISTAS, paraReceber, xp, titulo, serve, copias, historico, contaDia, rendeFilial, precoFilial, decor, nQuadros, NOME_MAX, repetida } from '../regras/vida.js';
 import { RAR } from './carta.js';
-const R$ = v => (v < 0 ? '−' : '') + 'R$ ' + Math.abs(Math.round(v)).toLocaleString('pt-BR'), sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const R$ = v => (v < 0 ? '-' : '') + 'R$\u00a0' + Math.abs(Math.round(v)).toLocaleString('pt-BR'), sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const nomeTodo = (id, v) => [nomeCarta(id, v), ...selos(v).filter(x => x !== 'EX')].join(', ');
 export function criaVida({ h, img, fc, janela, faz, som, api, L, ctx, dedo }) {
   const agora = (id, v) => valor(L().semente, ctx().dia, id, v);
@@ -21,7 +21,7 @@ export function criaVida({ h, img, fc, janela, faz, som, api, L, ctx, dedo }) {
   }
   // ---- gráfico do lucro de cada dia: barras para cima ou para baixo da linha do zero
   function grafico(dias, hoje) {
-    const W = 640, H = 210, E = 8, B = 26, T = 24, max = Math.max(0, ...dias.map(d => d.lucro)), min = Math.min(0, ...dias.map(d => d.lucro)), esc = (H - B - T) / (max - min || 1), y = v => T + (max - v) * esc, passo = (W - E * 2) / dias.length, larg = Math.min(34, passo - 4), NS = 'http://www.w3.org/2000/svg';
+    const W = innerWidth < 700 ? 360 : 640, H = 210, E = 8, B = 26, T = 24, max = Math.max(0, ...dias.map(d => d.lucro)), min = Math.min(0, ...dias.map(d => d.lucro)), esc = (H - B - T) / (max - min || 1), y = v => T + (max - v) * esc, passo = (W - E * 2) / dias.length, larg = Math.min(34, passo - 4), NS = 'http://www.w3.org/2000/svg';
     const s = (t, a, ...f) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); e.append(...f); return e; }, dica = h('div', { c: 'gdica', hidden: true }), alto = dias.reduce((m, d, i) => d.lucro > dias[m].lucro ? i : m, 0);
     const barra = (d, i) => { const x = E + passo * i + (passo - larg) / 2, a = y(Math.max(0, d.lucro)), b = y(Math.min(0, d.lucro)), al = Math.max(1.5, b - a), r = Math.min(4, al, larg / 2), neg = d.lucro < 0, cam = neg ? `M${x} ${a}h${larg}v${al - r}q0 ${r} ${-r} ${r}h${-(larg - 2 * r)}q${-r} 0 ${-r} ${-r}z` : `M${x} ${a + al}v${-(al - r)}q0 ${-r} ${r} ${-r}h${larg - 2 * r}q${r} 0 ${r} ${r}v${al - r}z`;
       const mostra = () => { dica.hidden = false; dica.replaceChildren(h('b', {}, `Dia ${d.dia}${hoje && i === dias.length - 1 ? ', até agora' : ''}: ${R$(d.lucro)}`), h('span', {}, `Entrou ${R$(d.entra)}, saiu ${R$(d.compras)}` + (d.invest ? `. Investiu ${R$(d.invest)}` : ''))); dica.style.left = Math.max(18, Math.min(82, (E + passo * (i + .5)) / W * 100)) + '%'; }, some = () => { dica.hidden = true; };
@@ -50,7 +50,7 @@ export function criaVida({ h, img, fc, janela, faz, som, api, L, ctx, dedo }) {
     },
     decorar(c) {
       const l = L(), volta = () => api.computador('decorar'), de = (k, tit) => [h('div', { c: 'lug' }, tit), h('div', { c: 'grade dec' }, DECOR[k].map(d => { const usa = decor(l, k) === d, tem = !d.preco || l.temDec?.[d.id], cores = d.cores || [d.cor]; return h('div', { c: 'cx' + (usa ? ' usa' : '') }, h('div', { c: 'amostra', 'aria-hidden': 'true' }, cores.map(x => h('i', { st: 'background:' + x }))), h('h3', {}, d.nome), usa ? h('b', {}, '✓ Em uso') : h('button', { c: 'bt ' + (tem ? 'v' : 'o'), disabled: !tem && l.din < d.preco, onclick: () => { if (faz({ t: 'decora', k, id: d.id }, tem ? 'clique' : 'compra').ok) volta(); } }, tem ? 'Usar' : R$(d.preco))); }))];
-      let nome = l.dec?.nome || ''; c.append(h('p', { c: 'conc' }, 'O que você compra é seu para sempre: dá para trocar quando quiser. As cores valem para a loja toda.'), h('div', { c: 'lug' }, 'Nome no letreiro'), h('div', { c: 'nomeia' }, campo('Figurinha Rara', nome, v => { nome = v; }, NOME_MAX), h('button', { c: 'bt v', onclick: () => { if (faz({ t: 'nomeia', v: nome }, 'compra').ok) volta(); } }, 'Pôr no letreiro')), de('neon', 'Cor do letreiro'), de('piso', 'Piso'), de('parede', 'Parede'),
+      let nome = l.dec?.nome || ''; c.append(h('p', { c: 'conc' }, 'O que você compra é seu para sempre: dá para trocar quando quiser. As cores valem para a loja toda.'), h('div', { c: 'lug' }, 'Nome no letreiro'), h('div', { c: 'nomeia' }, campo('Figurinha Rara', nome, v => { nome = v; }, NOME_MAX), h('button', { c: 'bt v', onclick: () => { if (faz({ t: 'nomeia', v: nome }, 'compra').ok) volta(); } }, 'Pôr no letreiro')), ...de('neon', 'Cor do letreiro'), ...de('piso', 'Piso'), ...de('parede', 'Parede'),
         h('div', { c: 'lug' }, 'Pôsteres', h('small', {}, `cartas do seu álbum na parede, ${R$(PRECO_POSTER)} cada` + (nQuadros(l) < 8 ? '. Cada sala nova traz mais 3 lugares' : ''))), h('div', { c: 'album posters' }, Array.from({ length: nQuadros(l) }, (_, i) => { const q = l.dec?.quadros?.[i]; return h('button', { c: 'carta' + (q ? ' tem' + fc(q.v) : ''), 'aria-label': `Pôster ${i + 1}: ${q ? nomeTodo(q.id, q.v) : 'escolher carta'}`, onclick: () => escolhePoster(i) }, q ? img(q.id, q.v) : h('span', { c: 'num' }, '+')); })));
     },
   };
