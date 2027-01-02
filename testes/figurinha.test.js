@@ -76,6 +76,22 @@ roda('figurinha', {
     await g[2].reload(); await g[2].click('#lastGo'); await noJogo(g[2], 3); const l = await le(g[2]); assert.equal(l.s, s); assert.equal(l.dona, true); assert.equal(l.cam, '01', 'o sentido da câmera também volta');
     assert.equal(await g[2].evaluate(() => document.getElementById('fgQuadro').getAttribute('sandbox')), 'allow-scripts allow-pointer-lock', 'o quadro continua isolado');
   },
+  'Figurinha Rara: até 5 lojas guardadas, a de antes vira a Loja 1 e uma não apaga a outra': async b => {
+    const M = await import('../docs/figurinha/regras/motor.js'), { Lojas, MAX } = await import('../docs/figurinha/app/lojas.js'), nova = (sem, x = {}) => Object.assign(M.retrato(M.criaLoja(sem), 0, 60), x), abre = t => { const L = new Lojas(); L.le(t); return L; };
+    for (const ruim of [null, '', 'null', '{', '7', '{"v":1}', '{"outras":5}']) { const L = abre(ruim); assert.deepEqual([L.todas.length, L.atual, L.livre, L.texto()], [0, 0, 1, 'null'], String(ruim)); }
+    // a loja de quem tinha uma só, sem número
+    let L = abre(JSON.stringify(nova(7, { din: 1234, dia: 9 }))); assert.deepEqual(L.lista(), [{ n: 1, dia: 9, din: 1234, cartas: 0 }]); assert.equal(L.atual, 1);
+    for (let n = 2; n <= MAX; n++) { assert(!L.cheia); assert.equal(L.livre, n); L.poe(nova(n, { lug: n, din: n * 100 })); L = abre(L.texto()); assert.equal(L.atual, n, 'abre na última usada'); } assert(L.cheia); assert.deepEqual(L.lista().map(x => x.din), [1234, 200, 300, 400, 500]);
+    // guardar de novo só muda a aberta, e trocar leva a mudança junto
+    L.poe(nova(5, { lug: 5, din: 555 })); L.texto(); L.poe(nova(5, { lug: 5, din: 556 })); L = abre(L.texto()); L.poe({ ...L.acha(2), din: 222 }); L = abre(L.texto()); assert.equal(L.atual, 2); assert.deepEqual(L.lista().map(x => x.din), [1234, 222, 300, 400, 556]);
+    // um jogo de antes, que só conhece uma loja, leva as outras junto ao guardar
+    const velho = M.retrato(M.reabre(JSON.parse(L.texto())), 0, 60); assert.equal(abre(JSON.stringify(velho)).todas.length, MAX);
+    L.apaga(2); assert.equal(L.livre, 2); L = abre(L.texto()); assert.deepEqual(L.lista().map(x => x.n), [1, 3, 4, 5]); for (const n of [1, 3, 4, 5]) L.apaga(n); assert.equal(L.texto(), 'null');
+    // uma loja estragada não leva as outras; duas com o mesmo número ficam as duas
+    L = abre(JSON.stringify({ v: 1, outras: [nova(1, { lug: 3 }), { v: 2 }, null, nova(2, { lug: 3 })] })); assert.deepEqual(L.lista().map(x => x.n), [1, 3]);
+    // o Telão guarda o texto com todas, mesmo grande
+    const g = await b.sala(['Ana']), p = g[0]; await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO })); await manda(p, { t: 'fg-start' }); await noJogo(p, 1); await joga(p, { k: 'le' }); await ate(async () => (await X(p)).loja, 8000, 'loja'); const s = JSON.stringify({ v: 2, x: 'a'.repeat(9e5) }); await joga(p, { k: 'guarda', s }); await ate(() => p.evaluate(s => localStorage.getItem('telao-figurinha') === s, s), 5000, 'guardar as cinco');
+  },
   'Figurinha Rara: só abrir pacotes não ocupa a sala, guarda a coleção à parte e dá lugar ao jogo': async b => {
     const g = await b.sala(['Ana', 'Beto']), PAC = '<!DOCTYPE html><meta charset="utf-8"><script>const X={};addEventListener("message",e=>{if(e.data.figurinha)X[e.data.k]=e.data});const manda=m=>parent.postMessage({figurinha:1,...m},"*");manda({k:"pronto"})</script>';
     for (const p of g) { await p.context().route('**/figurinha/index.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: FALSO })); await p.context().route('**/figurinha/pacotes.html*', r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: PAC })); }
