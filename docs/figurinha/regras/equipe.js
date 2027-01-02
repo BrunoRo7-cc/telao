@@ -25,19 +25,34 @@ export function movimento(l, conc) { let s = 0, n = 0; for (const p of new Set([
 // metade da clientela pesquisa antes e aceita pagar até tanto a mais que na loja mais barata; a outra metade nem olha (nesse caso, 99)
 export const PESQUISA = .5, FOLGA = .25, tolera = l => R(l) < PESQUISA ? 1 + R(l) * FOLGA : 99;
 /* O preço que rende mais: lucro por venda vezes a chance de o cliente levar, com o bolso dele, a moda e a loja mais barata */
-export function precoIdeal(l, p, conc) {
-  const P = PRODUTO[p], alto = P.ref * (modaPac(l.semente, l.dia) === p ? NA_MODA : 1), c = maisBarata(conc, p); let m = P.ref, melhor = -1;
+export function precoIdeal(l, p, conc, na = modaPac(l.semente, l.dia) === p) {
+  const P = PRODUTO[p], alto = P.ref * (na ? NA_MODA : 1), c = maisBarata(conc, p); let m = P.ref, melhor = -1;
   for (let v = P.custo + 1; v <= Math.min(99, P.ref * 3); v++) { const bolso = lim((1.5 - v / alto) / .62, 0, 1), fica = c ? 1 - PESQUISA + PESQUISA * lim((1 + FOLGA - v / c.v) / FOLGA, 0, 1) : 1, g = (v - P.custo) * (bolso * fica) ** 1.2; if (g > melhor + 1e-9) { melhor = g; m = v; } }
   return m;
 }
 
 // ---- gerente de preços
+/* O preço que ele põe: o que rende mais. O produto em alta fica uns 10% acima do que custaria num dia comum, e nunca passa do que o cliente mais econômico paga sem reclamar: reclamação tira fama (.88 é o menor bolso, em nasce).
+   O que sai pouco perde um passo de preço por vez, até no máximo 30% e sempre com lucro */
+export const EM_ALTA = 1.1, PASSOS = 3, piso = p => PRODUTO[p].custo + 1, emAlta = (l, p) => modaPac(l.semente, l.dia) === p;
+export function precoGerente(l, p, conc) {
+  const n = precoIdeal(l, p, conc, false); if (emAlta(l, p)) return lim(Math.max(n + 1, Math.round(n * EM_ALTA)), piso(p), Math.floor(PRODUTO[p].ref * NA_MODA * .88));
+  const b = l.baixa?.[p] | 0; return b ? Math.max(piso(p), Math.min(n - b, Math.round(n * (1 - .1 * b)))) : n;
+}
+// o que o gerente está fazendo com este preço, para mostrar na tela: 'alta', 'baixa' ou nada
+export const motivo = (l, p) => !nivel(l, 'gerente') || l.meu?.[p] ? '' : emAlta(l, p) ? 'alta' : l.baixa?.[p] ? 'baixa' : '';
+/* l.giro conta o que saiu hoje de cada produto que estava à mostra com a loja aberta. Sai pouco: o estoque dá para 4 dias nesse ritmo, ou dá para 2 e ele vende bem menos por espaço que os outros pacotes. parte = quanto do dia já passou */
+export function avaliaGiro(l, parte = 1) {
+  const g = l.giro; if (!g) return; const b = l.baixa ||= {}, esp = p => l.slots.filter(s => s?.p === p).length || 1, pac = Object.keys(g).filter(p => PRODUTO[p]?.tipo === 'pacote'), media = pac.length > 1 ? pac.reduce((n, p) => n + g[p] / esp(p), 0) / pac.length : 0;
+  for (const p in g) { if (!PRODUTO[p]) continue; const tem = estoque(l, p), dias = tem / Math.max(g[p] / parte, .5), lento = !emAlta(l, p) && tem >= CAPAC(p) / 2 && (dias >= 4 || dias >= 2 && PRODUTO[p].tipo === 'pacote' && g[p] / esp(p) < media * .6); b[p] = lim((b[p] | 0) + (lento ? 1 : -1), 0, PASSOS); }
+}
 export const CARTA_ACIMA = 1.08; // a vitrine fica um pouco acima do valor, porque o cliente pechincha
 function gerencia(l, dt, ctx, ev) {
   const n = nivel(l, 'gerente'); if (!n) return; const g = l.ger ||= { k: '', t: 0 }; g.t += dt;
+  if (ctx.fase === 'aberta' && ctx.resta > 120) { l.giro ||= {}; for (const s of l.slots) if (s?.q) l.giro[s.p] ??= 0; for (const p of EXTRAS) if (l.lado[p]) l.giro[p] ??= 0; } if (n > 2 && ctx.fase === 'aberta' && ctx.resta < 120 && ctx.resta > 60 && g.meio !== l.dia) { g.meio = l.dia; avaliaGiro(l, .6); g.k = ''; } // no último nível ele já reage no meio do dia
   const dia = l.dia + ':' + n, k = dia + (n > 2 ? '|' + (ctx.conc || []).map(c => Object.values(c.pr).join()).join('/') : ''); if (ctx.fase !== 'noite' && (g.k !== k || n > 2 && g.t > 15)) {
     const novo = g.dia !== dia; g.k = k; g.dia = dia; g.t = 0; let q = 0;
-    for (const p of PRODUTOS) { if (l.meu?.[p.id]) continue; let v = precoIdeal(l, p.id, ctx.conc); if (n > 2 && ctx.fase === 'aberta' && l.slots.some(s => s?.p === p.id) && estoque(l, p.id) <= 3 && !l.chegando.some(c => c.p === p.id)) v++; /* está acabando: não precisa correr */ if (v !== l.precos[p.id]) { l.precos[p.id] = v; q++; } }
+    for (const p of PRODUTOS) { if (l.meu?.[p.id]) continue; let v = precoGerente(l, p.id, ctx.conc); if (n > 2 && ctx.fase === 'aberta' && l.slots.some(s => s?.p === p.id) && estoque(l, p.id) <= 3 && !l.chegando.some(c => c.p === p.id)) v++; /* está acabando: não precisa correr */ if (v !== l.precos[p.id]) { l.precos[p.id] = v; q++; } }
     if (n > 1) for (const c of l.vit) if (c && !c.meu) { const v = lim(Math.round(valor(l.semente, l.dia, c.id, c.v) * CARTA_ACIMA), 1, 9999); if (v !== c.preco) { c.preco = v; q++; } }
     if (q && novo) ev.push({ t: 'precos', n: q });
   }
@@ -52,11 +67,17 @@ export function plano(l) {
   for (let i = 0; resta > 0; i++, resta--) { const p = ps[i % ps.length]; a[p] = (a[p] | 0) + 1; } return a;
 }
 export const RESERVA = 100, reserva = l => l.ord?.reserva ?? RESERVA;
+/* O que ele compraria agora: {p}, ou {nao: motivo}, que aparece na aba Equipe. Com muita caixa no chão ele só traz o que acabou de vez */
+export const CAIXAS_CHAO = 14, CAIXAS_FALTA = 24;
+export function queCompra(l, ctx) {
+  if (l.ord?.semCompra) return { nao: 'desligado' }; if (ctx.fase === 'noite' || ctx.fase === 'aberta' && ctx.resta < 45) return { nao: 'hora' }; const cheio = l.caixas.length + l.chegando.length + (l.rep?.cx ? 1 : 0); if (cheio >= Math.min(LOTE, CAIXAS_FALTA)) return { nao: 'chao', n: cheio };
+  const a = plano(l), na = modaPac(l.semente, l.dia); let m = null, n = 0, caro = 0, chao = 0;
+  for (const p in a) { const c = CAPAC(p), tem = (estoque(l, p) + l.chegando.filter(x => x.p === p).length * c) / c, falta = a[p] - tem; if (falta < (a[p] > 1 ? .9 : .6)) continue; if (cheio >= CAIXAS_CHAO && tem) { chao = 1; continue; } const custo = PRODUTO[p].custo * c; if (l.din - custo < reserva(l)) { caro = Math.min(caro || 1e9, custo); continue; } const v = falta / a[p] + (p === na ? 1 : 0) + (tem ? 0 : .3); if (v > n) { n = v; m = p; } }
+  return m ? { p: m } : caro ? { nao: 'dinheiro', v: reserva(l) + caro } : chao ? { nao: 'chao', n: cheio } : { nao: 'cheia' };
+}
 function compra(l, dt, ctx, ev) {
-  if (nivel(l, 'ajudante') < 2 || l.ord?.semCompra || ctx.fase === 'noite' || ctx.fase === 'aberta' && ctx.resta < 45) return; l.tc = (l.tc ?? 1) - dt; if (l.tc > 0) return; l.tc = 1.5;
-  if (l.caixas.length + l.chegando.length + (l.rep?.cx ? 1 : 0) >= Math.min(LOTE, 14)) return; const a = plano(l); let m = null, n = 0; const na = modaPac(l.semente, l.dia);
-  for (const p in a) { const c = CAPAC(p), tem = (estoque(l, p) + l.chegando.filter(x => x.p === p).length * c) / c, falta = a[p] - tem; if (falta < (a[p] > 1 ? .9 : .6)) continue; const v = falta / a[p] + (p === na ? 1 : 0) + (tem ? 0 : .3); if (v > n && l.din - PRODUTO[p].custo * c >= reserva(l)) { n = v; m = p; } }
-  if (m && age(l, { t: 'pede', p: m, so: 1 }, ctx).ok) ev.push({ t: 'comprou', p: m });
+  if (nivel(l, 'ajudante') < 2) return; l.tc = (l.tc ?? 1) - dt; if (l.tc > 0) return; l.tc = 1.5;
+  const { p } = queCompra(l, ctx); if (p && age(l, { t: 'pede', p, so: 1 }, ctx).ok) ev.push({ t: 'comprou', p });
 }
 /* A moda mudou e não há espaço livre para ela: devolve o espaço de onde tirar outro produto, ou -1. Só mexe em pacote repetido ou no que menos tem */
 export function abreEspaco(l) {
@@ -80,7 +101,7 @@ export function equipe(l, dt, ctx, ev) { gerencia(l, dt, ctx, ev); compra(l, dt,
 export const EXTRAS = PRODUTOS.filter(p => p.tipo === 'extra').map(p => p.id);
 export const temExtra = (l, p) => l.lado[p] > 0;
 /* Capinha combina com carta avulsa; fichário, com quem leva vários pacotes. jeito = quanto o vendedor convence */
-export function chanceExtra(l, c, k, p, jeito = 1) { const carta = c.itens.some(i => i.carta), pcs = c.itens.filter(i => i.p && PRODUTO[i.p].tipo === 'pacote').length, ja = c.itens.some(i => i.p === p); if (l.precos[p] > PRODUTO[p].ref * k.bolso * 1.05) return 0; return lim(((p === 'capinha' ? .45 + (carta ? .3 : 0) + (pcs > 1 ? .05 : 0) : .25 + (pcs > 1 ? .25 : 0) + (carta ? .1 : 0)) * (ja ? .3 : 1)) * jeito, 0, .95); }
+export function chanceExtra(l, c, k, p, jeito = 1) { const carta = c.itens.some(i => i.carta), pcs = c.itens.filter(i => i.p && PRODUTO[i.p].tipo === 'pacote').length, ja = c.itens.some(i => i.p === p); if (l.precos[p] > PRODUTO[p].ref * k.bolso * 1.05) return 0; return lim(((p === 'capinha' ? .45 + (carta ? .3 : 0) + (pcs > 1 ? .05 : 0) : .25 + (pcs > 1 ? .25 : 0) + (carta ? .1 : 0)) * (ja ? .3 : 1)) * jeito * lim(2 - l.precos[p] / PRODUTO[p].ref, 1, 1.4), 0, .95); }
 // o que o vendedor oferece: os dois têm vez, e o que deve render mais com este cliente sai mais. Nada, se nenhum interessa a ele
 export function melhorExtra(l, c, k) { const v = EXTRAS.filter(p => temExtra(l, p)).map(p => [chanceExtra(l, c, k, p) * (l.precos[p] - PRODUTO[p].custo), p]).filter(x => x[0] > 0); if (!v.length) return; let x = R(l) * v.reduce((n, y) => n + y[0], 0); return (v.find(y => (x -= y[0]) < 0) || v[0])[1]; }
 export const OFERECE = [.6, .6, .85, 1], JEITO_VEND = [1, 1, 1.1, 1.35], RITMO = [1.5, 1.5, 1.15, .85];

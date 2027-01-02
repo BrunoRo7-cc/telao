@@ -83,12 +83,21 @@ export const MELHORIAS = [
   { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
   { id: 'letreiro', nome: 'Letreiro de neon', texto: 'Entra 25% mais gente.', preco: 170 },
   { id: 'camera', nome: 'Câmera de segurança', texto: 'Marca o espertinho assim que ele entra.', preco: 90 },
-  { id: 'mesa', nome: 'Mesa de jogo', texto: 'A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
+  { id: 'mesa', nome: 'Mesa de jogo', texto: 'Quem comprou senta para jogar cartas com outro cliente. A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
+  // as salas abrem para a esquerda; as mesas que pedem uma sala ficam nela (os lugares estão em PLANTA)
+  { id: 'sala1', nome: 'Loja maior', texto: 'Abre uma sala ao lado. Cabe mais gente, entram 10% mais clientes e há lugar para mais mesas.', preco: 450 },
+  { id: 'sala2', nome: 'Loja ainda maior', texto: 'Mais uma sala: cabe ainda mais gente, entram mais 10% de clientes e há lugar para mais mesas.', preco: 680, pede: 'sala1' },
+  { id: 'troca2', nome: 'Segunda mesa de trocas', texto: 'Mais dois clientes abrem pacotes e oferecem cartas ao mesmo tempo.', preco: 180, pede: 'sala1' },
+  { id: 'troca3', nome: 'Terceira mesa de trocas', texto: 'Mais dois lugares para trocas.', preco: 240, pede: 'troca2' },
+  { id: 'troca4', nome: 'Quarta mesa de trocas', texto: 'Mais dois lugares para trocas, na segunda sala.', preco: 300, pede: 'sala2' },
+  { id: 'troca5', nome: 'Quinta mesa de trocas', texto: 'Mais dois lugares para trocas, na segunda sala.', preco: 360, pede: 'troca4' },
+  { id: 'jogo2', nome: 'Segunda mesa de jogo', texto: 'Mais uma dupla jogando, e mais fama a cada partida.', preco: 220, pede: 'sala1' },
+  { id: 'jogo3', nome: 'Terceira mesa de jogo', texto: 'Mais uma dupla jogando, e mais fama a cada partida.', preco: 280, pede: 'sala2' },
 ];
 /* Quem trabalha na loja. quem = cada pessoa: a chave do boneco no mundo.js, o nome, a função que vai na plaquinha e que bicho é. niveis[0] contrata; os outros são melhorias da mesma pessoa. Os vendedores vêm com o segundo balcão, então o nível 1 deles já está pago */
 export const EQUIPE = [
   { id: 'ajudante', nome: 'Ajudante', quem: [['aj', 'Tico', 'Repositor', 'mico']], niveis: [{ preco: 320, texto: 'Pega as caixas que chegam e repõe as prateleiras e o móvel ao lado do caixa, começando pelo que está na moda. Se juntar fila no caixa sem você lá, ele atende.' }, { preco: 380, texto: 'Repositor inteligente: compra sozinho o que está acabando, traz mais do que está na moda e abre espaço para isso na prateleira.' }, { preco: 520, texto: 'Anda e repõe muito mais rápido.' }] },
-  { id: 'gerente', nome: 'Gerente de preços', quem: [['ger', 'Tamara', 'Gerente de preços', 'tamanduá']], niveis: [{ preco: 340, texto: 'Toda manhã olha a moda e o preço das outras lojas e põe em cada produto o preço que rende mais.' }, { preco: 380, texto: 'Cuida também do preço das cartas na vitrine.' }, { preco: 560, texto: 'Revê tudo durante o dia, reage às outras lojas na hora e responde a pechincha que você deixar passar.' }] },
+  { id: 'gerente', nome: 'Gerente de preços', quem: [['ger', 'Tamara', 'Gerente de preços', 'tamanduá']], niveis: [{ preco: 340, texto: 'Toda manhã olha o mercado e põe o preço que rende mais: cobra um pouco mais pelo que está em alta e baixa o que sai pouco, sempre com lucro. Preço trancado ele não mexe.' }, { preco: 380, texto: 'Cuida também do preço das cartas na vitrine.' }, { preco: 560, texto: 'Revê tudo durante o dia, reage às outras lojas na hora e responde a pechincha que você deixar passar.' }] },
   { id: 'vendedor', nome: 'Vendedores', quem: [['v1', 'Capitu', 'Vendedora', 'capivara'], ['v2', 'Tuca', 'Vendedor', 'tucano']], pede: 'balcao2', niveis: [{ preco: 0, texto: 'Atendem nos balcões que você comprou e oferecem capinha ou fichário a mais da metade dos clientes.' }, { preco: 300, texto: 'Atendem mais rápido e quase sempre oferecem algo a mais.' }, { preco: 480, texto: 'Voam no caixa, oferecem a todo mundo e convencem mais gente.' }] },
   { id: 'seguranca', nome: 'Segurança', quem: [['seg', 'Lobato', 'Segurança', 'lobo']], niveis: [{ preco: 240, texto: 'Fica na porta e pega mais da metade dos espertinhos.' }, { preco: 320, texto: 'Quase ninguém passa por ele.' }] },
   { id: 'faxina', nome: 'Faxina', quem: [['fax', 'Filó', 'Faxina', 'capivara de rosa']], niveis: [{ preco: 170, texto: 'Limpa a sujeira do chão, e a fama sobe com isso.' }, { preco: 220, texto: 'Limpa em metade do tempo.' }] },
