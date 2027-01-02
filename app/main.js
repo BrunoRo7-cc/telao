@@ -79,7 +79,7 @@ process.on('unhandledRejection', fault);
 let caindo = false;
 async function pageGone(d) {
   if (d.reason === 'clean-exit' || caindo || !win || win.isDestroyed()) return;
-  caindo = true; stopAudio(); paraTeclas(); fechaRisco();
+  caindo = true; stopAudio(); paraTeclas(); fechaRisco(); fechaTv();
   const txt = ['Relatório do Telão', 'Data: ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', 'Versão: ' + app.getVersion() + ', Electron ' + process.versions.electron,
     'Sistema: ' + process.platform + ' ' + os.release() + ', memória livre ' + Math.round(os.freemem() / 1048576) + ' MB', '', 'A janela parou: ' + d.reason + ' (código ' + d.exitCode + ')', ...faults].join('\n');
   const r = await dialog.showMessageBox(win, { type: 'error', title: 'Telão', message: 'O Telão parou de responder.', detail: 'Reabra para voltar. O relatório não leva nomes, mensagens nem o código da sala.', buttons: ['Copiar relatório e reabrir', 'Reabrir'], defaultId: 0, cancelId: 1, noLink: true });
@@ -103,13 +103,14 @@ function createWindow() {
   });
   win.setMenuBarVisibility(false); // escondido de vez: com autoHideMenuBar, um toque no Alt abria o menu, e o Figurinha Rara usa o Alt
   win.loadFile('telao.html');
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url, frameName }) => { if (frameName === 'telao-transmissao' && (!url || url === 'about:blank')) return { action: 'allow', overrideBrowserWindowOptions: opcoesTv() }; if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('did-create-window', (w, d) => { if (d.frameName === 'telao-transmissao') cuidaTv(w); });
   const casa = require('url').pathToFileURL(path.join(__dirname, 'telao.html')).href;
   win.webContents.on('did-start-navigation', (e, url, mesma, principal) => { if (principal !== false && !mesma) { paginaOuve = false; naSala = false; } });
   win.webContents.on('will-navigate', (e, url) => { if (url.split('#')[0] !== casa) { e.preventDefault(); if (/^(https:\/\/|mailto:)/.test(url)) shell.openExternal(url); } });
   win.webContents.on('render-process-gone', (e, d) => { pageGone(d).catch(fault); });
   win.on('close', e => { if (tray && !saindo && !applying) { e.preventDefault(); win.hide(); if (naSala) win.webContents.reload(); } });
-  win.on('closed', () => { stopAudio(); paraTeclas(); fechaRisco(); win = null; });
+  win.on('closed', () => { stopAudio(); paraTeclas(); fechaRisco(); fechaTv(); win = null; });
 }
 
 app.whenReady().then(() => {
@@ -138,7 +139,7 @@ ipcMain.handle('telao:sources', async () => {
   const list = await desktopCapturer.getSources({ types: ['window', 'screen'], thumbnailSize: { width: 400, height: 225 }, fetchWindowIcons: true });
   const ownTitle = win ? win.getTitle() : '';
   return list
-    .filter(s => !(s.id.startsWith('window:') && (s.name === ownTitle || s.name === 'Telão')))
+    .filter(s => !(s.id.startsWith('window:') && (s.name === ownTitle || s.name === 'Telão' || (tv && !tv.isDestroyed() && s.name === tv.getTitle()))))
     .map(s => ({ id: s.id, name: s.name, kind: s.id.startsWith('screen:') ? 'screen' : 'window', display: s.display_id || '', thumb: s.thumbnail.toDataURL(), icon: s.appIcon ? s.appIcon.toDataURL() : null }));
 });
 
@@ -210,6 +211,27 @@ ipcMain.on('telao:marca', (event, tela, m) => {
   clearTimeout(riscoH); riscoH = setTimeout(fechaRisco, 15000);
 });
 ipcMain.on('telao:marca-fim', () => fechaRisco());
+
+// ---------- a transmissão em outra janela, para jogar e assistir ao mesmo tempo ----------
+// A página abre e desenha a janela; aqui ficam só o lugar, o tamanho e o "sempre na frente". Volta onde a pessoa deixou.
+let tv = null;
+const arqTv = () => path.join(app.getPath('userData'), 'janela-transmissao.json');
+function fechaTv() { if (tv && !tv.isDestroyed()) tv.destroy(); tv = null; }
+function opcoesTv() {
+  let b = null; try { b = JSON.parse(fs.readFileSync(arqTv(), 'utf8')); } catch {}
+  const cabe = b && ['x', 'y', 'width', 'height'].every(k => Number.isInteger(b[k])) && screen.getAllDisplays().some(({ workArea: a }) => b.x + 80 < a.x + a.width && b.x + b.width > a.x + 80 && b.y >= a.y - 10 && b.y + 40 < a.y + a.height);
+  if (!cabe) { const a = screen.getDisplayMatching(win.getBounds()).workArea; b = { width: 560, height: 350 }; b.x = a.x + a.width - b.width - 24; b.y = a.y + a.height - b.height - 24; } // o monitor pode ter sido desligado
+  return { x: b.x, y: b.y, width: b.width, height: b.height, minWidth: 280, minHeight: 180, backgroundColor: '#000000', title: 'Telão · transmissão', icon: path.join(__dirname, 'icon.png'), alwaysOnTop: true, autoHideMenuBar: false, fullscreenable: true };
+}
+function cuidaTv(w) {
+  fechaTv(); tv = w; w.setMenuBarVisibility(false);
+  w.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); w.webContents.on('will-navigate', e => e.preventDefault());
+  // guarda ao mover, e não ao fechar: quando o Telão fecha, a janela é destruída sem avisar
+  let h = null; const guarda = () => { clearTimeout(h); h = setTimeout(() => { if (!w.isDestroyed()) try { fs.writeFileSync(arqTv(), JSON.stringify(w.getNormalBounds())); } catch {} }, 300); };
+  w.on('move', guarda); w.on('resize', guarda);
+  w.on('closed', () => { clearTimeout(h); if (tv === w) tv = null; });
+}
+ipcMain.on('telao:janela-frente', (e, v) => { if (win && e.sender === win.webContents && tv && !tv.isDestroyed()) tv.setAlwaysOnTop(!!v); });
 
 // ---------- atualização automática (pelas versões publicadas no GitHub) ----------
 // Rápida: se só os arquivos do app mudaram, baixa o app.asar (pequeno) em segundo plano e troca ao reiniciar.

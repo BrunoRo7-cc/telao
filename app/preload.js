@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('telaoNative', {
   marca: (tela, m) => ipcRenderer.send('telao:marca', tela, m),
   marcaFim: () => ipcRenderer.send('telao:marca-fim'),
   onMarca: fn => { ipcRenderer.removeAllListeners('telao:marca'); ipcRenderer.on('telao:marca', (e, m) => fn(m)); },
+  janelaFrente: v => ipcRenderer.send('telao:janela-frente', !!v),
   version: () => ipcRenderer.invoke('telao:version'),
   getJSON: (url, opts) => ipcRenderer.invoke('telao:get-json', url, opts),
   checkUpdate: () => ipcRenderer.invoke('telao:update-check'),
