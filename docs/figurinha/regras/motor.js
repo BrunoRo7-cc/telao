@@ -11,6 +11,7 @@ export const PLANTA = { // metros; a porta fica na frente (z positivo)
   atende: [6.25, .45], ajudante: [6.22, 1.15],
   balcoes: [[5.35, .4, 2.4], [5.35, 3.35, 1.8], [5.35, -2.4, 1.7]], // x, z, comprimento. O primeiro é o da pessoa; os outros vêm com vendedor
   lado: [5.35, -1.175, .5, .56], // o móvel de capinhas e fichários, encostado no primeiro balcão: x, z, largura, comprimento
+  comprador: [-4.98, -1.6], // atrás da mesa de trocas
   seguranca: [-1.35, 4.3], faxina: [2.9, 4.4], divulgador: [-.9, 5.9], gerente: [3.9, -3.75], // onde cada um espera
 };
 export const LOTE = 30; // caixas que cabem na loja, contando as que estão chegando
@@ -98,7 +99,7 @@ export function age(l, a, ctx) {
     case 'preco': { if (!PRODUTO[a.p]) return erro('Produto?'); l.precos[a.p] = lim(Math.round(a.v), 1, 99); if (nivel(l, 'gerente')) (l.meu ||= {})[a.p] = 1; return ok(); } // com gerente, o preço que você mexe passa a ser seu, e ele não toca mais
     case 'devolve': { if (a.p) delete l.meu?.[a.p]; else if (l.vit[a.i]) delete l.vit[a.i].meu; if (l.ger) l.ger.k = ''; return ok(); }
     case 'tranca': { const v = a.p ? PRODUTO[a.p] : l.vit[a.i]; if (!v) return erro('?'); if (!a.v) return age(l, { t: 'devolve', p: a.p, i: a.i }, ctx); if (a.p) (l.meu ||= {})[a.p] = 1; else v.meu = 1; return ok(); } // preço trancado: o gerente não mexe
-    case 'ordem': { const o = l.ord ||= {}; if (a.compra != null) o.semCompra = a.compra ? 0 : 1; if (a.reserva != null) o.reserva = lim(Math.round(a.reserva) || 0, 0, 1e6); return ok(); }
+    case 'ordem': { const o = l.ord ||= {}; if (a.compra != null) o.semCompra = a.compra ? 0 : 1; if (a.reserva != null) o.reserva = lim(Math.round(a.reserva) || 0, 0, 1e6); if (a.cartas != null) o.semCartas = a.cartas ? 0 : 1; if (a.resCartas != null) o.resCartas = lim(Math.round(a.resCartas) || 0, 0, 1e6); return ok(); }
     case 'oferece': return oferece(l, l, a.p, ev) ? ok() : erro(!l.cx ? 'Não há ninguém no caixa.' : l.cx.of ? 'Você já ofereceu algo a este cliente.' : ehExtra(a.p) ? `${PRODUTO[a.p].nome}: acabou ao lado do caixa.` : 'Isso não se oferece no caixa.');
     case 'melhora': { const e = EQUIPE.find(e => e.id === a.id); if (e) { if (e.pede && !l.mel?.[e.pede]) return erro('Compre antes: ' + MELHORIAS.find(x => x.id === e.pede).nome + '.'); const n = proximo(l, e.id); if (!n) return erro('Já está no nível mais alto.'); if (l.din < n.preco) return erro('Falta dinheiro.'); gasta(l, n.preco); (l.mel ||= {})[e.id] = nivel(l, e.id) + 1; ev.push({ t: 'equipe', id: e.id, n: l.mel[e.id] }); return ok(); }
       const m = MELHORIAS.find(m => m.id === a.id); if (!m || l.mel?.[m.id]) return erro('Você já tem.'); if (m.pede && !l.mel?.[m.pede]) return erro('Compre antes: ' + MELHORIAS.find(x => x.id === m.pede).nome + '.'); if (l.din < m.preco) return erro('Falta dinheiro.'); gasta(l, m.preco); (l.mel ||= {})[m.id] = 1; if (m.id.startsWith('prat')) { l.prat++; l.slots.push(...Array(ESPACOS).fill(null)); } if (m.id.startsWith('balcao')) l.mais.push(novoBalcao()); if (m.id === 'vitrine') while (l.vit.length < 12) l.vit.push(null); desocupa(l); ev.push({ t: 'melhora', id: m.id }); return ok(); }
@@ -279,7 +280,7 @@ function levaParaOLado(r, antes) {
 export function reabre(s) {
   if (!s || s.v !== 2 || !(s.dia >= 1) || !Number.isFinite(s.din) || !s.alb || !Array.isArray(s.slots) || !Array.isArray(s.vit)) return null;
   s = juntaPacotes(s); const n = criaLoja(s.semente | 0), so = o => Object.fromEntries(Object.entries(o || {}).filter(([id]) => CARTA[id])), ha = c => !!c && !!PRODUTO[c.p] && c.q > 0;
-  const r = { ...n, ...s, precos: { ...n.precos, ...s.precos }, alb: so(s.alb), tem: so(s.tem), slots: comSeis(s).map(x => ha(x) ? x : null), caixas: (s.caixas || []).filter(ha), chegando: (s.chegando || []).filter(c => PRODUTO[c?.p]), mao: ha(s.mao) ? s.mao : null, vit: s.vit.map(v => v && CARTA[v.id] ? s.pv === 2 ? v : precoNovo(v) : null), cli: [], fila: [], cx: null, mais: ['balcao2', 'balcao3'].filter(id => s.mel?.[id]).map(novoBalcao), suj: s.pl === 2 ? s.suj || [] : [], pl: 2 };
+  const r = { ...n, ...s, precos: { ...n.precos, ...s.precos }, alb: so(s.alb), tem: so(s.tem), slots: comSeis(s).map(x => ha(x) ? x : null), caixas: (s.caixas || []).filter(ha), chegando: (s.chegando || []).filter(c => PRODUTO[c?.p]), mao: ha(s.mao) ? s.mao : null, vit: s.vit.map(v => v && CARTA[v.id] ? s.pv === 2 ? v : precoNovo(v) : null), esp: (Array.isArray(s.esp) ? s.esp : []).filter(e => CARTA[e?.id]), cli: [], fila: [], cx: null, mais: ['balcao2', 'balcao3'].filter(id => s.mel?.[id]).map(novoBalcao), suj: s.pl === 2 ? s.suj || [] : [], pl: 2 };
   desocupa(r);
   largaCaixa(r); if (s.pl !== 2) { const cs = r.caixas; r.caixas = []; for (const c of cs) poeCaixa(r, c.p, c.q, c.id); } levaParaOLado(r, s.lado); return r; // a loja cresceu na 1.50.0: as caixas do lugar antigo vão para a entrega nova
 }
