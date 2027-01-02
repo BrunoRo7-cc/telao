@@ -1,4 +1,4 @@
-import { CRIATURAS, CRIATURAS2, CRIATURAS3 } from './criaturas.js';
+import { CRIATURAS, CRIATURAS1B, CRIATURAS2, CRIATURAS3 } from './criaturas.js';
 // Tudo que é número, nome e texto do jogo. Dinheiro é de mentira.
 export const NOME = 'Figurinha Rara';
 // a segunda coleção está ligada; com ?c1 no endereço o jogo volta a ter só a primeira, para comparar
@@ -18,10 +18,11 @@ const REINOS1 = {
 const junta = (r, col) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, { ...v, col }]));
 export const LUGARES = { ...junta(REINOS1, 1), ...(SEGUNDA ? junta(REINOS2, 2) : {}), ...(TERCEIRA ? junta(REINOS3, 3) : {}) };
 export const COLECOES = [{ id: 1, nome: 'Primeira coleção' }, ...(SEGUNDA ? [{ id: 2, nome: 'Segunda coleção' }] : []), ...(TERCEIRA ? [{ id: 3, nome: 'Coleção fofa' }] : [])];
-export const CARTAS = [...CRIATURAS, ...(SEGUNDA ? CRIATURAS2 : []), ...(TERCEIRA ? CRIATURAS3 : [])].map((c, i) => ({ ...c, lugarNome: LUGARES[c.lugar].nome, i })), TOTAL = CARTAS.length;
+// criatura nova entra sempre no fim: o álbum que viaja entre as pessoas usa a posição
+export const CARTAS = [...CRIATURAS, ...(SEGUNDA ? CRIATURAS2 : []), ...(TERCEIRA ? CRIATURAS3 : []), ...CRIATURAS1B].map((c, i) => ({ ...c, lugarNome: LUGARES[c.lugar].nome, i })), TOTAL = CARTAS.length;
 export const CARTA = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 // lado 0 normal, 1 mutante
-export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = [0, 50, 100, 50]; // por reino completo, conforme a coleção (na segunda, cada reino tem o dobro de criaturas)
+export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = Object.fromEntries(Object.entries(LUGARES).map(([g, l]) => [g, l.col === 3 || CARTAS.filter(c => c.lugar === g).length < 48 ? 50 : 100])); // por reino completo: o reino de 48 criaturas vale o dobro do de 24, menos na coleção fofa
 export const VALOR = [[1, 3, 14, 60], [18, 30, 70, 220]];
 /* Acabamento: sorteado à parte da raridade da criatura, em escada: tenta Full Art, depois EX, Ouro, Prata e 1ª edição; quem não passa em nada é Base.
    Cada chance vale sobre o que sobrou do degrau de cima, e cada carta sai com um degrau só. foil é sorteio separado, com seis tipos; os dois Ghost juntos dão 1/500.

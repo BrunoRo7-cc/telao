@@ -66,7 +66,7 @@ export function sorteia(l, p, alb = null) {
 export function sorteiaMeianoite(l) { const s = []; for (let i = 0; i < 3; i++) { const x = R(l), rar = x < .42 ? 0 : x < .74 ? 1 : x < .94 ? 2 : 3; const c = pega(l, doMeianoite(rar)); s.push({ id: c.id, v: acabamento(l, i === 2 || R(l) < .25 ? 1 : 0, false, c) }); } return s; }
 // álbum: alb[id] = [normal, mutante]; 0 = não tem, senão 1 + acabamento da melhor que já passou pela sua mão
 export const melhor = (alb, id, lado) => lado + 2 * ((alb[id]?.[lado] || 1) - 1);
-export function pontos(alb) { let p = 0; for (const c of CARTAS) for (let v = 0; v < 2; v++) if (alb[c.id]?.[v]) p += PONTOS[v][c.rar] + extra(melhor(alb, c.id, v)); for (const g in LUGARES) for (const v of [0, 1]) if (CARTAS.every(c => c.lugar !== g || alb[c.id]?.[v])) p += PONTOS_LUGAR[LUGARES[g].col] * (v ? 2 : 1); return p; }
+export function pontos(alb) { let p = 0; for (const c of CARTAS) for (let v = 0; v < 2; v++) if (alb[c.id]?.[v]) p += PONTOS[v][c.rar] + extra(melhor(alb, c.id, v)); for (const g in LUGARES) for (const v of [0, 1]) if (CARTAS.every(c => c.lugar !== g || alb[c.id]?.[v])) p += PONTOS_LUGAR[g] * (v ? 2 : 1); return p; }
 export const conta = (alb, v, col = 0) => CARTAS.reduce((n, c) => n + (alb[c.id]?.[v] && (!col || c.col === col) ? 1 : 0), 0);
 const LETRAS = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_.~!*()@:;'; // uma letra por carta; vai até 71
 export const codifica = alb => [0, 1].map(v => CARTAS.map(c => LETRAS[alb[c.id]?.[v] | 0] || '1').join('')).join('-');

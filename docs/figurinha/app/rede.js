@@ -23,7 +23,7 @@ export class Sala {
     if (!c) return; if (m.t === 'resumo' && objeto(m.r) && m.partida === c.partida) this.resumo(k, m.r); else if (m.t === 'pronto' && c.modo === 'jogo' && m.dia === c.dia && m.f === c.f) { c.prontos[k] = 1; this.confere(); }
   }
   vale(c) { return objeto(c) && ['mesa', 'jogo'].includes(c.modo) && Number.isFinite(c.resta) && objeto(c.placar) && FASES[c.f] && c.dia >= 1 && c.dia < 1e6; }
-  resumo(k, r) { this.cena.placar[k] = { pts: num(r.pts, 0, 1e7) | 0, din: num(r.din, -999, 1e9) | 0, alb: String(r.alb).slice(0, 1600), pr: String(r.pr || '').slice(0, 120), nome: k.split('|').slice(1).join('|') }; }
+  resumo(k, r) { this.cena.placar[k] = { pts: num(r.pts, 0, 1e7) | 0, din: num(r.din, -999, 1e9) | 0, alb: String(r.alb).slice(0, 4000), pr: String(r.pr || '').slice(0, 120), nome: k.split('|').slice(1).join('|') }; }
   novaMesa(r) { return { modo: 'mesa', partida: '', semente: 0, dia: 1, f: 0, resta: FASES[0].seg, prontos: {}, placar: {}, rivais: r ?? (this.gente.length > 1 ? 0 : this.riv || 2) }; }
   arruma() { if (!this.cena) this.cena = this.novaMesa(); const c = this.cena; c.rivais = Math.min(c.rivais, Math.max(0, VAGAS - this.gente.length)); if (c.modo === 'mesa' && this.gente.length < 2 && !c.rivais) c.rivais = 1; this.confere(); this.espalha(); }
   espalha() { this.para('*', { t: 'cena', c: this.cena }); this.mostra(this.cena); }
