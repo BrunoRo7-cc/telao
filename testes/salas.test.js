@@ -2,6 +2,9 @@ const roda = require('./lib/teste'), assert = require('assert'); const { espera,
 const msgs = p => p.evaluate(() => document.getElementById('msgs').textContent);
 const net = p => p.evaluate(() => document.getElementById('net').textContent);
 const fala = (p, t) => p.evaluate(t => { document.getElementById('chatIn').value = t; document.getElementById('chatf').requestSubmit(); }, t);
+const tela = p => p.evaluate(() => { navigator.mediaDevices.getDisplayMedia = async () => { const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'); setInterval(() => { x.fillStyle = '#28' + (Date.now() % 90 + 10); x.fillRect(0, 0, 640, 360); }, 50); return c.captureStream(20); }; });
+const aoVivo = (p, nome) => p.evaluate(n => { const q = window.__telao.roster.find(x => x.name === n); return !!q && q.sharing && window.__telao.telas.has(q.id); }, nome);
+const semSala = p => ate(() => p.evaluate(() => !window.__telao.T), 20000, 'sala sem conexão em ' + p.nome);
 const comanda = p => p.evaluate(() => !!(window.__telao.T && window.__telao.T.isHost));
 
 roda('salas', {
@@ -29,6 +32,24 @@ roda('salas', {
     await g[0].click('#leave'); const [, x, y] = g;
     await ate(async () => (await comanda(x) || await comanda(y)) && await naSala(x) === 2 && await naSala(y) === 2, 35000, 'novo comando com 2 pessoas');
     const n = await b.pessoa('Duda', { rede: r }); await n.fill('#joinCode', g.codigo); await n.click('#join'); await ate(async () => await naSala(n) === 3, 20000, 'entrar pelo código antigo');
+  },
+  'compartilhar a tela enquanto assume a sala: a transmissão chega a todos': async b => {
+    const r = b.rede(PERFIS.comum), g = await b.sala(['Ana', 'Beto', 'Caio'], { rede: r }), [, x, y] = g; await tela(x); await tela(y);
+    await g[0].click('#leave'); const novo = await Promise.any([x, y].map(p => semSala(p).then(() => p))), outro = novo === x ? y : x;
+    await novo.evaluate(() => { document.getElementById('share').click(); const q = document.getElementById('quality'); setTimeout(() => q.onchange ? q.onchange() : q.dispatchEvent(new Event('change')), 100); });
+    await ate(() => novo.isVisible('#stop'), 5000, 'botão de parar'); assert(await novo.evaluate(() => !window.__telao.T), 'a sala voltou antes do clique: o teste não mediu nada');
+    await ate(() => aoVivo(outro, novo.nome), 40000, 'a tela chegar em ' + outro.nome); await novo.click('#stop'); await ate(async () => !await aoVivo(outro, novo.nome), 10000, 'parar de compartilhar');
+  },
+  'compartilhar a tela enquanto passa o comando: os outros veem AO VIVO': async b => {
+    const r = b.rede(PERFIS.comum), g = await b.sala(['Ana', 'Beto', 'Caio'], { rede: r }), [a, c, d] = g; await tela(a);
+    await a.evaluate(() => { const t = window.__telao; t.T.handOver(t.roster.find(p => p.name === 'Beto').id); }); await semSala(a); await a.evaluate(() => document.getElementById('share').click());
+    for (const p of [c, d]) await ate(() => aoVivo(p, 'Ana'), 40000, 'a tela de Ana em ' + p.nome);
+  },
+  'quem comanda sai no meio de um arquivo: quem envia fica sabendo que não foi': async b => {
+    const r = b.rede(PERFIS.comum), g = await b.sala(['Ana', 'Beto', 'Caio'], { rede: r }), [, x] = g;
+    await x.evaluate(() => { const d = new DataTransfer(); d.items.add(new File([new Uint8Array(6e7)], 'grande.bin')); const i = document.getElementById('fileIn'); i.files = d.files; i.dispatchEvent(new Event('change')); });
+    await ate(async () => /Enviando [1-9]/.test(await msgs(x)), 15000, 'começar a enviar'); await g[0].click('#leave');
+    await ate(async () => (await msgs(x)).includes('Não foi: a conexão'), 20000, 'aviso de que o arquivo não foi');
   },
   'computador de quem comanda some do nada: a sala continua': async b => {
     const r = b.rede(PERFIS.comum), g = await b.sala(['Ana', 'Beto', 'Caio'], { rede: r }), [, x, y] = g;
