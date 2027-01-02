@@ -1,0 +1,16 @@
+// Segunda metade da primeira coleção (a partir do número 121), 24 por reino, no mesmo formato de criaturas.js. Entra no fim de CARTAS, porque o álbum guardado usa a posição.
+export const REINOS1B = {
+  mata: {
+    linhas: {
+      'Tamanduá de samambaia': ['Tamandito|Abraça todo mundo. Os cupins preferem acenar.|Língua Comprida|A língua entrou no tronco e saiu atrás de você.', 'Tamandardo|Varre a trilha com a cauda e suja de novo ao passar.|Braços Abertos|Ele abriu os braços ontem. Ainda espera você.', 'Tamanduque|Duelo marcado, garras limpas, sesta antes da luta.|Cupinzeiro|Os cupins moram nele agora. Eles dirigem.'],
+      'Louva-a-deus de bambu': ['Bambico|Luta contra o vento e pede revanche.|Muda de Pele|A pele velha ficou no galho. Ela desceu sozinha.', 'Bambusta|Medita de olho aberto para não perder o almoço.|Mãos Postas|Não está rezando. Está contando quem entrou.', 'Bambuzarro|Cortou o silêncio ao meio e ficou com a metade maior.|Bambuzal|Nem todos estes caules são bambu. Um deles respira.'],
+      'Jacaré de tronco': ['Jacarim|Boia fingindo ser graveto. Até os patos sabem.|Olho de Nó|Cada nó da madeira tem uma pálpebra.', 'Jacatronco|Já serviu de ponte. Cobrou pedágio em peixe.|Ponte|A ponte não estava aqui ontem. Ela tem garganta.', 'Jacarandor|Abre a boca, e chovem flores roxas.|Serraria|Os dentes dão voltas. Não há motor.'],
+      'Tucano de caju': ['Tucaju|O bico chega cinco minutos antes dele.|Castanha|A castanha do bico abriu. Tinha um rosto dobrado.', 'Tucajado|Dá conselho com o cajado quando a conversa não basta.|Bico Oco|O canto vem do bico. Ele já não está atrás dele.', 'Tucajuízo|Julga briga de passarinho e sempre condena o gato.|Sentença|Ele bate o cajado três vezes. Faltava uma.'],
+      'Anta de barro': ['Tapirim|Toma banho de lama para tirar a lama.|Molde|O barro secou. Dentro ficou a forma de outra coisa.', 'Tapioco|Ninguém faz piada com o nome dele duas vezes.|Mal Cozido|O barro ainda está mole, e alguém o aperta por dentro.', 'Tapirombo|Não conhece a palavra desvio. Nem a palavra muro.|Cova|Ele se levantou do chão. O buraco veio junto.'],
+      'Jaca ambulante': ['Jaquim|Caiu do pé e saiu andando para disfarçar.|Bagos|Cada gomo tem um coração. Batem fora de ritmo.', 'Jaqueca|Despenca sem avisar. O nome veio das vítimas.|Passou do Ponto|O cheiro doce é para você chegar mais perto.'],
+      'Toco vivo': ['Toquim|Queria ser árvore. Virou banquinho de esquilo.|Anel Novo|Conte os anéis. O último foi feito esta noite.', 'Tocaia|Passa o dia esperando alguém sentar. Aí levanta.|Raiz Funda|Quem sentou continua sentado. Faz três invernos.'],
+    },
+    soltos: ['Teimato|Arrancaram sete vezes. Ele achou que era carinho.|Canteiro|Nasceu no seu quarto. Não entrou pela janela.', 'Trivagem|Três ervilhas dividem a vagem. A do meio ronca.|Lugar Vago|Sobrou um lugar na vagem. É do seu tamanho.'],
+    lendas: ['Totemonte|Quatro cabeças empilhadas. Só a de cima viu o mar.|Enterrado|O totem continua para baixo. Ele está subindo.|Totem da clareira', 'Falenória|Fecha as asas, e os grilos acham que anoiteceu.|Rosto Falso|O rosto nas asas piscou. Era o verdadeiro.|Mariposa da copa', 'Folharpia|Quando ela abre as asas, a mata inteira ganha sombra.|Ninho Alto|O ninho é feito de coisas que tinham nome.|Harpia das alturas'],
+  },
+};
