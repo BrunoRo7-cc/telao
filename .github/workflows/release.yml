@@ -1,6 +1,7 @@
 name: Testar e publicar versão
 # Testa em qualquer ramo. No main, se os testes passarem e a versão em app/package.json mudou, monta, abre o app num
 # Windows de verdade e só então publica. "canal": "previa" em app/package.json publica só para quem ligou as versões de teste.
+# Os testes vão divididos em 5 máquinas ao mesmo tempo, e o app é montado enquanto isso. Publicar espera tudo: todas as partes dos testes e o Windows.
 # Se exatamente este código já passou em tudo num ramo, o main não repete: aproveita os testes e o app que o Windows de verdade abriu.
 # Qualquer diferença, até de uma letra, testa tudo de novo. Publicar à mão também testa tudo, sempre.
 # À mão (Actions, Run workflow): "republicar" refaz uma versão antiga com número novo, para voltar atrás; "liberar" passa uma versão de teste para todo mundo.
@@ -57,6 +58,10 @@ jobs:
     if: ${{ !cancelled() && inputs.acao != 'liberar' && needs.aproveitar.outputs.rodada == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false  # uma parte que falha não esconde o resultado das outras
+      matrix:
+        parte: [1, 2, 3, 4, 5]
     permissions:
       contents: read
     steps:
@@ -84,11 +89,13 @@ jobs:
         run: node app/montar.js --conferir
       - name: Testar salas, jogos e conforto em rede ruim simulada
         working-directory: testes
+        env:
+          PARTE: ${{ matrix.parte }}/${{ strategy.job-total }}
         run: npm test
 
   montar:
-    needs: [aproveitar, testes]
-    if: ${{ !cancelled() && (needs.testes.result == 'success' || needs.aproveitar.outputs.rodada != '') }}
+    needs: aproveitar
+    if: ${{ !cancelled() && inputs.acao != 'liberar' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
@@ -197,8 +204,8 @@ jobs:
         run: node testes/lib/windows.js pronto
 
   publicar:
-    needs: [aproveitar, montar, windows]
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.montar.result == 'success' && needs.montar.outputs.nova == 'true' && (needs.windows.result == 'success' || needs.windows.result == 'skipped' && needs.aproveitar.outputs.pronto == 'true') }}
+    needs: [aproveitar, testes, montar, windows]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.testes.result == 'success' || needs.aproveitar.outputs.rodada != '') && needs.montar.result == 'success' && needs.montar.outputs.nova == 'true' && (needs.windows.result == 'success' || needs.windows.result == 'skipped' && needs.aproveitar.outputs.pronto == 'true') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -233,8 +240,8 @@ jobs:
 
   # O site só muda depois dos testes. Vale quando, em Settings, Pages, a origem for "GitHub Actions".
   site:
-    needs: [testes, montar, publicar, liberar]
-    if: always() && github.ref == 'refs/heads/main' && (needs.liberar.result == 'success' || needs.montar.result == 'success' && (needs.publicar.result == 'success' || needs.montar.outputs.nova != 'true'))
+    needs: [aproveitar, testes, montar, publicar, liberar]
+    if: always() && github.ref == 'refs/heads/main' && (needs.liberar.result == 'success' || (needs.testes.result == 'success' || needs.aproveitar.outputs.rodada != '') && needs.montar.result == 'success' && (needs.publicar.result == 'success' || needs.montar.outputs.nova != 'true'))
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     continue-on-error: true
