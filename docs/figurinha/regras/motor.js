@@ -1,5 +1,5 @@
 // Regras de uma loja. Cada pessoa roda a sua; a sala só combina o relógio e o placar. Sem tela, sem 3D, sem relógio próprio: tudo entra por `passo` e `age`.
-import { CARTAS, CARTA, LUGARES, PRODUTOS, PRODUTO, MELHORIAS, PONTOS, PONTOS_LUGAR, VALOR, MEIANOITE, DINHEIRO, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, versao, extra, vezes, parteFoil } from './dados.js';
+import { CARTAS, CARTA, LUGARES, PRODUTOS, PRODUTO, MELHORIAS, PONTOS, PONTOS_LUGAR, VALOR, MEIANOITE, DINHEIRO, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, versao, extra, vezes, precoBase, parteFoil } from './dados.js';
 export const PLANTA = { // metros; a porta fica na frente (z positivo)
   larg: 14, fundo: 10, porta: [-2.6, 5.0], rua: [-2.6, 7.2], entrega: [-6.3, 4.4],
   prat: [[-1.0, -4.55, 0], [.8, -4.55, 0], [-2.8, -4.55, 0], [2.6, -4.55, 0], [-4.6, -4.55, 0], [4.4, -4.55, 0], [-6.55, -2.3, Math.PI / 2], [-6.55, -.5, Math.PI / 2]], // x, z, giro
@@ -20,7 +20,7 @@ const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 export const moda = (semente, dia) => Object.keys(LUGARES)[Math.floor(mb(mistura(semente, dia, 77))[0] * Object.keys(LUGARES).length)];
 const memo = new Map();
 // o preço anda com os últimos 8 dias: assim ele sobe e desce para sempre, sem encostar no teto numa loja antiga
-export function valor(semente, dia, id, ver = 0) { const k = semente + ':' + dia + ':' + id + ver; let v = memo.get(k); if (v) return v; const c = CARTA[id]; let f = 1; for (let d = Math.max(1, dia - 7); d <= dia; d++) f *= .82 + .40 * mb(mistura(semente, d, c.i * 3 + (ver & 1) * 2))[0]; f = lim(f, .55, 1.9); if (moda(semente, dia) === c.lugar) f *= 1.25; v = Math.max(1, Math.round(VALOR[ver & 1][c.rar] * vezes(ver) * f)); if (memo.size > 4000) memo.clear(); memo.set(k, v); return v; }
+export function valor(semente, dia, id, ver = 0) { const k = semente + ':' + dia + ':' + id + ver; let v = memo.get(k); if (v) return v; const c = CARTA[id]; let f = 1; for (let d = Math.max(1, dia - 7); d <= dia; d++) f *= .82 + .40 * mb(mistura(semente, d, c.i * 3 + (ver & 1) * 2))[0]; f = lim(f, .55, 1.9); if (moda(semente, dia) === c.lugar) f *= 1.25; v = Math.max(1, Math.round(precoBase(c, ver) * f)); if (memo.size > 4000) memo.clear(); memo.set(k, v); return v; }
 
 // ---- pacotes
 const listas = new Map(), doLugar = (lugar, rar, col = 0) => { const k = lugar + ':' + rar + ':' + col; if (!listas.has(k)) listas.set(k, CARTAS.filter(c => c.rar === rar && (!lugar || c.lugar === lugar) && (!col || c.col === col))); return listas.get(k); };
@@ -42,7 +42,7 @@ export const decodifica = t => { const p = String(t).split('-'), a = {}; CARTAS.
 
 // ---- loja
 export function criaLoja(semente, quem = 0) {
-  const l = { v: 2, semente, rng: mistura(semente, quem, 5), din: DINHEIRO, fama: 30, caixas: [], prat: 2, pl: 2, slots: Array(2 * ESPACOS).fill(null), precos: Object.fromEntries(PRODUTOS.map(p => [p.id, p.ref])), vit: Array(6).fill(null), alb: {}, tem: {}, cli: [], suj: [], fila: [], cx: null, mais: [], rep: null, mao: null, chegando: [], seq: 1, prox: 4, t: 0, mn: 0, dia: 1, hoje: zera(), dias: [], aberto: 0, novas: 0 };
+  const l = { v: 2, pv: 2, semente, rng: mistura(semente, quem, 5), din: DINHEIRO, fama: 30, caixas: [], prat: 2, pl: 2, slots: Array(2 * ESPACOS).fill(null), precos: Object.fromEntries(PRODUTOS.map(p => [p.id, p.ref])), vit: Array(6).fill(null), alb: {}, tem: {}, cli: [], suj: [], fila: [], cx: null, mais: [], rep: null, mao: null, chegando: [], seq: 1, prox: 4, t: 0, mn: 0, dia: 1, hoje: zera(), dias: [], aberto: 0, novas: 0 };
   l.slots[0] = { p: 'mata', q: 10 }; l.slots[1] = { p: 'rio', q: 10 }; l.slots[2] = { p: 'capinha', q: 8 }; poeCaixa(l, 'noite', 12); poeCaixa(l, 'mar', 12); return l;
 }
 const zera = () => ({ vendas: 0, gasto: 0, clientes: 0, perdidos: 0, pegos: 0, furtos: 0, pacotes: 0 });
@@ -176,11 +176,13 @@ const largaCaixa = l => { const c = l.rep?.cx; l.rep = null; if (c?.q > 0 && PRO
 export function retrato(l, f, resta) { const c = structuredClone(l); fechaPortas(c); largaCaixa(c); c.f = f; c.resta = Math.max(0, Math.round(resta * 10) / 10 || 0); return c; }
 // até a 1.49.0 só 4 espaços de cada prateleira funcionavam: põe os dois de baixo, vazios, sem tirar nada do lugar
 const comSeis = s => s.slots.length !== s.prat * 4 ? s.slots : Array.from({ length: s.prat * ESPACOS }, (x, i) => embaixo(i) ? null : s.slots[Math.floor(i / ESPACOS) * 4 + i % ESPACOS]);
+// até a 1.50.0 o acabamento valia pouco: a carta que já estava na vitrine sobe junto com o valor, senão o primeiro cliente levaria um Ghost por R$ 26
+const precoNovo = v => { const c = CARTA[v.id]; return { ...v, preco: lim(Math.round(v.preco * precoBase(c, v.v) / (VALOR[v.v & 1][c.rar] * vezes(v.v))), 1, 9999) }; };
 /* abre uma loja guardada, mesmo que o jogo tenha mudado de cartas ou produtos desde então; null se não der para ler */
 export function reabre(s) {
   if (!s || s.v !== 2 || !(s.dia >= 1) || !Number.isFinite(s.din) || !s.alb || !Array.isArray(s.slots) || !Array.isArray(s.vit)) return null;
   const n = criaLoja(s.semente | 0), so = o => Object.fromEntries(Object.entries(o || {}).filter(([id]) => CARTA[id])), ha = c => !!c && !!PRODUTO[c.p] && c.q > 0;
-  const r = { ...n, ...s, precos: { ...n.precos, ...s.precos }, alb: so(s.alb), tem: so(s.tem), slots: comSeis(s).map(x => ha(x) ? x : null), caixas: (s.caixas || []).filter(ha), chegando: (s.chegando || []).filter(c => PRODUTO[c?.p]), mao: ha(s.mao) ? s.mao : null, vit: s.vit.map(v => v && CARTA[v.id] ? v : null), cli: [], fila: [], cx: null, mais: ['balcao2', 'balcao3'].filter(id => s.mel?.[id]).map(novoBalcao), suj: s.pl === 2 ? s.suj || [] : [], pl: 2 };
+  const r = { ...n, ...s, precos: { ...n.precos, ...s.precos }, alb: so(s.alb), tem: so(s.tem), slots: comSeis(s).map(x => ha(x) ? x : null), caixas: (s.caixas || []).filter(ha), chegando: (s.chegando || []).filter(c => PRODUTO[c?.p]), mao: ha(s.mao) ? s.mao : null, vit: s.vit.map(v => v && CARTA[v.id] ? s.pv === 2 ? v : precoNovo(v) : null), cli: [], fila: [], cx: null, mais: ['balcao2', 'balcao3'].filter(id => s.mel?.[id]).map(novoBalcao), suj: s.pl === 2 ? s.suj || [] : [], pl: 2 };
   largaCaixa(r); if (s.pl !== 2) { const cs = r.caixas; r.caixas = []; for (const c of cs) poeCaixa(r, c.p, c.q, c.id); } return r; // a loja cresceu na 1.50.0: as caixas do lugar antigo vão para a entrega nova
 }
 export const resumo = l => ({ pts: pontos(l.alb), din: l.din, alb: codifica(l.alb), fama: Math.round(l.fama), hoje: { v: l.hoje.vendas, p: l.hoje.pacotes }, novas: l.novas });

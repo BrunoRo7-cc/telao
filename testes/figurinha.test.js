@@ -143,4 +143,16 @@ import { criaToque, botoesComDoisDedos } from './app/toque.js'; window.G=[0,0];w
     const o = M.criaLoja(6); compra(o, 'ajudante'); delete o.pl; delete o.mais; delete o.rep; o.caixas = [0, 1, 2].map(i => ({ id: 50 + i, p: 'rio', q: 5, x: -4.25 + i * .62, z: 3, y: 0 })); const n = M.reabre(copia(o)); assert.equal(total(n), total({ ...o, rep: null })); assert.deepEqual(n.caixas.map(c => c.id), [50, 51, 52]); assert(n.caixas.every(c => c.x < -4 && c.z > 3.3)); anda(n, 20, manha);
     assert.equal(M.reabre(copia(M.retrato(b, 0, 9))).mais.length, 2, 'os balcões comprados voltam');
   },
+  'Figurinha Rara: o preço da carta segue a raridade, e a vitrine de antes sobe junto': async () => {
+    const M = await import('../docs/figurinha/regras/motor.js'), D = await import('../docs/figurinha/regras/dados.js'), copia = o => JSON.parse(JSON.stringify(o)), C = r => D.CARTAS.find(c => c.rar === r), ver = D.versao, todas = []; for (const n of [0, 1, 2, 3, 4]) for (const e of n ? [0] : [0, 1]) for (let f = 0; f < D.FOILS.length; f++) todas.push([n, e, f]);
+    // mais estrelas, outro lado ou um acabamento melhor: sempre mais caro
+    for (const [n, e, f] of todas) for (const lado of [0, 1]) for (let r = 0; r < 4; r++) { const p = D.precoBase(C(r), ver(lado, n, e, f)); if (r) assert(p > D.precoBase(C(r - 1), ver(lado, n, e, f))); if (lado) assert(p > D.precoBase(C(r), ver(0, n, e, f))); if (n) assert(p > D.precoBase(C(r), ver(lado, n - 1, 0, f))); if (f) assert(p > D.precoBase(C(r), ver(lado, n, e, 0))); }
+    // o Ghost mais simples passa de qualquer carta sem Ghost da mesma criatura, tirando a Full Art e a EX em foil, e passa da lendária mutante sem acabamento
+    for (const g of [2, 3]) { assert(D.precoBase(C(0), ver(0, 0, 0, g)) > D.precoBase(C(3), ver(1))); for (let r = 0; r < 4; r++) for (const f of [0, 1, 4, 5, 6]) assert(D.precoBase(C(r), ver(0, 0, 0, g)) > D.precoBase(C(r), ver(0, 0, 0, f))); }
+    for (let dia = 1; dia < 60; dia++) assert(M.valor(7, dia, 'nuvarem', ver(0, 0, 0, 3)) > 200, 'Ghost barato no dia ' + dia);
+    // loja guardada com os preços antigos: a margem da pessoa continua a mesma, e abrir de novo não sobe outra vez
+    const l = M.criaLoja(7); delete l.pv; l.vit[0] = { id: 'nuvarem', v: ver(0, 0, 0, 3), preco: 26 }; l.vit[1] = { id: 'nuvarem', v: 0, preco: 4 }; const n = M.reabre(copia(l)); assert.equal(n.vit[0].preco, Math.round(26 * 430 / 30)); assert.equal(n.vit[1].preco, 4); assert.deepEqual(M.reabre(copia(M.retrato(n, 0, 9))).vit, n.vit);
+    // carta cara continua tendo comprador
+    let vendeu = 0; for (let s = 1; s < 9; s++) { const k = M.criaLoja(s), v = ver(0, 0, 0, 3), ctx = { fase: 'aberta', dia: 1, resta: 200 }; M.guarda(k, 'nuvarem', v); M.age(k, { t: 'expoe', id: 'nuvarem', v, preco: M.valor(s, 1, 'nuvarem', v) }, ctx); for (let t = 0; t < 250 && k.vit[0]; t += .05) { M.passo(k, .05, ctx); for (const c of k.cli) if (c.oferta) M.age(k, { t: 'responde', id: c.id, r: 'sim' }, ctx); } if (!k.vit[0]) vendeu++; } assert(vendeu >= 6, 'vendeu ' + vendeu + ' de 8');
+  },
 });
