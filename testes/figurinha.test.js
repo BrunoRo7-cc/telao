@@ -71,9 +71,9 @@ roda('figurinha', {
   },
   'Figurinha Rara: a loja fica guardada neste aparelho e volta depois de recarregar a página': async b => {
     const g = await abre(b), s = JSON.stringify({ v: 2, dia: 9, din: 1234 }), le = async p => { await joga(p, { k: 'le' }); return ate(async () => (await X(p)).loja, 8000, 'loja em ' + p.nome); };
-    assert.deepEqual(await le(g[2]), { figurinha: 1, k: 'loja', s: '', dona: true }); await joga(g[2], { k: 'guarda', s }); await joga(g[2], { k: 'guarda', s: { v: 1 } }); await espera(300);
+    assert.deepEqual(await le(g[2]), { figurinha: 1, k: 'loja', s: '', cam: '', dona: true }); await joga(g[2], { k: 'guarda', s }); await joga(g[2], { k: 'guarda-camera', s: '01' }); await joga(g[2], { k: 'guarda-camera', s: 'xx' }); await joga(g[2], { k: 'guarda', s: { v: 1 } }); await espera(300);
     assert.equal(await g[2].evaluate(() => localStorage.getItem('telao-figurinha')), s); assert.equal(await g[1].evaluate(() => localStorage.getItem('telao-figurinha')), null, 'cada um com a sua');
-    await g[2].reload(); await g[2].click('#lastGo'); await noJogo(g[2], 3); const l = await le(g[2]); assert.equal(l.s, s); assert.equal(l.dona, true);
+    await g[2].reload(); await g[2].click('#lastGo'); await noJogo(g[2], 3); const l = await le(g[2]); assert.equal(l.s, s); assert.equal(l.dona, true); assert.equal(l.cam, '01', 'o sentido da câmera também volta');
     assert.equal(await g[2].evaluate(() => document.getElementById('fgQuadro').getAttribute('sandbox')), 'allow-scripts allow-pointer-lock', 'o quadro continua isolado');
   },
   'Figurinha Rara: só abrir pacotes não ocupa a sala, guarda a coleção à parte e dá lugar ao jogo': async b => {

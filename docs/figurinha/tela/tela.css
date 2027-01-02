@@ -93,3 +93,4 @@ kbd{background:var(--ouro);color:var(--tinta);border-radius:6px;padding:0 8px;fo
  .toque .inicio .lado{padding:10px var(--d) 10px var(--e);gap:8px}.toque .inicio h1{font-size:32px}.toque .inicio .lado>p{font-size:16px!important}.toque .gente{display:flex;flex-wrap:wrap}.toque .gente div{padding:4px 10px}.toque .inicio .bt.g{font-size:19px;padding:11px 24px}
 }
 @media(max-width:374px){.toque .ficha b{font-size:17px}.toque .ficha{padding:5px 8px}}
+@media(max-width:360px){.toque .pe{gap:4px}.toque .pe button{padding:6px 4px;font-size:14px}}
