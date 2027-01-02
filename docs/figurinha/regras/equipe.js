@@ -64,6 +64,25 @@ export function abreEspaco(l) {
   let r = -1, n = -1e9; l.slots.forEach((s, i) => { if (s.p === m || PRODUTO[s.p].tipo !== 'pacote') return; const v = conta[s.p] * 100 - s.q; if (v > n) { n = v; r = i; } }); return r;
 }
 
+// ---- comprador de cartas: atende a mesa de trocas
+/* Carta que melhora o álbum fica guardada; cópia vai para a vitrine. Sem espaço, a cópia espera em l.esp e entra quando alguém comprar. O que ele não pode comprar fica na mesa para a pessoa decidir */
+export const ESPERA_VIT = 6, RES_CARTAS = 200, resCartas = l => l.ord?.resCartas ?? RES_CARTAS; // guarda mais que o repositor: carta para o álbum não volta como dinheiro
+const faltaNoAlbum = (l, v) => ((v.ver >> 1) + 1) > (l.alb[v.id]?.[v.ver & 1] | 0);
+const pedido = (l, v) => nivel(l, 'comprador') > 1 ? Math.max(1, Math.round(v.v * .9)) : v.v;
+// por que ele deixaria esta carta para a pessoa: '' = compra; 'caixa' = passaria da reserva; 'vitrine' = cópia demais esperando lugar
+export const travaCompra = (l, v) => l.din - pedido(l, v) < resCartas(l) ? 'caixa' : !faltaNoAlbum(l, v) && !l.vit.includes(null) && (l.esp?.length | 0) >= ESPERA_VIT ? 'vitrine' : '';
+export const compraSo = l => nivel(l, 'comprador') > 0 && !l.ord?.semCartas;
+function atendeTrocas(l, dt, ctx, ev) {
+  if (!nivel(l, 'comprador')) return;
+  // as cópias que esperavam lugar na vitrine; as que a pessoa já usou de outro jeito saem da lista
+  if (l.esp?.length) { l.esp = l.esp.filter(e => l.tem[e.id]?.[e.v] > 0); while (l.esp.length && l.vit.includes(null)) expoeCopia(l, l.esp.shift(), ctx, ev); }
+  const [x, z] = PLANTA.comprador, g = l.comp ||= { x, z, t: 0, dir: Math.PI / 2 }, c = compraSo(l) ? l.cli.find(c => c.venda && !c.venda.visto && !travaCompra(l, c.venda)) : null; if (c?.id !== g.id) { g.id = c?.id; g.t = 0; }
+  vira(g, c ? c.x : x + 2, c ? c.z : z, dt); if (!c || (g.t += dt) < (nivel(l, 'comprador') > 1 ? 1.5 : 3)) return;
+  const v = c.venda; v.v = pedido(l, v); const r = age(l, { t: 'compra', id: c.id, r: 'sim' }, ctx); if (!r.ok) return; ev.push(...r.ev);
+  const album = r.ganho > 0, k = { id: v.id, v: v.ver }; let espera = 0; if (!album) { if (l.vit.includes(null)) expoeCopia(l, k, ctx, ev); else { (l.esp ||= []).push(k); espera = 1; } } ev.push({ t: 'compradorFez', ...k, pagou: r.pagou, album, espera });
+}
+const expoeCopia = (l, k, ctx, ev) => ev.push(...age(l, { t: 'expoe', id: k.id, v: k.v, preco: Math.max(1, Math.round(valor(l.semente, ctx.dia ?? l.dia, k.id, k.v) * l.revende / 100)) }, ctx).ev || []);
+
 // ---- segurança, faxina e divulgador
 export const PEGA = [0, .6, .95], TRAZ = [1, 1.12, 1.22, 1.35];
 function vigia(l, dt, ctx, ev) {
@@ -74,7 +93,7 @@ function faxina(l, dt, ctx) {
   const n = nivel(l, 'faxina'); if (!n) return; const [x, z] = PLANTA.faxina, f = l.fax ||= { x, z, dir: Math.PI, anda: 0, t: 0 }; f.vel = n > 1 ? 2.5 : 1.5; caminha(f, dt); const s = l.suj[0]; if (!s) { f.t = 0; if (vai(f, x, z, l)) vira(f, x - 1, z - 2, dt); return; }
   const dx = f.x - s.x, dz = f.z - s.z, d = Math.hypot(dx, dz); if (d > .55) { f.t = 0; vai(f, s.x, s.z, l); return; } f.rota = []; f.alvo = null; vira(f, s.x, s.z, dt); if ((f.t += dt) > (n > 1 ? .7 : 1.6)) { f.t = 0; age(l, { t: 'limpa', id: s.id }, ctx); }
 }
-export function equipe(l, dt, ctx, ev) { gerencia(l, dt, ctx, ev); compra(l, dt, ctx, ev); vigia(l, dt, ctx, ev); faxina(l, dt, ctx); }
+export function equipe(l, dt, ctx, ev) { gerencia(l, dt, ctx, ev); compra(l, dt, ctx, ev); vigia(l, dt, ctx, ev); faxina(l, dt, ctx); atendeTrocas(l, dt, ctx, ev); }
 
 // ---- venda extra no caixa: uma oferta por cliente. A mercadoria sai do móvel ao lado do caixa
 export const EXTRAS = PRODUTOS.filter(p => p.tipo === 'extra').map(p => p.id);
