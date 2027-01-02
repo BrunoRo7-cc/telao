@@ -64,11 +64,11 @@ export const PRODUTOS = [
   { id: 'fichario', nome: 'Fichário', tipo: 'extra', custo: 12, ref: 21, caixa: 6 },
 ];
 export const PRODUTO = Object.fromEntries(PRODUTOS.map(p => [p.id, p]));
-// a folha com as capas dos pacotes: 4 colunas, na ordem dos produtos, e no fim a do Pacote da Meia-Noite, que não se vende na loja
-export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite'], LINHAS_CAPA = Math.ceil(CAPAS.length / 4);
+// a folha com as capas dos pacotes: 4 colunas, na ordem dos produtos, e no fim a do Pacote da Meia-Noite, que não se vende na loja, e as três caixas de capinhas, uma por coleção
+export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite', 'capinha1', 'capinha2', 'capinha3'], LINHAS_CAPA = Math.ceil(CAPAS.length / 4);
 export const CARTAS_PACOTE = 7;
-// mesa de trocas: quanto a loja paga e por quanto revende, em % do valor do dia. lim = até onde a pessoa pode mexer; minimo = carta que vale menos não é oferecida
-export const TROCA = { paga: 70, revende: 95, limPaga: [40, 90], limRevende: [70, 130], minimo: 12, espera: 40 };
+// mesa de trocas: quanto a loja paga e por quanto revende, em % do valor do dia. lim = até onde a pessoa pode mexer; minimo = carta que vale menos não é oferecida; minimoEsp = o mesmo, com especialistas na loja
+export const TROCA = { paga: 70, revende: 95, limPaga: [40, 90], limRevende: [70, 130], minimo: 12, minimoEsp: 3, espera: 40 };
 export const MEIANOITE = { preco: 45, porDia: 2, cols: [1, 2] }; // as fofas não saem nele
 /* a chance de cada carta de um pacote comum ser do outro lado. Na coleção fofa é maior, porque as fantasias só saem no pacote dela: cerca de uma a cada 4 pacotes */
 export const LADO_CHANCE = col => col === 3 ? .042 : .014;
@@ -84,12 +84,15 @@ export const MELHORIAS = [
   { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
   { id: 'estoque2', nome: 'Mais uma estante no estoque', texto: 'Cabem mais 20 caixas na sala de estoque.', preco: 260 },
   { id: 'estoque3', nome: 'Estantes até o teto', texto: 'Mais um andar em todas as estantes do estoque: 14 caixas a mais.', preco: 380, pede: 'estoque2' },
+  { id: 'vitrine2', nome: 'Segunda vitrine', texto: 'Mais 12 cartas à venda. Quem coleciona passa por mais de uma vitrine.', preco: 240, pede: 'vitrine' },
   { id: 'letreiro', nome: 'Letreiro de neon', texto: 'Entra 25% mais gente.', preco: 170 },
   { id: 'camera', nome: 'Câmera de segurança', texto: 'Marca o espertinho assim que ele entra.', preco: 90 },
   { id: 'mesa', nome: 'Mesa de jogo', texto: 'Quem comprou senta para jogar cartas com outro cliente. A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
   // as salas abrem para a esquerda; as mesas que pedem uma sala ficam nela (os lugares estão em PLANTA)
   { id: 'sala1', nome: 'Loja maior', texto: 'Abre uma sala ao lado. A loja é rearrumada: as prateleiras se espalham e as mesas de trocas ficam juntas na sala nova. Entram 10% mais clientes.', preco: 450 },
   { id: 'sala2', nome: 'Loja ainda maior', texto: 'Mais uma sala, e a loja é rearrumada de novo. Entram mais 10% de clientes e há lugar para mais mesas.', preco: 680, pede: 'sala1' },
+  { id: 'vitrine3', nome: 'Terceira vitrine', texto: 'Mais 12 cartas à venda, na sala ao lado.', preco: 320, pede: 'vitrine2', sala: 'sala1' },
+  { id: 'vitrine4', nome: 'Quarta vitrine', texto: 'Mais 12 cartas à venda, na última sala.', preco: 400, pede: 'vitrine3', sala: 'sala2' },
   { id: 'troca2', nome: 'Segunda mesa de trocas', texto: 'Mais dois clientes abrem pacotes e oferecem cartas ao mesmo tempo.', preco: 180, pede: 'sala1' },
   { id: 'troca3', nome: 'Terceira mesa de trocas', texto: 'Mais dois lugares para trocas.', preco: 240, pede: 'troca2' },
   { id: 'troca4', nome: 'Quarta mesa de trocas', texto: 'Mais dois lugares para trocas, na segunda sala.', preco: 300, pede: 'sala2' },
@@ -103,7 +106,7 @@ export const EQUIPE = [
   { id: 'almoxarife', nome: 'Almoxarife', quem: [['alm', 'Jurema', 'Almoxarife', 'mula']], niveis: [{ preco: 300, texto: 'Cuida da sala de estoque: pede sozinha o que está acabando, deixa caixas de sobra e junta as que estão abertas.' }, { preco: 380, texto: 'Consegue 10% de desconto em cada caixa, e a entrega chega na metade do tempo.' }] },
   { id: 'gerente', nome: 'Gerente de preços', quem: [['ger', 'Tamara', 'Gerente de preços', 'tamanduá']], niveis: [{ preco: 340, texto: 'Trabalha na sala de estoque. Pede as caixas do que está na moda e do que acabou, e toda manhã põe o preço que rende mais: cobra um pouco mais pelo que está em alta e baixa o que sai pouco, sempre com lucro. Preço trancado ele não mexe.' }, { preco: 380, texto: 'Cuida também do preço das cartas na vitrine.' }, { preco: 560, texto: 'Revê tudo durante o dia, reage às outras lojas na hora e responde a pechincha que você deixar passar.' }] },
   { id: 'vendedor', nome: 'Vendedores', quem: [['v0', 'Filó', 'Vendedora', 'capivara'], ['v1', 'Capitu', 'Vendedora', 'capivara'], ['v2', 'Tuca', 'Vendedor', 'tucano']], niveis: [{ preco: 220, texto: 'Cada balcão tem o seu. Atendem sozinhos e oferecem capinha ou fichário a mais da metade dos clientes. Se você for ao primeiro balcão, ele passa a vez.' }, { preco: 300, texto: 'Atendem mais rápido e quase sempre oferecem algo a mais.' }, { preco: 480, texto: 'Voam no caixa, oferecem a todo mundo e convencem mais gente.' }] },
-  { id: 'comprador', nome: 'Comprador de cartas', quem: [['comp', 'Baltazar', 'Compra cartas', 'dragão']], niveis: [{ preco: 300, texto: 'Anda entre as mesas de troca. Carta que falta no seu álbum: paga o que o cliente pede. Repetida: pechincha e põe na vitrine. Carta cara: compra sempre.' }, { preco: 380, texto: 'Anda mais rápido, atende em metade do tempo e pechincha melhor: 3 em cada 4 clientes baixam 25%.' }] },
+  { id: 'comprador', nome: 'Especialistas em cartas', quem: [['comp0', 'Baltazar', 'Especialista', 'dragão'], ['comp1', 'Zuleica', 'Especialista', 'onça'], ['comp2', 'Iracema', 'Especialista', 'tucano'], ['comp3', 'Otto', 'Especialista', 'lobo'], ['comp4', 'Nair', 'Especialista', 'tamanduá']], niveis: [{ preco: 300, texto: 'Três especialistas. Compram toda carta que oferecem nas mesas: a que falta e a cara, pelo preço pedido; a repetida, pechinchando. Fecham a pechincha de quem olha as vitrines. Cuidam do álbum: guardam a melhor de cada e põem as repetidas à venda.' }, { preco: 380, texto: 'Andam mais rápido, atendem em quase metade do tempo e conseguem mais desconto nas repetidas.' }, { preco: 560, texto: 'Mais dois especialistas: são cinco, um para cada mesa de trocas.' }] },
   { id: 'seguranca', nome: 'Segurança', quem: [['seg', 'Lobato', 'Segurança', 'lobo']], niveis: [{ preco: 240, texto: 'Fica na porta e pega mais da metade dos espertinhos.' }, { preco: 320, texto: 'Quase ninguém passa por ele.' }] },
   { id: 'divulgador', nome: 'Divulgador', quem: [['div', 'Juma', 'Divulgadora', 'onça']], niveis: [{ preco: 260, texto: 'Chama gente na calçada: 12% mais clientes.' }, { preco: 360, texto: 'Passa para 22% mais clientes.' }, { preco: 520, texto: 'Passa para 35% mais clientes.' }] },
 ];
