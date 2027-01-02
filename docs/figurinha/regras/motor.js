@@ -1,5 +1,5 @@
 // Regras de uma loja. Cada pessoa roda a sua; a sala só combina o relógio e o placar. Sem tela, sem 3D, sem relógio próprio: tudo entra por `passo` e `age`.
-import { CARTAS, CARTA, LUGARES, PACOTES, PACOTE, pacoteDe, NA_MODA, PRODUTOS, PRODUTO, MELHORIAS, EQUIPE, PONTOS, PONTOS_LUGAR, MEIANOITE, LADO_CHANCE, DINHEIRO, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, CADEIA, VERSOES, CARTA_MAX, versao, partes, semEx, extra, precoBase, precoAntigo, parteFoil, TROCA, PRECO_MAX, PACOTE_SUBIU, evento, PROMO, INSCRICAO, ACESSORIOS, TORNEIO_VENDE } from './dados.js';
+import { CARTAS, CARTA, LUGARES, PACOTES, PACOTE, pacoteDe, NA_MODA, PRODUTOS, PRODUTO, MELHORIAS, EQUIPE, PONTOS, PONTOS_LUGAR, MEIANOITE, LADO_CHANCE, DINHEIRO, RIVAIS, NIVEIS, EDICAO, FOILS, FOIL_CHANCE, CARTAS_PACOTE, SEGUNDA, ESPECIAIS, VERSOES, CARTA_MAX, versao, partes, semEx, extra, precoBase, precoAntigo, TROCA, PRECO_MAX, PACOTE_SUBIU, evento, PROMO, INSCRICAO, ACESSORIOS, TORNEIO_VENDE } from './dados.js';
 import { ageVida, vida, amanhece, fechaConta, ganha, gente, reabreVida, totais } from './vida.js';
 import { nivel, nivelCheio, pagaEquipe, equipe, compraSo, minimoCartas, especialistas, planograma, abreEspaco, arruma, maisBarata, movimento, tolera, mandaPrecos, temExtra, chanceExtra, melhorExtra, EXTRAS, OFERECE, JEITO_VEND, RITMO, TRAZ, avaliaGiro, SOBRA_MAX } from './equipe.js';
 export const PLANTA = { // metros; a porta fica na frente (z positivo)
@@ -57,9 +57,13 @@ export function valor(semente, dia, id, ver = 0) { const k = semente + ':' + dia
 // ---- pacotes
 const listas = new Map(), doLugar = (lugar, rar, col = 0) => { const k = lugar + ':' + rar + ':' + col; if (!listas.has(k)) listas.set(k, CARTAS.filter(c => c.rar === rar && (!lugar || c.lugar === lugar) && (!col || c.col === col))); return listas.get(k); };
 const doMeianoite = rar => MEIANOITE.cols.flatMap(k => doLugar(null, rar, k));
-const tipoFoil = (x, c, cadeia) => { for (let i = 1; i < FOILS.length; i++) if ((x -= parteFoil(i, c, cadeia)) < 0) return i; return 1; };
-// sorteios separados: nível, 1ª edição, foil e, se for foil, qual. Full Art sorteia também o EX e tem outra chance de foil e de Ghost
-export function acabamento(l, lado, foilCerto = false, c = null) { let n = 0; for (let i = NIVEIS.length - 1; i > 0 && !n; i--) if (R(l) < NIVEIS[i].chance) n = i; const full = n === 4, ed = R(l) < EDICAO.chance ? 1 : 0, ex = full && R(l) < CADEIA.ex ? 1 : 0, foil = R(l) < (full ? CADEIA.foil : FOIL_CHANCE) || foilCerto ? tipoFoil(R(l), c, full) : 0; return versao(lado, n, ed, foil, ex); }
+const tipoFoil = x => { for (let i = 1; i < FOILS.length; i++) if ((x -= FOILS[i].parte) < 0) return i; return 1; };
+// primeiro as especiais, da tabela ESPECIAIS; quem não passa em nenhuma tenta Ouro, Prata e foil comum. foilCerto = última carta do pacote
+export function acabamento(l, lado, foilCerto = false) {
+  const ed = R(l) < EDICAO.chance ? 1 : 0; let x = R(l);
+  for (const e of ESPECIAIS) if ((!foilCerto || e.foil || e.ghost) && (x -= e.chance) < 0) return versao(lado, e.nivel, ed, e.ghost ? (R(l) < .5 ? 2 : 3) : e.foil ? tipoFoil(R(l)) : 0, e.ex);
+  const n = R(l) < NIVEIS[2].chance ? 2 : R(l) < NIVEIS[1].chance ? 1 : 0; return versao(lado, n, ed, foilCerto || R(l) < FOIL_CHANCE ? tipoFoil(R(l)) : 0);
+}
 /* Pacote: 7 cartas. As 6 primeiras podem ser qualquer coisa, de comum a lendária, com os acabamentos da tabela.
    Nenhuma criatura sai duas vezes no mesmo pacote. Com o álbum de quem abre, a última é uma que ele ainda não tem, enquanto faltar alguma daquela raridade.
    A última é sempre foil (1 em 25 é Ghost), com chance maior de criatura rara, e também pode subir para Prata, Ouro, EX ou Full Art. */
@@ -67,11 +71,11 @@ const RARIDADE = [[.62, .89, .98], [.40, .76, .95]]; // até onde vai comum, inc
 export function sorteia(l, p, alb = null) {
   const s = [], col = PACOTE[p].col, novas = (v, lado) => alb ? v.filter(c => !alb[c.id]?.[lado]) : []; for (let i = 0; i < CARTAS_PACOTE; i++) {
     const fim = i === CARTAS_PACOTE - 1, x = R(l), f = RARIDADE[+fim], rar = x < f[0] ? 0 : x < f[1] ? 1 : x < f[2] ? 2 : 3, lado = R(l) < LADO_CHANCE(col) ? 1 : 0, v = doLugar(null, rar, col).filter(c => !s.some(k => k.id === c.id)), falta = fim ? novas(v, lado) : [], c = pega(l, falta.length ? falta : v);
-    s.push({ id: c.id, v: acabamento(l, lado, fim, c) }); } return s;
+    s.push({ id: c.id, v: acabamento(l, lado, fim) }); } return s;
 }
 // quantos pacotes dele ainda dá para comprar esta noite, com o dinheiro que há
 export const secretos = l => Math.max(0, Math.min(MEIANOITE.porDia - l.mn, Math.floor(l.din / MEIANOITE.preco)));
-export function sorteiaMeianoite(l) { const s = []; for (let i = 0; i < 3; i++) { const x = R(l), rar = x < .42 ? 0 : x < .74 ? 1 : x < .94 ? 2 : 3; const c = pega(l, doMeianoite(rar)); s.push({ id: c.id, v: acabamento(l, i === 2 || R(l) < .25 ? 1 : 0, false, c) }); } return s; }
+export function sorteiaMeianoite(l) { const s = []; for (let i = 0; i < 3; i++) { const x = R(l), rar = x < .42 ? 0 : x < .74 ? 1 : x < .94 ? 2 : 3; const c = pega(l, doMeianoite(rar)); s.push({ id: c.id, v: acabamento(l, i === 2 || R(l) < .25 ? 1 : 0) }); } return s; }
 // álbum: alb[id] = [normal, mutante]; 0 = não tem, senão 1 + acabamento da melhor que já passou pela sua mão
 // todas as versões desta criatura que já passaram pela sua mão, da mais simples à melhor; a carta normal vem sempre, porque é ela que preenche o álbum
 export const variacoes = (l, id, lado) => !l.alb[id]?.[lado] ? [] : [...new Set([lado, melhor(l.alb, id, lado), ...(l.vars?.[id] || []), ...Object.keys(l.tem[id] || {}).map(Number)])].filter(v => (v & 1) === lado && v >= 0 && v < VERSOES).sort((a, b) => extra(a) - extra(b) || a - b);

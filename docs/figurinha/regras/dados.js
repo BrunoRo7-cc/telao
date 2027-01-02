@@ -31,25 +31,27 @@ export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = Object.fro
 export const PRECO_MAX = 99999; // o mais que se pode pedir por uma carta na vitrine
 /* Até a 1.66.0 um pacote custava R$ 6 e trazia uns R$ 70 em cartas: abrir nunca dava prejuízo. Agora ele custa R$ 12, a carta comum vale centavos, e um em cada três pacotes traz menos do que custou. Ghost, Full Art e EX continuam valendo muito. */
 export const VALOR = [[.3, .7, 3, 20], [8, 13, 30, 110]];
-/* Acabamento: sorteado à parte da raridade da criatura, em escada: tenta Full Art, depois EX, Ouro e Prata; quem não passa em nada é Base. Cada chance vale sobre o que sobrou do degrau de cima.
-   A 1ª edição e o foil são sorteios separados e saem em qualquer degrau. A Full Art puxa o resto (CADEIA): vem também EX, foil e Ghost com chance bem maior.
-   pts = pontos a mais na coleção. Preço: vale multiplica o da criatura, e soma é o que o acabamento vale por si só. Sem a soma, um Ghost de criatura comum custava R$ 10. */
-export const NIVEIS = [{ nome: '', chance: 0, pts: 0, vale: 1, soma: 0 }, { nome: 'Prata', chance: 1 / 12.5, pts: 2, vale: 1.4, soma: .5 }, { nome: 'Ouro', chance: 1 / 25, pts: 4, vale: 2.5, soma: 2 }, { nome: 'EX', chance: 1 / 100, pts: 12, vale: 8, soma: 30 }, { nome: 'Full Art', chance: 1 / 400, pts: 30, vale: 30, soma: 220 }];
-// o que uma Full Art traz junto: chance de ser também EX, de ser foil e, sendo foil, de ser Ghost (metade White, metade Black, em qualquer criatura)
-export const CADEIA = { ex: 1 / 4, foil: 1 / 2, ghost: 1 / 5 };
+/* Acabamento, em dois sorteios. Primeiro as especiais (ESPECIAIS): EX, Full Art, Ghost e as misturas delas, cada uma com a própria chance. Quem não passa em nenhuma pode sair Ouro ou Prata, e foil comum.
+   A 1ª edição é um sorteio separado e sai em qualquer acabamento.
+   pts = pontos a mais na coleção. Preço do que não é especial: vale multiplica o da criatura, e soma é o que o acabamento vale por si só. */
+export const NIVEIS = [{ nome: '', chance: 0, pts: 0, vale: 1, soma: 0 }, { nome: 'Prata', chance: 1 / 12.5, pts: 2, vale: 1.4, soma: .5 }, { nome: 'Ouro', chance: 1 / 25, pts: 4, vale: 2.5, soma: 2 }, { nome: 'EX', pts: 12, vale: 8, soma: 30 }, { nome: 'Full Art', pts: 30, vale: 30, soma: 220 }];
 export const EDICAO = { nome: '1ª edição', chance: 1 / 5, pts: 1, vale: 1.2 };
 // 1 em 20 cartas é foil (e a última do pacote, sempre). parte = quanto cada tipo ocupa entre os foils; brilho = festa na abertura (0 a 3)
 export const FOIL_CHANCE = 1 / 20;
-export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, soma: 0, brilho: 0 }, { nome: 'Foil Brilhante', parte: .50, pts: 4, vale: 1.2, soma: .3, brilho: 2 }, { nome: 'Ghost White', parte: .02, pts: 15, vale: 10, soma: 400, brilho: 3 }, { nome: 'Ghost Black', parte: .02, pts: 15, vale: 10, soma: 400, brilho: 3 },
-  { nome: 'Foil Cósmica', parte: .22, pts: 5, vale: 1.5, soma: 1, brilho: 2 }, { nome: 'Foil Cristal', parte: .15, pts: 6, vale: 2, soma: 3, brilho: 2 }, { nome: 'Rainbow Foil', parte: .09, pts: 8, vale: 4, soma: 14, brilho: 3 }];
-/* Da segunda coleção em diante o Ghost só existe em criaturas de 3 e 4 estrelas (rar 2 e 3). Como elas saem menos, nelas o Ghost ocupa 19% dos foils: dá os mesmos 1 em 19 pacotes da primeira.
-   parteFoil = quanto o tipo i ocupa entre os foils da criatura c */
-export const GHOST2 = .19, ehGhost = i => i === 2 || i === 3;
-export const parteFoil = (i, c, cadeia = false) => { if (cadeia) return ehGhost(i) ? CADEIA.ghost / 2 : FOILS[i].parte / .96 * (1 - CADEIA.ghost); if (!(c?.col >= 2)) return FOILS[i].parte; const g = c.rar >= 2 ? GHOST2 : 0; return ehGhost(i) ? g / 2 : FOILS[i].parte / .96 * (1 - g); };
-// chance real de cada degrau, já descontados os de cima
-export const DEGRAUS = (() => { let resta = 1; const s = NIVEIS.slice(1).reverse().map(x => { const c = resta * x.chance; resta -= c; return { nome: x.nome, chance: c, pts: x.pts }; }); return [...s, { nome: 'Base', chance: resta, pts: 0 }]; })();
-// as combinações da Full Art, com a chance por carta e por pacote (a última carta é sempre foil), para a tabela do jogo
-export const COMBINA = (() => { const f = NIVEIS[4].chance, { ex, foil, ghost } = CADEIA; return [['Full Art', f * (1 - ex) * (1 - foil)], ['Full Art + foil', f * (1 - ex) * foil * (1 - ghost)], ['Full Art + Ghost', f * (1 - ex) * foil * ghost], ['Full Art EX', f * ex * (1 - foil)], ['Full Art EX + foil', f * ex * foil * (1 - ghost)], ['Full Art EX + Ghost', f * ex * foil * ghost]].map(([nome, chance], i) => ({ nome, chance, pacote: 6 * chance + (i % 3 ? chance / foil : 0) })); })();
+export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, soma: 0, brilho: 0 }, { nome: 'Foil Brilhante', parte: .52, pts: 4, vale: 1.2, soma: .3, brilho: 2 }, { nome: 'Ghost White', parte: 0, pts: 50, vale: 10, soma: 400, brilho: 3 }, { nome: 'Ghost Black', parte: 0, pts: 50, vale: 10, soma: 400, brilho: 3 },
+  { nome: 'Foil Cósmica', parte: .23, pts: 5, vale: 1.5, soma: 1, brilho: 2 }, { nome: 'Foil Cristal', parte: .156, pts: 6, vale: 2, soma: 3, brilho: 2 }, { nome: 'Rainbow Foil', parte: .094, pts: 8, vale: 4, soma: 14, brilho: 3 }];
+export const ehGhost = i => i === 2 || i === 3;
+/* As especiais, da mais fácil para a mais difícil. O Bruno escolheu a ordem: EX < EX foil < Full Art < Full Art foil < Full Art EX foil < Ghost < Ghost EX; a Full Art EX sem foil entra logo antes da Full Art EX foil. O desenho da Ghost já ocupa a carta toda, por isso não há Full Art Ghost: seria a mesma imagem.
+   pacotes = sai em média 1 a cada tantos pacotes. O preço é o da criatura vezes m, mais s.
+   A última carta do pacote é sempre foil, então só as especiais com foil ou Ghost saem nela: 7 lugares para essas, 6 para as outras. Ghost é metade White, metade Black. */
+export const ESPECIAIS = [
+  { nome: 'EX', nivel: 3, pacotes: 18, m: 8, s: 30 }, { nome: 'EX foil', nivel: 3, foil: 1, pacotes: 40, m: 11, s: 40 },
+  { nome: 'Full Art', nivel: 4, pacotes: 80, m: 19, s: 220 }, { nome: 'Full Art foil', nivel: 4, foil: 1, pacotes: 120, m: 30, s: 300 },
+  { nome: 'Full Art EX', nivel: 4, ex: 1, pacotes: 180, m: 75, s: 500 }, { nome: 'Full Art EX foil', nivel: 4, ex: 1, foil: 1, pacotes: 250, m: 115, s: 700 },
+  { nome: 'Ghost', nivel: 0, ghost: 1, pacotes: 400, m: 315, s: 1700 }, { nome: 'Ghost EX', nivel: 3, ghost: 1, pacotes: 2000, m: 2280, s: 3050 }]
+  .map(e => ({ ex: 0, foil: 0, ghost: 0, ...e, chance: 1 / e.pacotes / (e.foil || e.ghost ? 7 : 6) }));
+// a linha da tabela em que a carta cai, ou undefined se ela não é especial
+export const especial = v => { const p = partes(v), g = ehGhost(p.foil); if (g) return ESPECIAIS[p.ex ? 7 : 6]; return p.nivel < 3 ? undefined : ESPECIAIS.find(e => e.nivel === p.nivel && !e.ghost && !!e.foil === p.foil > 0 && (e.nivel !== 4 || !!e.ex === p.ex)); };
 // a versão da carta num número só: lado + 2 * (nivel + 5 * edicao + 10 * foil). A Full Art EX vem depois de todas, para os números já guardados continuarem valendo: lado + 2 * (SEM_EX + edicao + 2 * foil)
 const SEM_EX = NIVEIS.length * 2 * FOILS.length;
 export const VERSOES = 2 * (SEM_EX + 2 * FOILS.length);
@@ -59,13 +61,12 @@ export const partes = v => { let f = v >> 1; if (f >= SEM_EX) { f -= SEM_EX; ret
 // o outro lado da carta: mutação assustadora nas duas primeiras coleções, fantasia nas fofas
 export const terror = (id, v) => !!(v & 1) && !ehFofa(CARTA[id].col), nomeLado = id => ehFofa(CARTA[id].col) ? 'Fantasia' : 'Mutante';
 export const extra = v => { const p = partes(v); return NIVEIS[p.nivel].pts + (p.ex && p.nivel === 4 ? NIVEIS[3].pts : 0) + (p.ed ? EDICAO.pts : 0) + FOILS[p.foil].pts; };
-// sozinhas, a Ghost vale sempre mais que a Full Art da mesma criatura (pedido do Bruno); juntas, ou com EX e foil, cada uma multiplica com a força toda
-const SO_GHOST = 21, SO_FULL = 19;
-export const vezes = v => { const p = partes(v); if (p.nivel === 4 && !p.ex && !p.foil) return SO_FULL * (p.ed ? EDICAO.vale : 1); if (p.nivel !== 4 && ehGhost(p.foil)) return NIVEIS[p.nivel].vale * (p.ed ? EDICAO.vale : 1) * SO_GHOST; return NIVEIS[p.nivel].vale * (p.ex && p.nivel === 4 ? NIVEIS[3].vale : 1) * (p.ed ? EDICAO.vale : 1) * FOILS[p.foil].vale; };
+// entre duas especiais iguais, o tipo de foil pesa pouco, para nenhuma passar da linha de cima da tabela. Ghost com Prata, Ouro ou Full Art só existe nas cartas de antes da 1.71.0
+const BRILHO = [1, 1, 1, 1, 1.05, 1.1, 1.2], METAL = [1, 1.1, 1.2, 1, 1.3];
 // nenhuma carta vale mais que isto. Perto do teto o preço sobe cada vez menos, para a mais rara continuar sendo a mais cara
 export const CARTA_MAX = 50000, JOELHO = 48700, comTeto = p => p <= JOELHO ? p : JOELHO + (CARTA_MAX - JOELHO) * (1 - Math.exp((JOELHO - p) / 100000));
 // preço da carta antes do sobe e desce do mercado; c = criatura, v = versão
-export const precoBase = (c, v) => { const p = partes(v); return comTeto(VALOR[p.lado][c.rar] * vezes(v) + NIVEIS[p.nivel].soma + (p.ex && p.nivel === 4 ? NIVEIS[3].soma : 0) + FOILS[p.foil].soma); };
+export const precoBase = (c, v) => { const p = partes(v), e = especial(v), b = VALOR[p.lado][c.rar], ed = p.ed ? EDICAO.vale : 1; if (e) return comTeto((b * e.m + e.s) * ed * BRILHO[p.foil] * (e.ghost && !p.ex ? METAL[p.nivel] : 1)); return b * NIVEIS[p.nivel].vale * ed * FOILS[p.foil].vale + NIVEIS[p.nivel].soma + FOILS[p.foil].soma; };
 // os preços de antes, para converter a vitrine de uma loja guardada: pv 1 = até a 1.50.0, sem a soma do acabamento; pv 2 = até a 1.66.0; pv 3 = até a 1.69.0, quando a Full Art valia mais que a Ghost
 const ANTES = { valor: [[1, 3, 14, 60], [18, 30, 70, 220]], nivel: [[1, 0], [2, 2], [4, 6], [12, 50], [40, 300]], foil: [[1, 0], [3, 3], [10, 400], [10, 400], [3.5, 6], [4, 10], [6, 25]] };
 export const precoAntigo = (c, v, pv) => { const p = partes(v); if (pv === 3) return VALOR[p.lado][c.rar] * NIVEIS[p.nivel].vale * (p.ed ? EDICAO.vale : 1) * FOILS[p.foil].vale + NIVEIS[p.nivel].soma + FOILS[p.foil].soma; const s = pv === 2 ? 1 : 0, [a, b] = ANTES.nivel[p.nivel], [d, e] = ANTES.foil[p.foil]; return ANTES.valor[p.lado][c.rar] * a * (p.ed ? 1.25 : 1) * d + s * (b + e); };
