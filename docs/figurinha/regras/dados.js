@@ -60,6 +60,8 @@ export const PRODUTO = Object.fromEntries(PRODUTOS.map(p => [p.id, p]));
 // a folha com as capas dos pacotes: 4 colunas, na ordem dos produtos, e no fim a do Pacote da Meia-Noite, que não se vende na loja
 export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite'], LINHAS_CAPA = Math.ceil(CAPAS.length / 4);
 export const CARTAS_PACOTE = 7;
+// mesa de trocas: quanto a loja paga e por quanto revende, em % do valor do dia. lim = até onde a pessoa pode mexer; minimo = carta que vale menos não é oferecida
+export const TROCA = { paga: 70, revende: 95, limPaga: [40, 90], limRevende: [70, 130], minimo: 12, espera: 40 };
 export const MEIANOITE = { preco: 45, porDia: 2 };
 export const MELHORIAS = [
   { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 6 espaços para produtos.', preco: 140 },
