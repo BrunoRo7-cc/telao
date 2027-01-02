@@ -98,10 +98,10 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 900, minHeight: 600,
     backgroundColor: '#2e0410', title: 'Telão', icon: path.join(__dirname, 'icon.png'),
-    autoHideMenuBar: true, show: !CONFERE && !(process.argv.includes('--bandeja') && ajustes.avisa),
+    autoHideMenuBar: false, show: !CONFERE && !(process.argv.includes('--bandeja') && ajustes.avisa),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false }
   });
-  win.setMenuBarVisibility(false);
+  win.setMenuBarVisibility(false); // escondido de vez: com autoHideMenuBar, um toque no Alt abria o menu, e o Figurinha Rara usa o Alt
   win.loadFile('telao.html');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   const casa = require('url').pathToFileURL(path.join(__dirname, 'telao.html')).href;
