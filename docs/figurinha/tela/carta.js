@@ -1,8 +1,9 @@
 // Desenha a frente e o verso das cartas num canvas. Só 2D: serve para o álbum, para a abertura de pacotes e para as texturas da loja.
+import { ehFofa } from '../regras/dados.js';
 import { brilho, arcoMoldura } from './brilho.js';
 import { enfeita } from './segunda.js';
 import { enfeita3 } from './terceira.js';
-import { especial } from './especial.js';
+import { especial, carimbo } from './especial.js';
 export const RAR = [
   { nome: 'Comum', a: '#c9d3c0', b: '#6f7d6b', c: '#2c352c', pedra: '#e9efe2' },
   { nome: 'Incomum', a: '#9fd8ef', b: '#2f7fa8', c: '#123447', pedra: '#6fd3ff' },
@@ -23,7 +24,7 @@ function linhas(x, t, w) { const l = []; let a = ''; for (const p of t.split(' '
 const poli = (x, ps) => { x.beginPath(); ps.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); };
 // placa de cantos cortados
 const placa = (x, a, b, w, h, k) => poli(x, [[a + k, b], [a + w - k, b], [a + w, b + k], [a + w, b + h - k], [a + w - k, b + h], [a + k, b + h], [a, b + h - k], [a, b + k]]);
-const COR_LUGAR = { mata: ['#b8f26a', '#2f9e3c', '#0f4a1e'], rio: ['#ffe95c', '#2a6fe0', '#0d2a78'], mar: ['#9ad0ff', '#2c5fe0', '#101f78'], cerrado: ['#ffc45a', '#e8451a', '#6e0f08'], noite: ['#d9b3ff', '#7a3fd6', '#26105e'], gelo: ['#a8e4ff', '#2f8fd0', '#103f74'], duna: ['#ffe28a', '#d98a1c', '#5e2a08'], neon: ['#8dffe6', '#12a892', '#2c1060'], gema: ['#ffc2ec', '#d63fa8', '#4a0f5e'], medo: ['#d8f59a', '#6f9a2c', '#26153a'], doce: ['#ffd3e8', '#f06aa8', '#7a2458'], flor: ['#d9f7a8', '#5cb860', '#1f5a3a'], ceu: ['#d8ecff', '#6a9cf0', '#2c3f8a'], brinq: ['#ffe79a', '#f0803a', '#7a2a1e'], ninho: ['#ffdcc0', '#d98a5a', '#5a3022'] };
+const COR_LUGAR = { mata: ['#b8f26a', '#2f9e3c', '#0f4a1e'], rio: ['#ffe95c', '#2a6fe0', '#0d2a78'], mar: ['#9ad0ff', '#2c5fe0', '#101f78'], cerrado: ['#ffc45a', '#e8451a', '#6e0f08'], noite: ['#d9b3ff', '#7a3fd6', '#26105e'], gelo: ['#a8e4ff', '#2f8fd0', '#103f74'], duna: ['#ffe28a', '#d98a1c', '#5e2a08'], neon: ['#8dffe6', '#12a892', '#2c1060'], gema: ['#ffc2ec', '#d63fa8', '#4a0f5e'], medo: ['#d8f59a', '#6f9a2c', '#26153a'], doce: ['#ffd3e8', '#f06aa8', '#7a2458'], flor: ['#d9f7a8', '#5cb860', '#1f5a3a'], ceu: ['#d8ecff', '#6a9cf0', '#2c3f8a'], brinq: ['#ffe79a', '#f0803a', '#7a2a1e'], ninho: ['#ffdcc0', '#d98a5a', '#5a3022'], praia: ['#ffe9a8', '#2aa6bf', '#0f4f66'], roca: ['#ffe08a', '#7fa83a', '#3c4f1a'], camp: ['#c8f0b0', '#4f8f62', '#1f4034'], parque: ['#ffc9a8', '#8a62d8', '#3a2880'], cidade: ['#ffd0dc', '#5f86c0', '#26405f'] };
 function simbolo(x, l) { // o elemento de cada lugar, dentro de um círculo de raio 1
   x.beginPath(); if (l === 'mata') { x.moveTo(-.5, .55); x.quadraticCurveTo(-.75, -.45, .55, -.6); x.quadraticCurveTo(.6, .6, -.32, .42); x.quadraticCurveTo(-.1, -.05, .25, -.25); x.quadraticCurveTo(-.25, 0, -.5, .55); }
   else if (l === 'rio') { for (const [a, b] of [[.22, -.82], [-.48, .12], [-.06, .12], [-.24, .82], [.5, -.2], [.06, -.2]]) x.lineTo(a, b); x.closePath(); }
@@ -39,13 +40,18 @@ function simbolo(x, l) { // o elemento de cada lugar, dentro de um círculo de r
   else if (l === 'ceu') { for (const [a, b, r] of [[-.42, .16, .34], [.0, -.12, .46], [.44, .14, .36]]) { x.moveTo(a + r, b); x.arc(a, b, r, 0, 7); } x.rect(-.42, .1, .86, .4); }
   else if (l === 'brinq') { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? .4 : .84; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); }
   else if (l === 'ninho') { x.moveTo(0, -.8); x.lineTo(.82, -.06); x.lineTo(.56, -.06); x.lineTo(.56, .68); x.lineTo(-.56, .68); x.lineTo(-.56, -.06); x.lineTo(-.82, -.06); x.closePath(); }
+  else if (l === 'praia') { x.arc(0, -.02, .36, 0, 7); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, c = Math.cos, s = Math.sin; x.moveTo(c(a - .2) * .5, s(a - .2) * .5 - .02); x.lineTo(c(a) * .86, s(a) * .86 - .02); x.lineTo(c(a + .2) * .5, s(a + .2) * .5 - .02); x.closePath(); } }
+  else if (l === 'roca') { x.moveTo(0, -.8); x.lineTo(.5, -.56); x.lineTo(.74, -.06); x.lineTo(.74, .68); x.lineTo(.26, .68); x.lineTo(.26, .08); x.lineTo(-.26, .08); x.lineTo(-.26, .68); x.lineTo(-.74, .68); x.lineTo(-.74, -.06); x.lineTo(-.5, -.56); x.closePath(); }
+  else if (l === 'camp') { x.moveTo(0, -.72); x.lineTo(.86, .62); x.lineTo(.26, .62); x.lineTo(0, .06); x.lineTo(-.26, .62); x.lineTo(-.86, .62); x.closePath(); }
+  else if (l === 'parque') { x.arc(0, -.24, .5, 0, 7); x.moveTo(0, .2); x.lineTo(.16, .42); x.lineTo(.05, .42); x.lineTo(.05, .84); x.lineTo(-.05, .84); x.lineTo(-.05, .42); x.lineTo(-.16, .42); x.closePath(); }
+  else if (l === 'cidade') { for (const [a, b, c] of [[-.74, -.1, .4], [-.24, -.72, .46], [.32, -.36, .42]]) x.rect(a, b, c, .7 - b); }
   else { x.arc(-.05, 0, .62, .75, 5.53); x.arc(.24, 0, .47, 5.2, 1.08, true); x.closePath(); } x.fill();
 }
 // números de batalha, sempre iguais para a mesma carta; servem ao torneio que vem depois
 export const forca = (c, mut) => { const b = [700, 1200, 1900, 2800][c.rar] + (c.num * 37 % 9) * 50, d = [600, 1000, 1600, 2400][c.rar] + (c.num * 53 % 9) * 50; return mut ? [Math.round(b * 1.3 / 50) * 50, Math.round(d * .8 / 50) * 50] : [b, d]; };
-export function frente(cv, c, img, { mut = false, nivel = 0, ed = 0, foil = 0, prof = null, traco = null, vivo = false, total = c.total || 120 } = {}) { // vivo = o foil é feito por quem mostra a carta
-  if (nivel === 4 || foil === 2 || foil === 3) return especial(cv, c, img, { mut, nivel, foil, prof, traco, vivo }, LARG, ALT); // Full Art e os Ghost têm formato próprio
-  const ter = mut && c.col !== 3; if (foil && c.col === 3) img = enfeita3(img, prof, c.lugar, c.id); else if (foil && c.col === 2) img = enfeita(img, prof, c.lugar, c.rar, c.id); if (foil && !vivo) img = brilho(img, prof, foil);
+export function frente(cv, c, img, { mut = false, nivel = 0, ex = false, ed = 0, foil = 0, prof = null, traco = null, vivo = false, total = c.total || 120 } = {}) { // vivo = o foil é feito por quem mostra a carta
+  if (nivel === 4 || foil === 2 || foil === 3) return especial(cv, c, img, { mut, nivel, ex, ed, foil, prof, traco, vivo }, LARG, ALT); // Full Art e os Ghost têm formato próprio
+  const ter = mut && !ehFofa(c.col); if (foil && ehFofa(c.col)) img = enfeita3(img, prof, c.lugar, c.id); else if (foil && c.col === 2) img = enfeita(img, prof, c.lugar, c.rar, c.id); if (foil && !vivo) img = brilho(img, prof, foil);
   cv.width = LARG; cv.height = ALT; const x = cv.getContext('2d'), R = ACAB[nivel] || (ter ? MUTANTE : mut ? FANTASIA : RAR[c.rar]), ale = acaso(c.num * 97 + 5), E = nivel === 1 ? ['#ffffff', '#8c9db6', '#2b3442'] : nivel === 2 ? ['#fff3ad', '#d2930f', '#4f2f04'] : ter ? ['#ff9a7a', '#c01f1f', '#3a0508'] : COR_LUGAR[c.lugar] || COR_LUGAR.noite; let g; x.lineJoin = 'round';
   x.save(); rr(x, 0, 0, LARG, ALT, 34); x.clip(); x.fillStyle = '#0c0812'; x.fillRect(0, 0, LARG, ALT);
   const m = 17, W = LARG - m * 2, H = ALT - m * 2, k = Math.max(W / img.width, H / img.height), iw = img.width * k, ih = img.height * k; x.save(); rr(x, m, m, W, H, 22); x.clip(); x.drawImage(img, m + (W - iw) / 2, m + (H - ih) * .5 - 14, iw, ih); x.fillStyle = '#0c0812'; x.fillRect(0, m + ih - 14, LARG, 40); x.restore();
@@ -67,7 +73,7 @@ export function frente(cv, c, img, { mut = false, nivel = 0, ed = 0, foil = 0, p
   // selos do acabamento, em fila abaixo do nome
   { let a = 118; for (const [s, c1, c2] of [nivel === 1 && ['PRATA', '#fff', '#9fb0c8'], nivel === 2 && ['OURO', '#fff3b0', '#e8a416'], foil && [['', 'FOIL BRILHANTE', '#fff', '#9dffd8'], null, null, ['', 'FOIL CÓSMICA', '#d8f4ff', '#b58cff'], ['', 'FOIL CRISTAL', '#fff', '#8fe0ff'], ['', 'RAINBOW FOIL', '#fff6a8', '#ff7ac8']][foil - 1].slice(1)].filter(Boolean)) { x.font = '400 21px "Lilita One"'; x.lineWidth = 7; x.strokeStyle = '#0c0812'; x.strokeText(s, a, 121); g = x.createLinearGradient(0, 110, 0, 132); g.addColorStop(0, c1); g.addColorStop(1, c2); x.fillStyle = g; x.fillText(s, a, 121); a += x.measureText(s).width + 16; } }
   // carimbo da 1ª edição
-  if (ed) { x.save(); x.translate(82, 654); x.rotate(-.16); x.beginPath(); for (let i = 0; i < 40; i++) { const an = i * Math.PI / 20, r = i % 2 ? 42 : 47; x.lineTo(Math.cos(an) * r, Math.sin(an) * r); } x.closePath(); x.fillStyle = '#0c0812'; x.fill(); x.beginPath(); x.arc(0, 0, 38, 0, 7); g = x.createLinearGradient(-30, -30, 30, 30); g.addColorStop(0, '#fff6bd'); g.addColorStop(.5, '#e2a21a'); g.addColorStop(1, '#fff0a0'); x.fillStyle = g; x.fill(); x.fillStyle = '#3a1c02'; x.textAlign = 'center'; x.font = '400 38px "Lilita One"'; x.fillText('1ª', 1, -6); x.font = '800 13px "Alegreya Sans"'; x.fillText('EDIÇÃO', 0, 19); x.restore(); }
+  if (ed) carimbo(x, 82, 654);
   // caixa de texto
   g = x.createLinearGradient(0, 690, 0, 850); g.addColorStop(0, ter ? '#2a080cf0' : '#fff8e4f2'); g.addColorStop(1, ter ? '#0c0406f5' : '#f1dfb6f5'); chapa(34, 704, LARG - 68, 144, 20, g); x.textBaseline = 'alphabetic'; x.font = '800 22px "Alegreya Sans"'; x.fillStyle = ter ? '#ff8d78' : E[2]; x.fillText(`${c.tipo ? c.tipo + (ter ? ' mutante' : '') : ter ? 'Fera mutante' : 'Fera'} ${c.tipo ? '' : { mata: 'da Mata', rio: 'do Rio', mar: 'do Mar', cerrado: 'do Cerrado', noite: 'da Noite' }[c.lugar] || ''}`, 58, 738); x.textAlign = 'right'; x.fillText(`${mut ? (ter ? 'M' : 'F') : ''}${String(c.num).padStart(3, '0')}/${total}`, LARG - 58, 738); x.textAlign = 'left';
   x.font = 'italic 500 24px "Alegreya Sans"'; x.fillStyle = ter ? '#fff1e6' : '#24131a'; linhas(x, mut ? c.mFrase : c.frase, LARG - 120).slice(0, 2).forEach((l, i) => x.fillText(l, 58, 767 + i * 26));

@@ -1,4 +1,4 @@
-import { CRIATURAS, CRIATURAS1B, CRIATURAS2, CRIATURAS3 } from './criaturas.js';
+import { CRIATURAS, CRIATURAS1B, CRIATURAS2, CRIATURAS3, CRIATURAS4 } from './criaturas.js';
 // Tudo que é número, nome e texto do jogo. Dinheiro é de mentira.
 export const NOME = 'Figurinha Rara';
 // a segunda coleção está ligada; com ?c1 no endereço o jogo volta a ter só a primeira, para comparar
@@ -14,53 +14,69 @@ const REINOS1 = {
 }, REINOS3 = {
   doce: { nome: 'Confeitaria', cor: '#ff9ecb', cor2: '#a8437a' }, flor: { nome: 'Jardim', cor: '#9be08a', cor2: '#3c7a4e' }, ceu: { nome: 'Nuvem', cor: '#a9d4ff', cor2: '#4a68b8' },
   brinq: { nome: 'Brinquedo', cor: '#ffcf5a', cor2: '#c2553a' }, ninho: { nome: 'Aconchego', cor: '#f2b48a', cor2: '#7a4a38' },
+}, REINOS4 = {
+  praia: { nome: 'Praia', cor: '#ffd98a', cor2: '#2a8fa8' }, roca: { nome: 'Fazendinha', cor: '#f6c667', cor2: '#6b8f3a' }, camp: { nome: 'Acampamento', cor: '#9ccf8f', cor2: '#35594a' },
+  parque: { nome: 'Parque', cor: '#ff9f8a', cor2: '#5b4bb5' }, cidade: { nome: 'Cidadezinha', cor: '#f5a3b5', cor2: '#3f5f8a' },
 };
+// as coleções fofas: o outro lado da carta é uma fantasia, e não um mutante
+export const ehFofa = col => col >= 3;
 const junta = (r, col) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, { ...v, col }]));
-export const LUGARES = { ...junta(REINOS1, 1), ...(SEGUNDA ? junta(REINOS2, 2) : {}), ...(TERCEIRA ? junta(REINOS3, 3) : {}) };
-export const COLECOES = [{ id: 1, nome: 'Primeira coleção' }, ...(SEGUNDA ? [{ id: 2, nome: 'Segunda coleção' }] : []), ...(TERCEIRA ? [{ id: 3, nome: 'Coleção fofa' }] : [])];
+export const LUGARES = { ...junta(REINOS1, 1), ...(SEGUNDA ? junta(REINOS2, 2) : {}), ...(TERCEIRA ? { ...junta(REINOS3, 3), ...junta(REINOS4, 4) } : {}) };
+export const COLECOES = [{ id: 1, nome: 'Primeira coleção' }, ...(SEGUNDA ? [{ id: 2, nome: 'Segunda coleção' }] : []), ...(TERCEIRA ? [{ id: 3, nome: 'Coleção fofa' }, { id: 4, nome: 'Coleção de férias' }] : [])];
 // criatura nova entra sempre no fim: o álbum que viaja entre as pessoas usa a posição
-export const CARTAS = [...CRIATURAS, ...(SEGUNDA ? CRIATURAS2 : []), ...(TERCEIRA ? CRIATURAS3 : []), ...CRIATURAS1B].map((c, i) => ({ ...c, lugarNome: LUGARES[c.lugar].nome, i })), TOTAL = CARTAS.length;
+export const CARTAS = [...CRIATURAS, ...(SEGUNDA ? CRIATURAS2 : []), ...(TERCEIRA ? CRIATURAS3 : []), ...CRIATURAS1B, ...(TERCEIRA ? CRIATURAS4 : [])].map((c, i) => ({ ...c, lugarNome: LUGARES[c.lugar].nome, i })), TOTAL = CARTAS.length;
 export const CARTA = Object.fromEntries(CARTAS.map(c => [c.id, c]));
 // lado 0 normal, 1 mutante
-export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = Object.fromEntries(Object.entries(LUGARES).map(([g, l]) => [g, l.col === 3 || CARTAS.filter(c => c.lugar === g).length < 48 ? 50 : 100])); // por reino completo: o reino de 48 criaturas vale o dobro do de 24, menos na coleção fofa
+export const PONTOS = [[1, 2, 5, 12], [5, 8, 15, 30]], PONTOS_LUGAR = Object.fromEntries(Object.entries(LUGARES).map(([g, l]) => [g, ehFofa(l.col) || CARTAS.filter(c => c.lugar === g).length < 48 ? 50 : 100])); // por reino completo: o reino de 48 criaturas vale o dobro do de 24, menos nas coleções fofas
 export const PRECO_MAX = 99999; // o mais que se pode pedir por uma carta na vitrine
 /* Até a 1.66.0 um pacote custava R$ 6 e trazia uns R$ 70 em cartas: abrir nunca dava prejuízo. Agora ele custa R$ 12, a carta comum vale centavos, e um em cada três pacotes traz menos do que custou. Ghost, Full Art e EX continuam valendo muito. */
 export const VALOR = [[.3, .7, 3, 20], [8, 13, 30, 110]];
-/* Acabamento: sorteado à parte da raridade da criatura, em escada: tenta Full Art, depois EX, Ouro, Prata e 1ª edição; quem não passa em nada é Base.
-   Cada chance vale sobre o que sobrou do degrau de cima, e cada carta sai com um degrau só. foil é sorteio separado, com seis tipos; os dois Ghost juntos dão 1/500.
-   Dá a tabela do Bruno, em 10 mil cartas: Full Art 25, EX 99,75, Ouro 395, Prata 758, 1ª edição 1744, Base 6977, sempre com 5% delas em foil.
-   pts = pontos a mais na coleção. Preço: vale multiplica o da criatura, e soma é o que o acabamento vale por si só. Sem a soma, um Ghost de criatura comum custava R$ 10. */
-export const NIVEIS = [{ nome: '', chance: 0, pts: 0, vale: 1, soma: 0 }, { nome: 'Prata', chance: 1 / 12.5, pts: 2, vale: 1.4, soma: .5 }, { nome: 'Ouro', chance: 1 / 25, pts: 4, vale: 2.5, soma: 2 }, { nome: 'EX', chance: 1 / 100, pts: 12, vale: 8, soma: 30 }, { nome: 'Full Art', chance: 1 / 400, pts: 30, vale: 30, soma: 220 }];
+/* Acabamento, em dois sorteios. Primeiro as especiais (ESPECIAIS): EX, Full Art, Ghost e as misturas delas, cada uma com a própria chance. Quem não passa em nenhuma pode sair Ouro ou Prata, e foil comum.
+   A 1ª edição é um sorteio separado e sai em qualquer acabamento.
+   pts = pontos a mais na coleção. Preço do que não é especial: vale multiplica o da criatura, e soma é o que o acabamento vale por si só. */
+export const NIVEIS = [{ nome: '', chance: 0, pts: 0, vale: 1, soma: 0 }, { nome: 'Prata', chance: 1 / 12.5, pts: 2, vale: 1.4, soma: .5 }, { nome: 'Ouro', chance: 1 / 25, pts: 4, vale: 2.5, soma: 2 }, { nome: 'EX', pts: 12, vale: 8, soma: 30 }, { nome: 'Full Art', pts: 30, vale: 30, soma: 220 }];
 export const EDICAO = { nome: '1ª edição', chance: 1 / 5, pts: 1, vale: 1.2 };
 // 1 em 20 cartas é foil (e a última do pacote, sempre). parte = quanto cada tipo ocupa entre os foils; brilho = festa na abertura (0 a 3)
 export const FOIL_CHANCE = 1 / 20;
-export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, soma: 0, brilho: 0 }, { nome: 'Foil Brilhante', parte: .50, pts: 4, vale: 1.2, soma: .3, brilho: 2 }, { nome: 'Ghost White', parte: .02, pts: 15, vale: 10, soma: 400, brilho: 3 }, { nome: 'Ghost Black', parte: .02, pts: 15, vale: 10, soma: 400, brilho: 3 },
-  { nome: 'Foil Cósmica', parte: .22, pts: 5, vale: 1.5, soma: 1, brilho: 2 }, { nome: 'Foil Cristal', parte: .15, pts: 6, vale: 2, soma: 3, brilho: 2 }, { nome: 'Rainbow Foil', parte: .09, pts: 8, vale: 4, soma: 14, brilho: 3 }];
-/* Na segunda e na terceira coleção o Ghost só existe em criaturas de 3 e 4 estrelas (rar 2 e 3). Como elas saem menos, nelas o Ghost ocupa 19% dos foils: dá os mesmos 1 em 19 pacotes da primeira.
-   parteFoil = quanto o tipo i ocupa entre os foils da criatura c */
-export const GHOST2 = .19, ehGhost = i => i === 2 || i === 3;
-export const parteFoil = (i, c) => { if (!(c?.col >= 2)) return FOILS[i].parte; const g = c.rar >= 2 ? GHOST2 : 0; return ehGhost(i) ? g / 2 : FOILS[i].parte / .96 * (1 - g); };
-// chance real de cada degrau, já descontados os de cima
-export const DEGRAUS = (() => { let resta = 1; const s = [...NIVEIS.slice(1).reverse(), EDICAO].map(x => { const c = resta * x.chance; resta -= c; return { nome: x.nome, chance: c, pts: x.pts }; }); return [...s, { nome: 'Base', chance: resta, pts: 0 }]; })();
-// a versão da carta num número só: lado + 2 * (nivel + 5 * edicao + 10 * foil)
-export const versao = (lado, nivel = 0, ed = 0, foil = 0) => lado + 2 * (nivel + 5 * ed + 10 * foil);
-export const partes = v => { const f = v >> 1; return { lado: v & 1, nivel: f % 5, ed: Math.floor(f / 5) % 2, foil: Math.floor(f / 10) }; };
-// o outro lado da carta: mutação assustadora nas duas primeiras coleções, fantasia na terceira
-export const terror = (id, v) => !!(v & 1) && CARTA[id].col !== 3, nomeLado = id => CARTA[id].col === 3 ? 'Fantasia' : 'Mutante';
-export const extra = v => { const p = partes(v); return NIVEIS[p.nivel].pts + (p.ed ? EDICAO.pts : 0) + FOILS[p.foil].pts; };
-export const vezes = v => { const p = partes(v); return NIVEIS[p.nivel].vale * (p.ed ? EDICAO.vale : 1) * FOILS[p.foil].vale; };
+export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, soma: 0, brilho: 0 }, { nome: 'Foil Brilhante', parte: .52, pts: 4, vale: 1.2, soma: .3, brilho: 2 }, { nome: 'Ghost White', parte: 0, pts: 50, vale: 10, soma: 400, brilho: 3 }, { nome: 'Ghost Black', parte: 0, pts: 50, vale: 10, soma: 400, brilho: 3 },
+  { nome: 'Foil Cósmica', parte: .23, pts: 5, vale: 1.5, soma: 1, brilho: 2 }, { nome: 'Foil Cristal', parte: .156, pts: 6, vale: 2, soma: 3, brilho: 2 }, { nome: 'Rainbow Foil', parte: .094, pts: 8, vale: 4, soma: 14, brilho: 3 }];
+export const ehGhost = i => i === 2 || i === 3;
+/* As especiais, da mais fácil para a mais difícil. O Bruno escolheu a ordem: EX < EX foil < Full Art < Full Art foil < Full Art EX foil < Ghost < Ghost EX; a Full Art EX sem foil entra logo antes da Full Art EX foil. O desenho da Ghost já ocupa a carta toda, por isso não há Full Art Ghost: seria a mesma imagem.
+   pacotes = sai em média 1 a cada tantos pacotes. O preço é o da criatura vezes m, mais s.
+   A última carta do pacote é sempre foil, então só as especiais com foil ou Ghost saem nela: 7 lugares para essas, 6 para as outras. Ghost é metade White, metade Black. */
+export const ESPECIAIS = [
+  { nome: 'EX', nivel: 3, pacotes: 18, m: 8, s: 30 }, { nome: 'EX foil', nivel: 3, foil: 1, pacotes: 40, m: 11, s: 40 },
+  { nome: 'Full Art', nivel: 4, pacotes: 80, m: 19, s: 220 }, { nome: 'Full Art foil', nivel: 4, foil: 1, pacotes: 120, m: 30, s: 300 },
+  { nome: 'Full Art EX', nivel: 4, ex: 1, pacotes: 180, m: 75, s: 500 }, { nome: 'Full Art EX foil', nivel: 4, ex: 1, foil: 1, pacotes: 250, m: 115, s: 700 },
+  { nome: 'Ghost', nivel: 0, ghost: 1, pacotes: 400, m: 315, s: 1700 }, { nome: 'Ghost EX', nivel: 3, ghost: 1, pacotes: 2000, m: 2280, s: 3050 }]
+  .map(e => ({ ex: 0, foil: 0, ghost: 0, ...e, chance: 1 / e.pacotes / (e.foil || e.ghost ? 7 : 6) }));
+// a linha da tabela em que a carta cai, ou undefined se ela não é especial
+export const especial = v => { const p = partes(v), g = ehGhost(p.foil); if (g) return ESPECIAIS[p.ex ? 7 : 6]; return p.nivel < 3 ? undefined : ESPECIAIS.find(e => e.nivel === p.nivel && !e.ghost && !!e.foil === p.foil > 0 && (e.nivel !== 4 || !!e.ex === p.ex)); };
+// a versão da carta num número só: lado + 2 * (nivel + 5 * edicao + 10 * foil). A Full Art EX vem depois de todas, para os números já guardados continuarem valendo: lado + 2 * (SEM_EX + edicao + 2 * foil)
+const SEM_EX = NIVEIS.length * 2 * FOILS.length;
+export const VERSOES = 2 * (SEM_EX + 2 * FOILS.length);
+export const versao = (lado, nivel = 0, ed = 0, foil = 0, ex = 0) => lado + 2 * (ex && nivel === 4 ? SEM_EX + ed + 2 * foil : nivel + 5 * ed + 10 * foil);
+export const semEx = v => { const p = partes(v); return p.ex && p.nivel === 4 ? versao(p.lado, 4, p.ed, p.foil) : v; }; // como um Telão de antes da cadeia vê a carta
+export const partes = v => { let f = v >> 1; if (f >= SEM_EX) { f -= SEM_EX; return { lado: v & 1, nivel: 4, ex: true, ed: f % 2, foil: f >> 1 }; } return { ex: f % 5 === 3, lado: v & 1, nivel: f % 5, ed: Math.floor(f / 5) % 2, foil: Math.floor(f / 10) }; };
+// o outro lado da carta: mutação assustadora nas duas primeiras coleções, fantasia nas fofas
+export const terror = (id, v) => !!(v & 1) && !ehFofa(CARTA[id].col), nomeLado = id => ehFofa(CARTA[id].col) ? 'Fantasia' : 'Mutante';
+export const extra = v => { const p = partes(v); return NIVEIS[p.nivel].pts + (p.ex && p.nivel === 4 ? NIVEIS[3].pts : 0) + (p.ed ? EDICAO.pts : 0) + FOILS[p.foil].pts; };
+// entre duas especiais iguais, o tipo de foil pesa pouco, para nenhuma passar da linha de cima da tabela. Ghost com Prata, Ouro ou Full Art só existe nas cartas de antes da 1.73.0
+const BRILHO = [1, 1, 1, 1, 1.05, 1.1, 1.2], METAL = [1, 1.1, 1.2, 1, 1.3];
+// nenhuma carta vale mais que isto. Perto do teto o preço sobe cada vez menos, para a mais rara continuar sendo a mais cara
+export const CARTA_MAX = 50000, JOELHO = 48700, comTeto = p => p <= JOELHO ? p : JOELHO + (CARTA_MAX - JOELHO) * (1 - Math.exp((JOELHO - p) / 100000));
 // preço da carta antes do sobe e desce do mercado; c = criatura, v = versão
-export const precoBase = (c, v) => { const p = partes(v); return VALOR[p.lado][c.rar] * vezes(v) + NIVEIS[p.nivel].soma + FOILS[p.foil].soma; };
-// os preços de antes, para converter a vitrine de uma loja guardada: pv 1 = até a 1.50.0, sem a soma do acabamento; pv 2 = até a 1.66.0
+export const precoBase = (c, v) => { const p = partes(v), e = especial(v), b = VALOR[p.lado][c.rar], ed = p.ed ? EDICAO.vale : 1; if (e) return comTeto((b * e.m + e.s) * ed * BRILHO[p.foil] * (e.ghost && !p.ex ? METAL[p.nivel] : 1)); return b * NIVEIS[p.nivel].vale * ed * FOILS[p.foil].vale + NIVEIS[p.nivel].soma + FOILS[p.foil].soma; };
+// os preços de antes, para converter a vitrine de uma loja guardada: pv 1 = até a 1.50.0, sem a soma do acabamento; pv 2 = até a 1.66.0; pv 3 = até a 1.69.0, quando a Full Art valia mais que a Ghost
 const ANTES = { valor: [[1, 3, 14, 60], [18, 30, 70, 220]], nivel: [[1, 0], [2, 2], [4, 6], [12, 50], [40, 300]], foil: [[1, 0], [3, 3], [10, 400], [10, 400], [3.5, 6], [4, 10], [6, 25]] };
-export const precoAntigo = (c, v, pv) => { const p = partes(v), s = pv === 2 ? 1 : 0, [a, b] = ANTES.nivel[p.nivel], [d, e] = ANTES.foil[p.foil]; return ANTES.valor[p.lado][c.rar] * a * (p.ed ? 1.25 : 1) * d + s * (b + e); };
+export const precoAntigo = (c, v, pv) => { const p = partes(v); if (pv === 3) return VALOR[p.lado][c.rar] * NIVEIS[p.nivel].vale * (p.ed ? EDICAO.vale : 1) * FOILS[p.foil].vale + NIVEIS[p.nivel].soma + FOILS[p.foil].soma; const s = pv === 2 ? 1 : 0, [a, b] = ANTES.nivel[p.nivel], [d, e] = ANTES.foil[p.foil]; return ANTES.valor[p.lado][c.rar] * a * (p.ed ? 1.25 : 1) * d + s * (b + e); };
 export const PACOTE_SUBIU = 1.7; // quanto o preço do pacote lacrado subiu na 1.67.0: de 10 para 17
-export const selos = v => { const p = partes(v); return [NIVEIS[p.nivel].nome, p.ed ? EDICAO.nome : '', FOILS[p.foil].nome].filter(Boolean); };
-export const nomeCarta = (id, v) => { const p = partes(v); return (p.lado ? CARTA[id].mNome : CARTA[id].nome) + (p.nivel === 3 ? ' EX' : ''); };
+export const selos = v => { const p = partes(v); return [NIVEIS[p.nivel].nome, p.ex && p.nivel === 4 ? NIVEIS[3].nome : '', p.ed ? EDICAO.nome : '', FOILS[p.foil].nome].filter(Boolean); };
+export const nomeCarta = (id, v) => { const p = partes(v); return (p.lado ? CARTA[id].mNome : CARTA[id].nome) + (p.ex ? ' EX' : ''); };
 
 /* Um pacote por coleção: qualquer criatura dela pode sair. O id é o de um reino da coleção, o mesmo de quando havia um pacote por reino: assim um jogo antigo ainda entende a loja guardada.
    pacoteDe diz em que pacote um reino está; serve também para converter o estoque antigo */
-const CAPA_COL = { 1: ['mata', 'Cinco Reinos', 'primeira', '#f0c22e', '#1a1a4d'], 2: ['gelo', 'Mundos Perdidos', 'segunda', '#26e0c0', '#3a1470'], 3: ['doce', 'Festa Fofa', 'fofa', '#ff9ecb', '#4a68b8'] };
+const CAPA_COL = { 1: ['mata', 'Cinco Reinos', 'primeira', '#f0c22e', '#1a1a4d'], 2: ['gelo', 'Mundos Perdidos', 'segunda', '#26e0c0', '#3a1470'], 3: ['doce', 'Festa Fofa', 'fofa', '#ff9ecb', '#4a68b8'], 4: ['praia', 'Férias', 'ferias', '#ffd98a', '#2a8fa8'] };
 export const PACOTES = COLECOES.map(c => { const [id, nome, capa, cor, cor2] = CAPA_COL[c.id]; return { id, nome, capa, cor, cor2, col: c.id, quantas: CARTAS.filter(k => k.col === c.id).length }; });
 export const PACOTE = Object.fromEntries(PACOTES.map(p => [p.id, p])), pacoteDe = lugar => PACOTES.find(p => p.col === LUGARES[lugar]?.col)?.id;
 export const NA_MODA = 1.25; // quanto a mais se paga no pacote que tem o reino da moda
@@ -84,8 +100,8 @@ export const CARTAS_PACOTE = 7;
 // mesa de trocas: quanto a loja paga e por quanto revende, em % do valor do dia. lim = até onde a pessoa pode mexer; minimo = carta que vale menos não é oferecida; minimoEsp = o mesmo, com especialistas na loja
 export const TROCA = { paga: 70, revende: 95, limPaga: [40, 90], limRevende: [70, 130], minimo: 5, minimoEsp: 2, espera: 40 };
 export const MEIANOITE = { preco: 45, porDia: 36, cols: [1, 2] }; // as fofas não saem nele
-/* a chance de cada carta de um pacote comum ser do outro lado. Na coleção fofa é maior, porque as fantasias só saem no pacote dela: cerca de uma a cada 4 pacotes */
-export const LADO_CHANCE = col => col === 3 ? .042 : .014;
+/* a chance de cada carta de um pacote comum ser do outro lado. Nas coleções fofas é maior, porque as fantasias só saem nos pacotes delas: cerca de uma a cada 4 pacotes */
+export const LADO_CHANCE = col => ehFofa(col) ? .042 : .014;
 export const MELHORIAS = [
   // a loja começa com uma prateleira para cada pacote; cada uma destas abre lugar para mais um produto. Produto novo no jogo = mais uma linha aqui e mais um lugar em PLANTAS
   { id: 'prat4', nome: 'Prateleira das caixinhas', texto: 'Cada produto tem a sua prateleira. Esta é das caixinhas de baralho.', preco: 220 },

@@ -26,11 +26,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1c0c14;overscroll-beh
 #tela .fundo{padding:calc(12px + var(--cima)) calc(12px + var(--dir)) calc(12px + var(--baixo)) calc(12px + var(--esq))}#tela .jan{max-height:100%}
 @media(max-width:700px){#tela .album{grid-template-columns:repeat(3,1fr)}.abre .bat .tit{font-size:32px}.abre .mut .tit{font-size:42px}.ver .info{text-align:center}}
 /* deitado: os quatro pacotes numa fila só, e o álbum no canto */
-@media(max-height:520px){#casa{padding-top:calc(8px + var(--cima))}.cabeca h1{font-size:23px}.pct small{white-space:nowrap;font-size:14px}.estante{grid-template-columns:repeat(4,minmax(0,calc((100dvh - 188px - var(--cima) - var(--baixo))*.667)));padding:10px 2px;gap:12px}.rodape{padding-top:6px;padding-bottom:calc(6px + var(--baixo))}#casa .rodape .bt{min-height:44px}#passos{padding-bottom:calc(8px + var(--baixo))}.abre .bat{top:8px;text-align:left}.abre .bat .tit{font-size:25px}}
-@media(min-width:900px) and (min-height:521px){.estante{grid-template-columns:repeat(4,minmax(0,220px));gap:26px}}
+@media(max-height:520px){#casa{padding-top:calc(8px + var(--cima))}.cabeca h1{font-size:23px}.pct small{white-space:nowrap;font-size:14px}.estante{grid-template-columns:repeat(5,minmax(0,calc((100dvh - 188px - var(--cima) - var(--baixo))*.667)));padding:10px 2px;gap:12px}.rodape{padding-top:6px;padding-bottom:calc(6px + var(--baixo))}#casa .rodape .bt{min-height:44px}#passos{padding-bottom:calc(8px + var(--baixo))}.abre .bat{top:8px;text-align:left}.abre .bat .tit{font-size:25px}}
+@media(min-width:900px) and (min-height:521px){.estante{grid-template-columns:repeat(5,minmax(0,200px));gap:26px}}
 @media(prefers-reduced-motion:reduce){#carga i{animation-duration:3s}.pct *,.pct.vindo .capa{animation:none!important;transition:none!important}}
 /* um pacote ou a caixa de 12 */
 .quantos{flex:none;display:flex;justify-content:center;gap:4px;margin:12px auto 0;background:#ffffff14;border-radius:14px;padding:4px}#casa .quantos button{background:none;border-radius:11px;padding:8px 20px;min-height:44px;font-weight:800}#casa .quantos button[aria-pressed=true]{background:var(--ouro);color:var(--tinta)}
 .estante{grid-template-columns:repeat(2,minmax(0,min(190px,calc((100dvh - 350px)*.32))))}#tela .abre .cara{top:calc(16px + var(--cima))}
-@media(max-height:520px){.quantos{position:absolute;top:calc(8px + var(--cima));left:50%;transform:translateX(-50%);margin:0}#casa .quantos button{min-height:38px;padding:5px 14px}.estante{grid-template-columns:repeat(4,minmax(0,calc((100dvh - 188px - var(--cima) - var(--baixo))*.667)))}}
-@media(min-width:900px) and (min-height:521px){.estante{grid-template-columns:repeat(4,minmax(0,220px))}}
+@media(max-height:520px){.quantos{position:absolute;top:calc(8px + var(--cima));left:50%;transform:translateX(-50%);margin:0}#casa .quantos button{min-height:38px;padding:5px 14px}.estante{grid-template-columns:repeat(5,minmax(0,calc((100dvh - 188px - var(--cima) - var(--baixo))*.667)))}}
+@media(min-width:900px) and (min-height:521px){.estante{grid-template-columns:repeat(5,minmax(0,200px))}}
