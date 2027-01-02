@@ -45,7 +45,7 @@ export const estoque = (l, p) => l.slots.reduce((n, s) => n + (s?.p === p ? s.q 
 export const CAPAC = p => PRODUTO[p].caixa;
 // cada prateleira tem 6 espaços, nesta ordem: andar do meio, de cima e de baixo, sempre esquerda e direita
 export const ESPACOS = 6, embaixo = i => i % ESPACOS > 3;
-export const lugarSlot = i => { const [x, z, a] = PLANTA.prat[Math.floor(i / ESPACOS)], s = (i & 1 ? .5 : -.5), y = [.72, 1.32, .10][i % ESPACOS >> 1]; return { x: x + Math.cos(a) * s, z: z - Math.sin(a) * s, y, a, fx: x + Math.cos(a) * s + Math.sin(a) * .95, fz: z - Math.sin(a) * s + Math.cos(a) * .95 }; };
+export const lugarSlot = i => { const [x, z, a] = PLANTA.prat[Math.floor(i / ESPACOS)], s = (i & 1 ? .54 : -.54), y = [.72, 1.32, .10][i % ESPACOS >> 1]; return { x: x + Math.cos(a) * s, z: z - Math.sin(a) * s, y, a, fx: x + Math.cos(a) * s + Math.sin(a) * .95, fz: z - Math.sin(a) * s + Math.cos(a) * .95 }; };
 const gasta = (l, v) => { l.din -= v; l.hoje.gasto += v; }, fama = (l, v) => { l.fama = lim(l.fama + v * (v > 0 && l.mel?.mesa ? 1.5 : 1), 0, 100); };
 const soma = (l, id, v, n = 1) => { const a = l.tem[id] ||= {}; a[v] = (a[v] | 0) + n; };
 // guarda a carta e devolve quantos pontos ela trouxe: criatura nova vale tudo, acabamento melhor vale a diferença
