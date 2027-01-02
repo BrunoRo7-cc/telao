@@ -5,6 +5,15 @@ const { spawn } = require('child_process'), fs = require('fs'), path = require('
 const so = process.argv[2] || '', fila = [];
 for (const f of fs.readdirSync(__dirname).filter(f => f.endsWith('.test.js')).sort())
   for (const m of fs.readFileSync(path.join(__dirname, f), 'utf8').matchAll(/^  '([^']+)': async/gm)) if ((f + ' ' + m[1]).includes(so)) fila.push([f, m[1]]);
+// PARTE=2/5 roda só a segunda de cinco partes. Reparte por ordem, então cada teste cai em uma parte e só uma, e teste novo entra sozinho.
+if (process.env.PARTE) {
+  const [k, n] = process.env.PARTE.split('/').map(Number), todos = fila.length;
+  if (!(Number.isInteger(k) && Number.isInteger(n) && k >= 1 && k <= n)) { console.error('PARTE inválida: ' + process.env.PARTE); process.exit(1); }
+  const em = [...fila.filter(x => !SOZINHO.test(x[1])), ...fila.filter(x => SOZINHO.test(x[1]))];
+  fila.length = 0; fila.push(...em.filter((_, i) => i % n === k - 1));
+  console.log('Parte ' + k + ' de ' + n + ': ' + fila.length + ' dos ' + todos + ' testes');
+}
+if (process.env.LISTAR) { for (const x of fila) console.log(x.join(' · ')); process.exit(0); }
 const total = fila.length, ruins = [], segunda = [], t0 = Date.now();
 if (!total) { console.error('Nenhum teste encontrado.'); process.exit(1); }
 const roda = x => new Promise(res => {
