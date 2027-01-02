@@ -1,6 +1,6 @@
 // O que dá motivo para voltar: semana com eventos, encomendas, nível da loja, conquistas, filiais, decoração, trocas entre amigos, o relatório e o primeiro dia guiado. Mesma regra do motor.js: sem tela e sem relógio próprio.
-import { CARTAS, CARTA, COLECOES, MELHORIAS, EQUIPE, FOILS, NIVEIS, partes, versao, evento, INSCRICAO, NIVEL_MAX, xpDoNivel, premioNivel, TITULOS, FILIAIS, FILIAL_MAX, QUEM_PEDE, ENCOMENDAS_MAX, DECOR, POSTERES, PRECO_POSTER, PRODUTO } from './dados.js';
-import { mb, mistura, valor, conta, melhor, guarda, gasta, fama, lim, salas, balcoes, prats, lugarSlot, PLANTA, CAPAC, ehExtra, baseCaixa } from './motor.js';
+import { CARTAS, CARTA, COLECOES, MELHORIAS, EQUIPE, VERSOES, partes, versao, evento, INSCRICAO, NIVEL_MAX, xpDoNivel, premioNivel, TITULOS, FILIAIS, FILIAL_MAX, QUEM_PEDE, ENCOMENDAS_MAX, DECOR, POSTERES, PRECO_POSTER, PRODUTO } from './dados.js';
+import { mb, mistura, valor, conta, variacoes, guarda, gasta, fama, lim, salas, balcoes, prats, lugarSlot, PLANTA, CAPAC, ehExtra, baseCaixa } from './motor.js';
 import { nivel, pagaEquipe, batePonto } from './equipe.js';
 const dado = (...v) => { let s = mistura(...v); return () => { const [x, n] = mb(s); s = n; return x; }; }; // sorteio à parte, para não mexer na sorte da loja
 const erro = e => ({ ok: false, erro: e });
@@ -25,7 +25,7 @@ export const titulo = n => TITULOS.filter(t => t[0] <= n).at(-1)[1];
 export const gente = l => (1 + .01 * ((l.nv || 1) - 1)) * (evento(l.dia) === 'torneio' ? l.mel?.mesa ? 1.25 : 1.1 : 1);
 
 // ---- conquistas
-const tem = (l, f) => CARTAS.some(c => [0, 1].some(v => l.alb[c.id]?.[v] && f(partes(melhor(l.alb, c.id, v))))) ? 1 : 0;
+const tem = (l, f) => CARTAS.some(c => [0, 1].some(v => variacoes(l, c.id, v).some(x => f(partes(x))))) ? 1 : 0;
 const C = (id, nome, texto, alvo, premio, quanto) => ({ id, nome, texto, alvo, premio, quanto });
 export const CONQUISTAS = [
   C('venda1', 'Primeiro milhar', 'Venda R$ 1.000.', 1000, 50, l => total(l, 'vendas')), C('venda2', 'Caixa cheio', 'Venda R$ 10.000.', 10000, 200, l => total(l, 'vendas')), C('venda3', 'Império de papel', 'Venda R$ 100.000.', 100000, 1500, l => total(l, 'vendas')),
@@ -71,7 +71,7 @@ export const decor = (l, k) => DECOR[k].find(d => d.id === l.dec?.[k]) || DECOR[
 export const NOME_MAX = 18, limpaNome = s => String(s ?? '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e]/g, '').replace(/\s+/g, ' ').trim().slice(0, NOME_MAX);
 
 // ---- trocas entre amigos: só cartas repetidas. A carta oferecida sai da loja e espera em l.esc até a resposta
-export const cartaValida = c => !!c && typeof c === 'object' && typeof c.id === 'string' && Object.hasOwn(CARTA, c.id) && Number.isInteger(c.v) && c.v >= 0 && c.v < 2 * NIVEIS.length * 2 * FOILS.length;
+export const cartaValida = c => !!c && typeof c === 'object' && typeof c.id === 'string' && Object.hasOwn(CARTA, c.id) && Number.isInteger(c.v) && c.v >= 0 && c.v < VERSOES;
 export const repetida = (l, c) => (l.tem[c.id]?.[c.v] | 0) > 0 && copias(l, c.id, c.v & 1) > 1;
 const tiraCopia = (l, c) => { const t = l.tem[c.id]; if (!--t[c.v]) delete t[c.v]; }, devolveCopia = (l, c) => { const t = l.tem[c.id] ||= {}; t[c.v] = (t[c.v] | 0) + 1; };
 // as que dá para trocar, da mais cara para a mais barata: [posição, versão, quantas]

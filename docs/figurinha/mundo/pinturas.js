@@ -1,6 +1,6 @@
 // Tudo que é pintado em 2D: ladrilho, azulejo, rua, letreiro, pacotes, etiquetas e cartas.
 import { folha, pintada } from './util.js';
-import { LUGARES, PACOTE, PACOTES, PRODUTOS, PRODUTO, CAPAS, LINHAS_CAPA, CARTA, partes } from '../regras/dados.js';
+import { LUGARES, PACOTE, PACOTES, PRODUTOS, PRODUTO, CAPAS, LINHAS_CAPA, CARTA, ehFofa, partes } from '../regras/dados.js';
 import { frente, verso, imagem, carregaFontes } from '../tela/carta.js';
 const CAPA_NOITE = 'eclipsar';
 // a folha das capas tem 4 colunas e estas linhas; quem lê: mundo.js, abertura.js e tela.js
@@ -8,7 +8,7 @@ export const LIN = LINHAS_CAPA;
 const base = new URL('../cartas/', import.meta.url).href;
 export const urlArte = (id, mut) => base + id + (mut ? '-m' : '') + '.webp', urlProf = (id, mut) => base + id + (mut ? '-m' : '') + '-z.webp';
 // enquanto a arte de uma criatura não existe, aparece um desenho simples com o número
-export async function arte(id, mut) { try { return await imagem(urlArte(id, mut)); } catch { const c = CARTA[id], l = LUGARES[c.lugar], [cv, x] = folha(360, 450), g = x.createRadialGradient(180, 200, 20, 180, 225, 320); const ter = mut && c.col !== 3; g.addColorStop(0, ter ? '#7a1512' : l.cor); g.addColorStop(1, ter ? '#0b0304' : l.cor2); x.fillStyle = g; x.fillRect(0, 0, 360, 450); x.fillStyle = '#fff3'; x.font = '400 190px Caprasimo'; x.textAlign = 'center'; x.fillText(c.num, 180, 270); return cv; } }
+export async function arte(id, mut) { try { return await imagem(urlArte(id, mut)); } catch { const c = CARTA[id], l = LUGARES[c.lugar], [cv, x] = folha(360, 450), g = x.createRadialGradient(180, 200, 20, 180, 225, 320); const ter = mut && !ehFofa(c.col); g.addColorStop(0, ter ? '#7a1512' : l.cor); g.addColorStop(1, ter ? '#0b0304' : l.cor2); x.fillStyle = g; x.fillRect(0, 0, 360, 450); x.fillStyle = '#fff3'; x.font = '400 190px Caprasimo'; x.textAlign = 'center'; x.fillText(c.num, 180, 270); return cv; } }
 const memo = new Map(), GUARDA = 28;
 // só as últimas ficam na memória: cada uma ocupa uns 2 MB, e o iPhone fecha a página de quem abre muitos pacotes. Quem pediu copia na hora; o tempo de espera é folga
 const enxuga = () => { while (memo.size > GUARDA) { const [k, p] = memo.entries().next().value; memo.delete(k); p.then(c => setTimeout(() => { c.width = c.height = 0; }, 20000), () => {}); } };
@@ -91,4 +91,6 @@ export async function capas() {
   await capaMeiaNoite(x, CAPAS.indexOf('meianoite')); await caixinha(x, CAPAS.indexOf('capinha'), 0, PRODUTO.capinha.nome); for (const k of [1, 2, 3]) await caixinha(x, CAPAS.indexOf('capinha' + k), k, PRODUTO.capinha.nome); for (const p of PRODUTOS) if (p.capas) for (const k of [1, 2, 3]) await acessorio(x, p.id, k, CAPAS.indexOf(p.id + k));
   return { cv: c, tex: pintada(c, { aniso: 8 }) };
 }
-export function etiquetas() { const [c, x] = folha(2048, 768), t = pintada(c, { aniso: 4 }); let antes = ''; return { tex: t, atualiza(l) { const k = l.slots.map(s => s?.p + ':' + (s ? l.precos[s.p] : '') + (s?.q ? 1 : 0)).join(); if (k === antes) return; antes = k; for (let i = 0; i < 48; i++) { const X = (i % 8) * 256, Y = (i >> 3) * 128, s = l.slots[i]; x.fillStyle = s?.q ? '#fff4cf' : '#d8c7a6'; x.fillRect(X, Y, 256, 128); x.strokeStyle = '#8a4a20'; x.lineWidth = 8; x.strokeRect(X + 4, Y + 4, 248, 120); x.textAlign = 'center'; x.fillStyle = '#6b2f12'; if (s?.p) { x.font = '800 30px "Alegreya Sans"'; x.fillText(PRODUTO[s.p].nome, X + 128, Y + 40, 232); x.font = '400 56px Caprasimo'; x.fillText(s.q ? 'R$ ' + l.precos[s.p] : 'esgotado', X + 128, Y + 100, 230); } else { x.font = '800 38px "Alegreya Sans"'; x.fillText('espaço livre', X + 128, Y + 76); } } t.refaz(c); } }; }
+// as etiquetas de preço: 8 por fila, uma para cada espaço das prateleiras
+export const FILAS = 7;
+export function etiquetas() { const [c, x] = folha(2048, 128 * FILAS), t = pintada(c, { aniso: 4 }); let antes = ''; return { tex: t, atualiza(l) { const k = l.slots.map(s => s?.p + ':' + (s ? l.precos[s.p] : '') + (s?.q ? 1 : 0)).join(); if (k === antes) return; antes = k; for (let i = 0; i < 8 * FILAS; i++) { const X = (i % 8) * 256, Y = (i >> 3) * 128, s = l.slots[i]; x.fillStyle = s?.q ? '#fff4cf' : '#d8c7a6'; x.fillRect(X, Y, 256, 128); x.strokeStyle = '#8a4a20'; x.lineWidth = 8; x.strokeRect(X + 4, Y + 4, 248, 120); x.textAlign = 'center'; x.fillStyle = '#6b2f12'; if (s?.p) { x.font = '800 30px "Alegreya Sans"'; x.fillText(PRODUTO[s.p].nome, X + 128, Y + 40, 232); x.font = '400 56px Caprasimo'; x.fillText(s.q ? 'R$ ' + l.precos[s.p] : 'esgotado', X + 128, Y + 100, 230); } else { x.font = '800 38px "Alegreya Sans"'; x.fillText('espaço livre', X + 128, Y + 76); } } t.refaz(c); } }; }

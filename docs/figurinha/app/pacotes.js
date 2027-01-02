@@ -13,13 +13,13 @@ import { CARTA, CARTAS, COLECOES, PACOTES, PACOTE, CAPAS, LINHAS_CAPA, precoBase
 const $ = i => document.getElementById(i), pai = new URLSearchParams(location.search).has('telao') && window.parent !== window ? window.parent : null, casa = $('casa'), canvas = $('mundo'), passos = $('passos'), som = criaSom(), CTX = { dia: 1, fase: 'noite' };
 
 // ---- a coleção. É outra, separada da loja: aqui o pacote é de graça, e misturar estragaria o jogo de vender
-const CHAVE = 'figurinha-pacotes', sorte = () => crypto.getRandomValues(new Int32Array(1))[0], nova = () => ({ v: 1, livre: 1, rng: sorte(), semente: 1, alb: {}, tem: {}, novas: 0, aberto: 0, col: 1, mudo: 0, lote: 1 }); // lote: quantos pacotes abrem por vez, 1 ou 12
+const CHAVE = 'figurinha-pacotes', sorte = () => crypto.getRandomValues(new Int32Array(1))[0], nova = () => ({ v: 1, livre: 1, rng: sorte(), semente: 1, alb: {}, tem: {}, vars: {}, novas: 0, aberto: 0, col: 1, mudo: 0, lote: 1 }); // lote: quantos pacotes abrem por vez, 1 ou 12
 const num = x => Number.isFinite(x) && x > 0 ? Math.floor(x) : 0;
 export function reabre(s) { // null se não der para ler; carta que o jogo não conhece mais fica de fora
   let d; try { d = JSON.parse(s || 'null'); } catch { return null; } if (!d || d.v !== 1 || !d.alb || typeof d.alb !== 'object') return null; const n = nova(), alb = {}, tem = {};
   for (const [id, a] of Object.entries(d.alb)) if (CARTA[id] && Array.isArray(a)) alb[id] = [num(a[0]), num(a[1])];
   for (const [id, t] of Object.entries(d.tem || {})) if (CARTA[id] && t && typeof t === 'object') tem[id] = Object.fromEntries(Object.entries(t).filter(([v, q]) => num(q)));
-  return { ...n, alb, tem, novas: num(d.novas), aberto: num(d.aberto), col: COLECOES.some(c => c.id === d.col) ? d.col : 1, mudo: d.mudo ? 1 : 0, lote: d.lote === M.CAIXA_ABRE ? M.CAIXA_ABRE : 1 };
+  return { ...n, alb, tem, vars: M.soVars(d.vars), novas: num(d.novas), aberto: num(d.aberto), col: COLECOES.some(c => c.id === d.col) ? d.col : 1, mudo: d.mudo ? 1 : 0, lote: d.lote === M.CAIXA_ABRE ? M.CAIXA_ABRE : 1 };
 }
 let guarda = ''; // '' = guarda normal; 'velho' = Telão de antes disso; 'outra' = aberto em outra aba; 'cheio' = o navegador recusou
 const tranca = () => !navigator.locks ? Promise.resolve(true) : new Promise(ok => navigator.locks.request(CHAVE, { signal: AbortSignal.timeout(1500) }, () => { ok(true); return new Promise(() => {}); }).catch(() => ok(false)));

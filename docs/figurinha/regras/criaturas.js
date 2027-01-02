@@ -2,6 +2,7 @@ import { REINOS1B } from './criaturas1b.js';
 import { REINOS2 } from './criaturas2.js';
 import { REINOS3 } from './criaturas3.js';
 import { REINOS3B } from './criaturas3b.js';
+import { REINOS4 } from './criaturas4.js';
 // As primeiras 120 criaturas da primeira coleção: 24 por reino. As outras estão em criaturas1b.js. A segunda está em criaturas2.js. Tudo inventado para este jogo.
 // linhas: cada linha evolui da esquerda para a direita (comum, incomum, rara). soltos: comuns sem evolução. lendas: uma de cada, sem evolução.
 // cada criatura: 'Nome|frase|epíteto da mutante|frase da mutante'
@@ -77,4 +78,4 @@ const abre = (t, lugar, rar, tipo, de) => { const [nome, frase, ep, mFrase, tp] 
 // na ordem do álbum: cada linha de evolução junta, depois os soltos e as lendas
 const lista = (R, col) => Object.entries(R).flatMap(([g, r]) => [...Object.entries(r.linhas).flatMap(([tipo, l]) => l.map((t, i) => abre(t, g, i, tipo, l[i - 1]))), ...r.soltos.map(t => abre(t, g, 0, 'Criatura curiosa')), ...r.lendas.map(t => abre(t, g, 3, ''))]).map((c, i, v) => ({ ...c, col, num: i + 1, total: v.length }));
 const soma = (...v) => v.flat().map((c, i, t) => ({ ...c, num: i + 1, total: t.length })), C1 = soma(lista(REINOS, 1), lista(REINOS1B, 1)); // 001 a 120 e de 121 em diante
-export const CRIATURAS = C1.slice(0, 120), CRIATURAS1B = C1.slice(120), CRIATURAS2 = lista(REINOS2, 2), CRIATURAS3 = soma(lista(REINOS3, 3), lista(REINOS3B, 3));
+export const CRIATURAS = C1.slice(0, 120), CRIATURAS1B = C1.slice(120), CRIATURAS2 = lista(REINOS2, 2), CRIATURAS3 = soma(lista(REINOS3, 3), lista(REINOS3B, 3)), CRIATURAS4 = lista(REINOS4, 4);

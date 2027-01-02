@@ -1,4 +1,4 @@
-/* Acabamento da terceira coleção, a fofa.
+/* Acabamento das coleções fofas.
    enfeita3() espalha os desenhos do reino no fundo dos foils comuns. */
 const w = 720, h = 900, n = w * h;
 const lim = (v, a, b) => { v = (v - a) / (b - a); v = v < 0 ? 0 : v > 1 ? 1 : v; return v * v * (3 - 2 * v); };
@@ -9,6 +9,8 @@ const sorte = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 1
 const TOM = {
   doce: [[255, 214, 236], [255, 140, 200], [190, 150, 255]], flor: [[255, 244, 170], [150, 240, 170], [255, 160, 200]], ceu: [[235, 250, 255], [150, 200, 255], [200, 165, 255]],
   brinq: [[255, 238, 150], [255, 165, 110], [130, 215, 255]], ninho: [[255, 236, 200], [255, 185, 130], [255, 150, 165]],
+  praia: [[255, 240, 180], [120, 225, 235], [255, 175, 150]], roca: [[255, 240, 165], [190, 230, 120], [255, 190, 110]], camp: [[240, 250, 190], [140, 225, 160], [255, 190, 120]],
+  parque: [[255, 225, 150], [255, 150, 160], [170, 150, 255]], cidade: [[255, 225, 235], [255, 160, 190], [150, 195, 255]],
 };
 const cor = (T, u, j) => { u = Math.max(0, Math.min(1.999, u * 2)); const k = u | 0; return T[k][j] + (T[k + 1][j] - T[k][j]) * (u - k); };
 const coracao = (x, r) => { x.moveTo(0, r * .8); x.bezierCurveTo(-r * 1.35, -r * .1, -r * .6, -r, 0, -r * .35); x.bezierCurveTo(r * .6, -r, r * 1.35, -r * .1, 0, r * .8); };
@@ -16,7 +18,7 @@ const estrela = (x, r) => { for (let i = 0; i < 10; i++) { const a = i * Math.PI
 const flor = (x, r) => { for (let i = 0; i < 5; i++) { const a = i * Math.PI * .4, b = Math.cos(a) * r * .55, c = Math.sin(a) * r * .55; x.moveTo(b + r * .42, c); x.arc(b, c, r * .42, 0, 7); } };
 const nuvem = (x, r) => { for (const [a, b, q] of [[-.5, .1, .38], [0, -.12, .5], [.5, .08, .4]]) { x.moveTo((a + q) * r, b * r); x.arc(a * r, b * r, q * r, 0, 7); } };
 const casa = (x, r) => { for (const [a, b] of [[0, -.9], [.85, -.05], [.58, -.05], [.58, .7], [-.58, .7], [-.58, -.05], [-.85, -.05]]) x.lineTo(a * r, b * r); x.closePath(); };
-const FORMAS = { doce: [coracao, estrela], flor: [flor, coracao], ceu: [nuvem, estrela], brinq: [estrela, coracao], ninho: [casa, coracao] };
+const FORMAS = { doce: [coracao, estrela], flor: [flor, coracao], ceu: [nuvem, estrela], brinq: [estrela, coracao], ninho: [casa, coracao], praia: [estrela, nuvem], roca: [flor, casa], camp: [estrela, flor], parque: [coracao, estrela], cidade: [casa, nuvem] };
 // fundo de adesivos: formas do reino espalhadas sem encostar, branco sobre preto
 const memo = new Map();
 function adesivos(lugar) {
