@@ -10021,7 +10021,7 @@ const Figu=(()=>{
     if(d.k==='le') return loja();
     if(d.k==='guarda'){ if(dona&&typeof d.s==='string'&&d.s.length<2e6) try{ localStorage.setItem(CHAVE,d.s) }catch{ poe({k:'cheio'}) } return }
     if(d.k==='copia'){ if(typeof d.s==='string'&&d.s.length<5e6) copiaLojas(d.s).then(ok=>{ if(ok) poe({k:'copiado'}) }); return }
-    if(d.k==='guarda-camera'){ if(/^[01]{2}$/.test(d.s)) store.set(CHAVEC,d.s); return }
+    if(d.k==='guarda-camera'){ if(/^[01]{2}[0-3]?$/.test(d.s)) store.set(CHAVEC,d.s); return }
     if(d.k==='pronto'){ pronto=true; papel(); vista(); return }
     if(d.k==='solta'){ pttDown=false; return }
     if(d.k==='tecla'){ if((d.n==='keydown'||d.n==='keyup')&&typeof d.code==='string'&&typeof d.key==='string') dispatchEvent(new KeyboardEvent(d.n,{code:d.code,key:d.key,ctrlKey:!!d.ctrlKey,shiftKey:!!d.shiftKey,altKey:!!d.altKey,cancelable:true})); return }
@@ -10921,7 +10921,7 @@ document.addEventListener('keydown',e=>{ if(!e.altKey||e.ctrlKey||e.metaKey) ret
 SBDB.all().then(l=>{ mySounds=l.filter(x=>x&&x.h&&x.data) }).catch(()=>{});
 
 /* ================= novas versões ================= */
-const APP_VERSION='1.71.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
+const APP_VERSION='1.73.0', REPO='BrunoRo7-cc/telao', SITE='https://brunoro7-cc.github.io/telao/';
 const verNewer=(a,b)=>{ const x=String(a).replace(/^v/,'').split('.').map(Number), y=String(b).replace(/^v/,'').split('.').map(Number); for(let i=0;i<3;i++){ if((x[i]||0)>(y[i]||0)) return true; if((x[i]||0)<(y[i]||0)) return false } return false };
 function updBar(text,btns){
   const bar=$('updBar'); bar.textContent=''; bar.append(mk('span',null,text));

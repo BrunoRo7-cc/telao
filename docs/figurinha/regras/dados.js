@@ -61,7 +61,7 @@ export const partes = v => { let f = v >> 1; if (f >= SEM_EX) { f -= SEM_EX; ret
 // o outro lado da carta: mutação assustadora nas duas primeiras coleções, fantasia nas fofas
 export const terror = (id, v) => !!(v & 1) && !ehFofa(CARTA[id].col), nomeLado = id => ehFofa(CARTA[id].col) ? 'Fantasia' : 'Mutante';
 export const extra = v => { const p = partes(v); return NIVEIS[p.nivel].pts + (p.ex && p.nivel === 4 ? NIVEIS[3].pts : 0) + (p.ed ? EDICAO.pts : 0) + FOILS[p.foil].pts; };
-// entre duas especiais iguais, o tipo de foil pesa pouco, para nenhuma passar da linha de cima da tabela. Ghost com Prata, Ouro ou Full Art só existe nas cartas de antes da 1.71.0
+// entre duas especiais iguais, o tipo de foil pesa pouco, para nenhuma passar da linha de cima da tabela. Ghost com Prata, Ouro ou Full Art só existe nas cartas de antes da 1.73.0
 const BRILHO = [1, 1, 1, 1, 1.05, 1.1, 1.2], METAL = [1, 1.1, 1.2, 1, 1.3];
 // nenhuma carta vale mais que isto. Perto do teto o preço sobe cada vez menos, para a mais rara continuar sendo a mais cara
 export const CARTA_MAX = 50000, JOELHO = 48700, comTeto = p => p <= JOELHO ? p : JOELHO + (CARTA_MAX - JOELHO) * (1 - Math.exp((JOELHO - p) / 100000));
@@ -127,14 +127,15 @@ export const MELHORIAS = [
   { id: 'som', nome: 'Som ambiente', texto: 'Com música, os clientes ficam mais tempo, e um em cada três olha mais um produto.', preco: 290 },
   { id: 'mesa', nome: 'Mesa de jogo', texto: 'Quem comprou senta para jogar cartas com outro cliente. A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
   // as salas abrem para a esquerda; as mesas que pedem uma sala ficam nela (os lugares estão em PLANTA)
-  { id: 'sala1', nome: 'Loja maior', texto: 'Abre uma sala ao lado. A loja é rearrumada: as prateleiras se espalham e as mesas de trocas ficam juntas na sala nova. Entram 10% mais clientes.', preco: 450 },
+  { id: 'sala1', nome: 'Loja maior', texto: 'Abre uma sala ao lado. A loja é rearrumada: as prateleiras e as mesas de jogo se espalham. Entram 10% mais clientes.', preco: 450 },
   { id: 'sala2', nome: 'Loja ainda maior', texto: 'Mais uma sala, e a loja é rearrumada de novo. Entram mais 10% de clientes e há lugar para mais mesas.', preco: 680, pede: 'sala1' },
-  { id: 'vitrine3', nome: 'Terceira vitrine', texto: 'Mais 12 cartas à venda, na sala ao lado.', preco: 320, pede: 'vitrine2', sala: 'sala1' },
-  { id: 'vitrine4', nome: 'Quarta vitrine', texto: 'Mais 12 cartas à venda, na última sala.', preco: 400, pede: 'vitrine3', sala: 'sala2' },
-  { id: 'troca2', nome: 'Segunda mesa de trocas', texto: 'Mais dois clientes abrem pacotes e oferecem cartas ao mesmo tempo.', preco: 180, pede: 'sala1' },
+  { id: 'andar2', nome: 'Segundo andar', texto: 'Uma escada no meio da loja. As mesas de trocas sobem, e lá em cima há lugar para mais mesas, mais vitrines e quatro mesas de torneio.', preco: 620 },
+  { id: 'vitrine3', nome: 'Terceira vitrine', texto: 'Mais 12 cartas à venda, no segundo andar.', preco: 320, pede: 'vitrine2', sala: 'andar2' },
+  { id: 'vitrine4', nome: 'Quarta vitrine', texto: 'Mais 12 cartas à venda, no segundo andar.', preco: 400, pede: 'vitrine3' },
+  { id: 'troca2', nome: 'Segunda mesa de trocas', texto: 'Mais dois clientes abrem pacotes e oferecem cartas ao mesmo tempo.', preco: 180, pede: 'andar2' },
   { id: 'troca3', nome: 'Terceira mesa de trocas', texto: 'Mais dois lugares para trocas.', preco: 240, pede: 'troca2' },
-  { id: 'troca4', nome: 'Quarta mesa de trocas', texto: 'Mais dois lugares para trocas, na segunda sala.', preco: 300, pede: 'sala2' },
-  { id: 'troca5', nome: 'Quinta mesa de trocas', texto: 'Mais dois lugares para trocas, na segunda sala.', preco: 360, pede: 'troca4' },
+  { id: 'troca4', nome: 'Quarta mesa de trocas', texto: 'Mais dois lugares para trocas.', preco: 300, pede: 'troca3' },
+  { id: 'troca5', nome: 'Quinta mesa de trocas', texto: 'Mais dois lugares para trocas.', preco: 360, pede: 'troca4' },
   { id: 'jogo2', nome: 'Segunda mesa de jogo', texto: 'Mais uma dupla jogando, e mais fama a cada partida.', preco: 220, pede: 'sala1' },
   { id: 'jogo3', nome: 'Terceira mesa de jogo', texto: 'Mais uma dupla jogando, e mais fama a cada partida.', preco: 280, pede: 'sala2' },
 ];
