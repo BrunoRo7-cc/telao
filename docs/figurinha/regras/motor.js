@@ -70,7 +70,7 @@ const erro = e => ({ ok: false, erro: e });
 export function age(l, a, ctx) {
   const ev = [], ok = x => ({ ok: true, ev, ...x });
   switch (a.t) {
-    case 'pede': { const p = PRODUTO[a.p], n = lim(a.n | 0 || 1, 1, 9); if (!p) return erro('Produto?'); const c = p.custo * p.caixa * n; if (l.din < c) return erro('Falta dinheiro para essa caixa.'); if (caixasNaLoja(l) + n > LOTE) return erro('O depósito está cheio.'); gasta(l, c); for (let i = 0; i < n; i++) l.chegando.push({ p: a.p, t: 4 + i * .8 }); return ok(); }
+    case 'pede': { const p = PRODUTO[a.p], n = lim(a.n | 0 || 1, 1, 9); if (!p) return erro('Produto?'); const c = p.custo * p.caixa * n; if (l.din < c) return erro('Falta dinheiro para essa caixa.'); if (caixasNaLoja(l) + n > LOTE) return erro('O depósito está cheio.'); gasta(l, c); for (let i = 0; i < n; i++) l.chegando.push({ p: a.p, t: 4 + i * .8, ...(a.so && { so: 1 }) }); return ok(); }
     case 'preco': { if (!PRODUTO[a.p]) return erro('Produto?'); l.precos[a.p] = lim(Math.round(a.v), 1, 99); if (nivel(l, 'gerente')) (l.meu ||= {})[a.p] = 1; return ok(); } // com gerente, o preço que você mexe passa a ser seu, e ele não toca mais
     case 'devolve': { if (a.p) delete l.meu?.[a.p]; else if (l.vit[a.i]) delete l.vit[a.i].meu; if (l.ger) l.ger.k = ''; return ok(); }
     case 'ordem': { const o = l.ord ||= {}; if (a.compra != null) o.semCompra = a.compra ? 0 : 1; if (a.reserva != null) o.reserva = lim(Math.round(a.reserva) || 0, 0, 1e6); return ok(); }
@@ -122,16 +122,16 @@ export const vira = (c, x, z, dt) => { const a = Math.atan2(x - c.x, z - c.z), e
 
 export function passo(l, dt, ctx) {
   const ev = []; l.t += dt; l.dia = ctx.dia; const aberta = ctx.fase === 'aberta';
-  for (const p of l.chegando) p.t -= dt; for (const p of l.chegando.filter(p => p.t <= 0)) { poeCaixa(l, p.p, CAPAC(p.p)); ev.push({ t: 'chegou', p: p.p }); } l.chegando = l.chegando.filter(p => p.t > 0);
+  for (const p of l.chegando) p.t -= dt; for (const p of l.chegando.filter(p => p.t <= 0)) { poeCaixa(l, p.p, CAPAC(p.p)); ev.push({ t: 'chegou', p: p.p, so: p.so }); } l.chegando = l.chegando.filter(p => p.t > 0);
   if (aberta && ctx.resta > 12) { l.prox -= dt; if (l.prox <= 0 && l.cli.length < 14) { l.cli.push(nasce(l)); ev.push({ t: 'entra', id: l.cli.at(-1).id }); l.prox = (8.8 - 4.2 * l.fama / 100) * (l.mel?.letreiro ? .8 : 1) * (.65 + .7 * R(l)) * (1 - .035 * Math.min(6, l.dia - 1)) / (TRAZ[nivel(l, 'divulgador')] * movimento(l, ctx.conc)); } }
   for (const c of l.cli) {
     c.te = (c.te || 0) + dt; caminha(c, dt); const parado = !c.rota?.length;
     if (c.est === 'entra') { if (vai(c, PLANTA.porta[0] + .3, FRENTE - .9, l)) { c.est = 'segue'; } }
-    else if (c.est === 'segue') { if (!aberta && ctx.resta != null) c.planos = []; const p = c.planos.shift(); if (!p) { if (c.furto.length) { c.est = 'foge'; c.vel = 1.7; ev.push({ t: 'fugindo', id: c.id }); } else if (c.itens.length) { entraNaFila(l, c, ctx); } else { c.est = 'sai'; if (!c.humor) c.humor = 'triste'; l.hoje.perdidos++; } } else { c.plano = p; c.est = 'olha'; c.te = 0; c.alvo = null; } }
+    else if (c.est === 'segue') { const p = c.planos.shift(); if (!p) { if (c.furto.length) { c.est = 'foge'; c.vel = 1.7; ev.push({ t: 'fugindo', id: c.id }); } else if (c.itens.length) { entraNaFila(l, c, ctx); } else { c.est = 'sai'; if (!c.humor) c.humor = 'triste'; l.hoje.perdidos++; } } else { c.plano = p; c.est = 'olha'; c.te = 0; c.alvo = null; } }
     else if (c.est === 'olha') { const p = c.plano, s = p.v ? { x: PLANTA.vitrine[0], z: PLANTA.vitrine[1], fx: PLANTA.vitrine[0] + ((c.id % 3) - 1) * .7, fz: PLANTA.vitrine[1] + (c.id % 2 ? 1.12 : -1.12) } : lugarSlot(p.s); const cheg = vai(c, s.fx, s.fz, l); if (!cheg) { c.te = 0; continue; } vira(c, s.x, s.z, dt); if (c.te < 1.5 + (c.id % 5) * .25) continue; decide(l, c, p, ev, ctx); if (c.est === 'olha') c.est = 'segue'; }
     else if (c.est === 'oferta') { c.te = 0; c.oferta.t -= dt; vira(c, PLANTA.vitrine[0], PLANTA.vitrine[1], dt); if (c.oferta.t <= 0) { c.oferta = null; c.est = 'segue'; c.humor = 'triste'; ev.push({ t: 'semNegocio', id: c.id }); } }
     else if (c.est === 'fila') { const B = balcoes(l)[c.bal], i = B.fila.indexOf(c.id), q = lugarFila(c.bal, i), la = vai(c, q[0], q[1], l); if (la) vira(c, ...i ? lugarFila(c.bal, i - 1) : PLANTA.balcoes[c.bal], dt); if (i === 0 && la) { if (!B.cx) { B.cx = { cli: c.id, itens: c.itens.map(k => ({ ...k, ok: 0 })), pronto: 0, t: 0 }; cobranca(B.cx, R(l) < .45); ev.push({ t: 'noCaixa', id: c.id }); } else B.cx.t += dt; }
-      if (!(i === 0 && B.cx && B.cx.itens.some(k => k.ok))) c.espera += dt * (i === 0 ? .7 : 1); if (c.espera > c.paciencia) { for (const k of c.itens) devolve(l, k.carta ? { carta: k.carta } : { p: k.p }); c.itens = []; B.fila.splice(i, 1); if (B.cx?.cli === c.id) B.cx = null; c.est = 'sai'; c.humor = 'bravo'; fama(l, -4); l.hoje.perdidos++; ev.push({ t: 'cansou', id: c.id }); } }
+      if (!(i === 0 && B.cx && B.cx.itens.some(k => k.ok))) c.espera += dt * (i === 0 ? .7 : 1); if (c.espera > c.paciencia && !aberta) { B.fila.splice(i, 1); if (B.cx?.cli === c.id) B.cx = null; paga(l, c, ev); c.est = 'sai'; c.humor = 'feliz'; c.sacola = 1; } /* de porta fechada ninguém desiste: deixa o dinheiro no balcão e sai */ else if (c.espera > c.paciencia) { for (const k of c.itens) devolve(l, k.carta ? { carta: k.carta } : { p: k.p }); c.itens = []; B.fila.splice(i, 1); if (B.cx?.cli === c.id) B.cx = null; c.est = 'sai'; c.humor = 'bravo'; fama(l, -4); l.hoje.perdidos++; ev.push({ t: 'cansou', id: c.id }); } }
     else if (c.est === 'foge' || c.est === 'sai') { if (vai(c, PLANTA.rua[0] - .6, PLANTA.rua[1], l)) { c.fora = 1; if (c.furto.length) { l.hoje.furtos++; fama(l, -2); ev.push({ t: 'furto', n: c.furto.length }); } } }
     if (c.anda && c.z < FRENTE - .6 && l.suj.length < 6 && R(l) < dt * .006) { l.suj.push({ id: l.seq++, x: lim(c.x + (R(l) - .5) * .5, -6.2, 4.4), z: lim(c.z + (R(l) - .5) * .5, -3.6, 4.2), k: ri(l, 0, 2), a: R(l) * 6.28 }); }
   }
@@ -183,8 +183,9 @@ function decide(l, c, p, ev, ctx) {
 /* vira a página do dia: chamado uma vez quando a noite acaba */
 export function viraDia(l) { l.dias.push(l.hoje); l.dias = l.dias.slice(-30); l.hoje = zera(); l.mn = 0; l.prox = 3; esvazia(l); }
 const esvazia = l => { l.cli = []; for (const B of balcoes(l)) { B.fila = []; B.cx = null; } };
-/* fecha as portas no fim da tarde: quem ainda está na fila paga; os outros vão embora */
-export function fechaPortas(l) { const ev = []; for (const c of l.cli) { if (c.est === 'fila') { const t = c.itens.reduce((n, k) => n + k.preco, 0); l.din += t; l.hoje.vendas += t; l.hoje.clientes++; ev.push({ t: 'venda', v: t, id: c.id }); } else if (c.est !== 'sai') { for (const f of [...c.furto, ...c.itens.map(k => k.carta ? { carta: k.carta } : { p: k.p })]) devolve(l, f); } } esvazia(l); return ev; }
+const paga = (l, c, ev) => { const t = c.itens.reduce((n, k) => n + k.preco, 0); l.din += t; l.hoje.vendas += t; l.hoje.clientes++; ev.push({ t: 'venda', v: t, id: c.id }); };
+/* No fim da tarde a porta fecha, mas quem está dentro termina a compra e sai sozinho, já de noite. Isto aqui esvazia a loja de uma vez, para guardar ou quando o dia vira antes de o último sair: quem está na fila paga; os outros devolvem e vão embora */
+export function fechaPortas(l) { const ev = []; for (const c of l.cli) { if (c.est === 'fila') paga(l, c, ev); else if (c.est !== 'sai') { for (const f of [...c.furto, ...c.itens.map(k => k.carta ? { carta: k.carta } : { p: k.p })]) devolve(l, f); } } esvazia(l); return ev; }
 // o ajudante não fica guardado no meio do caminho: a caixa que ele levava volta para a pilha
 const largaCaixa = l => { const c = l.rep?.cx; l.rep = l.fax = l.seg = null; if (c?.q > 0 && PRODUTO[c.p]) poeCaixa(l, c.p, c.q); };
 /* o que vai para o computador da pessoa: a loja inteira, com a fase e o tempo que faltava. Quem estava lá dentro sai como no fim da tarde, e a mercadoria não se perde */

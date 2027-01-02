@@ -34,8 +34,8 @@ export function precoIdeal(l, p, conc) {
 // ---- gerente de preços
 export const CARTA_ACIMA = 1.08; // a vitrine fica um pouco acima do valor, porque o cliente pechincha
 function gerencia(l, dt, ctx, ev) {
-  const n = nivel(l, 'gerente'); if (!n || ctx.fase === 'noite') return; const g = l.ger ||= { k: '', t: 0 }; g.t += dt;
-  const dia = l.dia + ':' + n, k = dia + (n > 2 ? '|' + (ctx.conc || []).map(c => Object.values(c.pr).join()).join('/') : ''); if (g.k !== k || n > 2 && g.t > 15) {
+  const n = nivel(l, 'gerente'); if (!n) return; const g = l.ger ||= { k: '', t: 0 }; g.t += dt;
+  const dia = l.dia + ':' + n, k = dia + (n > 2 ? '|' + (ctx.conc || []).map(c => Object.values(c.pr).join()).join('/') : ''); if (ctx.fase !== 'noite' && (g.k !== k || n > 2 && g.t > 15)) {
     const novo = g.dia !== dia; g.k = k; g.dia = dia; g.t = 0; let q = 0;
     for (const p of PRODUTOS) { if (l.meu?.[p.id]) continue; let v = precoIdeal(l, p.id, ctx.conc); if (n > 2 && ctx.fase === 'aberta' && l.slots.some(s => s?.p === p.id) && estoque(l, p.id) <= 3 && !l.chegando.some(c => c.p === p.id)) v++; /* está acabando: não precisa correr */ if (v !== l.precos[p.id]) { l.precos[p.id] = v; q++; } }
     if (n > 1) for (const c of l.vit) if (c && !c.meu) { const v = lim(Math.round(valor(l.semente, l.dia, c.id, c.v) * CARTA_ACIMA), 1, 9999); if (v !== c.preco) { c.preco = v; q++; } }
@@ -56,7 +56,7 @@ function compra(l, dt, ctx, ev) {
   if (nivel(l, 'ajudante') < 2 || l.ord?.semCompra || ctx.fase === 'noite' || ctx.fase === 'aberta' && ctx.resta < 45) return; l.tc = (l.tc ?? 1) - dt; if (l.tc > 0) return; l.tc = 1.5;
   if (l.caixas.length + l.chegando.length + (l.rep?.cx ? 1 : 0) >= Math.min(LOTE, 14)) return; const a = plano(l); let m = null, n = 0; const na = moda(l.semente, l.dia);
   for (const p in a) { const c = CAPAC(p), tem = (estoque(l, p) + l.chegando.filter(x => x.p === p).length * c) / c, falta = a[p] - tem; if (falta < (a[p] > 1 ? .9 : .6)) continue; const v = falta / a[p] + (p === na ? 1 : 0) + (tem ? 0 : .3); if (v > n && l.din - PRODUTO[p].custo * c >= reserva(l)) { n = v; m = p; } }
-  if (m && age(l, { t: 'pede', p: m }, ctx).ok) ev.push({ t: 'comprou', p: m });
+  if (m && age(l, { t: 'pede', p: m, so: 1 }, ctx).ok) ev.push({ t: 'comprou', p: m });
 }
 /* A moda mudou e não há espaço livre para ela: devolve o espaço de onde tirar outro produto, ou -1. Só mexe em pacote repetido ou no que menos tem */
 export function abreEspaco(l) {
