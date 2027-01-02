@@ -1,6 +1,6 @@
 // A concorrência e quem trabalha na loja: preços das outras lojas, gerente, compras, segurança, faxina e a venda extra no caixa. Mesma regra do motor.js: sem tela e sem relógio próprio.
-import { PRODUTOS, PRODUTO, EQUIPE, RIVAIS, LUGARES } from './dados.js';
-import { PLANTA, LOTE, CAPAC, moda, valor, estoque, age, R, mb, mistura, lim, vai, vira, caminha } from './motor.js';
+import { PRODUTOS, PRODUTO, EQUIPE, RIVAIS, PACOTES, NA_MODA } from './dados.js';
+import { PLANTA, LOTE, CAPAC, modaPac, valor, estoque, age, R, mb, mistura, lim, vai, vira, caminha } from './motor.js';
 
 // ---- níveis: 0 = não contratado. Os vendedores vêm com o segundo balcão, já no nível 1
 export const nivel = (l, id) => id === 'vendedor' ? (l.mais.length ? Math.max(1, l.mel?.vendedor | 0) : 0) : l.mel?.[id] | 0;
@@ -10,14 +10,14 @@ export const proximo = (l, id) => EQUIPE.find(e => e.id === id)?.niveis[nivel(l,
 /* O jeito de cada loja do computador: umas vivem de barganha, outras cobram caro. O preço muda todo dia e sobe no que está na moda. */
 const JEITO = [.93, 1.02, 1.1, .97, 1.05], memo = new Map();
 export function precosRival(semente, n, dia) {
-  const k = semente + ':' + n + ':' + dia; let r = memo.get(k); if (r) return r; const m = moda(semente, dia);
-  r = Object.fromEntries(PRODUTOS.map((p, i) => [p.id, Math.max(p.custo + 1, Math.round(p.ref * JEITO[n % JEITO.length] * (.92 + .16 * mb(mistura(semente, dia, n * 101 + i, 313))[0]) * (p.id === m ? 1.2 : 1)))]));
+  const k = semente + ':' + n + ':' + dia; let r = memo.get(k); if (r) return r; const m = modaPac(semente, dia);
+  r = Object.fromEntries(PRODUTOS.map((p, i) => [p.id, Math.max(p.custo + 1, Math.round(p.ref * JEITO[n % JEITO.length] * (.92 + .16 * mb(mistura(semente, dia, n * 101 + i, 313))[0]) * (p.id === m ? 1.12 : 1)))]));
   if (memo.size > 200) memo.clear(); memo.set(k, r); return r;
 }
 export const nomeRival = n => RIVAIS[n % RIVAIS.length];
 // os preços de uma pessoa viajam pela sala como "10,0,12": 0 = sem esse produto na loja
 export const mandaPrecos = l => PRODUTOS.map(p => estoque(l, p.id) ? l.precos[p.id] : 0).join();
-export const lePrecos = t => { const v = String(t || '').split(','), r = {}; PRODUTOS.forEach((p, i) => { const n = v[i] | 0; if (n >= 1 && n <= 99) r[p.id] = n; }); return r; };
+export const lePrecos = t => { const v = String(t || '').split(','), r = {}; if (v.length !== PRODUTOS.length) return r; /* outra versão do jogo, com outra lista de produtos */ PRODUTOS.forEach((p, i) => { const n = v[i] | 0; if (n >= 1 && n <= 99) r[p.id] = n; }); return r; };
 /* conc = [{nome, pr: {produto: preço}}]. A loja que vende esse produto mais barato, ou null */
 export function maisBarata(conc, p) { let m = null; for (const c of conc || []) { const v = c.pr[p]; if (v && (!m || v < m.v)) m = { v, nome: c.nome }; } return m; }
 // preço bom corre de boca em boca: vender abaixo da média das outras traz até 25% mais gente, e acima afasta até 20%
@@ -26,7 +26,7 @@ export function movimento(l, conc) { let s = 0, n = 0; for (const p of new Set(l
 export const PESQUISA = .5, FOLGA = .25, tolera = l => R(l) < PESQUISA ? 1 + R(l) * FOLGA : 99;
 /* O preço que rende mais: lucro por venda vezes a chance de o cliente levar, com o bolso dele, a moda e a loja mais barata */
 export function precoIdeal(l, p, conc) {
-  const P = PRODUTO[p], alto = P.ref * (moda(l.semente, l.dia) === p ? 1.32 : 1), c = maisBarata(conc, p); let m = P.ref, melhor = -1;
+  const P = PRODUTO[p], alto = P.ref * (modaPac(l.semente, l.dia) === p ? NA_MODA : 1), c = maisBarata(conc, p); let m = P.ref, melhor = -1;
   for (let v = P.custo + 1; v <= Math.min(99, P.ref * 3); v++) { const bolso = lim((1.5 - v / alto) / .62, 0, 1), fica = c ? 1 - PESQUISA + PESQUISA * lim((1 + FOLGA - v / c.v) / FOLGA, 0, 1) : 1, g = (v - P.custo) * (bolso * fica) ** 1.2; if (g > melhor + 1e-9) { melhor = g; m = v; } }
   return m;
 }
@@ -46,21 +46,21 @@ function gerencia(l, dt, ctx, ev) {
 }
 
 // ---- repositor inteligente (ajudante no nível 2)
-/* Quantos espaços cada produto merece: um quarto para o que está na moda, um para cada extra, e o resto dividido entre os pacotes, começando pelos que a loja já vende */
+/* Quantos espaços cada produto merece: 40% para o que está na moda, um para cada extra, e o resto dividido entre os pacotes, começando pelos que a loja já vende */
 export function plano(l) {
-  const N = l.slots.length, m = moda(l.semente, l.dia), a = { [m]: Math.max(2, Math.round(N / 4)), capinha: 1, fichario: 1 }; let resta = N - a[m] - 2; const ps = Object.keys(LUGARES).filter(p => p !== m).sort((x, y) => !!estoque(l, y) - !!estoque(l, x));
+  const N = l.slots.length, m = modaPac(l.semente, l.dia), a = { [m]: Math.max(2, Math.round(N * .4)), capinha: 1, fichario: 1 }; let resta = N - a[m] - 2; const ps = PACOTES.map(p => p.id).filter(p => p !== m).sort((x, y) => !!estoque(l, y) - !!estoque(l, x));
   for (let i = 0; resta > 0; i++, resta--) { const p = ps[i % ps.length]; a[p] = (a[p] | 0) + 1; } return a;
 }
 export const RESERVA = 100, reserva = l => l.ord?.reserva ?? RESERVA;
 function compra(l, dt, ctx, ev) {
   if (nivel(l, 'ajudante') < 2 || l.ord?.semCompra || ctx.fase === 'noite' || ctx.fase === 'aberta' && ctx.resta < 45) return; l.tc = (l.tc ?? 1) - dt; if (l.tc > 0) return; l.tc = 1.5;
-  if (l.caixas.length + l.chegando.length + (l.rep?.cx ? 1 : 0) >= Math.min(LOTE, 14)) return; const a = plano(l); let m = null, n = 0; const na = moda(l.semente, l.dia);
+  if (l.caixas.length + l.chegando.length + (l.rep?.cx ? 1 : 0) >= Math.min(LOTE, 14)) return; const a = plano(l); let m = null, n = 0; const na = modaPac(l.semente, l.dia);
   for (const p in a) { const c = CAPAC(p), tem = (estoque(l, p) + l.chegando.filter(x => x.p === p).length * c) / c, falta = a[p] - tem; if (falta < (a[p] > 1 ? .9 : .6)) continue; const v = falta / a[p] + (p === na ? 1 : 0) + (tem ? 0 : .3); if (v > n && l.din - PRODUTO[p].custo * c >= reserva(l)) { n = v; m = p; } }
   if (m && age(l, { t: 'pede', p: m, so: 1 }, ctx).ok) ev.push({ t: 'comprou', p: m });
 }
 /* A moda mudou e não há espaço livre para ela: devolve o espaço de onde tirar outro produto, ou -1. Só mexe em pacote repetido ou no que menos tem */
 export function abreEspaco(l) {
-  const m = moda(l.semente, l.dia); if (!l.caixas.some(c => c.p === m && !c.tirada) || l.caixas.filter(c => c.tirada).length > 5 || l.slots.some(s => !s || !s.q)) return -1; const conta = {}; for (const s of l.slots) conta[s.p] = (conta[s.p] | 0) + 1; if ((conta[m] | 0) >= plano(l)[m]) return -1;
+  const m = modaPac(l.semente, l.dia); if (!l.caixas.some(c => c.p === m && !c.tirada) || l.caixas.filter(c => c.tirada).length > 5 || l.slots.some(s => !s || !s.q)) return -1; const conta = {}; for (const s of l.slots) conta[s.p] = (conta[s.p] | 0) + 1; if ((conta[m] | 0) >= plano(l)[m]) return -1;
   let r = -1, n = -1e9; l.slots.forEach((s, i) => { if (s.p === m || PRODUTO[s.p].tipo !== 'pacote') return; const v = conta[s.p] * 100 - s.q; if (v > n) { n = v; r = i; } }); return r;
 }
 

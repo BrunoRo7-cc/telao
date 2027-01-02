@@ -51,8 +51,14 @@ export const precoBase = (c, v) => { const p = partes(v); return VALOR[p.lado][c
 export const selos = v => { const p = partes(v); return [NIVEIS[p.nivel].nome, p.ed ? EDICAO.nome : '', FOILS[p.foil].nome].filter(Boolean); };
 export const nomeCarta = (id, v) => { const p = partes(v); return (p.lado ? CARTA[id].mNome : CARTA[id].nome) + (p.nivel === 3 ? ' EX' : ''); };
 
+/* Um pacote por coleção: qualquer criatura dela pode sair. O id é o de um reino da coleção, o mesmo de quando havia um pacote por reino: assim um jogo antigo ainda entende a loja guardada.
+   pacoteDe diz em que pacote um reino está; serve também para converter o estoque antigo */
+const CAPA_COL = { 1: ['mata', 'Cinco Reinos', 'primeira', '#f0c22e', '#1a1a4d'], 2: ['gelo', 'Mundos Perdidos', 'segunda', '#26e0c0', '#3a1470'], 3: ['doce', 'Festa Fofa', 'fofa', '#ff9ecb', '#4a68b8'] };
+export const PACOTES = COLECOES.map(c => { const [id, nome, capa, cor, cor2] = CAPA_COL[c.id]; return { id, nome, capa, cor, cor2, col: c.id, quantas: CARTAS.filter(k => k.col === c.id).length }; });
+export const PACOTE = Object.fromEntries(PACOTES.map(p => [p.id, p])), pacoteDe = lugar => PACOTES.find(p => p.col === LUGARES[lugar]?.col)?.id;
+export const NA_MODA = 1.25; // quanto a mais se paga no pacote que tem o reino da moda
 export const PRODUTOS = [
-  ...Object.entries(LUGARES).map(([id, l]) => ({ id, nome: 'Pacote ' + l.nome, tipo: 'pacote', custo: 6, ref: 10, caixa: 12 })),
+  ...PACOTES.map(p => ({ id: p.id, nome: 'Pacote ' + p.nome, tipo: 'pacote', custo: 6, ref: 10, caixa: 12 })),
   { id: 'capinha', nome: 'Capinhas', tipo: 'extra', custo: 4, ref: 8, caixa: 10 },
   { id: 'fichario', nome: 'Fichário', tipo: 'extra', custo: 12, ref: 21, caixa: 6 },
 ];

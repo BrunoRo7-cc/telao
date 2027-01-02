@@ -8,7 +8,7 @@ import { criaTela, h } from '../tela/tela.js';
 import { criaSom } from '../tela/som.js';
 import { cartaImg } from './imagens.js';
 import * as M from '../regras/motor.js';
-import { CARTA, CARTAS, COLECOES, LUGARES, CAPAS, LINHAS_CAPA, FOILS, partes, terror } from '../regras/dados.js';
+import { CARTA, CARTAS, COLECOES, PACOTES, PACOTE, CAPAS, LINHAS_CAPA, FOILS, partes, terror } from '../regras/dados.js';
 const $ = i => document.getElementById(i), pai = new URLSearchParams(location.search).has('telao') && window.parent !== window ? window.parent : null, casa = $('casa'), canvas = $('mundo'), passos = $('passos'), som = criaSom(), CTX = { dia: 1, fase: 'noite' };
 
 // ---- a coleção. É outra, separada da loja: aqui o pacote é de graça, e misturar estragaria o jogo de vender
@@ -46,8 +46,7 @@ function monta() {
   const total = M.conta(p.alb, 0) + M.conta(p.alb, 1), pct = (id, corpo, extra) => h('button', { c: 'pct', 'data-pacote': id, onclick: () => abre(id) }, corpo, extra);
   casa.replaceChildren(h('div', { c: 'cabeca' }, h('h1', { c: 'tit' }, 'Figurinha', h('em', {}, 'Rara')), redondo(p.mudo ? 'mudo' : 'som', p.mudo ? 'Ligar o som' : 'Desligar o som', trocaSom), redondo('mais', 'Opções', opcoes)),
     guarda ? h('p', { c: 'aviso', role: 'status' }, AVISO[guarda]) : '',
-    h('div', { c: 'escolhe', role: 'group', 'aria-label': 'Coleção' }, COLECOES.map(c => h('button', { c: c.id === col ? 'on' : '', 'aria-pressed': String(c.id === col), onclick: () => { som.liga(); som.toca('clique'); col = p.col = c.id; monta(); salva(); } }, c.nome.replace(' coleção', '').replace('Coleção fofa', 'Fofa')))),
-    h('div', { c: 'estante' }, Object.keys(LUGARES).filter(g => LUGARES[g].col === col).map(g => { const cs = CARTAS.filter(k => k.lugar === g), n = cs.filter(k => p.alb[k.id]?.[0]).length, b = pct(g, capa(g), h('small', { c: n === cs.length ? 'cheio' : '' }, n === cs.length ? 'Completo' : `${n} de ${cs.length}`)); b.setAttribute('aria-label', `Abrir um pacote ${LUGARES[g].nome}. Você tem ${n} de ${cs.length} criaturas.`); return b; }), pct('meianoite', capa('meianoite'), h('small', {}, '1 carta secreta'))),
+    h('div', { c: 'estante' }, PACOTES.map(k => { const n = M.conta(p.alb, 0, k.col), b = pct(k.id, capa(k.id), h('small', { c: n === k.quantas ? 'cheio' : '' }, n === k.quantas ? 'Completa' : `${n} de ${k.quantas}`)); b.setAttribute('aria-label', `Abrir um pacote ${k.nome}. Você tem ${n} de ${k.quantas} criaturas.`); return b; }), pct('meianoite', capa('meianoite'), h('small', {}, '1 carta secreta'))),
     h('div', { c: 'rodape' }, h('div', { c: 'conta' }, h('b', {}, `${total} de ${CARTAS.length * 2} cartas`), `${M.pontos(p.alb)} pontos, ${p.aberto} ${p.aberto === 1 ? 'pacote aberto' : 'pacotes abertos'}`), h('button', { c: 'bt', id: 'album', onclick: () => { som.liga(); som.toca('clique'); tela.album(null, col); casa.querySelector('.rodape .novo')?.remove(); salva(); } }, 'Álbum', p.novas ? h('span', { c: 'novo' }, p.novas) : null)));
 }
 const trocaSom = () => { som.liga(); p.mudo = som.mudo(!som.mudo()) ? 1 : 0; monta(); salva(); };
@@ -79,7 +78,7 @@ async function abre(qual) {
   if (abrindo) return; abrindo = true; som.liga(); som.toca('clique'); som.abafa(1); centro(); if (!girando) { girando = true; ult = performance.now(); requestAnimationFrame(quadro); }
   const escuro = qual === 'meianoite', brilho = c => { const a = partes(c.v); return terror(c.id, c.v) ? 4 : Math.max(a.lado ? 3 : 0, CARTA[c.id].rar, [0, 1, 2, 3, 3][a.nivel], FOILS[a.foil].brilho); };
   do {
-    outro = false; const cs = (escuro ? M.sorteiaMeianoite(p) : M.sorteia(p, qual)).map(c => ({ ...c, ...M.guarda(p, c.id, c.v) })); p.aberto++; salva(); // guarda antes de mostrar: fechar no meio não perde nada
+    outro = false; if (!escuro) col = p.col = PACOTE[qual].col; const cs = (escuro ? M.sorteiaMeianoite(p) : M.sorteia(p, qual, p.alb)).map(c => ({ ...c, ...M.guarda(p, c.id, c.v) })); p.aberto++; salva(); // guarda antes de mostrar: fechar no meio não perde nada
     const b = casa.querySelector(`[data-pacote="${qual}"]`); b?.classList.add('vindo'); if (escuro) som.toca('vira4');
     await ab.abre({ p: qual, cartas: cs, escuro, aoRasgar: () => som.toca('rasga'), aoVirar: (c, junto) => { const n = brilho(c); if (!junto || n >= 3) som.toca('vira' + n); if (!junto) tela.virou(c); } });
     if (outro) { document.querySelector('.abre .bat')?.replaceChildren(); centro(); }
