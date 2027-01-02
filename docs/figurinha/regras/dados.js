@@ -60,8 +60,8 @@ export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite'], LINHAS_CAPA = Ma
 export const CARTAS_PACOTE = 7;
 export const MEIANOITE = { preco: 45, porDia: 2 };
 export const MELHORIAS = [
-  { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 4 espaços para produtos.', preco: 140 },
-  { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 4 espaços para produtos.', preco: 220, pede: 'prat3' },
+  { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 6 espaços para produtos.', preco: 140 },
+  { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 220, pede: 'prat3' },
   { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
   { id: 'letreiro', nome: 'Letreiro de neon', texto: 'Entra 25% mais gente.', preco: 170 },
   { id: 'camera', nome: 'Câmera de segurança', texto: 'Marca o espertinho assim que ele entra.', preco: 90 },

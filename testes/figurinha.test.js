@@ -112,4 +112,15 @@ import { criaToque, botoesComDoisDedos } from './app/toque.js'; window.G=[0,0];w
     await dedo('touchStart', [80, Y]); await dedo('touchMove', [80, Y - 48]); await dedo('touchStart', [80, Y - 48], [c.width - 40, c.height - 30]); assert((await le()).f > .8, 'continua andando'); await dedo('touchEnd'); await espera(300); e = await le(); assert.equal(e.N, 1, 'botão com o outro dedo andando'); assert(e.f === 0 && e.l === 0, 'parou ao soltar'); assert.equal(e.C.length, 0, 'arrastar não usa nada');
     dedo('touchStart', [x, 200]); await dedo('touchEnd'); await ate(async () => (await le()).C.length === 1, 3000, 'toque curto'); await f.evaluate(() => { livre = false; }); await dedo('touchStart', [80, Y]); await dedo('touchMove', [80, Y - 48]); assert.equal((await le()).f, 0, 'com janela aberta não anda'); await dedo('touchEnd');
   },
+  'Figurinha Rara: os 6 espaços de cada prateleira funcionam, e a loja de antes abre com os produtos no lugar': async () => {
+    const M = await import('../docs/figurinha/regras/motor.js'), ctx = { fase: 'manha', dia: 1, resta: 60 }, l = M.criaLoja(7); assert.equal(l.slots.length, 12, 'duas prateleiras de 6');
+    for (let i = 0; i < 12; i++) { l.slots[i] = null; l.mao = { id: 1, p: 'rio', q: 12 }; assert(M.age(l, { t: 'repoe', i }, ctx).ok, 'repor no espaço ' + i); } assert.equal(M.estoque(l, 'rio'), 12 * 12 + l.caixas.filter(c => c.p === 'rio').length * 12);
+    l.din = 999; M.age(l, { t: 'melhora', id: 'prat3' }, ctx); assert.equal(l.slots.length, 18); M.age(l, { t: 'melhora', id: 'prat4' }, ctx); assert.equal(l.slots.length, 24);
+    assert.equal(new Set(l.slots.map((s, i) => { const a = M.lugarSlot(i); return [a.x, a.y, a.z].map(n => n.toFixed(2)).join(); })).size, 24, 'um lugar para cada'); assert.equal(new Set([0, 1, 2, 3, 4, 5].map(i => M.lugarSlot(i).y)).size, 3, 'três andares');
+    // lojas guardadas quando só 4 espaços de cada prateleira funcionavam: cada produto continua na prateleira e no andar em que estava
+    for (const prat of [2, 3, 4]) { const v = { ...M.criaLoja(7), prat, slots: Array.from({ length: prat * 4 }, (x, i) => i % 3 ? { p: 'mar', q: i } : null) }, n = M.reabre(JSON.parse(JSON.stringify(v))); assert.equal(n.slots.length, prat * 6);
+      v.slots.forEach((s, i) => assert.deepEqual(n.slots[(i >> 2) * 6 + i % 4], s && s.q ? s : null)); assert.equal(M.estoque(n, 'mar'), M.estoque(v, 'mar')); assert.deepEqual(M.reabre(JSON.parse(JSON.stringify(M.retrato(n, 0, 60)))).slots, n.slots, 'abrir de novo não muda nada'); }
+    // o andar de baixo vazio não espanta ninguém: quem não quiser usar não perde fama por isso
+    const c = M.criaLoja(3); c.slots = c.slots.map((s, i) => i % 6 < 4 ? { p: 'mata', q: 12 } : null); c.fama = 60; let vazio = 0; for (let t = 0; t < 1500; t++) { for (const s of c.slots) if (s) s.q = 12; vazio += M.passo(c, .1, { fase: 'aberta', dia: 1, resta: 100 }).filter(e => e.t === 'vazio').length; } assert(c.seq > 8, 'entrou gente'); assert.equal(vazio, 0);
+  },
 });

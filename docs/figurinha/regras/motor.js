@@ -36,14 +36,16 @@ export const decodifica = t => { const p = String(t).split('-'), a = {}; CARTAS.
 
 // ---- loja
 export function criaLoja(semente, quem = 0) {
-  const l = { v: 2, semente, rng: mistura(semente, quem, 5), din: DINHEIRO, fama: 30, caixas: [], prat: 2, slots: Array(8).fill(null), precos: Object.fromEntries(PRODUTOS.map(p => [p.id, p.ref])), vit: Array(6).fill(null), alb: {}, tem: {}, cli: [], suj: [], fila: [], cx: null, mao: null, chegando: [], seq: 1, prox: 4, t: 0, mn: 0, dia: 1, hoje: zera(), dias: [], aberto: 0, novas: 0 };
+  const l = { v: 2, semente, rng: mistura(semente, quem, 5), din: DINHEIRO, fama: 30, caixas: [], prat: 2, slots: Array(2 * ESPACOS).fill(null), precos: Object.fromEntries(PRODUTOS.map(p => [p.id, p.ref])), vit: Array(6).fill(null), alb: {}, tem: {}, cli: [], suj: [], fila: [], cx: null, mao: null, chegando: [], seq: 1, prox: 4, t: 0, mn: 0, dia: 1, hoje: zera(), dias: [], aberto: 0, novas: 0 };
   l.slots[0] = { p: 'mata', q: 10 }; l.slots[1] = { p: 'rio', q: 10 }; l.slots[2] = { p: 'capinha', q: 8 }; poeCaixa(l, 'noite', 12); poeCaixa(l, 'mar', 12); return l;
 }
 const zera = () => ({ vendas: 0, gasto: 0, clientes: 0, perdidos: 0, pegos: 0, furtos: 0, pacotes: 0 });
 function poeCaixa(l, p, q) { const n = l.caixas.length; l.caixas.push({ id: l.seq++, p, q, x: PLANTA.entrega[0] + (n % 3) * .62 - .15, z: PLANTA.entrega[1] - Math.floor(n / 3) % 3 * .55, y: Math.floor(n / 9) }); }
 export const estoque = (l, p) => l.slots.reduce((n, s) => n + (s?.p === p ? s.q : 0), 0) + l.caixas.reduce((n, c) => n + (c.p === p ? c.q : 0), 0) + (l.mao?.p === p ? l.mao.q : 0);
 export const CAPAC = p => PRODUTO[p].caixa;
-export const lugarSlot = i => { const [x, z, a] = PLANTA.prat[i >> 2], s = (i & 1 ? .5 : -.5), y = i & 2 ? 1.32 : .72; return { x: x + Math.cos(a) * s, z: z - Math.sin(a) * s, y, a, fx: x + Math.cos(a) * s + Math.sin(a) * .95, fz: z - Math.sin(a) * s + Math.cos(a) * .95 }; };
+// cada prateleira tem 6 espaços, nesta ordem: andar do meio, de cima e de baixo, sempre esquerda e direita
+export const ESPACOS = 6, embaixo = i => i % ESPACOS > 3;
+export const lugarSlot = i => { const [x, z, a] = PLANTA.prat[Math.floor(i / ESPACOS)], s = (i & 1 ? .5 : -.5), y = [.72, 1.32, .10][i % ESPACOS >> 1]; return { x: x + Math.cos(a) * s, z: z - Math.sin(a) * s, y, a, fx: x + Math.cos(a) * s + Math.sin(a) * .95, fz: z - Math.sin(a) * s + Math.cos(a) * .95 }; };
 const gasta = (l, v) => { l.din -= v; l.hoje.gasto += v; }, fama = (l, v) => { l.fama = lim(l.fama + v * (v > 0 && l.mel?.mesa ? 1.5 : 1), 0, 100); };
 const soma = (l, id, v, n = 1) => { const a = l.tem[id] ||= {}; a[v] = (a[v] | 0) + n; };
 // guarda a carta e devolve quantos pontos ela trouxe: criatura nova vale tudo, acabamento melhor vale a diferença
@@ -56,7 +58,7 @@ export function age(l, a, ctx) {
   switch (a.t) {
     case 'pede': { const p = PRODUTO[a.p], n = lim(a.n | 0 || 1, 1, 9); if (!p) return erro('Produto?'); const c = p.custo * p.caixa * n; if (l.din < c) return erro('Falta dinheiro para essa caixa.'); if (l.caixas.length + l.chegando.length + n > 18) return erro('O depósito está cheio.'); gasta(l, c); for (let i = 0; i < n; i++) l.chegando.push({ p: a.p, t: 4 + i * .8 }); return ok(); }
     case 'preco': { if (!PRODUTO[a.p]) return erro('Produto?'); l.precos[a.p] = lim(Math.round(a.v), 1, 99); return ok(); }
-    case 'melhora': { const m = MELHORIAS.find(m => m.id === a.id); if (!m || l.mel?.[m.id]) return erro('Você já tem.'); if (m.pede && !l.mel?.[m.pede]) return erro('Compre antes: ' + MELHORIAS.find(x => x.id === m.pede).nome + '.'); if (l.din < m.preco) return erro('Falta dinheiro.'); gasta(l, m.preco); (l.mel ||= {})[m.id] = 1; if (m.id.startsWith('prat')) { l.prat++; l.slots.push(null, null, null, null); } if (m.id === 'vitrine') while (l.vit.length < 12) l.vit.push(null); ev.push({ t: 'melhora', id: m.id }); return ok(); }
+    case 'melhora': { const m = MELHORIAS.find(m => m.id === a.id); if (!m || l.mel?.[m.id]) return erro('Você já tem.'); if (m.pede && !l.mel?.[m.pede]) return erro('Compre antes: ' + MELHORIAS.find(x => x.id === m.pede).nome + '.'); if (l.din < m.preco) return erro('Falta dinheiro.'); gasta(l, m.preco); (l.mel ||= {})[m.id] = 1; if (m.id.startsWith('prat')) { l.prat++; l.slots.push(...Array(ESPACOS).fill(null)); } if (m.id === 'vitrine') while (l.vit.length < 12) l.vit.push(null); ev.push({ t: 'melhora', id: m.id }); return ok(); }
     case 'pega': { if (l.mao) return erro('Você já está com uma caixa.'); const i = l.caixas.findIndex(c => c.id === a.id); if (i < 0) return erro('Essa caixa já saiu dali.'); l.mao = l.caixas.splice(i, 1)[0]; ev.push({ t: 'pega' }); return ok(); }
     case 'solta': { if (!l.mao) return ok(); if (l.mao.q > 0) l.caixas.push({ ...l.mao, x: lim(a.x, -4.6, 4.6), z: lim(a.z, -3.0, 3.6), y: 0 }); l.mao = null; ev.push({ t: 'solta' }); return ok(); }
     case 'repoe': { const s = l.slots[a.i], m = l.mao; if (a.i >= l.slots.length) return erro('?'); if (!m) return erro('Pegue uma caixa primeiro.'); if (s && s.q > 0 && s.p !== m.p) return erro('Aqui já tem ' + PRODUTO[s.p].nome + '.'); const cap = CAPAC(m.p), q = s?.p === m.p ? s.q : 0, n = Math.min(cap - q, m.q); if (n <= 0) return erro('Este espaço está cheio.'); l.slots[a.i] = { p: m.p, q: q + n }; m.q -= n; ev.push({ t: 'repoe', i: a.i, n }); if (!m.q) { l.mao = null; ev.push({ t: 'caixaVazia' }); } return ok(); }
@@ -83,7 +85,7 @@ function fecha(l, ev, bem) { const c = l.cx, k = l.cli.find(x => x.id === c.cli)
 const CORPOS = ['capivara', 'onca', 'tucano', 'tamandua', 'mico', 'lobo'];
 function nasce(l) {
   const x = R(l), tipo = x < .09 && l.dia > 1 || x < .05 ? 'esperto' : x < .36 ? 'colecionador' : 'comum', c = { id: l.seq++, tipo, corpo: pega(l, CORPOS), cor: ri(l, 0, 7), x: PLANTA.rua[0] + (R(l) - .5), z: PLANTA.rua[1], dir: Math.PI, vel: 1.15 + R(l) * .4, est: 'entra', planos: [], itens: [], furto: [], paciencia: (l.mel?.mesa ? 62 : 42) + R(l) * 14, espera: 0, anda: 0, humor: null, bolso: .88 + R(l) * .62 };
-  const cheios = l.slots.map((s, i) => i), n = ri(l, 1, 3); if (tipo === 'colecionador' && l.vit.some(Boolean)) c.planos.push({ v: 1 }); for (let i = 0; i < n; i++) { const m = moda(l.semente, l.dia), quer = R(l) < .35 ? m : null, k = quer ? l.slots.findIndex(s => s?.p === quer) : -1; c.planos.push({ s: k >= 0 ? k : pega(l, cheios) }); } if (tipo !== 'colecionador' && R(l) < .25 && l.vit.some(Boolean)) c.planos.push({ v: 1 }); return c;
+  const cheios = l.slots.map((s, i) => i).filter(i => !embaixo(i) || l.slots[i]?.q), /* o andar de baixo vazio não conta como falta */ n = ri(l, 1, 3); if (tipo === 'colecionador' && l.vit.some(Boolean)) c.planos.push({ v: 1 }); for (let i = 0; i < n; i++) { const m = moda(l.semente, l.dia), quer = R(l) < .35 ? m : null, k = quer ? l.slots.findIndex(s => s?.p === quer) : -1; c.planos.push({ s: k >= 0 ? k : pega(l, cheios) }); } if (tipo !== 'colecionador' && R(l) < .25 && l.vit.some(Boolean)) c.planos.push({ v: 1 }); return c;
 }
 const PASSAGEM = [-1.6, 1.9]; // sala livre no meio, por onde todo mundo passa
 function rota(c, x, z) { // desvia da vitrine e do balcão por pontos de passagem
@@ -130,11 +132,13 @@ export function viraDia(l) { l.dias.push(l.hoje); l.dias = l.dias.slice(-30); l.
 export function fechaPortas(l) { const ev = []; for (const c of l.cli) { if (c.est === 'fila') { const t = c.itens.reduce((n, k) => n + k.preco, 0); l.din += t; l.hoje.vendas += t; l.hoje.clientes++; ev.push({ t: 'venda', v: t, id: c.id }); } else if (c.est !== 'sai') { for (const f of [...c.furto, ...c.itens.map(k => k.carta ? { carta: k.carta } : { p: k.p })]) devolve(l, f); } } l.cli = []; l.fila = []; l.cx = null; return ev; }
 /* o que vai para o computador da pessoa: a loja inteira, com a fase e o tempo que faltava. Quem estava lá dentro sai como no fim da tarde, e a mercadoria não se perde */
 export function retrato(l, f, resta) { const c = structuredClone(l); fechaPortas(c); c.f = f; c.resta = Math.max(0, Math.round(resta * 10) / 10 || 0); return c; }
+// até a 1.49.0 só 4 espaços de cada prateleira funcionavam: põe os dois de baixo, vazios, sem tirar nada do lugar
+const comSeis = s => s.slots.length !== s.prat * 4 ? s.slots : Array.from({ length: s.prat * ESPACOS }, (x, i) => embaixo(i) ? null : s.slots[Math.floor(i / ESPACOS) * 4 + i % ESPACOS]);
 /* abre uma loja guardada, mesmo que o jogo tenha mudado de cartas ou produtos desde então; null se não der para ler */
 export function reabre(s) {
   if (!s || s.v !== 2 || !(s.dia >= 1) || !Number.isFinite(s.din) || !s.alb || !Array.isArray(s.slots) || !Array.isArray(s.vit)) return null;
   const n = criaLoja(s.semente | 0), so = o => Object.fromEntries(Object.entries(o || {}).filter(([id]) => CARTA[id])), ha = c => !!c && !!PRODUTO[c.p] && c.q > 0;
-  return { ...n, ...s, precos: { ...n.precos, ...s.precos }, alb: so(s.alb), tem: so(s.tem), slots: s.slots.map(x => ha(x) ? x : null), caixas: (s.caixas || []).filter(ha), chegando: (s.chegando || []).filter(c => PRODUTO[c?.p]), mao: ha(s.mao) ? s.mao : null, vit: s.vit.map(v => v && CARTA[v.id] ? v : null), cli: [], fila: [], cx: null };
+  return { ...n, ...s, precos: { ...n.precos, ...s.precos }, alb: so(s.alb), tem: so(s.tem), slots: comSeis(s).map(x => ha(x) ? x : null), caixas: (s.caixas || []).filter(ha), chegando: (s.chegando || []).filter(c => PRODUTO[c?.p]), mao: ha(s.mao) ? s.mao : null, vit: s.vit.map(v => v && CARTA[v.id] ? v : null), cli: [], fila: [], cx: null };
 }
 export const resumo = l => ({ pts: pontos(l.alb), din: l.din, alb: codifica(l.alb), fama: Math.round(l.fama), hoje: { v: l.hoje.vendas, p: l.hoje.pacotes }, novas: l.novas });
 
