@@ -72,8 +72,8 @@ export const CAIXAS_CHAO = 14, CAIXAS_FALTA = 24;
 export function queCompra(l, ctx) {
   if (l.ord?.semCompra) return { nao: 'desligado' }; if (ctx.fase === 'noite' || ctx.fase === 'aberta' && ctx.resta < 45) return { nao: 'hora' }; const cheio = l.caixas.length + l.chegando.length + (l.rep?.cx ? 1 : 0); if (cheio >= Math.min(LOTE, CAIXAS_FALTA)) return { nao: 'chao', n: cheio };
   const a = plano(l), na = modaPac(l.semente, l.dia); let m = null, n = 0, caro = 0, chao = 0;
-  for (const p in a) { const c = CAPAC(p), tem = (estoque(l, p) + l.chegando.filter(x => x.p === p).length * c) / c, falta = a[p] - tem; if (falta < (a[p] > 1 ? .9 : .6)) continue; if (cheio >= CAIXAS_CHAO && tem) { chao = 1; continue; } const custo = PRODUTO[p].custo * c; if (l.din - custo < reserva(l)) { caro = Math.min(caro || 1e9, custo); continue; } const v = falta / a[p] + (p === na ? 1 : 0) + (tem ? 0 : .3); if (v > n) { n = v; m = p; } }
-  return m ? { p: m } : caro ? { nao: 'dinheiro', v: reserva(l) + caro } : chao ? { nao: 'chao', n: cheio } : { nao: 'cheia' };
+  for (const p in a) { const c = CAPAC(p), tem = (estoque(l, p) + l.chegando.filter(x => x.p === p).length * c) / c, falta = a[p] - tem; if (falta < (a[p] > 1 ? .9 : .6)) continue; const custo = PRODUTO[p].custo * c; if (l.din - custo < reserva(l)) { caro = Math.min(caro || 1e9, custo); continue; } if (cheio >= CAIXAS_CHAO && tem) { chao = 1; continue; } const v = falta / a[p] + (p === na ? 1 : 0) + (tem ? 0 : .3); if (v > n) { n = v; m = p; } }
+  return m ? { p: m } : chao ? { nao: 'chao', n: cheio } : caro ? { nao: 'dinheiro', v: reserva(l) + caro } : { nao: 'cheia' };
 }
 function compra(l, dt, ctx, ev) {
   if (nivel(l, 'ajudante') < 2) return; l.tc = (l.tc ?? 1) - dt; if (l.tc > 0) return; l.tc = 1.5;

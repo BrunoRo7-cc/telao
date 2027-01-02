@@ -151,7 +151,7 @@ export const parceiro = (l, c) => l.cli.find(x => x !== c && x.est === 'joga' &&
 function vaiJogar(l, c, ctx) {
   const ms = mesasJogo(l); if (!ms.length || c.jogou || !c.sacola || c.humor === 'bravo' || c.humor === 'pouco' || c.z > FRENTE - .5 || ctx.fase !== 'aberta' || !(ctx.resta > 45)) return;
   const gente = m => l.cli.filter(x => x.est === 'joga' && x.jg === m), so = ms.find(m => gente(m).length === 1), m = so ?? ms.find(m => !gente(m).length); if (m == null) return;
-  c.jogou = 1; if (R(l) > (so != null ? JOGO.comPar : JOGO.chance)) return; c.est = 'joga'; c.jg = m; c.la = gente(m)[0]?.la === 0 ? 1 : 0; c.tj = 0; c.te = 0; c.par = 0; c.humor = null; c.alvo = null;
+  c.jogou = 1; if (R(l) > (so != null ? JOGO.comPar : JOGO.chance)) return; c.la = gente(m)[0]?.la === 0 ? 1 : 0; /* antes de ele mesmo contar como gente da mesa */ c.est = 'joga'; c.jg = m; c.tj = 0; c.te = 0; c.par = 0; c.humor = null; c.alvo = null;
 }
 function noJogo(l, c, dt, ctx, ev) {
   const sai = h => { c.est = 'sai'; c.humor = h; c.alvo = null; c.par = 0; }; if (!vai(c, ...lugarJogo(c.jg, c.la), l)) { c.te = 0; return; } vira(c, ...PLANTA.jogos[c.jg], dt); const o = parceiro(l, c);
