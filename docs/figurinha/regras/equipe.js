@@ -21,7 +21,7 @@ export const lePrecos = t => { const v = String(t || '').split(','), r = {}; if 
 /* conc = [{nome, pr: {produto: preço}}]. A loja que vende esse produto mais barato, ou null */
 export function maisBarata(conc, p) { let m = null; for (const c of conc || []) { const v = c.pr[p]; if (v && (!m || v < m.v)) m = { v, nome: c.nome }; } return m; }
 // preço bom corre de boca em boca: vender abaixo da média das outras traz até 25% mais gente, e acima afasta até 20%
-export function movimento(l, conc) { let s = 0, n = 0; for (const p of new Set(l.slots.map(s => s?.q ? s.p : null))) { const v = p && (conc || []).map(c => c.pr[p]).filter(Boolean); if (!v?.length) continue; s += l.precos[p] / (v.reduce((a, b) => a + b, 0) / v.length); n++; } return n ? lim(1 + (1 - s / n), .8, 1.25) : 1; }
+export function movimento(l, conc) { let s = 0, n = 0; for (const p of new Set([...l.slots.map(s => s?.q ? s.p : null), ...EXTRAS.filter(p => l.lado[p] > 0)])) { const v = p && (conc || []).map(c => c.pr[p]).filter(Boolean); if (!v?.length) continue; s += l.precos[p] / (v.reduce((a, b) => a + b, 0) / v.length); n++; } return n ? lim(1 + (1 - s / n), .8, 1.25) : 1; }
 // metade da clientela pesquisa antes e aceita pagar até tanto a mais que na loja mais barata; a outra metade nem olha (nesse caso, 99)
 export const PESQUISA = .5, FOLGA = .25, tolera = l => R(l) < PESQUISA ? 1 + R(l) * FOLGA : 99;
 /* O preço que rende mais: lucro por venda vezes a chance de o cliente levar, com o bolso dele, a moda e a loja mais barata */
@@ -46,9 +46,9 @@ function gerencia(l, dt, ctx, ev) {
 }
 
 // ---- repositor inteligente (ajudante no nível 2)
-/* Quantos espaços cada produto merece: 40% para o que está na moda, um para cada extra, e o resto dividido entre os pacotes, começando pelos que a loja já vende */
+/* Quantos espaços cada produto merece: 40% para o que está na moda, e o resto dividido entre os pacotes, começando pelos que a loja já vende. Capinha e fichário ficam ao lado do caixa: uma caixa de cada basta */
 export function plano(l) {
-  const N = l.slots.length, m = modaPac(l.semente, l.dia), a = { [m]: Math.max(2, Math.round(N * .4)), capinha: 1, fichario: 1 }; let resta = N - a[m] - 2; const ps = PACOTES.map(p => p.id).filter(p => p !== m).sort((x, y) => !!estoque(l, y) - !!estoque(l, x));
+  const N = l.slots.length, m = modaPac(l.semente, l.dia), a = { [m]: Math.max(2, Math.round(N * .4)), capinha: 1, fichario: 1 }; let resta = N - a[m]; const ps = PACOTES.map(p => p.id).filter(p => p !== m).sort((x, y) => !!estoque(l, y) - !!estoque(l, x));
   for (let i = 0; resta > 0; i++, resta--) { const p = ps[i % ps.length]; a[p] = (a[p] | 0) + 1; } return a;
 }
 export const RESERVA = 100, reserva = l => l.ord?.reserva ?? RESERVA;
@@ -76,10 +76,11 @@ function faxina(l, dt, ctx) {
 }
 export function equipe(l, dt, ctx, ev) { gerencia(l, dt, ctx, ev); compra(l, dt, ctx, ev); vigia(l, dt, ctx, ev); faxina(l, dt, ctx); }
 
-// ---- venda extra no caixa: uma oferta por cliente. A mercadoria sai da prateleira ou, se lá não tem, de uma caixa
+// ---- venda extra no caixa: uma oferta por cliente. A mercadoria sai do móvel ao lado do caixa
 export const EXTRAS = PRODUTOS.filter(p => p.tipo === 'extra').map(p => p.id);
-export const temExtra = (l, p) => l.slots.some(s => s?.p === p && s.q > 0) || l.caixas.some(c => c.p === p && c.q > 0);
+export const temExtra = (l, p) => l.lado[p] > 0;
 /* Capinha combina com carta avulsa; fichário, com quem leva vários pacotes. jeito = quanto o vendedor convence */
 export function chanceExtra(l, c, k, p, jeito = 1) { const carta = c.itens.some(i => i.carta), pcs = c.itens.filter(i => i.p && PRODUTO[i.p].tipo === 'pacote').length, ja = c.itens.some(i => i.p === p); if (l.precos[p] > PRODUTO[p].ref * k.bolso * 1.05) return 0; return lim(((p === 'capinha' ? .45 + (carta ? .3 : 0) + (pcs > 1 ? .05 : 0) : .25 + (pcs > 1 ? .25 : 0) + (carta ? .1 : 0)) * (ja ? .3 : 1)) * jeito, 0, .95); }
-export const melhorExtra = (l, c, k) => EXTRAS.filter(p => temExtra(l, p)).map(p => [chanceExtra(l, c, k, p) * (l.precos[p] - PRODUTO[p].custo), p]).sort((a, b) => b[0] - a[0])[0]?.[1];
-export const OFERECE = [.35, .35, .75, 1], JEITO_VEND = [1, 1, 1.1, 1.35], RITMO = [1.5, 1.5, 1.15, .85];
+// o que o vendedor oferece: os dois têm vez, e o que deve render mais com este cliente sai mais. Nada, se nenhum interessa a ele
+export function melhorExtra(l, c, k) { const v = EXTRAS.filter(p => temExtra(l, p)).map(p => [chanceExtra(l, c, k, p) * (l.precos[p] - PRODUTO[p].custo), p]).filter(x => x[0] > 0); if (!v.length) return; let x = R(l) * v.reduce((n, y) => n + y[0], 0); return (v.find(y => (x -= y[0]) < 0) || v[0])[1]; }
+export const OFERECE = [.6, .6, .85, 1], JEITO_VEND = [1, 1, 1.1, 1.35], RITMO = [1.5, 1.5, 1.15, .85];
