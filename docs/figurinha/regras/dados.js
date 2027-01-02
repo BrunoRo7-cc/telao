@@ -26,13 +26,13 @@ export const VALOR = [[1, 3, 14, 60], [18, 30, 70, 220]];
 /* Acabamento: sorteado à parte da raridade da criatura, em escada: tenta Full Art, depois EX, Ouro, Prata e 1ª edição; quem não passa em nada é Base.
    Cada chance vale sobre o que sobrou do degrau de cima, e cada carta sai com um degrau só. foil é sorteio separado, com seis tipos; os dois Ghost juntos dão 1/500.
    Dá a tabela do Bruno, em 10 mil cartas: Full Art 25, EX 99,75, Ouro 395, Prata 758, 1ª edição 1744, Base 6977, sempre com 5% delas em foil.
-   pts = pontos a mais na coleção; vale = multiplica o preço. */
-export const NIVEIS = [{ nome: '', chance: 0, pts: 0, vale: 1 }, { nome: 'Prata', chance: 1 / 12.5, pts: 2, vale: 2 }, { nome: 'Ouro', chance: 1 / 25, pts: 4, vale: 4 }, { nome: 'EX', chance: 1 / 100, pts: 12, vale: 12 }, { nome: 'Full Art', chance: 1 / 400, pts: 30, vale: 40 }];
+   pts = pontos a mais na coleção. Preço: vale multiplica o da criatura, e soma é o que o acabamento vale por si só. Sem a soma, um Ghost de criatura comum custava R$ 10. */
+export const NIVEIS = [{ nome: '', chance: 0, pts: 0, vale: 1, soma: 0 }, { nome: 'Prata', chance: 1 / 12.5, pts: 2, vale: 2, soma: 2 }, { nome: 'Ouro', chance: 1 / 25, pts: 4, vale: 4, soma: 6 }, { nome: 'EX', chance: 1 / 100, pts: 12, vale: 12, soma: 50 }, { nome: 'Full Art', chance: 1 / 400, pts: 30, vale: 40, soma: 300 }];
 export const EDICAO = { nome: '1ª edição', chance: 1 / 5, pts: 1, vale: 1.25 };
 // 1 em 20 cartas é foil (e a última do pacote, sempre). parte = quanto cada tipo ocupa entre os foils; brilho = festa na abertura (0 a 3)
 export const FOIL_CHANCE = 1 / 20;
-export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, brilho: 0 }, { nome: 'Foil Brilhante', parte: .50, pts: 4, vale: 3, brilho: 2 }, { nome: 'Ghost White', parte: .02, pts: 15, vale: 10, brilho: 3 }, { nome: 'Ghost Black', parte: .02, pts: 15, vale: 10, brilho: 3 },
-  { nome: 'Foil Cósmica', parte: .22, pts: 5, vale: 3.5, brilho: 2 }, { nome: 'Foil Cristal', parte: .15, pts: 6, vale: 4, brilho: 2 }, { nome: 'Rainbow Foil', parte: .09, pts: 8, vale: 6, brilho: 3 }];
+export const FOILS = [{ nome: '', parte: 0, pts: 0, vale: 1, soma: 0, brilho: 0 }, { nome: 'Foil Brilhante', parte: .50, pts: 4, vale: 3, soma: 3, brilho: 2 }, { nome: 'Ghost White', parte: .02, pts: 15, vale: 10, soma: 400, brilho: 3 }, { nome: 'Ghost Black', parte: .02, pts: 15, vale: 10, soma: 400, brilho: 3 },
+  { nome: 'Foil Cósmica', parte: .22, pts: 5, vale: 3.5, soma: 6, brilho: 2 }, { nome: 'Foil Cristal', parte: .15, pts: 6, vale: 4, soma: 10, brilho: 2 }, { nome: 'Rainbow Foil', parte: .09, pts: 8, vale: 6, soma: 25, brilho: 3 }];
 /* Na segunda e na terceira coleção o Ghost só existe em criaturas de 3 e 4 estrelas (rar 2 e 3). Como elas saem menos, nelas o Ghost ocupa 19% dos foils: dá os mesmos 1 em 19 pacotes da primeira.
    parteFoil = quanto o tipo i ocupa entre os foils da criatura c */
 export const GHOST2 = .19, ehGhost = i => i === 2 || i === 3;
@@ -46,6 +46,8 @@ export const partes = v => { const f = v >> 1; return { lado: v & 1, nivel: f % 
 export const terror = (id, v) => !!(v & 1) && CARTA[id].col !== 3, nomeLado = id => CARTA[id].col === 3 ? 'Fantasia' : 'Mutante';
 export const extra = v => { const p = partes(v); return NIVEIS[p.nivel].pts + (p.ed ? EDICAO.pts : 0) + FOILS[p.foil].pts; };
 export const vezes = v => { const p = partes(v); return NIVEIS[p.nivel].vale * (p.ed ? EDICAO.vale : 1) * FOILS[p.foil].vale; };
+// preço da carta antes do sobe e desce do mercado; c = criatura, v = versão
+export const precoBase = (c, v) => { const p = partes(v); return VALOR[p.lado][c.rar] * vezes(v) + NIVEIS[p.nivel].soma + FOILS[p.foil].soma; };
 export const selos = v => { const p = partes(v); return [NIVEIS[p.nivel].nome, p.ed ? EDICAO.nome : '', FOILS[p.foil].nome].filter(Boolean); };
 export const nomeCarta = (id, v) => { const p = partes(v); return (p.lado ? CARTA[id].mNome : CARTA[id].nome) + (p.nivel === 3 ? ' EX' : ''); };
 
@@ -60,15 +62,21 @@ export const CAPAS = [...PRODUTOS.map(p => p.id), 'meianoite'], LINHAS_CAPA = Ma
 export const CARTAS_PACOTE = 7;
 export const MEIANOITE = { preco: 45, porDia: 2 };
 export const MELHORIAS = [
-  { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 4 espaços para produtos.', preco: 140 },
-  { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 4 espaços para produtos.', preco: 220, pede: 'prat3' },
+  { id: 'prat3', nome: 'Terceira prateleira', texto: 'Mais 6 espaços para produtos.', preco: 140 },
+  { id: 'prat4', nome: 'Quarta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 220, pede: 'prat3' },
+  { id: 'prat5', nome: 'Quinta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 260, pede: 'prat4' },
+  { id: 'prat6', nome: 'Sexta prateleira', texto: 'Mais 6 espaços para produtos.', preco: 300, pede: 'prat5' },
+  { id: 'prat7', nome: 'Sétima prateleira', texto: 'Mais 6 espaços para produtos, na parede do lado.', preco: 340, pede: 'prat6' },
+  { id: 'prat8', nome: 'Oitava prateleira', texto: 'Mais 6 espaços para produtos, na parede do lado.', preco: 380, pede: 'prat7' },
+  { id: 'balcao2', nome: 'Segundo balcão', texto: 'Já vem com um vendedor, que atende sozinho. A fila se divide.', preco: 360 },
+  { id: 'balcao3', nome: 'Terceiro balcão', texto: 'Mais um balcão com vendedor.', preco: 560, pede: 'balcao2' },
   { id: 'vitrine', nome: 'Vitrine grande', texto: 'De 6 para 12 cartas à venda.', preco: 160 },
   { id: 'letreiro', nome: 'Letreiro de neon', texto: 'Entra 25% mais gente.', preco: 170 },
   { id: 'camera', nome: 'Câmera de segurança', texto: 'Marca o espertinho assim que ele entra.', preco: 90 },
   { id: 'mesa', nome: 'Mesa de jogo', texto: 'A clientela espera mais na fila e a fama sobe mais rápido.', preco: 200 },
-  { id: 'ajudante', nome: 'Ajudante no caixa', texto: 'Atende a fila sozinho, no ritmo dele.', preco: 320 },
+  { id: 'ajudante', nome: 'Ajudante', texto: 'Pega as caixas que chegam e repõe as prateleiras. Se juntar fila no caixa sem você lá, ele atende.', preco: 320 },
 ];
-export const FASES = [{ id: 'manha', nome: 'Manhã', seg: 70 }, { id: 'aberta', nome: 'Loja aberta', seg: 150 }, { id: 'noite', nome: 'Noite', seg: 100 }];
+export const FASES = [{ id: 'manha', nome: 'Manhã', seg: 150 }, { id: 'aberta', nome: 'Loja aberta', seg: 270 }, { id: 'noite', nome: 'Noite', seg: 100 }];
 export const DINHEIRO = 180, VAGAS = 6;
 export const CORES = ['#ff5a3c', '#2f9bff', '#ffc22e', '#3ecf7a', '#b56cff', '#ff6fb5'];
 export const RIVAIS = ['Banca do Tonho', 'Cartas da Dona Cida', 'Toca do Colecionador', 'Baú da Neide', 'Esquina do Zeca'];
